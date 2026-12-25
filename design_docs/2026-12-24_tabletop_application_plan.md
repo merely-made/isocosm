@@ -1,6 +1,6 @@
 # The tabletop as an application
 
-**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open. A2 now covers shell inputs and extensions (1446 to 1448).
+**Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open. A2 now covers shell inputs and extensions (1446 to 1448). The proposed graph follows connections between streets and shells (1449 to 1451).
 
 **For:** Isocosm as a complete voxel tabletop that friends share (case 1433): making a campaign, building its world, making characters, playing, running the campaign together, playing over a network, and moving things in and out as files.
 Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over a drawn world and edition procedures in depth (`vtt-overlay`), the session layer's own protocol (`session-network`), pack terms and distribution (`content-packs`), and the modules as games (`one-product`).
@@ -115,6 +115,23 @@ from preferences such as a lower secondary roof. Preview an addition
 against the standing work. In simulated play offer the costed project
 instead of stamping its completed shape (1448).
 
+**From a street to a sill (1449 to 1451).** Expose
+[settlement growth](../mesocosm/design_docs/2026-10-28_sim_plan.md#recursive-settlement-growth)
+as operations on a guide, frontage, plot or existing piece. A street can
+branch, meet a named junction or stop. A loop on the map is a legal result
+of a join, even though the editor's evaluation graph has no cycle.
+Distinguish a traced guide, a proposed reserve, a reservation in force,
+a worn track and a built road. A preview can test a future street without
+granting access or leaving wear.
+
+Follow a selected opening out to its bay, plot, street and approach. In
+the other direction, widening a guide highlights the affected plots and
+roof joins. Show which measurement was borrowed and which is actually
+shared. A blocked proposal names the smallest relevant choices the user
+can change. With a protected tree and a fixed lane, show the footprint
+shortfall rather than an acceptance button for the failed design. Respect
+disclosure when the obstruction or the reason for a lock is private.
+
 **Done when** the graph and direct controls produce identical locks, choices
 and geometry for the same inputs. Reuse a footprint twice, change one
 instance and detach the other. Preserve both through undo, save and reload.
@@ -122,6 +139,8 @@ Move a canvas node without moving a building; block a locked lane on the
 map and verify that neither route silently fills it. Test the same shell
 at one and several cells per foot. Passing spans already in destination
 cells through piece scaling again must fail the dimension check.
+Check that a connected street loop round-trips, that a denied reservation
+leaves the lane unclaimed, and that inspecting a route cannot wear it.
 
 ### A3. Characters and rules
 Sheets made and changed through forms in every edition, a bestiary, items, spells, checks, attacks, damage and healing. The Ars Magica catalog in `packs/ars5-open-catalog` supplies abilities, Virtues, Flaws, spells, equipment, templates and creatures from the open text.
@@ -155,6 +174,8 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 
 ## Findings
 
+- **2026-12-24.** [Mill Ford](../shared/cosmograph/datasheets/quickstart/mill-ford.toml) specifies two journeys between sites and four plots within the ford site. An editable local street needs anchors within that site as well as any journey endpoints.
+
 - **2026-12-24.** [PieceKind::House](../crates/isocosm-core/src/table_map/pieces.rs) derives roof layers from width. Its three size controls cannot express a locked court, an attachment site or a relation between buildings. The [preview](../crates/isocosm-views/src/table_map/build/tools.rs) and [placement](../crates/isocosm-native/src/map/works.rs) expand pieces by cells per foot and read saved blocks directly.
 
 - **2026-12-24.** [Piece](../crates/isocosm-core/src/table_map/pieces.rs) builds blocks from a kind, size, main and trim materials for 15 kinds. [Structure](../crates/isocosm-core/src/table_map.rs) stores named runs, dimensions, author and sharing. A saved copy of blocks is not an editable construction history.
@@ -173,6 +194,8 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 - **2026-12-24.** Two characters could stand in one spot, and nobody could leave the region they were made in, though a small campaign has four. Both are fixed at the host.
 
 ## Progress
+
+- **2026-12-24.** Extended the placement proposal to street joins, reservations and cross-scale fit diagnostics. No editor operations landed.
 
 - **2026-12-24.** Specified how A2 could edit and place shell recipes under 1439 and 1446 to 1448. The graph is a proposal, not a separate map or a settled interface choice.
 

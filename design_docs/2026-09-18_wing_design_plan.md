@@ -16039,6 +16039,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area World generation · draws on 1439, 1441, 1446, 1447, world.5, world.12 · plans functional-generation, sim, tabletop-application · summary Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known.
 
+1449. **Settlements can grow piecemeal or by deliberate plans.**
+      2026-12-24. Mill Ford has two named routes and four plots at the ford. Asked whether to allow advance reservations, leave all ground open until individual projects or impose a common plan on every settlement, Mark: "(Recommended) Allow both piecemeal growth and deliberate plans. A community or builder with the right to do so can reserve ground before construction."
+      Outcome: refines World 12. Planned and individual work can meet in the same place. Distinguish a layout being tried from an authorized reservation and from completed work. An unbuilt street can constrain the next builder without yet providing passage.
+
+      Links: area World generation · draws on 63, 1441, 1446, 1448, processes.12, world.3, world.10, world.12 · plans sim, functional-generation, tabletop-application · summary Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction.
+
+1450. **Traffic can wear paths that fade with disuse.**
+      2026-12-24. A learned journey is distinct from physical passage. Asked whether journeys can change the ground, should only suggest routes to builders or have no part in forming streets, Mark: "(Recommended) Let repeated traffic wear paths where the ground permits, and let them fade. Deliberately improved roads still require work."
+      Outcome: refines World 12 and applies World 7. Repeated use can modify the going without a project. A learned way, a worn trail, a right to cross and improvements can each persist without the others. An intended journey does not wear the ground.
+
+      Links: area World generation · draws on 696, 702, 1291, 1410, 1448, 1449, processes.16, world.7, world.12 · plans sim, isometer-landscape, daily-settlement · summary Actual traffic can wear a path and disuse can erase it. Improvements require work.
+
+1451. **Neighbours can borrow forms without sharing a plan.**
+      2026-12-24. Asked whether three houses on one frontage borrow locally, are composed together regardless of their builders or draw independently unless planned together, Mark: "(Recommended) Let ordinary neighbours borrow from each other. Reserve exact coordination for a shared design, custom or actual building rule."
+      Outcome: refines World 12. Ordinary resemblance can arise through available examples and techniques. A coordinated row has a source for the dimensions or details it shares. Fitting many shells at once does not itself entitle the generator to coordinate their appearance.
+
+      Links: area World generation · draws on 1446, 1447, 1449, processes.13, processes.14, world.12 · plans sim, functional-generation, tabletop-application · summary Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

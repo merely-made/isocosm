@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448.
+**Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448. The regional contract adds proposed path wear (1450).
 
 **Status · 2026-12-22:** in progress for the Isocosm table, Mesocosm and Eponym.
 Playable scale, memory priority, terrain inhabitants, a shared 3D look,
@@ -61,6 +61,10 @@ The replacements below are engineering recommendations.
 - **D13, regional starts (2026-12-21), refines world.1; promoted to case 1429.** Mark: "Found the connected country. Give the river a real source and let relevant upstream water, habitats and populations act in aggregate. I can travel there. Unrelated continents needn’t be settled yet."
 
   Links: area World generation · draws on 1429 · summary Found a region with the sources and populations that affect it. Preserve them on arrival.
+
+- **D14, worn paths (2026-12-24), refines world.12; promoted to case 1450.** Mark: "Let repeated traffic wear paths where the ground permits, and let them fade. Deliberately improved roads still require work."
+
+  Links: area World generation · draws on 1450, world.7, world.12 · plans isometer-landscape, sim · summary Passage can wear a recoverable trail. Deliberate road improvements take work.
 
 ## Which architecture to build
 
@@ -145,6 +149,8 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-24.** [Isometer passage fit](../shared/isometer/crates/isometer-space/src/places/route.rs) checks width, height, step and wading and uses passage cost. The 23 tests under [places](../shared/isometer/crates/isometer-space/src/places/mod.rs) passed, including local rederivation after edits and a cliff blocking travel. Routing over passages alone does not identify every contacted surface.
 
 - **2026-12-24.** The [table house](../crates/isocosm-core/src/table_map/pieces.rs) steps each roof layer in from both sides. The roof shape is decided before the [appearance recipe](../shared/isometer/crates/isometer-mesh/src/bake/recipe.rs) can choose layers and colours.
 
@@ -455,6 +461,58 @@ both. Preserve the remaining water, downstream arrivals and populations
 through sleep, save and reopen. An aborted edit must change none of them.
 Measure tiles relabelled, graph edges revisited and real recipients
 separately. A fresh world flood per shovel stroke fails the cost test.
+
+#### Traffic and worn paths
+
+**Case 1450.** Repeated passage can wear a path on susceptible ground
+and disuse can let it fade. Improvement still takes work. A road known by
+a traveller, a right to cross, a worn strip and a constructed surface are
+different things. [Settlement growth](../mesocosm/design_docs/2026-10-28_sim_plan.md#recursive-settlement-growth)
+reads their effects separately.
+
+**Reading, not ruled.** Isometer identifies the actual supporting surface
+and the strip in contact with the mover. Key it by source feature, face or
+ground patch and local interval, with the revision used to locate it.
+Distinguish a bridge deck from the bank below. Cosmograph owns passage
+counts, load, elapsed time, material response and recovery. Charge a
+crossing once, only as far as travelled. Queries, rejected proposals, a
+remembered course and a camera following a journey contribute nothing.
+
+A proposed update per patch and simulation interval, in pack units:
+
+```text
+exposure = sum(actual contacts × load factor × share on patch) / patch area
+response = surface rule(material, moisture, cover, condition, exposure, elapsed)
+return   = new condition, visible trace, change in travel cost, affected stocks
+```
+
+Split a contact across patches by area once. In a coarse passage use
+committed flow on the actual corridor, not the volume predicted by a planner.
+If alternatives remain geographically unresolved, retain only the supported
+reach totals until the allocation matters; resolve before any path-specific
+consequence. Carry the time and surface evidence needed for recovery.
+Refinement replaces an aggregate by its shares and never replays a second
+set of contacts. A group that only knows two site names cannot wear a
+precise diagonal across a farm. Use the [settlement clocks](2026-12-24_daily_settlement_plan.md)
+and the same dated changes for a region that nobody visits.
+
+Let firm ground become easier to cross, saturated ground turn to ruts or
+a rock face show little change, according to the material rule. Record
+cover loss, soil displacement or an actual height change through the
+owning processes and [edit accounting](#regional-geography-and-voxel-edits).
+A visual trace by itself cannot remove stock or change clearance. Apply
+simultaneous contributions together. Publish changed travel costs even
+where connectivity stays the same. Bound recovery by the current conditions;
+a lost topsoil layer cannot simply appear as a timer expires. A path can
+fade while an embankment or grant of passage remains.
+
+**Done when** repeated travel and a control that only queries the same
+route diverge on susceptible ground. Compare dry, wet and resistant patches,
+the deck and bank, a journey cut short, two equal destinations by different
+routes and an idle season. Preserve contact totals, surface condition,
+stocks and travel choices across border splits, off-screen travel, changes
+of detail, save and replay. Check a cheaper but still impassable path and
+a faded trail with a surviving right to cross.
 
 ### Exchange and presentation
 
@@ -1266,6 +1324,8 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-24.** Added the proposed contact, recovery and cost contract for case 1450. Existing routing tests do not verify wear.
 
 - **2026-12-24.** Added controlled comparisons of massing, rhythm and finish to §A. This specifies checks, not an Isometer rendering result.
 

@@ -1572,22 +1572,27 @@ Links: draws on 1030, 1134, 1138, 1256, 1276, 1287, 1288, 1289, 1294, 1423, 1424
 
 *Refined 2026-12-22 from case 1431. Mark: "Show me if they can’t work together."*
 
-### World 12. Building shells grow within a family of forms
+### World 12. Settlements and shells grow together
 
-Authors describe related forms, their proportions, rhythm and composition.
-Grow a shell to suit its site. Grow its footprint too, or fit a supplied
-silhouette, preserving its locked edges and gaps. The same rules can extend
-a building from what stands today. Preserve edits (1439). During simulated
-play the addition takes actual building work. A derivation describes form;
-founding that form need not invent a history of its construction (1441).
-The shell alone does not decide an interior.
+Grow piecemeal or by plan. A community or builder with authority can
+reserve ground before building. Traffic can wear a path where the ground
+permits and the path can fade. Improving a road takes work. Neither
+reservation nor route knowledge supplies physical passage.
+Authors describe families of forms, their proportions, rhythm and composition.
+Neighbours can borrow from one another. Exact coordination needs a shared
+design, custom or building rule. Grow a shell and its footprint or fit a
+supplied silhouette, preserving its locked edges and gaps. The same rules
+can extend what stands today. Preserve edits (1439). In simulated play
+additions require work. Deriving a form need not invent building history
+at founding (1441). The shell alone does not decide an interior.
 
-*Open:* [shell grammar and fit](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#building-shell-growth)
-and [placement](../mesocosm/design_docs/2026-10-28_sim_plan.md#placing-related-shells).
+*Open:* [settlement growth](../mesocosm/design_docs/2026-10-28_sim_plan.md#recursive-settlement-growth),
+[wear](2026-12-20_isometer_landscape_plan.md#traffic-and-worn-paths) and
+[shell fit](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md#building-shell-growth).
 
-Links: draws on 1446, 1447, 1448, bodies.6, world.11 · summary Grow building shells from authored rules, respect supplied outlines and use the same rules for additions through work.
+Links: draws on 1446, 1447, 1448, 1449, 1450, 1451, bodies.6, world.3, world.10, world.11 · summary Grow streets and shells by use and by plan. Respect reservations, local borrowing, locked outlines and real construction.
 
-*New 2026-12-24 from cases 1446 to 1448. Mark: "Let the grammar grow a footprint, or accept a supplied silhouette and preserve its locked edges and gaps."*
+*Refined 2026-12-24 from cases 1449 to 1451. Mark: "Allow both piecemeal growth and deliberate plans." "Let repeated traffic wear paths where the ground permits, and let them fade." "Let ordinary neighbours borrow from each other."*
 
 ## Organs: glyphs, impresa, hagiograph
 

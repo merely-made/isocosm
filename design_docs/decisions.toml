@@ -8207,6 +8207,30 @@ summary = "Reuse growth rules for additions. Simulated construction requires wor
 draws_on = ["1439", "1441", "1446", "1447", "world.5", "world.12"]
 plans = ["functional-generation", "sim", "tabletop-application"]
 
+[cases."1449"]
+title = "Settlements can grow piecemeal or by deliberate plans"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction."
+draws_on = ["63", "1441", "1446", "1448", "processes.12", "world.3", "world.10", "world.12"]
+plans = ["functional-generation", "sim", "tabletop-application"]
+
+[cases."1450"]
+title = "Traffic can wear paths that fade with disuse"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Actual traffic can wear a path and disuse can erase it. Improvements require work."
+draws_on = ["696", "702", "1291", "1410", "1448", "1449", "processes.16", "world.7", "world.12"]
+plans = ["daily-settlement", "isometer-landscape", "sim"]
+
+[cases."1451"]
+title = "Neighbours can borrow forms without sharing a plan"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule."
+draws_on = ["1446", "1447", "1449", "processes.13", "processes.14", "world.12"]
+plans = ["functional-generation", "sim", "tabletop-application"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8882,6 +8906,14 @@ summary = "A later addition is proposed by the same grammar and built by work."
 draws_on = ["1448", "world.12"]
 plans = ["functional-generation", "sim", "tabletop-application"]
 
+[decisions."functional-generation D17"]
+title = "shared form and local borrowing (2026-12-24), refines World 12; promoted to case 1451"
+source = "mesocosm/design_docs/2026-10-28_functional_generation_plan.md"
+area = "World generation"
+summary = "Borrow a feature without binding independent buildings to the same measurement."
+draws_on = ["1451", "world.12"]
+plans = ["functional-generation", "sim"]
+
 [decisions."hunks D1"]
 title = "content across a flipped border (2026-12-08)"
 source = "design_docs/2026-12-07_hunks_plan.md"
@@ -9056,6 +9088,14 @@ source = "design_docs/2026-12-20_isometer_landscape_plan.md"
 area = "World generation"
 summary = "Found a region with the sources and populations that affect it. Preserve them on arrival."
 draws_on = ["1429"]
+
+[decisions."isometer-landscape D14"]
+title = "worn paths (2026-12-24), refines world.12; promoted to case 1450"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "World generation"
+summary = "Passage can wear a recoverable trail. Deliberate road improvements take work."
+draws_on = ["1450", "world.7", "world.12"]
+plans = ["isometer-landscape", "sim"]
 
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
@@ -11766,8 +11806,8 @@ summary = "Preserve explicit founding choices and show conflicts. Draw fitting b
 draws_on = ["1030", "1134", "1138", "1256", "1276", "1287", "1288", "1289", "1294", "1423", "1424", "1431", "schema.1", "vtt.5", "world.4", "world.5", "world.10"]
 
 [statements."world.12"]
-title = "Building shells grow within a family of forms"
+title = "Settlements and shells grow together"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Grow building shells from authored rules, respect supplied outlines and use the same rules for additions through work."
-draws_on = ["1446", "1447", "1448", "bodies.6", "world.11"]
+summary = "Grow streets and shells by use and by plan. Respect reservations, local borrowing, locked outlines and real construction."
+draws_on = ["1446", "1447", "1448", "1449", "1450", "1451", "bodies.6", "world.3", "world.10", "world.11"]

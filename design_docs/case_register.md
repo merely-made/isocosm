@@ -695,6 +695,9 @@ three design docs that cite it. The record holds the words.
 | 1446 | Grow exterior forms within authored families. Express proportion, rhythm and composition in the rules. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1447 | Grow the footprint or fit a supplied silhouette with its locked edges and gaps intact. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1448 | Reuse growth rules for additions. Simulated construction requires work even when the completed shape is known. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1449 | Grow by individual works or by a plan. An authorized community or builder can reserve ground ahead of construction. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1450 | Actual traffic can wear a path and disuse can erase it. Improvements require work. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1451 | Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 

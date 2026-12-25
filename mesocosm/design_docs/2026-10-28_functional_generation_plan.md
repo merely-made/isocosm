@@ -1,6 +1,6 @@
 # Functional generation: magic as world operations
 
-**Status · 2026-12-24:** F6 proposes how to fit, measure and pay for constructed forms. The specification is open; the magic work retains its status below. Cases 1446 to 1448 settle shell growth, footprint inputs and additions.
+**Status · 2026-12-24:** F6 proposes how to fit, measure and pay for constructed forms. The specification is open; the magic work retains its status below. Cases 1446 to 1448 settle shell growth, footprint inputs and additions. F6 also distinguishes shared and borrowed measurements (1451).
 
 **Status:** 2026-10-30: F10 to F12, the VTT's edition procedures, moved to `vtt-overlay`. Cut from `2026-09-09_functional_generation_plan.md` and its effects-remainders item from `2026-09-11_orthographic_voxel_presentation_plan.md`, which are archived in
 `archive_docs/2026-10-28/`. The first slice is built: `shared/wing-functions` (network, operators, generation, carriage) is shared and used by `shared/cosmograph` (`effects/functions.rs`, `systems/carry.rs`) and by Eponym. The composition design (rulings 404 to 407, case 1009) is written; no cost formula, script runtime or ruleset adapter is selected. F1 to F9 are not a priority (parked; `wing-organs` D1).
@@ -68,7 +68,7 @@ Schools and aspects are interpretations of effects and their relationships. Mark
 ### F6. Construction composition
 Nested assemblies with addressable internals, shared by critters, plants, props, equipment and buildings. Compatibility describes relationships and conditions, not a list of permitted finished designs. The same accepted construction and revision support functional readings, generated form, colliders, animation bindings and descriptions; structural attachment, resource transport and control relationships need not be one graph. Motion can use reusable stylized procedures that respect the construction. Mark (407): "capability, repertoire, proficiency. agreed"; perception and self-perception sit with belief and tenets, including believing oneself unable to do something actually possible.
 - Needs: `wing-phenotype-contract` (identity and contextual embodiment); `sim` (capability, repertoire, proficiency); `bodies`
-- Rulings: 405, 407, 462, 492, 1446 to 1448
+- Rulings: 405, 407, 462, 492, 1446 to 1449, 1451
 - From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:22-43`
 
 #### From a design to occupied space
@@ -164,7 +164,7 @@ must leave balances, occupancy and identities intact.
 
 #### Building shell growth
 
-[World 12](../../design_docs/doctrine.md#world-12-building-shells-grow-within-a-family-of-forms)
+[World 12](../../design_docs/doctrine.md#world-12-settlements-and-shells-grow-together)
 (1446 to 1448): grow the footprint or fit a supplied silhouette, and use
 the same rules to extend the surviving shell. Work in play builds the
 addition. This contract ends at the exterior, its openings and joins.
@@ -206,6 +206,25 @@ extent and alternatives tried. Reject a cycle that can emit forever. Reuse
 repeat, branch, symmetry, position and conditional choice as concepts from
 [development](../../shared/cosmograph/src/rules/grammar.rs); keep body
 resources, tissue, biological age and organ partition out of shell evaluation.
+
+**What the street can ask for.** At the
+[settlement boundary](2026-10-28_sim_plan.md#recursive-settlement-growth)
+return a set of alternatives, each with its own approach and required
+space. Keep correlated choices together: a narrow front with two wings
+and a broad front with one wing may need the same ground area but leave
+different gaps. Include the front interval, depth profile, shared edges,
+entrance position and direction, service or drainage outlets, overhead
+envelope, unresolved joins, stock demand and source revisions. Identify
+which ranges are conservative estimates and which fits have been realized.
+On an exact request, test the shell and its approach together after snapping.
+A footprint is not a promise that its doorway works.
+
+Carry a binding's origin: physical fit, fixed work, deliberate shared
+measurement or local preference. Under 1451 a neighbour can supply a
+reference without sharing the variable itself. Replacing that neighbour's
+roof must not resize this one. Where a shared design really does bind the
+two, a changed dimension opens a joint proposal subject to both builders'
+rights, not an edit to both instances on sight.
 
 **Two inputs to one fit.** S5 supplies orientation, terrain, frontages,
 available stock, approach and protected space. Distinguish the permitted
@@ -332,6 +351,9 @@ supports; moving a wing across a locked opening fails by name. With the
 same inputs, preview and headless generation agree on choices and reasons.
 Show that unrelated edits survive an addition, a missing support stops it,
 and interrupted work replays without duplicating stock or finished parts.
+Reject an unavailable intermediate width between two valid offers. Change
+a borrowed eave and a binding common eave separately; only the latter
+reopens the other front's fit.
 
 ### F7. Design completion and inspection
 Before any implementation slice is selected, complete the description of effect composition, context reads, resource exchange, ongoing actions and revision changes across the construction, sim and overlay contracts, and record which parts are authored, generated, derived once, invalidated by change, scheduled or continuously resolved. An examiner traces an action's support to parts, equipment, procedures and conditions, shows cost contributions and refusal reasons, and connects accepted outcomes to causes. Moirai (scheduled transitions, property-gated reactions, execution ancestry) was reviewed as comparison only: no benchmark, no dependency choice.
@@ -446,6 +468,11 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
   Links: area World generation · draws on 1448, world.12 · plans functional-generation, sim, tabletop-application · summary A later addition is proposed by the same grammar and built by work.
 
+- **D17, shared form and local borrowing (2026-12-24), refines World 12; promoted to case 1451.**
+  Mark: "Let ordinary neighbours borrow from each other. Reserve exact coordination for a shared design, custom or actual building rule."
+
+  Links: area World generation · draws on 1451, world.12 · plans functional-generation, sim · summary Borrow a feature without binding independent buildings to the same measurement.
+
 ## Deferred and parked
 
 - **F1 and F3 to F9** remain parked with magic (`wing-organs` D1); F2, the cost curve, and F13 are accepted priorities for design (D11). F10 to F12, the catalogue and edition procedures D1 approved, are `vtt-overlay`'s since 2026-10-30. The first slice's lanes (evaluator, generation, consumer wiring) need no further work except as F8 records.
@@ -462,6 +489,8 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
 ## Findings
 
+- **2026-12-24.** [Development](../../shared/cosmograph/src/rules/grammar.rs) already includes Repeat, Branch, Differentiate and Fuse. Its seed contains anatomical segments. A settlement needs fits over available intervals and joins to existing work.
+
 - **2026-12-24.** [Cosmograph's growth rules](../../shared/cosmograph/src/rules/grammar.rs) unfold a seed into anatomical parts (`Tagma`). All nine [grammar tests](../../shared/cosmograph/tests/grammar.rs) passed. They exercise biological development, not shell fit. [Müller et al.](https://www.peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) describe building masses, façade subdivision and context checks. The proposed design also needs stable parts, reversible edits and actual work.
 
 - **2026-12-24.** [generation.rs](../../shared/wing-functions/src/generation.rs) draws functional networks for two forms, Creature and Staff. [Quick-start ground](../../shared/cosmograph/src/quickstart/ground.rs) cuts a box and doorway from a solid and uses the same dimension for wall thickness and door width. It supplies neither a roof nor a general fit solver. [Projects](../../shared/cosmograph/src/projects/mod.rs) have reserve and work phases. Binding these paths to the same construction remains open.
@@ -472,6 +501,8 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 - 2026-10-28: the registry carries fifteen functions in `rules::default_functions`, five bound to native processes; effects key on `function:<name>` (773). That is the existing hook between F3 scripts and the sim.
 
 ## Progress
+
+- **2026-12-24.** Specified what a building family can offer S5 and which choices participate in a shared fit. Design only.
 
 - **2026-12-24.** Recorded D14 to D16 and proposed the F6 shell rules, both fit directions, composition measures and later additions. The shell evaluator is unbuilt.
 
