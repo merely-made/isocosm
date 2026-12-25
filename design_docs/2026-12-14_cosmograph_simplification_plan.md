@@ -645,8 +645,9 @@ rule or evidence that arbitrary processes can share one grouping.
   resolutions](#one-world-at-several-resolutions) is built by the place:
   [places settle by the day](2026-12-24_daily_settlement_plan.md) on the
   same cohorts and stocks the minute scheduler reads. A followed life takes
-  its whole place to the minute scheduler; one member followed inside a
-  settled place is open there.
+  its whole site to the minute scheduler, ruled there (daily-settlement
+  D3), and the sites round it settle by the hour. D8 is amended there
+  (D5): a settled group acts on what its bodies have learned.
 
 - **2026-12-22 · D20–D21.** Recorded the founding and pacing rules, with
   checks that the host's speed cannot choose a different opening.

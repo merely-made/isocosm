@@ -5,7 +5,7 @@ use crate::{
     schema::Provenance,
 };
 
-const HOUR: Daily = Daily { day: 60, groups: 48, refuge: 0, search: 0 };
+const HOUR: Daily = Daily { day: 60, groups: 48, refuge: 0, search: 0, rings: Vec::new() };
 
 fn lives(e: &Entity) -> bool {
     e.kingdom != "kingdom:world" && !crate::directing::is_participant(e)
@@ -104,7 +104,7 @@ fn the_cap_joins_like_bodies_and_never_lines_or_branches() {
     let Cache { plan, seen, tally, .. } = &mut cache;
     let plan = plan.as_mut().unwrap().as_mut().unwrap();
     *tally = Tally::default();
-    sim.cap(Daily { groups: 1, ..HOUR }, 9, standing, &BTreeSet::new(), &[], plan, seen, tally).unwrap();
+    sim.cap(&Daily { groups: 1, ..HOUR }, 9, standing, &BTreeSet::new(), &[], plan, seen, tally).unwrap();
     assert_eq!(sim.matter(), held, "joining groups moved matter");
     assert_eq!(census(&sim, site), before, "every line and branch keeps its members and its matter");
     let of = |branched: bool| -> Vec<u64> {
@@ -134,7 +134,7 @@ fn like_bodies_born_together_join_under_any_cap() {
     let mut cache = std::mem::take(&mut sim.daily);
     let Cache { plan, seen, tally, .. } = &mut cache;
     let plan = plan.as_mut().unwrap().as_mut().unwrap();
-    sim.cap(Daily { groups: 4096, ..HOUR }, 9, standing, &BTreeSet::new(), &[], plan, seen, tally).unwrap();
+    sim.cap(&Daily { groups: 4096, ..HOUR }, 9, standing, &BTreeSet::new(), &[], plan, seen, tally).unwrap();
     assert_eq!(census(&sim, site), before);
     let groups = &sim.state.population.groups;
     assert!(!groups.contains_key(&twin) && !groups.contains_key(&first), "the twins stand as one group");
@@ -152,7 +152,7 @@ fn a_pinned_group_is_never_joined() {
     let mut cache = std::mem::take(&mut sim.daily);
     let Cache { plan, seen, tally, .. } = &mut cache;
     let plan = plan.as_mut().unwrap().as_mut().unwrap();
-    sim.cap(Daily { groups: 1, ..HOUR }, 9, standing, &BTreeSet::from([twin + 1]), &[], plan, seen, tally).unwrap();
+    sim.cap(&Daily { groups: 1, ..HOUR }, 9, standing, &BTreeSet::from([twin + 1]), &[], plan, seen, tally).unwrap();
     assert_eq!(sim.state.population.groups[&twin].count, 3, "someone points at a member of this group");
 }
 

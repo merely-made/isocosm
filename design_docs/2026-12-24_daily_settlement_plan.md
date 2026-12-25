@@ -1,16 +1,17 @@
 # Places settle by the day
 
-**Status:** 2026-12-24, S1, S2 and S4 built and checked; S3 run on five
-seeds. Cosmograph steps every place nobody is following once a day on the
-world's own cohorts, site stocks and hosted stocks, and keeps the minute
-scheduler for places that hold a followed life. The setting is off by
-default, and so are real-time rates. Compared with the minute scheduler on
-five starter worlds for sixteen days ([Findings](#findings)). Asked
-2026-12-24 and not yet answered: a followed life inside a settled place,
-whether a settled group learns, what a hosted stock gives back, and which
-body survives past the cap. Still to ask: what counts as acceptance,
-whether the starter world should carry these rates, and how a plant's
-body is carried through its day; see [Open](#open).
+**Status:** 2026-12-24, S1, S2, S4 and S5 built and checked; S3 run on five
+seeds. Cosmograph steps every place nobody is following on the world's own
+cohorts, site stocks and hosted stocks: once an hour in the sites round a
+followed life, once a day elsewhere. The followed life's own site keeps
+the minute scheduler. The setting is off by default, and so are real-time
+rates. Compared with the minute scheduler on five starter worlds for
+sixteen days ([Findings](#findings)). Mark answered the four questions of
+2026-12-24 the same day (D3, D5, D6, D7). S6, what a hosted stock gives
+back, is tried and waits for him to see the rule with its numbers. Still
+to ask: what counts as acceptance, whether the starter world should carry
+these rates, and how a plant's body is carried through its day; see
+[Open](#open).
 Paths are relative to the Isocosm repository.
 
 **For:** the population work of [E4 to E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
@@ -29,9 +30,29 @@ and partly from the bodies standing there.
 
   Links: area Processes and rules · draws on 1165, 1430, 1432, cosmograph-simplification D1, cosmograph-simplification D4 · governs cosmograph::population::dynamics · summary Unfollowed places step once a day on the world's own cohorts; followed lives keep the minute scheduler.
 
-- **D2, a population is a cellular automaton of places (2026-12-24), applies processes.6.** Mark: "we were making some design considerations like on the regional level treating populations like cellular automata (reusing part of that from mordial!); contrasting environmental processes, those aggregate processes, and the processes of subjects". Each place is a cell stepped from its own state and its neighbours' arrivals. Asked which part of Mordial, Mark the same day: "I don't think that we've necessarily built the part of Mordial that it would count. I think that what we should do [...] as far as the bit that we would use in both of them, is figure out how to [...] design cellular automata from rules, and also [...] derive rules from how the player behaves, to describe and define cellular automata that can run without the player." That design has its own thread, and the day step calls nothing of Mordial's. Open: a followed life's whole place leaves the cell rule today.
+- **D2, a population is a cellular automaton of places (2026-12-24), applies processes.6.** Mark: "we were making some design considerations like on the regional level treating populations like cellular automata (reusing part of that from mordial!); contrasting environmental processes, those aggregate processes, and the processes of subjects". Each place is a cell stepped from its own state and its neighbours' arrivals. Asked which part of Mordial, Mark the same day: "I don't think that we've necessarily built the part of Mordial that it would count. I think that what we should do [...] as far as the bit that we would use in both of them, is figure out how to [...] design cellular automata from rules, and also [...] derive rules from how the player behaves, to describe and define cellular automata that can run without the player." That design is now [a lineage's movement rule](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule), approved for the plan with its details still proposals, and the day step calls nothing of Mordial's. Open: a followed life's whole place leaves the cell rule today.
 
   Links: area Processes and rules · draws on cosmograph-simplification D6, cosmograph-simplification D11 · summary A place is a cell; its rule comes from the world and from the bodies there.
+
+- **D3, the site is individuals, the sites around it a middle tier (2026-12-24), refines processes.6 and applies sim-execution D23.** Asked what the others in a followed creature's place are, Mark: "the stuff on screen or the stuff in the site really is the stuff that should be individuals, because that's the stuff that you can interact with, and then it matters what its schedule is because it's playing out, right? And you can interfere with it. Otherwise, the population mechanics are the ones that would be handling that species interaction." And: "that site and the sites around it are the only things that would be on that individual tier, right? Everything else would be population, and even the things that aren't in your current site don't have to be like rendered entirely. They could be partially like done." And: "I think that there should probably be things between individual and population tier or aggregate tier, you know? Like, probably there should be like, you know, more and more stuff depending on how we can process it." Read as: the followed life's whole site lives by the minute, the sites around it are a tier between, the rest are populations, and the number of tiers is a setting. Small bands with a rough position and activity for the middle tier were suggested to him and are not his words.
+
+  Links: area Processes and rules · draws on sim-execution D23, sim-execution D25, daily-settlement D1 · governs cosmograph::population::dynamics · summary Everyone in the followed life's site is an individual; the sites around it are a tier between; everywhere else is population; more tiers can follow.
+
+- **D4, every patch has a three-word address (2026-12-24), refines world.3.** Mark: "I think the value of having the world map divided up into like a grid in the manner that that people do with that, like, what is that, like that 3-term map system where like every like a patch has an address that is like 3 random words. I think like we could do that, and the value of that would be that when you're inside that thing, like that site and the sites around it are the only things that would be on that individual tier". The patch is the site, which is a cell of the map's grid already, so the address names the tier's boundary. Words made from the world's own seed were suggested to him and are not his words. No outside word list or service is used.
+
+  Links: area World generation · draws on world.3, daily-settlement D3 · governs cosmograph::map · summary A site is a patch of the grid with an address of three words; tiers are bounded by patches.
+
+- **D5, an unfollowed population acts on what its line knows and learns by evolving (2026-12-24), refines cosmograph-simplification D8.** Asked whether the population nobody follows learns, Mark: "it doesn't learn from me, and it doesn't learn from you. Who's it going to learn from? I guess it'll just generally, there will be things that it knows. And yeah, I can learn like from the things that it knows, the strategies that have worked for it. But in the manner that things evolve or should evolve. But I don't think that we don't have to generate the equivalent of a player providing input to teach essentially the neural net of the lineage that they're dealing with." And: "That's the thing that makes your species special, I would say. And later on, if we need to, we can think of manners to address that. A disparity between player creatures and unfollowed generated populations."
+
+  Links: area Processes and rules · draws on cosmograph-simplification D8, daily-settlement D1 · amends cosmograph-simplification D8 · governs cosmograph::population::dynamics · summary A settled group acts on the weights its bodies carry and changes only by inheritance and selection; nothing stands in for a player's teaching.
+
+- **D6, microbes give matter back to the ground (2026-12-24), refines ecology.6.** Mark: "Should microbes give matter back to the ground? Of course they should. Absolutely. Microbes are dying all the time, right? They're living and they're dying and they're birthing and they're dying. And so in that process, they should be depositing stuff into the ground. That's why they're decomposing stuff, right?" The rule itself, with its numbers, goes to him before it lands.
+
+  Links: area Ecology · draws on ecology.6 · governs cosmograph::spread::hosting · summary A hosted stock dies as it lives and what dies returns to the soil; the exact rule is shown before it lands.
+
+- **D7, past the cap the body is drawn by head count (2026-12-24), applies processes.6.** Asked whose body survives when a crowded place joins similar groups, Mark: "Drop a head count." And: "my feeling is that the answer to 1 should address most of 4 [...] maybe the real solution is that you should be using population mechanics, and that is the merge, and not that we have to do an extra thing if that's what's happening. On the other hand, if you are talking about population mechanics and that is the merge, then yeah, I think that makes sense." It is: a settled place is already groups with a head count, and joining two is one more step of the same. The question described the build wrongly: `merge.rs`, `cap`, already draws the body by head count, so nothing changes.
+
+  Links: area Processes and rules · draws on daily-settlement D1 · governs cosmograph::population::dynamics · summary When groups join past the cap, whose body stands for all is drawn by head count.
 
 ## The model
 
@@ -43,8 +64,12 @@ back, so a save, a rollback and the witness hash see one population.
 
 | Piece | Where | What it holds or does |
 | --- | --- | --- |
-| Setting | `rules.daily: Option<Daily>` | `day` (ticks between steps), `groups` (cap per place), `refuge`, `search`. Absent, nothing settles. |
+| Setting | `rules.daily: Option<Daily>` | `day` (ticks between steps), `groups` (cap per place), `refuge`, `search`, `rings` (below). Absent, nothing settles. |
 | Settled set | `State.settled: BTreeSet<Id>` | Places the minute scheduler skips. Witnessed and journaled; left out of the save and the hash while empty. |
+| Last step | `State.through: BTreeMap<Id, Tick>` | How far a settled place has been stepped, for places ahead of the day's last boundary. Emptied at each day boundary; witnessed, journaled and left out while empty, as the settled set is. |
+| Tiers | `rings.rs` | `Ring { hops, step }`; which ring a site is in; the step at a ring's boundary; `site_tier`. |
+| Bands | `bands.rs` | `bands(site)`, a reading of a settled site: at most eight members each, with a rough position and what they are doing. Derived, never saved. |
+| Addresses | `map/patch.rs` | `Genesis::address(site)` and `site_at(address)`. |
 | Plan | `Cache.plan` | Site rules (sunlight, weather clocks, dung rot, sorting, rot rate) and one `Biology` per body shape, compiled from the processes that body qualifies for. Derived, never saved. |
 | Row | `rows::Row` | One cohort across one window: members, tissue, body clock, the tick it has stood unstepped since, what its body says of it (bite, canopy curve, mood), and the window's parts (stayed, crossed by place, woke, died, young, scattered by place). |
 | Window | `day::Place::settle` | Turns, meals, growth, fates, rot, crossing, ground, over the ticks after `from` up to now. |
@@ -66,8 +91,51 @@ travelling runs straight to the boundary, and a span with nothing on the
 minute scheduler builds none of its indexes
 (`schedule/mod.rs`, `advance_span`).
 
+**Tiers.** A site is in one of three tiers (`site_tier`): by the minute,
+in ring *n*, or by the day. `Daily.rings` lists the rings from the inside
+out, each with its reach in `hops` and its `step` in ticks. A site
+belongs to the innermost ring whose reach covers the fewest routes from it
+to a followed site; a site awake only because an authored body stands
+there has no ring. The default is one ring, two hops, stepped every 60
+ticks: on a square grid the eight sites touching the followed one and the
+four beyond its sides. More rings are more entries: each reaches further
+than the last, steps no faster, and divides the day. An empty list is the
+two tiers of S1. A ring's step is the day step over a shorter window, from
+`through` or from the boundary, so no rule is written twice. Members who
+cross into the followed site arrive by the hour. A site left behind
+settles again at the next step of any ring and not only at the day's end.
+
+**Bands.** `Simulation::bands(site)` cuts each group into blocks of up to
+eight by identity, so a member stays in its block when a group divides.
+Each band has a position across the site in 65,536ths of its side: a home
+drawn from the seed, the site and the block, and for a moving animal a
+straight walk between stops drawn every six hours within an eighth of the
+site of that home. It says one of growing, feeding, searching (in a mood
+low enough to leave), resting, dormant or dead, read off the row as the
+day step reads it. Reading bands changes nothing in the world. The board
+does not draw them yet, and a site that wakes places its bodies as before
+and not where its bands stood.
+
+**Addresses.** A patch is a site, one cell of the map's grid, and its
+address is three words. Each world draws sixteen consonants of 24 and four
+vowels of ten from its seed; a word is consonant, vowel, consonant, vowel,
+consonant, 1,024 of them, with its last two sounds fixed by its first
+three, so that no two words differ by a single sound. A keyed shuffle of
+the 2^30 addresses, which can be run backwards, gives every site one and
+puts neighbours far apart in the list. Nothing is stored. An address typed
+with spaces, dots or hyphens in any case reads back; one that names no
+site of the world gives none. The words are made here and no outside list
+or service is used.
+
+**Learned roads.** Among the moves due on a member's turn the day step
+keeps those its body holds the highest learned weight for, its own and
+its line's (`directing/learn.rs`, `acts_known`), and draws the tie among
+them. It reads them only where the scheduler would: the line has a policy
+and the world has learning. Nothing is learned in a settled place; the
+weights reach the young by `inherited` and change there by who lives.
+
 **Leaving the day.** A settled place that gains a follower is settled for
-the ticks since the last boundary, then released, so no hour is skipped or
+the ticks since its last step, then released, so no hour is skipped or
 lived twice. A row that arrived after the boundary is stepped from its
 arrival. A particular life is never a row: it lives by the minute.
 
@@ -201,7 +269,7 @@ one.
 **Done when** starter worlds on several seeds run several world years
 with matter held, and the receipts record lines alive, living members,
 groups and cost per world day. A line count that collapses is a finding
-for D3, not a failure of this phase.
+for the acceptance question, not a failure of this phase.
 
 ### S4. Records
 
@@ -209,17 +277,62 @@ for D3, not a failure of this phase.
 and the indexes say what is built, and the draft's dense runner is gone
 from the tree.
 
+### S5. Tiers, addresses and learned roads
+
+**Done when** the sites round a followed one step by the ring and the
+rest by the day, with matter held, one hash however the clock is cut and
+in both execution modes, a rollback and a replay that agree, and no tick
+skipped or lived twice when a site changes tier; `rings` empty gives the
+hashes of S1; every site of a grid has one address that finds it again; a
+settled group takes the road its bodies have learned to favour; and the
+minute scheduler's work each tick follows the groups awake, with every
+hash unchanged.
+
+### S6. What a hosted stock gives back
+
+**Done when** Mark has seen the exact rule with its numbers and ruled on
+it, the rule is in both engines and gives the same stock in the same
+bodies over a stock's turns, matter is held, and the worlds whose hashes
+it moves are listed.
+
+**The rule proposed.** At each of a stock's turns, every six ticks as
+founded, a twentieth of it dies, in the ground and inside each living
+body. The part of a unit left over is settled by a draw from the tick, the
+place and the stock, so a stock of ten loses one unit on half its turns. What dies goes to the soil
+of the site it is in. A decomposer rots dung and leaves soil alone, or it
+would eat what it had just given back. The rate would be an optional field
+of the world's hosting rules: a saved world without it runs as before, and
+every world founded with hosted stocks changes.
+
+Three world years by the day, nobody followed, one run each: animals and
+plants living and their lines, then matter held by microbes in ground and
+bodies.
+
+| Rule | Seed 7 | Seed 2026 | Seed 1403 | Seed 42 |
+| --- | --- | --- | --- | --- |
+| today | 5/3, 6,874 | 4/3, 17,356 | 63/7, 18,588 | 266/3, 3,733 |
+| proposed | 38/4, 0 | 109/4, 678 | 281/8, 464 | 269/3, 540 |
+| proposed, a fortieth dies | 0/0, 0 | 74/4, 607 | 994/12, 0 | 281/3, 0 |
+| proposed, soil still eaten | 0/0, 57 | 6/3, 16,625 | 424/9, 1,205 | 267/3, 259 |
+| whole units only, none for a stock under 20 | 0/0, 651 | 11/3, 1,764 | 71/9, 1,565 | 133/3, 1,272 |
+| at least one unit dies each turn | 163/7, 0 | 152/7, 0 | 1,233/11, 0 | 317/4, 0 |
+
+Seed 99 has no hosted stock and is the same under all of them. The last
+row keeps the most life and ends the microbes in all four worlds, because
+a small stock loses more than its twentieth. The proposed rule keeps
+microbes in three of the four. One run a seed shows the direction and not
+the size: numbers this small move a good deal with any change of draw.
+The trial is the day step alone; the minute scheduler's half is not
+written.
+
 ## Open
 
 To rule:
 
-- **A followed life inside a settled place.** Today its whole place runs
-  on the minute scheduler, so the population there is the sum of its
-  individuals. [One world at several resolutions](2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
-  reads the other way: bind the followed member to its share and leave the
-  rest anonymous. That needs a realised target at each individual act on
-  a pooled cohort and a row that excludes the followed member.
-- **Acceptance (D3, to ask).** Case 1165 compares against unattended fine
+- **A followed life inside a settled place** (answered, D3): its whole
+  site stays on the minute scheduler. Off-screen parts of that site are
+  individuals too; Mark mentioned culling there and nothing is built.
+- **Acceptance (to ask).** Case 1165 compares against unattended fine
   runs within 0.2 a reading. The 2026-12-23 review proposes matter held,
   lines lasting across seeds, disturbances moving the right way, and the
   fine comparison only at the handoff. One seed cannot meet 0.2 for a
@@ -236,9 +349,8 @@ To rule:
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,
   where the matter goes, a trial return). The rule is the scheduler's own; the day step
-  copies it. Whether a stock returns matter to the soil, starter worlds
-  found reserves, or the worlds are left to thin is a rule of the world
-  and not of the day step.
+  copies it. It is to give matter back (D6). The rule and its numbers are
+  in S6 and wait for Mark.
 - **A plant's body through its day.** A unit of tissue goes to the parts
   with room and leaves the parts that hold most (`anatomy::give`,
   `anatomy::take`), so a body's layout depends on the order of its gains
@@ -249,15 +361,12 @@ To rule:
   window's events in their order and write it back: a body per row and
   holding in place of a curve, and rows that part where their bodies
   do. The other course keeps a curve and its bias.
-- **Learning in a settled place.** cosmograph-simplification D8 asks
-  that learned choices be sampled from decision-makers and their shares
-  estimated. A settled row neither reads nor changes what its bodies
-  have learned or where they were bitten. By the minute, in two days of
-  seeds 7 and 42, a learned weight decides 6 of 53 and 55 of 284 roads,
-  and a remembered bite sends 8 members the motive would have kept
-  (Findings, roads). To carry D8 the day step would hold what a sample
-  of each row's members has learned and remembers, score their moves as
-  the scheduler does and write back what they learn.
+- **Learning in a settled place** (answered, D5): a settled row reads
+  what its bodies have learned and changes none of it. A line's own way
+  of moving, learned from play and carried by its unfollowed members, is
+  [Mordial's section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule);
+  it would take the place of the tie draw, and a line without one keeps
+  the draw.
 - **Plants cross between places** under the rules as founded: any living
   body in a low mood may take a `move:` choice. The day step copies it.
 - **Mordial** (answered, D2): the shared part is not built. What is
@@ -271,15 +380,13 @@ To rule:
 
 Known differences from the minute scheduler, none ruled:
 
-- **Remembered places and policy.** A member's memory of places and its
-  learned or advised choice are not sampled (cosmograph-simplification
-  D8): every member the motive allows crosses, and moves due together
-  are taken as tied where a remembered place or a learned weight would
-  have outweighed one, and a body bitten within the hour does not leave
-  for that. By the minute, in two days of seeds 7 and 42, learning
-  decides 6 of 53 and 55 of 284 roads, and a remembered bite sends 7
-  and 1 members the motive would have kept (Findings, roads). D8 asks
-  that such choices be sampled; no sampling is built.
+- **Remembered places and policy.** A member's memory of places and an
+  advised choice are not read: every member the motive allows crosses,
+  and a body bitten within the hour does not leave for that. By the
+  minute, in two days of seeds 7 and 42, a remembered bite sends 7 and 1
+  members the motive would have kept (Findings, roads). A group reads the
+  learned weights of the one body it shares; bodies that learned
+  differently are different groups until the cap joins them.
 - **What a neighbour offers.** A body that senses scores a move by the
   needs its end would meet (`directing/offers.rs`, `elsewhere`). The day
   step does not read it. None of 337 departures by the minute turned on
@@ -311,8 +418,6 @@ Known differences from the minute scheduler, none ruled:
   never join.
 - **Not scaled by real-time rates:** the dormancy season, the weather
   clock, light costs and body-development ages.
-- **Following is not yet cheap.** With one place on the minute scheduler
-  its bookkeeping still walks every group each tick (Findings, cost).
 
 ## Findings
 
@@ -561,6 +666,22 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   followed, day ten has 508 living against 509 unfollowed, never more
   than one apart on the way, at about 8.6 s a world day.
 
+- **A followed site, cheaper.** Seed 1403 with one life followed, days
+  one to three in seconds: about 6.2 a world day before, 1.5, 1.2 and
+  1.3 after, on the same machine and with the same hash at two days
+  (`ef826f5b0d190340`). Each tick had listed prey, clocks, journeys and
+  filings for every group of the world, rebuilt the population's map to
+  look for groups to join, and opened about 260 process passes of which
+  most had no body to visit. The scheduler now lists only groups awake
+  (`targets.rs`, `awake`; `schedule/mod.rs`, `awake_births`), joins in
+  place (`population.rs`, `restrict_logged`), and passes over a process
+  no group is ready for (`idle`). Thirty days with nobody followed keep
+  `c066f4cc2561965b`, and sixteen days of seeds 7 and 42 end at 27 and
+  462 living, as before.
+- **What a ring costs.** The same three days with the default ring, eight
+  sites round that one stepped each hour: 1.5, 1.2 and 1.3 s, no difference that shows.
+  Living 811, 800 and 749 with the ring and without it.
+
 ## Progress
 
 - **2026-12-24.** S1, S2 and S4 built: the day step
@@ -597,3 +718,6 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   (births against upkeep), four questions put to Mark (status), and the
   whole suite run on the landed code (receipts). Only comments left the
   sources after that; merged with main at `b6e6c833` (receipts).
+- **2026-12-24.** Mark's answers recorded (D3 to D7). S5 built: rings,
+  bands, addresses, learned roads, and the scheduler's work held to the
+  groups awake. S6 tried and not landed.

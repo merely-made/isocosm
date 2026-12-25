@@ -10,6 +10,7 @@ type Filing = (Option<Id>, Key, bool);
 pub(crate) struct Targets {
     filed: BTreeMap<Filing, BTreeSet<Id>>,
     at: BTreeMap<Id, Filing>,
+    partial: bool,
 }
 
 pub(crate) fn reads_prey(q: &Query) -> bool {
@@ -45,10 +46,22 @@ pub(crate) fn reads_prey(q: &Query) -> bool {
     }
 }
 
+fn filing(entity: &Entity) -> Filing {
+    (entity.journey.is_none().then_some(entity.place), entity.lineage.clone(), entity.alive)
+}
+
+impl Target {
+    fn files(&self, place: Id, key: &Filing) -> bool {
+        (!self.same_place || key.0 == Some(place))
+            && self.lineage.as_ref().is_none_or(|lineage| *lineage == key.1)
+            && (self.among.is_empty() || self.among.contains(&key.1))
+            && self.alive.is_none_or(|alive| alive == key.2)
+    }
+}
+
 impl Targets {
     pub(crate) fn keep(&mut self, first: Id, entity: &Entity) {
-        let place = entity.journey.is_none().then_some(entity.place);
-        let key = (place, entity.lineage.clone(), entity.alive);
+        let key = filing(entity);
         self.filed.entry(key.clone()).or_default().insert(first);
         self.at.insert(first, key);
     }
@@ -59,6 +72,19 @@ impl Targets {
             population,
             population.groups.keys().copied().collect::<Vec<_>>(),
         );
+        t
+    }
+
+    pub(crate) fn awake(population: &Population, settled: &BTreeSet<Id>) -> Self {
+        if settled.is_empty() {
+            return Self::new(population);
+        }
+        let mut t = Self { partial: true, ..Self::default() };
+        for (first, g) in &population.groups {
+            if g.entity.resident_site().is_none_or(|site| !settled.contains(&site)) {
+                t.keep(*first, &g.entity);
+            }
+        }
         t
     }
 
@@ -83,23 +109,15 @@ impl Targets {
         selector: &'a Target,
         place: Id,
     ) -> Box<dyn Iterator<Item = &'a BTreeSet<Id>> + 'a> {
-        let lineage = |key: &Filing| {
-            selector
-                .lineage
-                .as_ref()
-                .is_none_or(|lineage| *lineage == key.1)
-                && (selector.among.is_empty() || selector.among.contains(&key.1))
-                && selector.alive.is_none_or(|alive| alive == key.2)
-        };
         if selector.same_place {
             let at = (Some(place), Key::new(), false)..;
             let here = self.filed.range(at).take_while(move |(k, _)| k.0 == Some(place));
-            Box::new(here.filter(move |(k, _)| lineage(k)).map(|(_, v)| v))
+            Box::new(here.filter(move |(k, _)| selector.files(place, k)).map(|(_, v)| v))
         } else {
             Box::new(
                 self.filed
                     .iter()
-                    .filter(move |(k, _)| lineage(k))
+                    .filter(move |(k, _)| selector.files(place, k))
                     .map(|(_, v)| v),
             )
         }
@@ -294,6 +312,12 @@ impl Simulation {
                     .frame
                     .iter()
                     .flat_map(|f| f.targets.lists(selector, place).flatten().copied());
+                if t.partial && (!selector.same_place || self.state.settled.contains(&place)) {
+                    let whole = self.state.population.groups.iter()
+                        .filter(|(_, g)| selector.files(place, &filing(&g.entity)))
+                        .map(|(first, _)| *first);
+                    return self.target_firsts(whole.chain(kept));
+                }
                 self.target_firsts(t.lists(selector, place).flatten().copied().chain(kept))
             },
             None => self.target_firsts(self.state.population.groups.keys().copied()),

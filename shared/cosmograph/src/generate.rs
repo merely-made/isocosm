@@ -225,7 +225,7 @@ impl Founding {
             mutualism: None,
             detritus: None,
             nutrients: None,
-            daily: self.daily,
+            daily: self.daily.clone(),
             body: None,
             kinds: BTreeMap::new(),
             affinity: self.affinity.clone(),

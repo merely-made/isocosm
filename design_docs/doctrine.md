@@ -358,16 +358,21 @@ threshold against unattended fine runs within world bounds (initially 0.2
 per reading). Include controls, odd states and fold-lift crossings. Fail
 arms above 1% refused draws. Certify each reading at uncorrected alpha;
 Holm-correct the difference family.
+Everyone in a followed life's site is an individual; the sites around it are
+a tier between, and more tiers may follow; elsewhere is population. An
+unfollowed population acts on what its line knows and learns by evolving;
+nothing stands in for a player's teaching.
 
 *Implementation status.* A1 ecology can band populations and
 [count eligible reactive births](../shared/cosmograph/src/schedule/births.rs)
-without creating personal histories. Advancing whole regions over a span by
-certified cohort rates remains open in execution E4 and E6. The speed and
+without creating personal histories. Unfollowed sites
+[settle by the hour and the day](2026-12-24_daily_settlement_plan.md), off by
+default; certifying their rates remains open in execution E4 and E6. The speed and
 two-year ecology gates are cases 1164 and 1166.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, 1397, 1398, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11 · summary Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, 1397, 1398, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5 · summary Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual.
 
-*Refined 2026-12-20 from cases 1397–1398. Mark: "players probably should drive what's kept and preserved with the lineages they play."*
+*Refined 2026-12-24 from daily-settlement D3 and D5. Mark: "the stuff in the site really is the stuff that should be individuals, because that's the stuff that you can interact with".*
 
 ### Processes 7. Time
 
@@ -761,11 +766,15 @@ table of pairs. An ordinary coat can carry pollen if it catches, retains
 and releases it. Specialization can improve a relationship already possible
 by accident. What a thing is made of is a note, and a sophont with no note
 on a lineage cannot use it; a rare material is a rare critter, and an
-extinction ends a material.
+extinction ends a material. Microbes die all the time and leave their matter
+in the ground.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
+*Not yet built:* microbes giving matter back; the rule is tried in the daily
+settlement plan (S6) and awaits its ruling.
 
-*Refined 2026-12-21 from case 1420. Mark: "Let the physical properties do it. A new relationship can start accidentally. Specialization can make it much more effective."*
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
+
+*Refined 2026-12-24 from daily-settlement D6. Mark: "Microbes are dying all the time, right?"*
 
 ### Ecology 7. Routes to an ability
 
@@ -1347,11 +1356,12 @@ yet of note; a highway is a location that is also a route. Nesting is the
 sim's, one composable mechanism, its levels fixed in neither order nor number,
 each step saying how the finer map is generated, reads from above, crosses its
 edges and how much finer it is; a scope is a game's window over it, each game
-its own, the VTT's four (world, region, area, battlemap) its defaults.
+its own, the VTT's four (world, region, area, battlemap) its defaults. Every
+site has an address of three words, made from the world's seed.
 
-Links: draws on 72, 88, 74, 996, 997, 1004 · summary Site, region, location, wilderness, biome and environment; locations nest by one composable mechanism, allocated as generated.
+Links: draws on 72, 88, 74, 996, 997, 1004, daily-settlement D4 · summary Site, region, location, wilderness, biome and environment; locations nest by one composable mechanism, allocated as generated.
 
-*Refined 2026-10-22 from cases 996, 997 and 1004 (Mark: "Both as drafted").*
+*Refined 2026-12-24 from daily-settlement D4. Mark: "every like a patch has an address that is like 3 random words."*
 
 ### World 4. The world is a generative entity
 

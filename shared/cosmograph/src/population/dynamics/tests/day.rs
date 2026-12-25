@@ -1,7 +1,7 @@
 use super::*;
 
 const DRAWS: u64 = 2000;
-const HIDING: Daily = Daily { day: DAY, groups: 48, refuge: 2, search: 1000 };
+const HIDING: Daily = Daily { day: DAY, groups: 48, refuge: 2, search: 1000, rings: Vec::new() };
 
 fn only(line: &str) -> Arc<BTreeSet<Key>> {
     Arc::new(BTreeSet::from([line.to_string()]))
@@ -267,7 +267,7 @@ fn tied_routes_share_a_crowd_and_an_eater_crosses_only_when_its_turn_found_nothi
 #[test]
 fn a_body_clock_counts_the_minute_scheduler_s_firings() {
     let plan = plan(vec![], &[]);
-    let place = Place { plan: &plan, rules: rules(), daily: Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
+    let place = Place { plan: &plan, rules: rules(), daily: &Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
     let by_minute = |from: Tick, now: Tick, born: Tick, every: Tick| {
         (from + 1..=now).filter(|&t| if every == 1 { true } else { t > born && (t - born).is_multiple_of(every) }).count() as u64
     };
@@ -303,7 +303,7 @@ fn a_bite_takes_one_part_and_a_fed_eater_stops() {
 #[test]
 fn a_canopy_fixes_on_the_turns_the_minute_scheduler_would() {
     let plan = plan(vec![], &[]);
-    let place = Place { plan: &plan, rules: rules(), daily: Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
+    let place = Place { plan: &plan, rules: rules(), daily: &Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
     for (projected, budget, full) in [(true, 4u32, 256u64), (false, 5, 5)] {
         for (born, every) in [(0, 576), (0, 1), (391, 576), (NOW - 700, 96), (NOW + 5, 3)] {
             for lit in [0, 1, 3, 64, 192, 256, 300] {
@@ -335,7 +335,7 @@ fn a_plant_followed_through_its_day_grows_as_the_minute_scheduler_would() {
     for (born, every, upkeep_period, upkeep, holds) in cases {
         let production = Uptake { light: 1, cost: [1, 2, 0, 0], fixing: (64, 256), full: 256, canopy: Some((true, 4)) };
         let plan = plan(vec![Biology { production_period: every, upkeep_period, upkeep, production, ..plant() }], &[]);
-        let place = Place { plan: &plan, rules: rules(), daily: Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
+        let place = Place { plan: &plan, rules: rules(), daily: &Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &[], seed: 0, credit: 0 };
         let mut r = row(1, 0, Life::Active, 3, 3 * holds);
         (r.born, r.lit) = (born, Some(Canopy::known(curve.iter().copied())));
         let (mut level, mut acts) = (holds, 0u64);
@@ -363,7 +363,7 @@ fn a_member_alone_takes_the_road_the_schedulers_tie_draws_it() {
     let mut taken = BTreeSet::new();
     for first in 1..=60 {
         let mut rows = [moody(row(first, 0, Life::Active, 1, 5))];
-        let place = Place { plan: &moving, rules: rules(), daily: Daily::default(), key: first, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };
+        let place = Place { plan: &moving, rules: rules(), daily: &Daily::default(), key: first, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };
         let (mut ground, mut tally, mut room) = (ground(), Tally::default(), u64::MAX);
         place.settle(&mut ground, &mut rows, &mut room, &mut tally).unwrap();
         let turn = (NOW - DAY + 1..=NOW).find(|t| (t + first) % walker().decides == 0).unwrap();
@@ -374,8 +374,33 @@ fn a_member_alone_takes_the_road_the_schedulers_tie_draws_it() {
     assert_eq!(taken.len(), 3, "the tie sends members down every road");
     let plain = Rules { directing: None, ..rules().clone() };
     let mut rows = [moody(row(1, 0, Life::Active, 3, 15))];
-    let place = Place { plan: &moving, rules: &plain, daily: Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };
+    let place = Place { plan: &moving, rules: &plain, daily: &Daily::default(), key: 0, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };
     let (mut ground, mut tally, mut room) = (ground(), Tally::default(), u64::MAX);
     place.settle(&mut ground, &mut rows, &mut room, &mut tally).unwrap();
     assert_eq!(rows[0].left.iter().map(|(to, n, _)| (*to, *n)).collect::<Vec<_>>(), vec![(4, 3)]);
+}
+
+#[test]
+fn a_group_takes_the_due_road_its_line_has_learned_to_favour() {
+    let moving = Plan { motive: Some(0), ..plan(vec![walker()], &[]) };
+    let ways: Vec<Way> = [4, 6, 9].iter().enumerate().map(|(side, to)| Way { name: format!("move:side-{side}"), to: *to, every: 1 }).collect();
+    let went = |knows: &[(&str, i64)]| -> BTreeSet<Id> {
+        let mut taken = BTreeSet::new();
+        for first in (1..=2000).step_by(100) {
+            let mut mover = moody(row(first, 0, Life::Active, 90, 450));
+            mover.knows = knows.iter().map(|(name, weight)| ((*name).to_string(), *weight)).collect();
+            let mut rows = [mover];
+            let place = Place { plan: &moving, rules: rules(), daily: &Daily::default(), key: first, from: NOW - DAY, now: NOW, habitable: true, conditions: &CALM, routes: &[], ways: &ways, seed: 77, credit: 0 };
+            let (mut ground, mut tally, mut room) = (ground(), Tally::default(), u64::MAX);
+            place.settle(&mut ground, &mut rows, &mut room, &mut tally).unwrap();
+            assert_eq!(rows[0].gone().0, 90, "knowing a road changes where they go and not whether");
+            taken.extend(rows[0].left.iter().map(|(to, ..)| *to));
+        }
+        taken
+    };
+    assert_eq!(went(&[]), BTreeSet::from([4, 6, 9]));
+    assert_eq!(went(&[("move:side-1", 5)]), BTreeSet::from([6]));
+    assert_eq!(went(&[("move:side-1", -5)]), BTreeSet::from([4, 9]), "a road that went badly is left alone");
+    assert_eq!(went(&[("move:side-0", 5), ("move:side-2", 5)]), BTreeSet::from([4, 9]), "even weights fall to the tie");
+    assert_eq!(went(&[("ecology:feed-1", 5)]), BTreeSet::from([4, 6, 9]));
 }

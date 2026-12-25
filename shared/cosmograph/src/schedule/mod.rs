@@ -118,6 +118,7 @@ impl Simulation {
         let mut queue = BTreeSet::new();
         let mut body_clocks = BTreeMap::new();
         let now = self.state.tick;
+        let born = self.awake_births(quiet);
         for p in self.genesis.rules.processes.values().filter(|_| !quiet) {
             let Some(period) = p.period.filter(|_| now < end).map(|period| period.max(1)) else {
                 continue;
@@ -128,9 +129,7 @@ impl Simulation {
                 *body_clocks.entry(period).or_insert_with(|| {
                     if end - now == 1 {
                         let phase = end % period;
-                        self.state.population.groups.values()
-                            .any(|g| g.entity.alive && g.entity.born % period == phase)
-                            .then_some(end)
+                        born.iter().any(|born| born % period == phase).then_some(end)
                     } else {
                         self.next_due(p, now)
                     }
@@ -150,7 +149,7 @@ impl Simulation {
             self.filed = None;
         } else {
             if targeted {
-                self.targets = Some(crate::targets::Targets::new(&self.state.population));
+                self.targets = Some(crate::targets::Targets::awake(&self.state.population, &self.state.settled));
             }
             self.far_food = self.far_food_table();
             match &mut self.filed {
@@ -205,11 +204,13 @@ impl Simulation {
         work: &mut Work,
     ) -> Result<bool> {
         let mut counted_births = false;
+        let mut arrived = None;
         loop {
             let next = queue.first().map_or(end, |(tick, ..)| *tick);
-            {
+            if arrived != Some(next.min(end)) {
                 let _s = crate::profile::Span::new("pass.arrivals");
                 self.arrive_all_until(next.min(end), work)?;
+                arrived = Some(next.min(end));
             }
             if next > end {
                 break;
@@ -229,6 +230,17 @@ impl Simulation {
             let genesis = std::sync::Arc::clone(&self.genesis);
             let process = &genesis.rules.processes[&id];
             let _process_span = crate::profile::Span::new(&process.id);
+            if self.idle(process) {
+                #[cfg(test)]
+                self.record_food_pass(&id);
+                if due < end
+                    && let Some(next) = self.next_due(process, due).filter(|next| *next <= end)
+                {
+                    queue.insert((next, priority, turns.rank(process, next), id));
+                }
+                continue;
+            }
+            arrived = None;
             let gates = self.filed.as_ref().and_then(|f| f.gates(&id)).cloned();
             let mut pass = Pass::new(&self.state.population);
             pass.births = self.birth_pass(process);
@@ -271,6 +283,26 @@ impl Simulation {
             }
         }
         Ok(counted_births)
+    }
+
+    fn awake_births(&self, quiet: bool) -> BTreeSet<Tick> {
+        if quiet {
+            return BTreeSet::new();
+        }
+        self.state.population.groups.values()
+            .filter(|g| g.entity.alive && !self.settles(&g.entity))
+            .map(|g| g.entity.born)
+            .collect()
+    }
+
+    fn idle(&self, process: &Process) -> bool {
+        let Some(filed) = &self.filed else { return false };
+        let Some(gates) = filed.gates(&process.id) else { return false };
+        if filed.next(&process.id, 0).is_some() || self.watch.diagnosing() {
+            return false;
+        }
+        self.passed_by(process, Some(gates), 0, self.state.population.next_id);
+        true
     }
 
     fn plan(&mut self, process: &Process, id: &str, gates: Option<&Gates>, bound: Id, work: &mut Work) -> Result<()> {

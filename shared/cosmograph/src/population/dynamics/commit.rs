@@ -16,9 +16,8 @@ pub(super) fn set(ledger: &mut crate::schema::Ledger, key: &str, was: u64, now: 
     }
 }
 
-struct Stepping {
-    daily: Daily,
-    from: Tick,
+struct Stepping<'a> {
+    daily: &'a Daily,
     stood: BTreeMap<Id, Tick>,
     pinned: BTreeSet<Id>,
     guests: Vec<Guest>,
@@ -37,9 +36,15 @@ impl Simulation {
         self.state.population.groups.insert(first, group);
     }
 
-    pub(super) fn step_places(&mut self, daily: Daily, places: &[Id], from: Tick, cache: &mut Cache) -> Result<()> {
+    pub(super) fn step_places(&mut self, daily: &Daily, places: &[Id], from: Tick, cache: &mut Cache) -> Result<()> {
         let now = self.state.tick;
         if places.is_empty() || now <= from {
+            return Ok(());
+        }
+        let begun: BTreeMap<Id, Tick> =
+            places.iter().map(|site| (*site, self.state.through.get(site).map_or(from, |t| from.max(*t)))).collect();
+        let from = begun.values().copied().min().unwrap_or(from);
+        if now <= from {
             return Ok(());
         }
         let Some(Ok(plan)) = cache.plan.as_mut() else { return Err("the world has no daily plan".into()) };
@@ -57,10 +62,9 @@ impl Simulation {
         let stops: Vec<Tick> = turn.map_or_else(Vec::new, |every| (from / every + 1..=now / every).map(|n| n * every).filter(|t| *t < now).collect());
         let mut stepping = Stepping {
             daily,
-            from,
+            stood: begun.clone(),
             pinned: self.band_identities(true),
             guests,
-            stood: BTreeMap::new(),
             room: self.genesis.rules.limits.entities.saturating_sub(self.state.population.count()),
         };
         let mut done = Ok(());
@@ -68,13 +72,17 @@ impl Simulation {
             self.state.tick = end;
             done = self.step_span(places, &mut stepping, end == now, cache);
             if done.is_ok() && turn.is_some_and(|every| end % every == 0) {
-                done = self.turn_places(places, &stepping.guests, cache);
+                let turning: Vec<Id> = places.iter().copied().filter(|site| begun[site] < end).collect();
+                done = self.turn_places(&turning, &stepping.guests, cache);
             }
             if done.is_err() {
                 break;
             }
         }
         self.state.tick = now;
+        for site in places.iter().filter(|site| self.state.settled.contains(site)) {
+            self.state.through.insert(*site, now);
+        }
         done
     }
 
@@ -97,7 +105,11 @@ impl Simulation {
             if !last && !self.stirred(site, &firsts, guests) {
                 continue;
             }
-            let from = stood.insert(site, now).unwrap_or(stepping.from);
+            let from = stood.insert(site, now).unwrap_or(now);
+            if from >= now {
+                stood.insert(site, from);
+                continue;
+            }
             let credit = match credits.iter().find(|(since, _)| *since == from) {
                 Some((_, credit)) => *credit,
                 None => {
@@ -126,7 +138,7 @@ impl Simulation {
             let place = Place {
                 plan,
                 rules,
-                daily: *daily,
+                daily,
                 key,
                 from,
                 now,
@@ -142,7 +154,7 @@ impl Simulation {
             ground.soil[0] = ground.soil[0].checked_add(husks).ok_or("soil overflow")?;
             tally.recycled += husks;
             self.write_ground(site, was, ground, &plan.clocks, from)?;
-            self.cap(*daily, key, standing, pinned, guests, plan, seen, tally)?;
+            self.cap(daily, key, standing, pinned, guests, plan, seen, tally)?;
             tally.places += u64::from(last);
         }
         Ok(())
@@ -166,7 +178,7 @@ impl Simulation {
         Ok(())
     }
 
-    pub(super) fn admit_places(&mut self, watched: &BTreeSet<Id>, cache: &mut Cache) -> Result<()> {
+    pub(super) fn admit_places(&mut self, watched: &BTreeSet<Id>, fresh: bool, cache: &mut Cache) -> Result<()> {
         let Cache { plan, seen, unread, .. } = cache;
         let Some(Ok(plan)) = plan.as_mut() else { return Err("the world has no daily plan".into()) };
         let open: Vec<Id> = self
@@ -183,7 +195,12 @@ impl Simulation {
         let mut at = rows::residents(self);
         for site in open {
             match self.read_place(plan, seen, &at.remove(&site).unwrap_or_default(), &NOWHERE, now) {
-                Ok(_) => drop(self.state.settled.insert(site)),
+                Ok(_) => {
+                    self.state.settled.insert(site);
+                    if !fresh {
+                        self.state.through.insert(site, now);
+                    }
+                },
                 Err(why) => drop(unread.insert(site, why)),
             }
         }
@@ -397,6 +414,7 @@ impl Simulation {
         }
         for site in sites {
             self.state.settled.remove(site);
+            self.state.through.remove(site);
         }
         Ok(())
     }

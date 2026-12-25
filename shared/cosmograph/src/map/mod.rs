@@ -1,9 +1,11 @@
 mod address;
 mod passages;
+mod patch;
 mod grid;
 pub mod sphere;
 
 pub use address::CellAddress;
+pub use patch::{Address, PATCHES, Words};
 pub use grid::{Grid, Sea, SHAPES, GRID_SIDE, SITE_SIDE, WORLD_SPAN};
 mod water;
 #[cfg(test)]

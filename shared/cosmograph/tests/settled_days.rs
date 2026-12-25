@@ -1,11 +1,11 @@
 use cosmograph::{
     Execution, Founding, Session,
     history::Command,
-    population::dynamics::Daily,
+    population::dynamics::{Daily, Ring},
     schema::Id,
 };
 
-const HOUR: Daily = Daily { day: 60, groups: 48, refuge: 0, search: 0 };
+const HOUR: Daily = Daily { day: 60, groups: 48, refuge: 0, search: 0, rings: Vec::new() };
 
 fn founding(seed: u64, daily: Daily) -> Founding {
     let mut founding = Founding::starter(seed);
@@ -54,6 +54,19 @@ fn a_saved_world_replays_its_settled_days() {
 }
 
 #[test]
+fn a_saved_world_replays_the_rings_round_a_followed_life() {
+    let daily = Daily { day: 240, rings: vec![Ring { hops: 1, step: 20 }, Ring { hops: 2, step: 60 }], ..HOUR };
+    let mut first = session(1403, daily, Execution::Grouped);
+    played(&mut first);
+    assert!(first.sim.daily_tally().ringed > 0, "{:?}", first.sim.daily_tally());
+    let saved = first.save();
+    let json = serde_json::to_vec(&saved).unwrap();
+    let again = Session::load_json(&json, Execution::Grouped).unwrap();
+    assert_eq!(again.sim.state_hash(), first.sim.state_hash());
+    assert_eq!(again.save(), saved);
+}
+
+#[test]
 fn both_execution_modes_settle_the_same_days() {
     let mut grouped = session(1403, HOUR, Execution::Grouped);
     let mut each = session(1403, HOUR, Execution::Individuals);
@@ -81,5 +94,5 @@ fn a_founding_without_the_setting_never_settles() {
     assert!(plain.sim.settled_places().is_empty());
     assert_eq!(plain.sim.daily_tally().days, 0);
     let json = serde_json::to_string(&plain.save()).unwrap();
-    assert!(!json.contains("\"settled\"") && !json.contains("\"daily\"") && !json.contains("\"real_time\""));
+    assert!(!json.contains("\"settled\"") && !json.contains("\"through\"") && !json.contains("\"daily\"") && !json.contains("\"real_time\""));
 }

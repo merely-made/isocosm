@@ -8476,6 +8476,47 @@ area = "Processes and rules"
 summary = "A place is a cell; its rule comes from the world and from the bodies there."
 draws_on = ["cosmograph-simplification D6", "cosmograph-simplification D11"]
 
+[decisions."daily-settlement D3"]
+title = "the site is individuals, the sites around it a middle tier (2026-12-24), refines processes.6 and applies sim-execution D23"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "Everyone in the followed life's site is an individual; the sites around it are a tier between; everywhere else is population; more tiers can follow."
+draws_on = ["daily-settlement D1", "sim-execution D23", "sim-execution D25"]
+governs = ["cosmograph::population::dynamics"]
+
+[decisions."daily-settlement D4"]
+title = "every patch has a three-word address (2026-12-24), refines world.3"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "World generation"
+summary = "A site is a patch of the grid with an address of three words; tiers are bounded by patches."
+draws_on = ["daily-settlement D3", "world.3"]
+governs = ["cosmograph::map"]
+
+[decisions."daily-settlement D5"]
+title = "an unfollowed population acts on what its line knows and learns by evolving (2026-12-24), refines cosmograph-simplification D8"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "A settled group acts on the weights its bodies carry and changes only by inheritance and selection; nothing stands in for a player's teaching."
+draws_on = ["cosmograph-simplification D8", "daily-settlement D1"]
+amends = ["cosmograph-simplification D8"]
+governs = ["cosmograph::population::dynamics"]
+
+[decisions."daily-settlement D6"]
+title = "microbes give matter back to the ground (2026-12-24), refines ecology.6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Ecology"
+summary = "A hosted stock dies as it lives and what dies returns to the soil; the exact rule is shown before it lands."
+draws_on = ["ecology.6"]
+governs = ["cosmograph::spread::hosting"]
+
+[decisions."daily-settlement D7"]
+title = "past the cap the body is drawn by head count (2026-12-24), applies processes.6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "When groups join past the cap, whose body stands for all is drawn by head count."
+draws_on = ["daily-settlement D1"]
+governs = ["cosmograph::population::dynamics"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -10725,7 +10766,7 @@ title = "Matter"
 source = "design_docs/doctrine.md"
 area = "Ecology"
 summary = "Materials keep distinct stocks. Their properties can support incidental interactions before specialization."
-draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420"]
+draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420", "daily-settlement D6"]
 
 [statements."ecology.7"]
 title = "Routes to an ability"
@@ -11090,7 +11131,7 @@ title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "1397", "1398", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "sim-execution D2", "sim-execution D24"]
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "1397", "1398", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "sim-execution D2", "sim-execution D24"]
 
 [statements."processes.7"]
 title = "Time"
@@ -11476,7 +11517,7 @@ title = "The map's words"
 source = "design_docs/doctrine.md"
 area = "World generation"
 summary = "Site, region, location, wilderness, biome and environment; locations nest by one composable mechanism, allocated as generated."
-draws_on = ["72", "74", "88", "996", "997", "1004"]
+draws_on = ["72", "74", "88", "996", "997", "1004", "daily-settlement D4"]
 
 [statements."world.4"]
 title = "The world is a generative entity"

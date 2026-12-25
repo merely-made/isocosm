@@ -59,7 +59,7 @@ impl Simulation {
     #[allow(clippy::too_many_arguments)]
     pub(super) fn cap(
         &mut self,
-        daily: Daily,
+        daily: &Daily,
         key: u64,
         standing: Vec<Id>,
         pinned: &BTreeSet<Id>,

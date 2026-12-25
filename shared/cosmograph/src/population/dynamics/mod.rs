@@ -14,28 +14,35 @@ use std::{
 };
 
 mod allocate;
+mod bands;
 mod commit;
 mod compile;
 mod day;
 mod hosting;
 mod merge;
+mod rings;
 mod rows;
 #[cfg(test)]
 mod tests;
 
+pub use bands::{Band, Doing};
+pub use rings::{Ring, SiteTier};
+
 pub(crate) static NOWHERE: BTreeSet<Id> = BTreeSet::new();
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Daily {
     pub day: Tick,
     pub groups: u32,
     pub refuge: u64,
     pub search: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rings: Vec<Ring>,
 }
 
 impl Default for Daily {
     fn default() -> Self {
-        Self { day: 1440, groups: 48, refuge: 0, search: 0 }
+        Self { day: 1440, groups: 48, refuge: 0, search: 0, rings: vec![Ring { hops: 2, step: 60 }] }
     }
 }
 
@@ -44,7 +51,7 @@ impl Daily {
         if self.day == 0 || self.groups == 0 {
             return Err("daily settlement needs a day and a group cap".into());
         }
-        Ok(())
+        rings::validate(self.day, &self.rings)
     }
 }
 
@@ -68,6 +75,7 @@ pub struct Tally {
     pub entered: u64,
     pub drained: u64,
     pub released: u64,
+    pub ringed: u64,
     pub refused: u64,
 }
 
@@ -199,7 +207,7 @@ pub struct Cache {
 
 impl Simulation {
     pub fn daily_refusal(&mut self) -> Option<String> {
-        self.genesis.rules.daily?;
+        self.genesis.rules.daily.as_ref()?;
         let genesis = Arc::clone(&self.genesis);
         self.daily.plan.get_or_insert_with(|| compile::plan(&genesis)).as_ref().err().cloned()
     }
@@ -230,7 +238,7 @@ impl Simulation {
     }
 
     pub(crate) fn next_settlement(&self, now: Tick) -> Option<Tick> {
-        let day = self.genesis.rules.daily?.day.max(1);
+        let day = self.genesis.rules.daily.as_ref()?.day.max(1);
         let since = now.saturating_sub(self.genesis.started);
         now.checked_add(day - since % day)
     }
@@ -272,7 +280,7 @@ impl Simulation {
             && self.state.population.groups.values().all(|g| g.entity.journey.is_none())
     }
 
-    fn day_began(&self, daily: Daily) -> Tick {
+    fn day_began(&self, daily: &Daily) -> Tick {
         let now = self.state.tick;
         now - now.saturating_sub(self.genesis.started) % daily.day.max(1)
     }
@@ -286,7 +294,8 @@ impl Simulation {
     }
 
     fn leave_day(&mut self, places: &[Id]) -> Result<()> {
-        let Some(daily) = self.genesis.rules.daily.filter(|_| !places.is_empty()) else { return Ok(()) };
+        let genesis = Arc::clone(&self.genesis);
+        let Some(daily) = genesis.rules.daily.as_ref().filter(|_| !places.is_empty()) else { return Ok(()) };
         let from = self.day_began(daily);
         let mut cache = std::mem::take(&mut self.daily);
         let done = self.step_places(daily, places, from, &mut cache);
@@ -298,9 +307,13 @@ impl Simulation {
     }
 
     pub(crate) fn settle_day(&mut self) -> Result<()> {
-        let Some(daily) = self.genesis.rules.daily else { return Ok(()) };
+        let genesis = Arc::clone(&self.genesis);
+        let Some(daily) = &genesis.rules.daily else { return Ok(()) };
         let Some(since) = self.state.tick.checked_sub(self.genesis.started) else { return Ok(()) };
-        if since % daily.day.max(1) != 0 || self.daily_refusal().is_some() {
+        if since % daily.day.max(1) != 0 {
+            return self.settle_rings(daily, since);
+        }
+        if self.daily_refusal().is_some() {
             return Ok(());
         }
         let _span = crate::profile::Span::new("daily.settle");
@@ -311,11 +324,12 @@ impl Simulation {
         if since > 0 {
             done = self.step_places(daily, &places, self.state.tick - daily.day.max(1), &mut cache);
             cache.tally.days += 1;
+            self.state.through.clear();
         }
         let watched = self.minute_places();
         let turned: Vec<Id> = watched.intersection(&self.state.settled).copied().collect();
         cache.tally.released += turned.len() as u64;
-        let done = done.and_then(|()| self.unsettle(&turned)).and_then(|()| self.admit_places(&watched, &mut cache));
+        let done = done.and_then(|()| self.unsettle(&turned)).and_then(|()| self.admit_places(&watched, true, &mut cache));
         self.daily = cache;
         done?;
         debug_assert_eq!(self.matter(), self.conserved, "a day's settlement moved matter in or out of the world");

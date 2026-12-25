@@ -23,6 +23,12 @@ pub(crate) struct Watch {
     diagnostic: Option<diagnostic::Sink>,
 }
 
+impl Watch {
+    pub(crate) fn diagnosing(&self) -> bool {
+        self.diagnostic.is_some()
+    }
+}
+
 impl Simulation {
     pub(crate) fn begin_ecology_witness(&mut self, spec: &crate::ecology::JointSpec) -> crate::Result<()> {
         if self.watch.ecology.is_some() { return Err("joint witness capture is already active".into()); }
