@@ -312,7 +312,7 @@ fn choosing_a_character_shows_their_sheet_and_a_fight_offers_the_turn() {
     let mut ui = ui(&[]);
     let sheets = VttProjectionView {
         id: crate::vtt_page::SHEETS.into(),
-        label: "Character sheets".into(),
+        label: "Characters".into(),
         epoch: 1,
         revision: 1,
         cards: vec![card("sheet:11", "Wounds", "none".into(), vec![])],
@@ -322,7 +322,7 @@ fn choosing_a_character_shows_their_sheet_and_a_fight_offers_the_turn() {
         turn: Some(11),
         order: vec![FightTurn { body: 11, name: "Person 11".into(), ..Default::default() }],
     };
-    let mut end = action("vtt.pf2e-end-turn");
+    let mut end = action("vtt.end-turn");
     end.payload_schema = r#"{"type":"null"}"#.into();
     let table = VttProjectionView {
         id: "vtt:table".into(),
@@ -334,9 +334,9 @@ fn choosing_a_character_shows_their_sheet_and_a_fight_offers_the_turn() {
     ui.set_vtt_projections(vec![view(1, &[]), sheets, table]);
     ui.table_map.select(11);
     let _ = crate::board_root(&ui);
-    ui.press_vtt_action("vtt:table", "fight", "vtt.pf2e-end-turn", (1, 1));
+    ui.press_vtt_action("vtt:table", "fight", "vtt.end-turn", (1, 1));
     let request = ui.take_vtt_action_request().unwrap();
-    assert_eq!((request.action.as_str(), request.payload.len()), ("vtt.pf2e-end-turn", 0));
+    assert_eq!((request.action.as_str(), request.payload.len()), ("vtt.end-turn", 0));
 }
 
 #[test]

@@ -42,7 +42,7 @@ const LOG_BYTES_KEPT: usize = 512 * 1024;
 
 pub const SECTION: &str = "isocosm-native:edition";
 pub(crate) const ARS_RULES: &str = "isocosm-native:ars-rules";
-const CAMPAIGN: &str = "isocosm-native:campaign";
+use crate::founding::CAMPAIGN_SECTION as CAMPAIGN;
 
 pub use crate::founding::{PackSet, default_edition, editions};
 
@@ -441,7 +441,7 @@ fn experimental() -> bool {
 pub fn token(id: u64) -> Result<TokenId, String> {
     u32::try_from(id)
         .map(TokenId)
-        .map_err(|_| "native ID exceeds this edition adapter's token range".into())
+        .map_err(|_| "ID exceeds this edition adapter's token range".into())
 }
 
 pub fn clock(session: &Session) -> Clock {
@@ -454,11 +454,11 @@ pub fn clock(session: &Session) -> Clock {
 }
 
 pub fn typical_part_cells(session: &Session, body: u64, percent: u64) -> Result<u32, String> {
-    let entity = session.sim.state().population.get(body).ok_or("no native body")?;
+    let entity = session.sim.state().population.get(body).ok_or("no character")?;
     let (cells, parts) = entity.living().fold((0u64, 0u64), |(cells, parts), (id, _)|
         (cells + u64::from(cosmograph::anatomy::capacity(entity.extent(id))), parts + 1));
     if parts == 0 {
-        return Err("the native body has no cells to wound".into());
+        return Err("the character has no cells to wound".into());
     }
     u32::try_from((cells * percent).div_ceil(parts * 100).max(1)).map_err(|_| "wound cells overflow".into())
 }

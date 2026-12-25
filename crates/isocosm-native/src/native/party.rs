@@ -24,10 +24,10 @@ pub fn submit_party(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
             let native_sites: std::collections::BTreeSet<_> = sites.iter().map(|site| site.0).collect();
             let native_events = events.iter().map(|event|
                 key_for_handle(session.sim.state().events.keys().map(String::as_str), event.0)
-                    .map(str::to_owned).ok_or("disclosed event handle has no unique native key".into()))
+                    .map(str::to_owned).ok_or("known event handle has no unique key".into()))
                 .collect::<Result<std::collections::BTreeSet<_>, String>>()?;
             if native_sites.len() != sites.len() || native_events.len() != events.len() {
-                return Err("duplicate native site/event in party disclosure".into());
+                return Err("duplicate site/event in party disclosure".into());
             }
             if let PartyAction::DiscloseDetails { held, .. } = &input.action {
                 let selected = held.iter().cloned().collect::<std::collections::BTreeSet<_>>();
@@ -54,7 +54,7 @@ fn terrain_observation(session: &Session, bindings: &super::GameBindings, game: 
     named: cosmograph::knowing::terrain::NamedWindow) -> Result<cosmograph::knowing::terrain::Observation, String> {
     bindings.validate(session)?;
     let mut characters = bindings.characters().iter().filter(|(_, character)| character.entity == member);
-    let (key, _) = characters.next().ok_or("terrain observer has no admitted native character")?;
+    let (key, _) = characters.next().ok_or("terrain observer has no admitted character")?;
     if characters.next().is_some() { return Err("terrain observer character binding is ambiguous".into()); }
     let position = bindings.positions().get(key).ok_or("terrain observer has no admitted physical position")?;
     let (eye, range) = position.current_eye(session)?.ok_or("terrain observation needs the actual supplied eye and range")?;
@@ -65,7 +65,7 @@ fn terrain_observation(session: &Session, bindings: &super::GameBindings, game: 
         eye: cosmograph::knowing::terrain::Eye { window: cosmograph::operations::Window {
             min: window.min, max: window.max, depth: window.depth }, places: position.placement.places,
             eye, range, patch: position.placement.patch, body_revision: native.body_revision,
-            resident_since: position.resident_since.ok_or("terrain eye has no current native visit")?,
+            resident_since: position.resident_since.ok_or("terrain eye has no current visit")?,
             terrain_revision: session.sim.terrain_revision(), position_entry: position.patch_entry.clone(),
             game_revision: cosmograph::digest(&game) } })
 }
@@ -74,7 +74,7 @@ pub fn read_party(session: &Session, access: OrdinaryAccess, party: &str) -> Res
     if !session.sim.state().population.get(access.participant.0).is_some_and(cosmograph::directing::is_participant)
         || session.sim.observer(access.participant.0, access.subject.map(|s| s.0)).ok()
             != Some(access.subject.map(|s| s.0)) {
-        return Err("party map caller has stale native participant or subject".into());
+        return Err("party map caller has stale participant or subject".into());
     }
     let map = cosmograph::party::shared_map(session, party)?;
     if access.seat == Seat::Player && !map.members.iter().any(|m| m.participant == access.participant.0) {

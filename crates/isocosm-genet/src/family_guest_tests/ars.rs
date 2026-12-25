@@ -403,7 +403,7 @@ fn covenants_guest_process() {
         guest
             .tick()
             .status
-            .is_some_and(|status| status == "Action accepted")
+            .is_some_and(|status| status.is_empty())
     });
     assert!(guest.replica().is_none());
     eprintln!("CP6: base-only seat rejoined, five undisclosed resources refused, spell accepted");
@@ -437,7 +437,7 @@ fn portable_cards_refuse_substituted_session_content_and_length() {
                 }
                 Ok(response)
             },
-            "Character sheets",
+            "Characters",
             SHEETS,
             &snapshot,
         );

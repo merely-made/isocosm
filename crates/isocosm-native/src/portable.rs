@@ -34,7 +34,7 @@ pub(crate) use waiting::offer as offer_waiting;
 pub const FORMAT: &str = "isocosm.asset";
 pub const FORMAT_VERSION: u32 = 1;
 pub(crate) const SECTION: &str = "isocosm-native:assets";
-const CAMPAIGN: &str = "isocosm-native:campaign";
+use crate::founding::CAMPAIGN_SECTION as CAMPAIGN;
 const OBJECT: &str = r#"{"type":"object"}"#;
 const MOST_ENTRIES: usize = 256;
 const MOST_ITEMS: usize = 512;

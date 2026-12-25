@@ -227,7 +227,7 @@ impl GameBindings {
 
     pub(super) fn record_shared_players(&mut self, players: BTreeSet<Id>) -> Result<(), String> {
         if self.shared_players.as_ref().is_some_and(|prior| prior != &players) {
-            self.roster_revision = self.roster_revision.checked_add(1).ok_or("native time roster revision overflow")?;
+            self.roster_revision = self.roster_revision.checked_add(1).ok_or("time roster revision overflow")?;
         }
         self.version = self.version.max(SHARED_VERSION);
         self.shared_players = Some(players);
@@ -270,7 +270,7 @@ impl GameBindings {
             &self.physical_edits, &self.item_records)?;
         if self.shared_players.as_ref().is_some_and(|players| players.iter().any(|id|
             !session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant))) {
-            return Err("saved shared table roster names no actual native participant".into());
+            return Err("saved shared table roster names no actual participant".into());
         }
         if self.closed_passages.values().any(|p| !session.sim.state().sites.contains_key(&p.site)) {
             return Err("a closed passage belongs to an absent site".into());
@@ -312,7 +312,7 @@ pub fn submit_game(session: &mut Session, game: Vec<u8>, bytes: &[u8])
 pub fn submit_game_as(session: &mut Session, game: Vec<u8>, bytes: &[u8], dm: Id)
     -> Result<(String, Vec<u8>), String> {
     if !session.sim.state().population.get(dm).is_some_and(cosmograph::directing::is_participant) {
-        return Err("VTT admission caller is not a native participant".into());
+        return Err("VTT admission caller is not a participant".into());
     }
     submit(session, game, bytes, Some(dm))
 }
@@ -367,7 +367,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
         Input::Edit(input) => super::submit_edit(session, game, access, &input, true),
         Input::Location(input) => super::party::submit_location(session, game, access, &input),
         Input::Statement(input) => super::party::submit_statement_source(session, game, access, &input),
-        Input::ProjectCarry(input) => Ok(("configured native project carry providers".into(),
+        Input::ProjectCarry(input) => Ok(("configured project carry providers".into(),
             super::items::submit_project_carry_config(session, game, access, &input)?)),
         Input::Graft(input) => super::graft::submit_graft(session, game, access, &input),
         Input::Item(input) => super::items::submit_item(session, game, access, &input),
@@ -382,7 +382,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
             let roster = if let Some(roster) = roster { roster }
                 else if shared {
                     local = GameBindings::decode(&game)?.shared_roster()
-                        .ok_or("DM must explicitly configure the saved native-player roster before joint travel")?;
+                        .ok_or("GM must explicitly configure the saved native-player roster before joint travel")?;
                     &local
                 } else { return Err("standalone joint travel requires its actual saved endpoint roster".into()); };
             super::joint_journey::submit_journey(session,game,access,roster,&envelope)
@@ -393,9 +393,9 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
                 let roster = if let Some(roster) = roster { roster }
                     else if shared {
                         local = GameBindings::decode(&game)?.shared_roster()
-                            .ok_or("DM must explicitly configure the saved shared table player roster")?;
+                            .ok_or("GM must explicitly configure the saved shared table player roster")?;
                         &local
-                    } else { return Err("standalone native time requires its actual external table roster".into()); };
+                    } else { return Err("standalone time requires its actual external table roster".into()); };
                 super::submit_time(session, game, access, roster, &envelope)
             },
         Input::Play(envelope) if matches!(&envelope.intent,
@@ -406,8 +406,8 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
             super::hooks::submit_hook(session, game, access, &envelope),
         Input::Play(envelope) => super::submit_table(session, game, access, &envelope),
         Input::SharedRoster(input) if shared => super::shared_roster::submit(session, game, access, &input),
-        Input::SharedRoster(_) => Err("standalone native table players are authored through its endpoint bindings".into()),
-        _ if access.seat != Seat::Dm => Err("native table assertions and admissions require the DM seat".into()),
+        Input::SharedRoster(_) => Err("standalone table players are authored through its endpoint bindings".into()),
+        _ if access.seat != Seat::Dm => Err("table assertions and admissions require the GM seat".into()),
         input => submit_decoded(session, game, input, Some(access.participant.0)),
     }
 }
@@ -426,22 +426,22 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
             return Ok(("asserted".into(), game));
         },
         Input::Admissions(batch) => batch,
-        Input::Play(_) => return Err("table play requires a resolved native seat cut".into()),
-        Input::SharedRoster(_) => return Err("shared roster authoring requires the actual DM seat cut".into()),
-        Input::Journey(_) => return Err("joint journey requires actual native seat and player-roster admission".into()),
-        Input::Overmap(_) => return Err("overmap presentation authoring requires the actual DM seat cut".into()),
-        Input::Pack(_) => return Err("pack activation requires the actual DM seat cut".into()),
-        Input::Storylet(_) => return Err("storylet activation requires the actual DM seat cut".into()),
-        Input::ComposedStorylet(_) => return Err("storylet composition requires the actual DM seat cut".into()),
-        Input::Statement(_) => return Err("statement sources require the actual DM assertion seat cut".into()),
-        Input::Location(_) => return Err("Location authoring requires the actual DM seat cut".into()),
-        Input::Seat(_) => return Err("seat grants require an actual native seat cut".into()),
-        Input::Edit(_) => return Err("table edits require an actual native seat cut".into()),
-        Input::Physical(_) => return Err("physical map edits require the actual native seat and played body".into()),
-        Input::Institution(_) => return Err("institution operations require the actual native seat and played body".into()),
-        Input::Item(_) => return Err("physical item operations require the actual native seat and played body".into()),
-        Input::Graft(_) => return Err("graft carrying requires the actual native seat and played body".into()),
-        Input::ProjectCarry(_) => return Err("project carry configuration requires the actual DM seat cut".into()),
+        Input::Play(_) => return Err("table play requires a resolved seat cut".into()),
+        Input::SharedRoster(_) => return Err("shared roster authoring requires the actual GM seat cut".into()),
+        Input::Journey(_) => return Err("joint journey requires actual seat and player-roster admission".into()),
+        Input::Overmap(_) => return Err("overmap presentation authoring requires the actual GM seat cut".into()),
+        Input::Pack(_) => return Err("pack activation requires the actual GM seat cut".into()),
+        Input::Storylet(_) => return Err("storylet activation requires the actual GM seat cut".into()),
+        Input::ComposedStorylet(_) => return Err("storylet composition requires the actual GM seat cut".into()),
+        Input::Statement(_) => return Err("statement sources require the actual GM assertion seat cut".into()),
+        Input::Location(_) => return Err("Location authoring requires the actual GM seat cut".into()),
+        Input::Seat(_) => return Err("seat grants require an actual seat cut".into()),
+        Input::Edit(_) => return Err("table edits require an actual seat cut".into()),
+        Input::Physical(_) => return Err("physical map edits require the actual seat and played body".into()),
+        Input::Institution(_) => return Err("institution operations require the actual seat and played body".into()),
+        Input::Item(_) => return Err("physical item operations require the actual seat and played body".into()),
+        Input::Graft(_) => return Err("graft carrying requires the actual seat and played body".into()),
+        Input::ProjectCarry(_) => return Err("project carry configuration requires the actual GM seat cut".into()),
     };
     if !matches!(batch.version, VERSION | PLACEMENT_VERSION | TIME_VERSION | SPATIAL_ADMISSION_VERSION)
         || batch.version == VERSION && (!batch.placements.is_empty() || !batch.controls.is_empty())
@@ -449,7 +449,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
         || batch.version < SPATIAL_ADMISSION_VERSION && !batch.spatial.is_empty()
     { return Err("unsupported VTT admission input version".into()); }
     if (!batch.controls.is_empty() || batch.project_carry.is_some() || !batch.spatial.is_empty()) && dm.is_none() {
-        return Err("native character control needs the admitted DM participant".into());
+        return Err("character control needs the admitted GM participant".into());
     }
     let mut candidate = session.clone();
     let configured=if let Some(config)=&batch.project_carry {
@@ -457,7 +457,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
         if config.expected_game!=cosmograph::digest(&game) {return Err("project carry admission has a stale game cut".into());}
         bindings.validate(session)?;
         super::items::configure_project_carry(session,&mut bindings,
-            dm.ok_or("project carry configuration has no actual DM participant")?,config)?;
+            dm.ok_or("project carry configuration has no actual GM participant")?,config)?;
         Some(bindings)
     } else {None};
     submit_contract_assertions(&mut candidate, &batch.assertions).map_err(|error| error.to_string())?;
@@ -494,7 +494,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     for (index, spatial) in batch.spatial.iter().enumerate() {
         let key=&spatial.placement.character;
         if !positioned.insert(key) {return Err("duplicate plain/spatial character placement".into());}
-        let recipe=bindings.characters.get(key).ok_or("spatial placement needs an explicitly admitted native character")?;
+        let recipe=bindings.characters.get(key).ok_or("spatial placement needs an explicitly admitted character")?;
         let binding=super::placement::place_spatial_character(&mut candidate,spatial,recipe)
             .map_err(|reason|format!("spatial placement {index} ({key}): {reason}"))?;
         accepted.push(format!("placed spatial {key}"));
@@ -503,7 +503,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     for (index, control) in batch.controls.iter().enumerate() {
         let recipe = bindings.characters.get(&control.character)
             .ok_or("control needs an explicitly admitted character")?;
-        dm.ok_or("native control has no admitted DM participant")?;
+        dm.ok_or("control has no admitted GM participant")?;
         let binding = take_character(&mut candidate, control, recipe)
             .map_err(|reason| format!("control {index} ({}): {reason}", control.character))?;
         accepted.push(format!("participant:{} took {}", binding.participant, control.character));
@@ -513,7 +513,7 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     bindings.validate(&candidate)?;
     let next = bindings.encode()?;
     *session = candidate;
-    if batch.project_carry.is_some() {accepted.push("configured native project carry providers".into());}
+    if batch.project_carry.is_some() {accepted.push("configured project carry providers".into());}
     let label = if batch.placements.is_empty() && batch.controls.is_empty() && batch.project_carry.is_none()
         && batch.spatial.is_empty() { "developed" } else { "accepted" };
     Ok((format!("{label}: {}", accepted.join(", ")), next))

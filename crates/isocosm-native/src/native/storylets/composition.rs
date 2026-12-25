@@ -32,11 +32,11 @@ pub(super) fn shape(input: &ComposedStoryletInput, public: &ComposedStoryletPubl
                 continue;
             },
             StoryletStep::SpatialPlacement { placements, .. } => {
-                if placements.is_empty() {return Err("storylet spatial placement needs complete supplied native geometry".into());}
+                if placements.is_empty() {return Err("storylet spatial placement needs complete supplied geometry".into());}
                 let mut characters=BTreeSet::new();
                 for placement in placements {
                     if !characters.insert(&placement.placement.character) {
-                        return Err("storylet spatial placement repeats a native character".into());
+                        return Err("storylet spatial placement repeats a character".into());
                     }
                     placement.spatial.validate()?;
                 }
@@ -69,7 +69,7 @@ pub(super) fn map_site(session: &Session, public: &ComposedStoryletPublic, effec
         site.authored.as_ref().filter(|place| place.map.as_ref() == Some(&map.id)).map(|_| *id)
     }).collect();
     if sites.len() != 1 || sites[0] != input.geometry.site || sites[0] != input.metadata.site.0 {
-        return Err("storylet map needs its unique accepted native place-to-map association".into());
+        return Err("storylet map needs its unique accepted place-to-map association".into());
     }
     Ok(())
 }
@@ -81,7 +81,7 @@ pub fn readmit_composed(session: &mut Session, game: Vec<u8>, access: OrdinaryAc
         || input.storylet.tick != session.sim.state().tick
         || input.storylet.expected_native != cosmograph::digest(&session.save())
         || input.expected_game != cosmograph::digest(&game) {
-        return Err("composed storylet names another DM or a changed native/product cut".into());
+        return Err("composed storylet names another GM or a changed native/product cut".into());
     }
     shape(input, public)?;
     let mut candidate = session.clone();
@@ -130,7 +130,7 @@ pub fn readmit_composed(session: &mut Session, game: Vec<u8>, access: OrdinaryAc
     let accepted = candidate.command(Command::Assert(Assertion::Storylet(Applied {
         key: occurrence, source: public.key.clone(), asserts: assertions(public, &format!("storylet:{}:{start}", public.key)),
     })))?;
-    let marker = candidate.entries.last().ok_or("storylet marker has no native entry")?.id.clone();
+    let marker = candidate.entries.last().ok_or("storylet marker has no entry")?.id.clone();
     let mut bindings = GameBindings::decode(&game)?;
     bindings.record_composed_storylet(ComposedStoryletRecord { input: input.clone(), participant: access.participant.0,
         public: public.clone(), entries: candidate.entries[start..].iter().map(|entry| entry.id.clone()).collect(), marker, links });
@@ -143,7 +143,7 @@ pub fn readmit_composed(session: &mut Session, game: Vec<u8>, access: OrdinaryAc
 pub fn submit_composed_storylet(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &ComposedStoryletInput) -> Result<(String, Vec<u8>), String> {
     current_access(session, access)?;
-    if access.seat != Seat::Dm { return Err("storylet composition requires the actual DM".into()); }
+    if access.seat != Seat::Dm { return Err("storylet composition requires the actual GM".into()); }
     let content = pack::active_content(session, &game, access)?;
     if input.storylet.expected_content != cosmograph::digest(&content) { return Err("storylet content changed since preview".into()); }
     let source = content.storylets.get(&input.storylet.key).ok_or("storylet offer is absent")?;

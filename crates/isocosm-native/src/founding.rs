@@ -19,7 +19,7 @@ mod quickstart;
 #[cfg(feature = "endpoint")]
 mod blank;
 #[cfg(feature = "endpoint")]
-pub use blank::{Blank, BlankTable, Land, REGION_SIDE};
+pub use blank::{Blank, BlankTable, CAMPAIGN_SECTION, Land, REGION_SIDE};
 #[cfg(feature = "endpoint")]
 pub use quickstart::Quickstart;
 pub use content::{Content, TableMetadata};

@@ -202,7 +202,7 @@ pub(super) fn schedule(
     }
     match &trigger.effect {
         Effect::ClosePassage(p) if !bindings(sections)?.passage_fits(session, p) => {
-            return Err("the passage needs clear cells inside a native placement window".into());
+            return Err("the passage needs clear cells inside a placement window".into());
         },
         Effect::OffGuard { target, .. } if !state.sheets.contains_key(&TokenId(*target)) => {
             return Err("the condition needs a character sheet".into());

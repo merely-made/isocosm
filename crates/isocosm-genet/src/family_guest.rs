@@ -339,14 +339,14 @@ impl FamilyGuest {
                 },
                 Event::Outcome(outcome) => {
                     turn.status = Some(match outcome {
-                        Ok(IntentResult::Accepted) => "Action accepted".into(),
+                        Ok(IntentResult::Accepted) => String::new(),
                         Ok(IntentResult::Rejected { reason }) => {
-                            format!("Action refused: {reason}")
+                            format!("Not possible: {reason}")
                         },
                         Ok(IntentResult::Stale { .. }) => {
                             "That view changed first. Review the refreshed table.".into()
                         },
-                        Err(error) => format!("Action failed: {error}"),
+                        Err(error) => format!("That did not work: {error}"),
                     })
                 },
             }

@@ -38,7 +38,7 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
     let cell = |p: &[i64; 3]| p.iter().all(|&v| i32::try_from(v).is_ok());
     for p in std::iter::once(&aim.to).chain(&aim.points) {
         if !cell(p) || [p[0], p[2]].iter().any(|&v| v < 0 || v as u64 >= side) {
-            return Err("aim outside the caster's site or native section range".into());
+            return Err("aim outside the caster's site or section range".into());
         }
     }
     let Some(shape) = &aim.drawn else {
@@ -58,7 +58,7 @@ fn check_aim(session: &Session, aim: &UseAim) -> Result<(), String> {
         Shape::Content { .. } => false,
     };
     if !bounded {
-        return Err("invalid drawn shape or native section range".into());
+        return Err("invalid drawn shape or section range".into());
     }
     Edit {
         op: Op::Carve,
@@ -235,7 +235,7 @@ pub(super) fn admit(
         .population
         .get(actor)
         .filter(|b| b.alive)
-        .ok_or("a use needs a living native body")?;
+        .ok_or("a use needs a living character")?;
     let site = body
         .resident_site()
         .ok_or("a use needs a body standing in a site")?;

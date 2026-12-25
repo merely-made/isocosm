@@ -214,8 +214,8 @@ impl Table {
 
     fn fight(&mut self) {
         for (card, intent) in [
-            ("pf2e-encounter-site", "vtt.pf2e-start-encounter"),
-            ("pf2e-encounter-roster", "vtt.pf2e-confirm-encounter"),
+            ("encounter-site", "vtt.encounter-start"),
+            ("encounter-roster", "vtt.encounter-confirm"),
         ] {
             let card = format!("{card}:{}", self.site);
             sheets(&mut self.gm, &card, intent, Value::Null);

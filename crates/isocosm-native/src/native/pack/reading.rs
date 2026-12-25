@@ -95,14 +95,14 @@ pub(super) fn current(session: &Session, game: &GameBindings, private: &BTreeSet
         || preview.after_native != cosmograph::digest(&session.save())
         || session.entries.last().map(|entry| &entry.id) != Some(&preview.witness.entry)
         || session.sim.state().tick != preview.witness.tick {
-        return Err("native world or game changed since pack preview; preview again".into());
+        return Err("world or game changed since pack preview; preview again".into());
     }
     let pack = previous.catalogue().ok_or("no catalogue")?.packs.get(key).ok_or("unknown pack")?;
     let required: BTreeSet<_> = pack.definition.requirements.hidden_facts.iter()
         .filter(|key| private.contains(*key)).cloned().collect();
     if required != preview.prepared.private_requirements
         || probe(session,&pack.definition,private,preview.prepared.forced) != preview.prepared.probe {
-        return Err("pack requirements, cast or native admission changed since preview".into());
+        return Err("pack requirements, cast or admission changed since preview".into());
     }
     Ok(())
 }

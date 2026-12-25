@@ -30,7 +30,7 @@ impl Roster {
     pub fn validate(&self, session: &Session) -> Result<(), String> {
         if self.preimage.is_empty() || self.players.iter().any(|id|
             !session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant)) {
-            return Err("downtime roster lacks its authenticated preimage or native participants".into());
+            return Err("downtime roster lacks its authenticated preimage or participants".into());
         }
         Ok(())
     }
@@ -89,11 +89,11 @@ enum Record {
 impl Witness {
     fn validate(&self, session: &Session, record: &Record) -> Result<(), String> {
         let entry = session.entries.iter().find(|entry| entry.id == self.entry)
-            .ok_or("native time witness entry is absent")?;
+            .ok_or("time witness entry is absent")?;
         let Command::Assert(Assertion::History(line)) = &entry.command else {
-            return Err("native time witness is not an accepted history record".into());
+            return Err("time witness is not an accepted history record".into());
         };
-        let event = session.sim.state().events.get(&self.event_key).ok_or("native time event is absent")?;
+        let event = session.sim.state().events.get(&self.event_key).ok_or("time event is absent")?;
         if line.event_key() != self.event_key || key_handle(&self.event_key) != self.event.0
             || key_for_handle(session.sim.state().events.keys().map(String::as_str), self.event.0)
                 != Some(self.event_key.as_str())
@@ -103,7 +103,7 @@ impl Witness {
             || !line.tags.is_empty() || i64::try_from(self.tick).ok() != Some(line.time)
             || line.text != serde_json::to_string(record).map_err(|error| error.to_string())?
             || serde_json::from_str::<Record>(&line.text).map_err(|error| error.to_string())? != *record {
-            return Err("native time entry, actual event and typed record differ".into());
+            return Err("time entry, actual event and typed record differ".into());
         }
         Ok(())
     }
@@ -112,15 +112,15 @@ impl Witness {
 fn append(session: &mut Session, record: &Record) -> Result<Witness, String> {
     let tick = session.sim.state().tick;
     let line = HistoryLine { key:format!("vtt:time:{}:{tick}", session.entries.len()),
-        time:i64::try_from(tick).map_err(|_| "native tick exceeds authored history timestamp representation")?,
+        time:i64::try_from(tick).map_err(|_| "tick exceeds authored history timestamp representation")?,
         kind:"vtt:time".into(), text:serde_json::to_string(record).map_err(|error| error.to_string())?,
         participants:Vec::new(), place:None, tags:BTreeSet::new() };
     let event_key = line.event_key();
     if session.sim.state().events.contains_key(&event_key) {
-        return Err("native time append key already names an earlier event".into());
+        return Err("time append key already names an earlier event".into());
     }
     session.command(Command::Assert(Assertion::History(line)))?;
-    let witness = Witness { entry:session.entries.last().ok_or("native time entry is absent")?.id.clone(),
+    let witness = Witness { entry:session.entries.last().ok_or("time entry is absent")?.id.clone(),
         event:EventHandle(key_handle(&event_key)), event_key, tick };
     witness.validate(session, record)?;
     Ok(witness)
@@ -130,16 +130,16 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
     if envelope.participant != access.participant || envelope.tick.0 != session.sim.state().tick {
-        return Err("native time input names another participant or tick".into());
+        return Err("time input names another participant or tick".into());
     }
     roster.validate(session)?;
     let Intent::Game(VttIntent::Time(intent)) = &envelope.intent else {
-        return Err("native time requires its typed table time input".into());
+        return Err("time requires its typed table time input".into());
     };
     let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;
     if roster.revision != bindings.roster_revision() || roster.preimage != cosmograph::digest(&roster.players) {
-        return Err("native time roster differs from its accepted revision or player-ID preimage".into());
+        return Err("time roster differs from its accepted revision or player-ID preimage".into());
     }
     let mut candidate = session.clone();
     let accepted = match intent {
@@ -157,10 +157,10 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
         },
         TimeIntent::Consent { downtime } => {
             if access.seat != Seat::Player || !roster.players.contains(&access.participant.0) {
-                return Err("only that authenticated native player may give its yes".into());
+                return Err("only that authenticated player may give its yes".into());
             }
             let key = key_for_handle(candidate.sim.state().events.keys().map(String::as_str), downtime.0)
-                .ok_or("downtime handle has no unique actual native event")?.to_owned();
+                .ok_or("downtime handle has no unique actual event")?.to_owned();
             let mut proposal = bindings.downtime().get(&key).ok_or("event is not a recorded downtime proposal")?.clone();
             if proposal.completed.is_some() { return Err("downtime already completed".into()); }
             proposal.require_current(envelope.tick.0, roster)?;
@@ -187,7 +187,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
                 return Err("only a GM window may choose a ready downtime".into());
             }
             let key = key_for_handle(candidate.sim.state().events.keys().map(String::as_str), downtime.0)
-                .ok_or("downtime handle has no unique actual native event")?.to_owned();
+                .ok_or("downtime handle has no unique actual event")?.to_owned();
             let mut proposal = bindings.downtime().get(&key).ok_or("event is not a recorded downtime proposal")?.clone();
             let from = candidate.sim.state().tick;
             proposal.require_current(from, roster)?;
@@ -200,7 +200,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             super::hunks::advance(&mut candidate, proposal.declaration.ticks)?;
             proposal.completed = Some(Completion { from, to, roster:roster.clone(), witness, allowances });
             bindings.record_downtime(key, proposal);
-            format!("native downtime advanced from {from} to {to}")
+            format!("downtime advanced from {from} to {to}")
         },
         TimeIntent::SimOff | TimeIntent::SimOn => return Err("simulation-mode changes use the separate founding/history boundary".into()),
     };

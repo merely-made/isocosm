@@ -22,7 +22,7 @@ pub(super) fn identity(session: &Session, roster: &Roster, party: &str, input: &
                 return Err("a critter's site goal uses its own chosen target and scheduled stock rules, not immediate selections".into());
             }
             if session.sim.genesis().rules.processes[&input.process].causation != cosmograph::rules::Causation::Choice {
-                return Err("critter travel goal must name a native Choice process".into());
+                return Err("critter travel goal must name a Choice process".into());
             }
             Ok(DepartureKind::Goal)
         },
@@ -32,9 +32,9 @@ pub(super) fn identity(session: &Session, roster: &Roster, party: &str, input: &
 
 fn selections(session: &Session, input: &DepartureInput) -> Result<Vec<DebitSelection>, String> {
     let quote = session.sim.prepare_owned_act(input.body,input.target,&input.process,None)?;
-    if let Some(why) = quote.refusal { return Err(format!("native paced departure refused: {why}")); }
+    if let Some(why) = quote.refusal { return Err(format!("paced departure refused: {why}")); }
     if !quote.receipt.as_ref().is_some_and(|r| r.accepted()) || quote.requests.len() != input.debits.len() {
-        return Err("journey approval lacks the exact actual native debit quote".into());
+        return Err("journey approval lacks the exact actual debit quote".into());
     }
     input.debits.iter().zip(quote.requests).map(|(term,request)| term.selection(request)).collect()
 }
@@ -44,7 +44,7 @@ fn admit(session: &mut Session, roster: &Roster, party: &str, departure: &Depart
     let input = &departure.input;
     if identity(session,roster,party,input)? != departure.kind
         || session.sim.paced_passage(input.body,&input.process,input.to)? != (departure.journey, departure.passage.clone()) {
-        return Err("native method, route or pace changed since journey approval".into());
+        return Err("method, route or pace changed since journey approval".into());
     }
     match departure.kind {
         DepartureKind::Normative => {
@@ -55,10 +55,10 @@ fn admit(session: &mut Session, roster: &Roster, party: &str, departure: &Depart
             if !acted.receipt.accepted() || acted.receipt.actor != input.body
                 || acted.receipt.chosen != input.process || acted.receipt.target != input.target
                 || session.sim.state().population.get(input.body).and_then(|b| b.journey) != Some(departure.journey) {
-                return Err("accepted process did not produce this exact native journey".into());
+                return Err("accepted process did not produce this exact journey".into());
             }
             Ok(DepartureResult::Departed { participant:input.participant,body:input.body,
-                entry:session.entries.last().ok_or("native departure entry is absent")?.id.clone(),journey:departure.journey })
+                entry:session.entries.last().ok_or("departure entry is absent")?.id.clone(),journey:departure.journey })
         },
         DepartureKind::Goal => {
             let before = session.sim.state().population.get(input.body).and_then(|b| b.journey);
@@ -69,7 +69,7 @@ fn admit(session: &mut Session, roster: &Roster, party: &str, departure: &Depart
                 return Err("critter travel goal unexpectedly forced a departure".into());
             }
             Ok(DepartureResult::Goal { participant:input.participant,body:input.body,
-                entry:session.entries.last().ok_or("native travel goal entry is absent")?.id.clone() })
+                entry:session.entries.last().ok_or("travel goal entry is absent")?.id.clone() })
         },
     }
 }
@@ -100,12 +100,12 @@ pub fn submit_journey(session: &mut Session, game: Vec<u8>, access: OrdinaryAcce
     super::super::movement::current_access(session,access)?;
     roster.validate(session)?;
     if input.participant != access.participant.0 || input.tick != session.sim.state().tick {
-        return Err("journey request names another authenticated participant or native tick".into());
+        return Err("journey request names another authenticated participant or tick".into());
     }
     let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;
     if roster.revision != bindings.roster_revision() || roster.preimage != cosmograph::digest(&roster.players) {
-        return Err("journey roster differs from the accepted native players/revision".into());
+        return Err("journey roster differs from the accepted players/revision".into());
     }
     let dm = access.seat == Seat::Dm;
     let mut candidate = session.clone();
@@ -121,7 +121,7 @@ pub fn submit_journey(session: &mut Session, game: Vec<u8>, access: OrdinaryAcce
         },
         JourneyInput::Approve { proposal } | JourneyInput::Apply { proposal } => {
             let key = key_for_handle(candidate.sim.state().events.keys().map(String::as_str),proposal.0)
-                .ok_or("joint journey handle has no unique actual native event")?.to_owned();
+                .ok_or("joint journey handle has no unique actual event")?.to_owned();
             let mut held = bindings.journeys().get(&key).ok_or("event is not a recorded joint journey proposal")?.clone();
             held.require_current(&candidate,roster)?;
             held.validate(&candidate,&key)?;
@@ -145,7 +145,7 @@ pub fn submit_journey(session: &mut Session, game: Vec<u8>, access: OrdinaryAcce
                 held.approvals.push(Approval { participant:input.participant,body,witness });
                 "your current body's exact departure or travel goal is approved".into()
             } else {
-                if !dm || held.declaration.proposer != input.participant { return Err("only the proposing DM applies this group".into()); }
+                if !dm || held.declaration.proposer != input.participant { return Err("only the proposing GM applies this group".into()); }
                 if held.declaration.departures.iter().any(|d| !held.approvals.iter()
                     .any(|a| a.participant == d.input.participant && a.body == d.input.body)) {
                     return Err("each explicitly listed player must approve their current body".into());
@@ -157,7 +157,7 @@ pub fn submit_journey(session: &mut Session, game: Vec<u8>, access: OrdinaryAcce
                 let witness = super::records::append(&mut candidate,&Record::Applied { participant:input.participant,
                     proposal:key.clone(),event:*proposal,departures:results.clone() })?;
                 held.completed = Some(Completion { participant:input.participant,witness,departures:results });
-                "approved native departures and critter goals published together; native time unchanged".into()
+                "approved departures and critter goals published together; time unchanged".into()
             };
             bindings.record_journey(key,held);
             accepted

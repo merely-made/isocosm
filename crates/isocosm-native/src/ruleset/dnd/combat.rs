@@ -233,7 +233,7 @@ pub(crate) fn strike(
         if state.cells_per_square.is_some() {
             return Err("distance is measured on this table".into());
         }
-        built = frame::ruling(1, "DM ruled the bodies within five feet with a clear path by choosing Rule within reach and attack");
+        built = frame::ruling(1, "GM ruled the bodies within five feet with a clear path by choosing Rule within reach and attack");
         built.as_slice()
     } else {
         payload

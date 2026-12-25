@@ -44,7 +44,7 @@ pub(super) fn edit(endpoint: &mut VttEndpoint, edit: Edit) -> Result<(), String>
             let draft = endpoint
                 .encounter_draft
                 .as_mut()
-                .ok_or("review a site before editing its roster")?;
+                .ok_or("choose a region before editing who is in the fight")?;
             if include {
                 if !sites
                     .get(&draft.site)
@@ -76,7 +76,7 @@ pub(super) fn available(state: &State, session: &Session) -> Result<BTreeMap<u64
 pub(super) fn review_action(site: u64, joining: bool) -> (AdvertisedAction, Act) {
     (
         action(
-            if joining { "vtt.pf2e-join-encounter" } else { "vtt.pf2e-start-encounter" },
+            if joining { "vtt.encounter-join" } else { "vtt.encounter-start" },
             if joining { "Review reinforcements" } else { "Review encounter roster" },
             "Check who joins the fight there.",
             NULL,
@@ -112,7 +112,7 @@ pub(super) fn append(
             .flatten()
             .copied()
             .collect();
-        let mut values = vec![value("Site", site_name(draft.site))];
+        let mut values = vec![value("Region", site_name(draft.site))];
         let mut actions = Vec::new();
         let mut acts = Vec::new();
         for body in local.union(&draft.included).copied() {
@@ -129,7 +129,7 @@ pub(super) fn append(
             ));
             let verb = if included { "Exclude" } else { "Include" };
             actions.push(action(
-                &format!("vtt.pf2e-encounter-{}-{body}", verb.to_ascii_lowercase()),
+                &format!("vtt.encounter-{}-{body}", verb.to_ascii_lowercase()),
                 &format!("{verb} {name}"),
                 "Change this character's place in the proposed roster.",
                 NULL,
@@ -142,7 +142,7 @@ pub(super) fn append(
         }
         if !draft.included.is_empty() && draft.included.is_subset(&local) {
             actions.push(action(
-                if joining { "vtt.pf2e-confirm-join" } else { "vtt.pf2e-confirm-encounter" },
+                if joining { "vtt.encounter-confirm-join" } else { "vtt.encounter-confirm" },
                 if joining { "Join encounter" } else { "Start encounter" },
                 if joining { "Roll only the newcomers. A place already passed waits for the next round." }
                     else { "Roll initiative for the confirmed characters. Outside characters keep acting." },
@@ -163,16 +163,16 @@ pub(super) fn append(
             ));
         }
         actions.push(action(
-            "vtt.pf2e-cancel-encounter",
+            "vtt.encounter-cancel",
             "Cancel review",
-            "Return to site selection.",
+            "Go back to choosing a region.",
             NULL,
             IntentEffect::Curation,
         ));
         acts.push(Act::EncounterRoster(Edit::Cancel));
         built.push(
             Item {
-                id: format!("pf2e-encounter-roster:{}", draft.site),
+                id: format!("encounter-roster:{}", draft.site),
                 card: card("Encounter roster", values, &[]),
                 actions,
             },
@@ -184,7 +184,7 @@ pub(super) fn append(
         let (action, act) = review_action(site, joining);
         built.push(
             Item {
-                id: format!("pf2e-encounter-site:{site}"),
+                id: format!("encounter-site:{site}"),
                 card: card(
                     site_name(site),
                     vec![value("Eligible characters", bodies.len())],

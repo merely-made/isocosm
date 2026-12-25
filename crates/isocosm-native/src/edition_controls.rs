@@ -346,7 +346,7 @@ pub(super) fn casts(
         u64::from(board.cells_per_square) < atlas.footprint().side
     });
     if !measured {
-        values.push(value("Object and burst scale", "The physical square spans this site. Ask the GM to set cells per five-foot square in Native operation authoring."));
+        values.push(value("Object and burst scale", "The physical square spans this site. Ask the GM to set cells per five-foot square in operation authoring."));
     }
     let mut objects = BTreeSet::new();
     if let Some(layer) = layer {
@@ -443,7 +443,7 @@ pub(super) fn casts(
     {
         values.push(value(
             "Target",
-            r#"Pick a settled location or enter {"to":[x,y,z]} using native cells (y is height)."#,
+            r#"Pick a settled location or enter {"to":[x,y,z]} using cells (y is height)."#,
         ));
     }
     if let Some(last) = state.log.last()

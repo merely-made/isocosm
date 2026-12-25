@@ -25,8 +25,7 @@ use std::sync::Arc;
 
 const MAX_ADMITTED_FAMILY_STREAMS: usize = 8;
 
-const VTT_SECTION: &str = "vtt";
-const CAMPAIGN_SECTION: &str = "isocosm-native:campaign";
+use isocosm_native::{MODE as VTT_SECTION, founding::CAMPAIGN_SECTION};
 const ACCESS_SECTION: &str = "isocosm-native:table-access";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

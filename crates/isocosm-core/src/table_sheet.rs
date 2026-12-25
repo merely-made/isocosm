@@ -13,6 +13,7 @@ pub struct SheetView {
     pub stats: Vec<SheetLine>,
     pub groups: Vec<SheetGroup>,
     pub notes: Vec<String>,
+    pub changes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

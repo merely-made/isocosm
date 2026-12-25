@@ -55,15 +55,15 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                 .is_some_and(|hold| hold.released);
             let (label, intent) = if released { ("Take my time hold back", TimeIntent::TakeHold) }
                 else { ("Release my time hold", TimeIntent::ReleaseHold) };
-            time_actions.push(action("vtt.hold", label, "Hold or release native time at this table.", NULL, DOMAIN));
+            time_actions.push(action("vtt.hold", label, "Hold or release time at this table.", NULL, DOMAIN));
             time_acts.push(Act::Send(VttIntent::Time(intent)));
         }
         let reading = WindowReading::new(session, &cx.cut.visible);
         let mut values: Vec<_> = reading.characters().into_iter().map(|(key, id)| value("Character", format!("{key} ({id})")))
             .collect();
         values.extend(reading.sites().into_iter().map(|(key, id)| value("Site", format!("{key} ({id})"))));
-        built.push(Item { id: "seat".into(), card: card("Seat cut", values, &["seat"]), actions: Vec::new() }, Vec::new());
-        let mut time_values = vec![value("Native tick", clock.tick),
+        built.push(Item { id: "seat".into(), card: card("Your seat", values, &["seat"]), actions: Vec::new() }, Vec::new());
+        let mut time_values = vec![value("Tick", clock.tick),
             value("Microseconds per tick", clock.tick_microseconds),
             value("Sub-tick microseconds", clock.remainder_microseconds)];
         if encounter_active {
@@ -95,13 +95,13 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                 |roster| time::ready(session, proposal, roster, game.time_holds()));
             let (status, available) = match ready {
                 Ok(_) if encounter_active => ("Waiting for the encounter to end".to_string(), false),
-                Ok(Some(_)) => ("Ready for the DM to choose".to_string(), true),
+                Ok(Some(_)) => ("Ready for the GM to choose".to_string(), true),
                 Ok(None) => ("Waiting for individual permissions".to_string(), false),
                 Err(reason) => (reason, false),
             };
             let values = vec![value("Ticks", proposal.declaration.ticks), value("Status", status)];
             let (actions, acts) = if seat == Seat::Dm && available {
-                (vec![action("vtt.advance", "Advance this proposal", "Advance native time by this proposal.", NULL, DOMAIN)],
+                (vec![action("vtt.advance", "Advance this proposal", "Advance time by this proposal.", NULL, DOMAIN)],
                     vec![Act::Send(VttIntent::Time(TimeIntent::Advance { downtime: event }))])
             } else if seat == Seat::Player && rostered {
                 (vec![action("vtt.consent", "Consent to this proposal", "Consent to this downtime.", NULL, DOMAIN)],

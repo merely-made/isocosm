@@ -91,7 +91,7 @@ fn the_dm_keeps_the_roster_and_proposes_time_and_a_rostered_player_consents() {
     let cards = read(&mut player, TABLE);
     assert_eq!(card(&cards, "time").2, ["vtt.hold"]);
     let (proposal, _, intents) = cards.iter().find(|(id, _, _)| id.starts_with("proposal:"))
-        .expect("the DM's proposal is recorded");
+        .expect("the GM's proposal is recorded");
     assert_eq!(intents, &["vtt.consent"]);
     let proposal = proposal.clone();
     assert_eq!(act(&mut player, TABLE, &proposal, "vtt.consent", b""), IntentResult::Accepted);
@@ -184,7 +184,7 @@ fn a_dm_change_stales_a_players_open_snapshot() {
     assert_eq!(act(&mut dm, TABLE, "roster", "vtt.roster-empty", b""), IntentResult::Accepted);
     assert_eq!(t.world.cut().unwrap(), before, "the roster lives in the game section");
     assert!(matches!(player.invoke(invoke(&open, &party, "vtt.read-party", b"")).unwrap(),
-        IntentResult::Stale { .. }), "the player's snapshot predates the DM's change");
+        IntentResult::Stale { .. }), "the player's snapshot predates the GM's change");
     assert_eq!(act(&mut player, TABLE, &party, "vtt.read-party", b""), IntentResult::Accepted);
 }
 

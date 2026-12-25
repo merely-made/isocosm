@@ -6,7 +6,7 @@ pub(crate) fn invocation(
 ) -> Result<IntentInvocation, String> {
     let snapshot = snapshots
         .get(&request.projection)
-        .ok_or("VTT action names a projection that is not currently displayed")?;
+        .ok_or("the action names a page that is not shown now")?;
     let target = snapshot
         .scene
         .active_items_in_order()
@@ -15,7 +15,7 @@ pub(crate) fn invocation(
             let named = card_named(snapshot, item.source.0 as usize, &request.card);
             named.then_some(instance)
         })
-        .ok_or("VTT action target is absent from the displayed projection")?;
+        .ok_or("the action's card is no longer on the page shown")?;
     let advertised = snapshot
         .presentation
         .offers_for(target)
@@ -46,7 +46,7 @@ pub(crate) fn projection_view(
     for (instance, item) in snapshot.scene.active_items_in_order() {
         let source = snapshot.scene.tables.sources[item.source.0 as usize]
             .as_ref()
-            .ok_or("VTT projection has an absent item source")?;
+            .ok_or("a card on the page has no source")?;
         let offers = snapshot
             .presentation
             .offers_for(instance)

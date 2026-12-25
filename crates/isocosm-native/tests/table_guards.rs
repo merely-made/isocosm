@@ -317,8 +317,8 @@ fn fighting() -> (Table, VttEndpoint, u64) {
     let created = act(&mut bo, SHEETS, &sheet, "vtt.sheet-create", made);
     assert_eq!(created, IntentResult::Accepted);
     for (card, intent) in [
-        (format!("pf2e-encounter-site:{site}"), "vtt.pf2e-start-encounter"),
-        (format!("pf2e-encounter-roster:{site}"), "vtt.pf2e-confirm-encounter"),
+        (format!("encounter-site:{site}"), "vtt.encounter-start"),
+        (format!("encounter-roster:{site}"), "vtt.encounter-confirm"),
     ] {
         let result = act(&mut table.gm, SHEETS, &card, intent, Value::Null);
         assert_eq!(result, IntentResult::Accepted, "{intent}");

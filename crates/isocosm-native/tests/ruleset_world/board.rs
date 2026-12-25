@@ -112,7 +112,7 @@ fn family(mut b: Base) -> FamilyHost {
         edition: ruleset::pack_set(&b.sections).unwrap(),
     };
     b.sections.insert(
-        "isocosm-native:campaign".into(),
+        isocosm_native::founding::CAMPAIGN_SECTION.into(),
         serde_json::to_vec(&json!({"content":content,"origin":null})).unwrap(),
     );
     b.sections.insert(
@@ -176,7 +176,7 @@ fn cast_at_structure(overhang: bool) {
     let (actor, dm) = (b.body, b.dm.participant);
     let site = b.session.sim.state().spatial_poses[&actor].site;
     let (board, sheet, casting) = (
-        format!("5e-board:{site}"),
+        format!("encounter-board:{site}"),
         format!("sheet:{actor}"),
         format!("casting:{actor}"),
     );
@@ -342,7 +342,7 @@ fn only_the_current_eye_can_target_a_disclosed_surface() {
         isocosm_native::native::GameBindings::decode(&world.section("vtt").unwrap().unwrap())
             .unwrap();
     let p = &game.positions()["arden"].placement;
-    let board = format!("5e-board:{}", p.site);
+    let board = format!("encounter-board:{}", p.site);
     click(
         &mut gm,
         SHEETS,

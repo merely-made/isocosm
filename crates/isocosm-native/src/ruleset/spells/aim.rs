@@ -103,7 +103,7 @@ impl Site {
             return Err(format!("spell target is beyond {feet} feet"));
         }
         if !self.clear(session, self.from, to)? {
-            return Err("native terrain blocks the spell".into());
+            return Err("terrain blocks the spell".into());
         }
         Ok(())
     }

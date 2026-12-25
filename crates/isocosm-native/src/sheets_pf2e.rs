@@ -87,7 +87,7 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocu
     if let Some(sheet) = map.sheet(token) {
         let derived = derive(r, &walked.build);
         let flag = |k: &str| sheet.int(k).unwrap_or(0);
-        let status = if !seat.alive { "dead (the native body has died)".to_owned() }
+        let status = if !seat.alive { "dead (the character has died)".to_owned() }
             else if flag("dead") > 0 { "dead".to_owned() }
             else if flag("dying") > 0 { format!("dying {}, unconscious", flag("dying")) }
             else if flag("unconscious") > 0 { "unconscious (off-guard, -4 AC)".to_owned() }
@@ -125,7 +125,7 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocu
             } else {
                 ("Pass this place in initiative", "Resolve any event at the end of this dead character's turn.")
             };
-            choices.push(("vtt.pf2e-end-turn".into(), label.into(), about.into(), Action::EndTurn(id)));
+            choices.push(("vtt.end-turn".into(), label.into(), about.into(), Action::EndTurn(id)));
         }
         if seat.gm && seat.alive && flag("dead") == 0 {
             form(&mut forms, forms::HURT, "Hurt", "A GM ruling: damage from outside a Strike, with the dying track.",
@@ -133,7 +133,9 @@ pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocu
             form(&mut forms, forms::HEAL, "Heal", "", &forms::amount_schema(), Form::Heal(id));
             form(&mut forms, forms::ITEM, "Give an item", "", &forms::pathfinder_item_schema(), Form::Item(id));
             let on = flag("off_guard") == 0;
-            choices.push((format!("vtt.pf2e-off-guard-{}", if on { "on" } else { "off" }),
+            let ruling = format!("vtt.pf2e-off-guard-{}", if on { "on" } else { "off" });
+            view.changes = vec![forms::HURT.to_owned(), ruling.clone()];
+            choices.push((ruling,
                 if on { "Rule off-guard".to_owned() } else { "Clear off-guard".to_owned() },
                 "A GM ruling: -2 circumstance to AC, and Sneak Attack applies.".into(), Action::OffGuard { target: id, on }));
         }
@@ -281,7 +283,7 @@ fn actions(choices: &mut Choices, state: &State, id: u64, token: TokenId, build:
         }
     }
     if encounter.and_then(|e| e.current()).is_some_and(|t| t.token == token.0) {
-        choices.push(("vtt.pf2e-end-turn".into(), "End turn".into(), "Pass to the next in initiative order.".into(),
+        choices.push(("vtt.end-turn".into(), "End turn".into(), "Pass to the next in initiative order.".into(),
             Action::EndTurn(id)));
     }
 }
@@ -333,7 +335,7 @@ pub(crate) fn table(built: &mut Built, state: &State, map: &isocosm_core::MapDoc
                 }
             }
             if gm {
-                choices.push(("vtt.pf2e-end-encounter".into(), "End encounter".into(), "Leave encounter mode.".into(),
+                choices.push(("vtt.encounter-end".into(), "End encounter".into(), "Leave encounter mode.".into(),
                     Action::EndEncounter));
             }
         },

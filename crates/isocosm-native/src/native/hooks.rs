@@ -45,11 +45,11 @@ fn adopted_before(session: &Session, thread: &goals::Thread, order: u64) -> bool
 
 fn selected(session: &Session, intent: &HookIntent, order: Option<u64>) -> Result<goals::Thread,String> {
     let adoption = key_for_handle(session.sim.state().events.keys().map(String::as_str),handle(intent).0)
-        .ok_or("hook handle names no unique native event")?;
+        .ok_or("hook handle names no unique event")?;
     if let Some(goal) = named_goal(intent) {
         let thread = session.sim.goal_thread(goal)?;
         if thread.adoption.id != adoption || order.is_some_and(|order| !adopted_before(session,&thread,order)) {
-            return Err("hook goal and adoption event name no already adopted native thread".into());
+            return Err("hook goal and adoption event name no already adopted thread".into());
         }
         return Ok(thread);
     }
@@ -89,22 +89,22 @@ impl HookRecord {
             || key_for_handle(session.sim.state().events.keys().map(String::as_str),handle(&self.intent).0)
                 != Some(self.adoption.as_str())
             || !session.sim.state().population.get(self.participant).is_some_and(cosmograph::directing::is_participant) {
-            return Err("hook differs from its genuine native goal/participant".into());
+            return Err("hook differs from its genuine goal/participant".into());
         }
         let Command::Assert(Assertion::History(line)) = &entry.command else {
-            return Err("hook has no native history assertion".into());
+            return Err("hook has no history assertion".into());
         };
         let decision: Decision = serde_json::from_str(&line.text).map_err(|error| error.to_string())?;
-        let event = session.sim.state().events.get(&self.witness.event_key).ok_or("hook native event is absent")?;
+        let event = session.sim.state().events.get(&self.witness.event_key).ok_or("hook event is absent")?;
         if decision != self.decision() || line.key != format!("vtt:hook:{}:{}",entry.order,entry.tick)
-            || line.kind != "vtt:hook" || line.time != i64::try_from(entry.tick).map_err(|_| "hook native tick exceeds authored time")?
+            || line.kind != "vtt:hook" || line.time != i64::try_from(entry.tick).map_err(|_| "hook tick exceeds authored time")?
             || line.participants != vec![format!("entity:{}",self.participant)] || line.place.is_some()
             || !line.tags.is_empty() || line.event_key() != self.witness.event_key
             || event.authored.as_ref() != Some(line) || event.tick != entry.tick
             || entry.tick != self.witness.tick || self.witness.event.0 != key_handle(&self.witness.event_key)
             || key_for_handle(session.sim.state().events.keys().map(String::as_str),self.witness.event.0)
                 != Some(self.witness.event_key.as_str()) || entry.outcome != self.witness.event_key {
-            return Err("hook witness differs from its actual native entry/event".into());
+            return Err("hook witness differs from its actual entry/event".into());
         }
         Ok(entry.order)
     }
@@ -116,7 +116,7 @@ pub fn validate_bindings(session: &Session, records: &[HookRecord]) -> Result<()
     for record in records {
         let order = record.validate(session)?;
         if previous.is_some_and(|prior| order <= prior) || !seen.insert(&record.witness.entry) {
-            return Err("hook witnesses repeat or change accepted native order".into());
+            return Err("hook witnesses repeat or change accepted order".into());
         }
         previous = Some(order);
     }
@@ -127,8 +127,8 @@ pub fn submit_hook(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     envelope: &VttIntentEnvelope) -> Result<(String,Vec<u8>), String> {
     current_access(session,access)?;
     if access.seat != Seat::Dm || access.participant != envelope.participant
-        || envelope.tick.0 != session.sim.state().tick { return Err("hook needs current authenticated DM input".into()); }
-    let Intent::Game(VttIntent::Hook(intent)) = &envelope.intent else { return Err("input is not a native hook decision".into()); };
+        || envelope.tick.0 != session.sim.state().tick { return Err("hook needs current authenticated GM input".into()); }
+    let Intent::Game(VttIntent::Hook(intent)) = &envelope.intent else { return Err("input is not a hook decision".into()); };
     let thread = selected(session,intent,None)?;
     let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;
@@ -137,13 +137,13 @@ pub fn submit_hook(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     let decision = Decision { participant:access.participant.0,goal:thread.goal,
         adoption:thread.adoption.id,intent:intent.clone() };
     let line = HistoryLine { key:format!("vtt:hook:{}:{tick}",candidate.entries.len()),
-        time:i64::try_from(tick).map_err(|_| "hook native tick exceeds authored time")?,kind:"vtt:hook".into(),
+        time:i64::try_from(tick).map_err(|_| "hook tick exceeds authored time")?,kind:"vtt:hook".into(),
         text:serde_json::to_string(&decision).map_err(|error| error.to_string())?,
         participants:vec![format!("entity:{}",access.participant.0)],place:None,tags:BTreeSet::new() };
     let event_key = line.event_key();
     if candidate.sim.state().events.contains_key(&event_key) { return Err("hook history identity already exists".into()); }
     let outcome = candidate.command(Command::Assert(Assertion::History(line)))?;
-    let entry = candidate.entries.last().ok_or("hook created no accepted native entry")?;
+    let entry = candidate.entries.last().ok_or("hook created no accepted entry")?;
     let record = HookRecord { participant:decision.participant,goal:decision.goal,adoption:decision.adoption,
         intent:decision.intent,witness:HookWitness { entry:entry.id.clone(),event:EventHandle(key_handle(&event_key)),
             event_key,tick } };

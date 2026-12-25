@@ -62,13 +62,22 @@ fn submit(world: &cosmograph_host::world::World, by: ParticipantHandle,
     world.product_sections(world.cut().unwrap(), |session, sections| {
         let access = OrdinaryAccess { participant: by, seat: Seat::Dm,
             subject: session.sim.observer(by.0, None)?.map(EntityHandle) };
-        let game = sections.get("vtt").cloned().unwrap_or_default();
+        let game = sections.get(isocosm_native::MODE).cloned().unwrap_or_default();
         let revision = GameBindings::decode(&game)?.seats().map_or(0, |seats| seats.revision);
         let (_, game) = submit_game_access(session, game, &input(revision), access)?;
         let mut next = sections.clone();
         next.insert("vtt".into(), game);
         Ok(((), next))
     })
+}
+
+#[test]
+fn pages_carry_the_names_players_see() {
+    let t = table();
+    let endpoint = VttEndpoint::open(&t.world, t.dm, Seat::Dm).unwrap();
+    let names: Vec<String> = endpoint.describe().projections.into_iter().map(|offer| offer.label).collect();
+    assert_eq!(names, ["Map", "Table", "Journeys", "Overmap", "Knowledge", "Adventures", "World tools",
+        "Characters", "Story"]);
 }
 
 #[test]
@@ -85,7 +94,7 @@ fn a_second_gm_cannot_unseat_whoever_founded_the_table() {
     let refused = submit(&t.world, t.player, unseat(t.dm)).unwrap_err();
     assert!(refused.contains("founded"), "{refused}");
     submit(&t.world, t.dm, unseat(t.player)).unwrap();
-    assert_eq!(gms(&mut first), t.dm.0.to_string());
+    assert_eq!(gms(&mut first), format!("Player {}", t.dm.0));
 }
 
 #[test]
@@ -113,14 +122,14 @@ fn a_second_gm_is_seated_by_the_first_gms_yes_and_both_may_release_to_none() {
     assert_eq!(gms(&mut first), "not kept yet");
     assert!(offers(&mut player, "seats").is_empty(), "only the host's GM window starts keeping grants");
     act(&mut first, "seats", "vtt.seats-configure");
-    assert_eq!(gms(&mut first), t.dm.0.to_string());
+    assert_eq!(gms(&mut first), format!("Player {}", t.dm.0));
 
     act(&mut player, "seats", "vtt.seat-claim");
     let claim = format!("claim:{}", t.player.0);
-    assert_eq!(field(&card(&read(&mut first), &claim), "Needs"), t.dm.0.to_string());
+    assert_eq!(field(&card(&read(&mut first), &claim), "Needs"), format!("Player {}", t.dm.0));
     assert!(offers(&mut player, &claim).is_empty(), "a claimant gives no yes to itself");
     act(&mut first, &claim, "vtt.seat-consent");
-    assert_eq!(gms(&mut first), format!("{}, {}", t.dm.0, t.player.0));
+    assert_eq!(gms(&mut first), format!("Player {}, Player {}", t.dm.0, t.player.0));
 
     let mut second = VttEndpoint::open(&t.world, t.player, Seat::Dm).unwrap();
     assert_eq!(offers(&mut second, "seats"), ["vtt.seat-release"]);
@@ -154,7 +163,7 @@ fn at_a_table_with_no_gm_every_bound_player_says_yes_and_a_roster_change_stales_
     act(&mut players[6], &claim, "vtt.seat-consent");
     assert_eq!(gms(&mut players[0]), "none");
     act(&mut players[7], &claim, "vtt.seat-consent");
-    assert_eq!(gms(&mut players[0]), claimant.0.to_string());
+    assert_eq!(gms(&mut players[0]), format!("Player {}", claimant.0));
 
     let mut gm = VttEndpoint::open(&t.world, claimant, Seat::Dm).unwrap();
     act(&mut players[5], "seats", "vtt.seat-claim");

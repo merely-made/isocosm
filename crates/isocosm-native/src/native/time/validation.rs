@@ -3,14 +3,14 @@ use std::collections::BTreeMap;
 
 fn order(session: &Session, witness: &Witness) -> Result<u64, String> {
     session.entries.iter().find(|entry| entry.id == witness.entry).map(|entry| entry.order)
-        .ok_or("native time witness entry is absent".into())
+        .ok_or("time witness entry is absent".into())
 }
 
 impl Hold {
     fn validate(&self, session: &Session) -> Result<(), String> {
         self.roster.validate(session)?;
         if !self.roster.players.contains(&self.participant) {
-            return Err("time hold was not changed by its bound native player".into());
+            return Err("time hold was not changed by its bound player".into());
         }
         self.witness.validate(session, &Record::Held { participant:self.participant,
             released:self.released, roster:self.roster.clone() })
@@ -31,7 +31,7 @@ impl Proposal {
         if key != self.witness.event_key || self.declaration.tick != self.witness.tick
             || !session.sim.state().population.get(self.declaration.proposer)
                 .is_some_and(cosmograph::directing::is_participant) {
-            return Err("downtime declaration differs from native participant/roster/tick".into());
+            return Err("downtime declaration differs from participant/roster/tick".into());
         }
         self.witness.validate(session, &Record::Proposed(self.declaration.clone()))?;
         let mut prior = order(session, &self.witness)?;
@@ -43,7 +43,7 @@ impl Proposal {
             consent.witness.validate(session, &Record::Consented { participant:consent.participant,
                 proposal:self.witness.event_key.clone(), event:self.witness.event, roster:consent.roster.clone() })?;
             let next = order(session, &consent.witness)?;
-            if next <= prior { return Err("native consent records are out of order".into()); }
+            if next <= prior { return Err("consent records are out of order".into()); }
             prior = next;
         }
         if let Some(completion) = &self.completed {
@@ -51,7 +51,7 @@ impl Proposal {
             let entry = session.entries.iter().find(|entry| entry.id == completion.witness.entry)
                 .ok_or("downtime completion entry is absent")?;
             let Command::Assert(Assertion::History(line)) = &entry.command else {
-                return Err("downtime completion has no actual native history record".into());
+                return Err("downtime completion has no actual history record".into());
             };
             let Record::Completed { participant, .. } = serde_json::from_str::<Record>(&line.text)
                 .map_err(|error| error.to_string())? else { return Err("downtime completion record differs".into()); };

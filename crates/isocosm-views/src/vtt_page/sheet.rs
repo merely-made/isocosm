@@ -1,7 +1,7 @@
 use cambium::{clickable, el, text};
 use isocosm_core::table_sheet::{SHEET_VALUE, SheetGroup, SheetLine, SheetView};
 
-use super::{action_brief, action_control, plain_words};
+use super::{action_brief, action_control};
 use crate::{UiChild, UiState, VttActionView, VttCardView, VttProjectionView};
 
 pub(crate) const CSS: &str = r#"
@@ -29,11 +29,9 @@ pub(crate) fn view_of(card: &VttCardView) -> Option<SheetView> {
     serde_json::from_str(&held.value).ok()
 }
 
-pub(crate) fn is_change(action: &VttActionView) -> bool {
+pub(crate) fn is_change(sheet: &SheetView, action: &VttActionView) -> bool {
     let id = action.id.as_str();
-    id.starts_with("vtt.gm")
-        || id.starts_with("vtt.sheet-") && id != "vtt.sheet-create"
-        || action.explanation.contains("GM ruling")
+    id.starts_with("vtt.sheet-") && id != "vtt.sheet-create" || sheet.changes.iter().any(|change| change == id)
 }
 
 fn div(class: &'static str, words: impl Into<String>) -> UiChild {
@@ -77,7 +75,7 @@ pub(crate) fn draw(
 ) -> Vec<UiChild> {
     let mut out = vec![div("sheet-name", sheet.name.clone())];
     if !sheet.summary.is_empty() {
-        out.push(div("sheet-summary", plain_words(&sheet.summary)));
+        out.push(div("sheet-summary", sheet.summary.clone()));
     }
     if let Some(health) = &sheet.health {
         let share = if health.most > 0 {
@@ -135,7 +133,7 @@ pub(crate) fn draw(
         out.push(Box::new(el("div", checks).attr("class", "sheet-rolls")));
     }
     out.extend(rest.iter().flat_map(lines));
-    out.extend(sheet.notes.iter().map(|note| div("sheet-note", plain_words(note))));
+    out.extend(sheet.notes.iter().map(|note| div("sheet-note", note.clone())));
     let started: Vec<&str> = sheet
         .stats
         .iter()
@@ -146,7 +144,7 @@ pub(crate) fn draw(
         .actions
         .iter()
         .filter(|action| !started.contains(&action.id.as_str()))
-        .partition(|action| is_change(action));
+        .partition(|action| is_change(sheet, action));
     out.extend(others.into_iter().map(|action| action_control(ui, view, card, action)));
     if !changes.is_empty() {
         let id = card.id.clone();

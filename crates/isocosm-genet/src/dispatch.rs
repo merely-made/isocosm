@@ -51,7 +51,7 @@ impl App {
             if let Some(result) = network_projections {
                 ctx.runner.update(|ui| match result {
                     Ok(projections) => ui.set_vtt_projections(projections),
-                    Err(error) => ui.status = format!("VTT projection refresh failed: {error}"),
+                    Err(error) => ui.status = format!("The table could not be refreshed: {error}"),
                 });
             }
             if let Some(request) = action {
@@ -60,19 +60,19 @@ impl App {
                 let projections = table.projections();
                 ctx.runner.update(|ui| {
                     ui.status = match outcome {
-                        Ok(chirograph::IntentResult::Accepted) => "Action accepted".into(),
+                        Ok(chirograph::IntentResult::Accepted) => String::new(),
                         Ok(chirograph::IntentResult::Rejected { reason }) => {
-                            format!("Action refused: {reason}")
+                            format!("Not possible: {reason}")
                         },
                         Ok(chirograph::IntentResult::Stale { .. }) => {
                             "That view changed before the action was applied. Review the refreshed table.".into()
                         },
-                        Err(error) => format!("Action failed: {error}"),
+                        Err(error) => format!("That did not work: {error}"),
                     };
                     match projections {
                         Ok(projections) => ui.set_vtt_projections(projections),
                         Err(error) => {
-                            ui.status = format!("family projection refresh failed: {error}")
+                            ui.status = format!("The table could not be refreshed: {error}")
                         },
                     }
                 });

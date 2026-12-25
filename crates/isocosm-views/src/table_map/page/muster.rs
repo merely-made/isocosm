@@ -1,11 +1,11 @@
 use super::*;
 use crate::{VttActionView, VttCardView, VttProjectionView};
 
-const ROSTER: &str = "pf2e-encounter-roster:";
+const ROSTER: &str = "encounter-roster:";
 const NEEDS_SHEET: &str = "vtt.sheet-create";
-const PLACE: &str = "pf2e-encounter-site:";
-const INCLUDE: &str = "vtt.pf2e-encounter-include-";
-const EXCLUDE: &str = "vtt.pf2e-encounter-exclude-";
+const PLACE: &str = "encounter-site:";
+const INCLUDE: &str = "vtt.encounter-include-";
+const EXCLUDE: &str = "vtt.encounter-exclude-";
 
 struct Offer<'a> {
     view: &'a VttProjectionView,
@@ -50,7 +50,7 @@ pub(super) fn panel(ui: &UiState, shown: &Shown) -> Vec<UiChild> {
         .iter()
         .map(|offer| go(if fighting { "Bring more into the fight" } else { "Start a fight" }, offer.sends()))
         .collect();
-    let ending = offers(ui, |_, action| action == "vtt.pf2e-end-encounter");
+    let ending = offers(ui, |_, action| action == "vtt.encounter-end");
     ends.extend(ending.first().map(|offer| button("End the fight", false, offer.sends())));
     let head = line("map-head", "Fighting");
     if !ends.is_empty() {
@@ -75,7 +75,7 @@ fn roster(offers: &[Offer<'_>], fighting: bool) -> Vec<UiChild> {
         if id.starts_with(INCLUDE) || id.starts_with(EXCLUDE) {
             let name = label.split_once(' ').map_or(label, |(_, name)| name);
             names.push(button(name, id.starts_with(EXCLUDE), offer.sends()));
-        } else if id.starts_with("vtt.pf2e-confirm-") {
+        } else if id.starts_with("vtt.encounter-confirm") {
             let words = if fighting { "Roll for the newcomers" } else { "Roll initiative" };
             ends.push(go(words, offer.sends()));
         } else {
@@ -118,15 +118,15 @@ mod tests {
         let mut ui = UiState::default();
         ui.vtt_projections = vec![
             offered("sheet:4", &[("vtt.hurt", "Hurt")]),
-            offered("pf2e-encounter-roster:1", &[
-                ("vtt.pf2e-encounter-exclude-4", "Exclude Wren"),
-                ("vtt.pf2e-confirm-encounter", "Start encounter"),
+            offered("encounter-roster:1", &[
+                ("vtt.encounter-exclude-4", "Exclude Wren"),
+                ("vtt.encounter-confirm", "Start encounter"),
             ]),
         ];
         let found = offers(&ui, |card, _| card.id.starts_with(ROSTER));
         assert_eq!(found.len(), 2);
         found[1].sends()(&mut ui);
         let asked = ui.vtt_action_request.expect("the fight was asked for");
-        assert_eq!(asked.action, "vtt.pf2e-confirm-encounter");
+        assert_eq!(asked.action, "vtt.encounter-confirm");
     }
 }

@@ -88,11 +88,11 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
         .invite_player(&*owner, contact.clone(), Some(seat), now, now + 3_600_000)
         .unwrap();
     assert_eq!(bound, seat);
-    gm_click(&mut table, "vtt.pf2e-start-encounter");
-    gm_click(&mut table, "vtt.pf2e-confirm-encounter");
+    gm_click(&mut table, "vtt.encounter-start");
+    gm_click(&mut table, "vtt.encounter-confirm");
     let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
     if u64::from(turn.current().unwrap().token) != actor {
-        gm_click(&mut table, "vtt.pf2e-end-turn");
+        gm_click(&mut table, "vtt.end-turn");
     }
     let (mut pumps, mut seen) = (Vec::new(), Vec::new());
     turns(
@@ -203,11 +203,11 @@ fn invited_pathfinder_player_strides_strikes_and_rejoins_the_reopened_table() {
             let action = if turn.actions > 0 {
                 &strike
             } else {
-                "vtt.pf2e-end-turn"
+                "vtt.end-turn"
             };
             guest.invoke(request(&seen, action));
         } else {
-            gm_click(&mut table, "vtt.pf2e-end-turn");
+            gm_click(&mut table, "vtt.end-turn");
         }
         turns(
             &mut table,
@@ -341,11 +341,11 @@ mod fleet {
             )
             .unwrap();
         assert_eq!(bound, seat);
-        gm_click(&mut table, "vtt.pf2e-start-encounter");
-        gm_click(&mut table, "vtt.pf2e-confirm-encounter");
+        gm_click(&mut table, "vtt.encounter-start");
+        gm_click(&mut table, "vtt.encounter-confirm");
         let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
         if u64::from(turn.current().unwrap().token) != actor {
-            gm_click(&mut table, "vtt.pf2e-end-turn");
+            gm_click(&mut table, "vtt.end-turn");
         }
         let initial = table.sequence();
         for round in 0..2 {
@@ -399,7 +399,7 @@ mod fleet {
                     assert_eq!(round, 0, "reconnecting must not advance the encounter");
                     let turn = table.edition_state().unwrap().unwrap().encounter.unwrap();
                     if u64::from(turn.current().unwrap().token) != actor && hp(&table) == full {
-                        gm_click(&mut table, "vtt.pf2e-end-turn");
+                        gm_click(&mut table, "vtt.end-turn");
                     }
                     observed = table.sequence();
                 }
@@ -489,7 +489,7 @@ mod fleet {
             let action = if let Some(at) = destination {
                 assert_eq!(at, actor.at);
                 if actions == "0" {
-                    "vtt.pf2e-end-turn".to_owned()
+                    "vtt.end-turn".to_owned()
                 } else {
                     format!("vtt.pf2e-strike-{}", target.body)
                 }

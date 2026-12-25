@@ -21,7 +21,7 @@ pub(crate) fn at_the_table(bindings: &GameBindings, me: Id, player: Id) -> bool 
 pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &SharedRosterInput) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
-    if access.seat != Seat::Dm { return Err("only the actual DM seat may author the shared table roster".into()); }
+    if access.seat != Seat::Dm { return Err("only the actual GM seat may author the shared table roster".into()); }
     let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;
     if input.version != 1 || input.expected_roster_revision != bindings.roster_revision() {
@@ -29,7 +29,7 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess,
     }
     if input.players.iter().any(|id|
         !session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant)) {
-        return Err("shared table players must be declared native participants".into());
+        return Err("shared table players must be declared participants".into());
     }
     if bindings.shared_players() == Some(&input.players) {
         return Ok(("shared table player roster unchanged".into(), game));
@@ -41,7 +41,7 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess,
 
 pub fn bind_shared_player(session: &Session, game: Vec<u8>, player: Id, bound: bool) -> Result<Vec<u8>, String> {
     if !session.sim.state().population.get(player).is_some_and(cosmograph::directing::is_participant) {
-        return Err("shared table players must be declared native participants".into());
+        return Err("shared table players must be declared participants".into());
     }
     let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;

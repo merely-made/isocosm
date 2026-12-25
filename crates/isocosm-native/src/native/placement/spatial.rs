@@ -47,7 +47,7 @@ impl SpatialSense {
         if !volume.holds(eye[0],eye[2]) || eye[1]<volume.datum || eye[1]>=volume.ceiling()
             || places.place_at(eye)!=Some(placement.patch)
             || !volume.material(eye).is_some_and(|material|material==volume.materials.air || material==volume.materials.water) {
-            return Err("authored eye is outside its current realized clear native patch/window".into());
+            return Err("authored eye is outside its current realized clear patch/window".into());
         }
         Ok(())
     }

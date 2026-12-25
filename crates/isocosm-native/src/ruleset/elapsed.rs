@@ -47,7 +47,7 @@ pub fn elapsed_clock(session: &Session, state: Option<&State>) -> Result<Elapsed
         state.activities.iter().any(|a| a.until_microseconds >= tick_microseconds)
             || state.immunities.iter().any(|i| i.until_microseconds >= tick_microseconds)
     }) {
-        return Err("activity or immunity deadline is outside its native tick".into());
+        return Err("activity or immunity deadline is outside its tick".into());
     }
     Ok(ElapsedClock {
         tick: session.sim.state().tick,

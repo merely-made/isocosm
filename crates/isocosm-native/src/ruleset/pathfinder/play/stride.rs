@@ -2,9 +2,9 @@ use super::*;
 use crate::native::{GameBindings, PositionBinding};
 
 pub(crate) fn position(sections: &BTreeMap<String, Vec<u8>>, entity: u64) -> Result<PositionBinding, String> {
-    let game = GameBindings::decode(sections.get("vtt").map_or(&[], Vec::as_slice))?;
+    let game = GameBindings::decode(sections.get(crate::endpoint::MODE).map_or(&[], Vec::as_slice))?;
     let (key, _) = game.characters().iter().find(|(_, recipe)| recipe.entity == entity)
-        .ok_or("Stride moves admitted characters only; this body has no native recipe admission")?;
+        .ok_or("Stride moves admitted characters only; this body has no recipe admission")?;
     game.positions().get(key).cloned()
         .ok_or_else(|| "Stride moves placed characters only; this body has no table position".into())
 }

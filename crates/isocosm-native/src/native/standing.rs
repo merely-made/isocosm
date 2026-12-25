@@ -181,7 +181,7 @@ fn place(session: &mut Session, board: &SiteBoard, character: &Key, recipe: &Rec
     -> Result<PositionBinding, String> {
     let body_revision = session.sim.state().population.get(recipe.entity).ok_or("standing character is absent")?.body_revision;
     place_character(session, &CharacterPlacement { character: character.clone(), site: board.site,
-        patch: board.patch(at).ok_or("standing square has no native patch")?, body_revision,
+        patch: board.patch(at).ok_or("standing square has no patch")?, body_revision,
         terrain_revision: board.terrain.clone(), at, window: board.window.clone(), places: board.rules }, recipe)
 }
 

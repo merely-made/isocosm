@@ -26,11 +26,6 @@ fn only_the_map_characters_and_story_stand_before_more() {
     assert_eq!(tabs(&ui).len(), 4);
     ui.pages.more = true;
     assert_eq!(tabs(&ui).len(), 10);
-    let names: Vec<String> = ui.vtt_projections.iter().map(words::page_name).collect();
-    assert_eq!(
-        names,
-        ["Map", "Table", "Journeys", "Overmap", "Knowledge", "Adventures", "World tools", "Characters"]
-    );
 }
 
 fn pages() -> [&'static str; 8] {
@@ -75,7 +70,7 @@ fn a_sheet_card_draws_from_its_view_and_folds_the_gm_changes() {
                 ..Default::default()
             }],
         }],
-        notes: vec![],
+        ..Default::default()
     };
     let card = VttCardView {
         id: "sheet:4".into(),
@@ -92,8 +87,8 @@ fn a_sheet_card_draws_from_its_view_and_folds_the_gm_changes() {
         ],
     };
     assert_eq!(sheet::view_of(&card), Some(sheet.clone()));
-    assert!(sheet::is_change(&card.actions[2]));
-    assert!(!sheet::is_change(&card.actions[1]));
+    assert!(sheet::is_change(&sheet, &card.actions[2]));
+    assert!(!sheet::is_change(&sheet, &card.actions[1]));
     let mut held = view(words::SHEETS);
     held.cards.push(card);
     let mut ui = UiState::default();

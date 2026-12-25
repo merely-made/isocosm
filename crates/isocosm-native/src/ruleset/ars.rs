@@ -114,7 +114,7 @@ pub fn age(sheet: &isocosm_core::SheetData, session: &Session) -> i64 {
 }
 
 fn native(session: &mut Session, command: Command) -> Result<(), String> {
-    session.command(command).map(|_| ()).map_err(|e| format!("native body refused: {e}"))
+    session.command(command).map(|_| ()).map_err(|e| format!("character refused: {e}"))
 }
 
 fn unfinished<'a>(state: &'a mut State, map: &MapDocument, id: TokenId) -> Result<&'a mut draft::Draft, String> {
@@ -165,7 +165,7 @@ pub(super) fn apply(
                 return Err("this body already has a character or a draft".into());
             }
             state.drafts.insert(id, draft::Draft::default());
-            format!("Ars Magica draft started for native body {actor}; experimental ruleset facts")
+            format!("Ars Magica draft started for character {actor}; experimental ruleset facts")
         },
         Action::Choose { actor, slot, value } => {
             let id = authorize(session, access, *actor)?;
@@ -254,7 +254,7 @@ pub(super) fn apply(
             let book = covenant.library.get_mut(copy).ok_or("unknown library copy")?;
             if book.item.is_some() { return Err("the copy already has a physical item".into()); }
             book.item = Some(item.clone());
-            format!("Summa {} bound to item {} (native body {})", copy.0, item.0, pose.entity)
+            format!("Summa {} bound to item {} (character {})", copy.0, item.0, pose.entity)
         },
         Action::Study { actor, .. } | Action::StudyCopy { actor, .. } => {
             let id = authorize(session, access, *actor)?;
@@ -272,7 +272,7 @@ pub(super) fn apply(
             let now = session.sim.state().tick;
             let until = now.checked_add(season_ticks_for(session, r)).ok_or("clock overflow")?;
             covenant.studies.insert(id, Study { copy, until });
-            format!("Character {actor} begins a season studying the summa on {}; completes after native tick {until}", r.name(&book.subject))
+            format!("Character {actor} begins a season studying the summa on {}; completes after tick {until}", r.name(&book.subject))
         },
         Action::Complete(actor) => {
             let id = authorize(session, access, *actor)?;
@@ -285,7 +285,7 @@ pub(super) fn apply(
             let covenant = state.covenant.as_mut().ok_or("no study under way")?;
             let study = covenant.studies.get(&id).ok_or("no study under way")?.clone();
             if now < study.until {
-                return Err(format!("{} native ticks of the season remain; propose downtime first", study.until - now));
+                return Err(format!("{} ticks of the season remain; propose downtime first", study.until - now));
             }
             let book = covenant.library.get(&study.copy).ok_or("the reserved copy is missing")?.clone();
             covenant.studies.remove(&id);

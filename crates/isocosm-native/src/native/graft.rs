@@ -15,7 +15,7 @@ fn check(session:&Session,access:OrdinaryAccess,input:&GraftInput)->Result<(),St
     super::movement::current_access(session,access)?;
     if input.version!=1 || input.expected_native!=super::institutions::source(session)
         || input.tick!=session.sim.state().tick || !session.sim.plays_body(access.participant.0,input.actor) {
-        return Err("graft input differs from its actual native prefix, tick or played body".into());
+        return Err("graft input differs from its actual prefix, tick or played body".into());
     }
     Ok(())
 }

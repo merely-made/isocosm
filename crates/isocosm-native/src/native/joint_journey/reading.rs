@@ -32,7 +32,7 @@ pub fn read_journeys(session: &Session, game: &[u8], access: OrdinaryAccess,
             if access.seat != Seat::Dm { return Ok(()); }
             let inputs = proposal.declaration.departures.iter().map(|d| d.input.clone()).collect::<Vec<_>>();
             if quote_departures(session,roster,party,&inputs)? != proposal.declaration.departures {
-                return Err("current native departure quote differs from the signed proposal".into());
+                return Err("current departure quote differs from the signed proposal".into());
             }
             Ok(())
         });

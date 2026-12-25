@@ -12,7 +12,7 @@ const SCHEMA: &str = r#"{"type":"object","x-order":["name","age","item","secret"
 fn view(revision: u64, schema: &str) -> VttProjectionView {
     VttProjectionView {
         id: "vtt:sheets".into(),
-        label: "Character sheets".into(),
+        label: "Characters".into(),
         epoch: 3,
         revision,
         cards: vec![VttCardView {

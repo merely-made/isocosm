@@ -14,7 +14,7 @@ pub(crate) fn covenant(built: &mut Built, r: &records::Records, state: &State, s
     let tick = session.sim.state().tick;
     let (year, season) = held.now(tick, season_ticks_for(session, r), r.time.seasons_per_year);
     let season = r.time.season_names.get(season).cloned().unwrap_or_default();
-    let mut values = vec![value("Ruleset", RULESET), value("A season", format!("{} native ticks", season_ticks_for(session, r)))];
+    let mut values = vec![value("Ruleset", RULESET), value("A season", format!("{} ticks", season_ticks_for(session, r)))];
     if !held.name.is_empty() {
         values.push(value("Covenant", &held.name));
     }
@@ -64,7 +64,7 @@ pub(crate) fn covenant(built: &mut Built, r: &records::Records, state: &State, s
                 }
             } else {
                 actions.push(Choice::new("vtt.ars-bind-summa", "Bind physical copy",
-                    "Use the item ID that was accepted in Native operation authoring.",
+                    "Use the item ID that was accepted in operation authoring.",
                     Action::BindSumma { copy: copy.clone() }).with(BIND.into()));
             }
             push(built, format!("summa:{}", copy.0), &title, details, actions);

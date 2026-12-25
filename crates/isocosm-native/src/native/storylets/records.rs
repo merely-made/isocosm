@@ -6,24 +6,24 @@ pub fn validate_composed_records(session: &Session, records: &[ComposedStoryletR
     let mut used = BTreeSet::new();
     for record in records {
         composition::shape(&record.input, &record.public)?;
-        let first = record.entries.first().ok_or("composed storylet has no native entry")?;
+        let first = record.entries.first().ok_or("composed storylet has no entry")?;
         let before = session.before_entry(first)?;
         if record.input.storylet.expected_native != cosmograph::digest(&before.save())
             || record.input.storylet.tick != before.sim.state().tick
             || record.input.storylet.participant != record.participant
             || !before.sim.state().population.get(record.participant).is_some_and(cosmograph::directing::is_participant)
             || record.entries.last() != Some(&record.marker) || record.links.len() != record.input.steps.len() {
-            return Err("composed storylet differs from its actual native cut or participant".into());
+            return Err("composed storylet differs from its actual cut or participant".into());
         }
         for character in record.public.cast.values() {
             if before.sim.authored_entity(character).is_none() {
-                return Err("storylet public cast names no actual native authored character".into());
+                return Err("storylet public cast names no actual authored character".into());
             }
         }
         let start = before.entries.len();
         for (offset, key) in record.entries.iter().enumerate() {
             if !used.insert(key) || session.entries.get(start + offset).is_none_or(|entry| &entry.id != key) {
-                return Err("composed storylet reuses or changes its contiguous native entry span".into());
+                return Err("composed storylet reuses or changes its contiguous entry span".into());
             }
         }
         let occurrence = format!("storylet:{}:{start}", record.public.key);
@@ -34,7 +34,7 @@ pub fn validate_composed_records(session: &Session, records: &[ComposedStoryletR
         }
         let mut consumed = Vec::new();
         for (index, (step, link)) in record.input.steps.iter().zip(&record.links).enumerate() {
-            if link.step != index || link.entries.is_empty() { return Err("storylet step has no exact native link".into()); }
+            if link.step != index || link.entries.is_empty() { return Err("storylet step has no exact link".into()); }
             consumed.extend(link.entries.clone());
             match step {
                 StoryletStep::Map { effect, input } => {
@@ -56,15 +56,15 @@ pub fn validate_composed_records(session: &Session, records: &[ComposedStoryletR
                         entries.extend(matched[0].entries.clone()); bound = matched[0].binding.as_ref();
                     }
                     if entries != link.entries || bound.is_none_or(|bound| &bound.item != item || Some(bound.entity) != link.entity) {
-                        return Err("storylet item link differs from its exact resident binding or native output".into());
+                        return Err("storylet item link differs from its exact resident binding or output".into());
                     }
                 },
                 StoryletStep::Placement { expected_native, placements, .. } => {
-                    let first = link.entries.first().ok_or("storylet pose has no native entry")?;
+                    let first = link.entries.first().ok_or("storylet pose has no entry")?;
                     let source = session.before_entry(first)?;
                     if *expected_native != super::super::physical_map::physical_source(&source)
                         || link.entity.is_some() || placements.len() != link.entries.len() {
-                        return Err("storylet supplied poses differ from their actual native cut".into());
+                        return Err("storylet supplied poses differ from their actual cut".into());
                     }
                     for (placement, key) in placements.iter().zip(&link.entries) {
                         let source = session.before_entry(key)?;
@@ -72,16 +72,16 @@ pub fn validate_composed_records(session: &Session, records: &[ComposedStoryletR
                         placement.check(&source, entity, false)?;
                         let entry = session.entries.iter().find(|entry| &entry.id == key).ok_or("storylet pose entry is absent")?;
                         if entry.command != (Command::Patch { entity, patch: Some(placement.patch) }) || entry.outcome != "placed" {
-                            return Err("storylet supplied pose differs from native placement admission".into());
+                            return Err("storylet supplied pose differs from placement admission".into());
                         }
                     }
                 },
                 StoryletStep::SpatialPlacement { expected_native,placements,.. }=>{
-                    let first=link.entries.first().ok_or("storylet spatial pose has no native entry")?;
+                    let first=link.entries.first().ok_or("storylet spatial pose has no entry")?;
                     let source=session.before_entry(first)?;
                     if *expected_native!=super::super::physical_map::physical_source(&source)
                         || link.entity.is_some() || placements.len()!=link.entries.len() {
-                        return Err("storylet spatial poses differ from their actual native cut".into());
+                        return Err("storylet spatial poses differ from their actual cut".into());
                     }
                     for (spatial,key) in placements.iter().zip(&link.entries) {
                         let source=session.before_entry(key)?;
@@ -93,14 +93,14 @@ pub fn validate_composed_records(session: &Session, records: &[ComposedStoryletR
                         let entry=session.entries.iter().find(|entry|&entry.id==key)
                             .ok_or("storylet spatial pose entry is absent")?;
                         if entry.command!=(Command::Patch {entity,patch:Some(placement.patch)}) || entry.outcome!="placed" {
-                            return Err("storylet spatial pose differs from its exact native Patch admission".into());
+                            return Err("storylet spatial pose differs from its exact Patch admission".into());
                         }
                     }
                 },
             }
         }
         consumed.push(record.marker.clone());
-        if consumed != record.entries { return Err("storylet step links omit or rearrange native operations".into()); }
+        if consumed != record.entries { return Err("storylet step links omit or rearrange operations".into()); }
     }
     Ok(())
 }

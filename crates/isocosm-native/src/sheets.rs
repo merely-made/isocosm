@@ -41,7 +41,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
         let set = ruleset::pack_set(sections)?;
         let ars = (set.edition == isocosm_system::ars::SYSTEM)
             .then(|| ruleset::ars::catalog(&set)).transpose()?;
-        let game=crate::native::GameBindings::decode(sections.get("vtt").map_or(&[],Vec::as_slice))?;
+        let game=crate::native::GameBindings::decode(sections.get(crate::endpoint::MODE).map_or(&[],Vec::as_slice))?;
         let propose=game.shared_players().is_some();
         let sight=Sight::new(session,&game,access);
         let mut built=Built::new();
@@ -136,7 +136,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                 offer(&mut offers,"vtt.end-turn","End turn","Pass to the next in initiative order.",Action::EndTurn(body));
             }
             if access.seat==Seat::Dm {
-                offer(&mut offers,"vtt.pf2e-end-encounter","End the fight","",Action::EndEncounter);
+                offer(&mut offers,"vtt.encounter-end","End the fight","",Action::EndEncounter);
             }
             push(&mut built,"fight-table".into(),"Fight",values,offers);
         }

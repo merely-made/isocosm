@@ -17,7 +17,7 @@ pub use transition::Change;
 
 fn dm(session: &Session, access: OrdinaryAccess) -> Result<(), String> {
     super::movement::current_access(session, access)?;
-    if access.seat != Seat::Dm { return Err("adventure catalogue and acceptance require the actual DM seat".into()); }
+    if access.seat != Seat::Dm { return Err("adventure catalogue and acceptance require the actual GM seat".into()); }
     Ok(())
 }
 

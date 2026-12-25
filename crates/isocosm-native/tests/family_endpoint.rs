@@ -143,7 +143,7 @@ fn vtt_local_selection_is_record_free_then_native_party_join_replays() {
         "join submits a native party event"
     );
     assert!(
-        matches!(records[0].section_updates.get("vtt"), Some(Some(_))),
+        matches!(records[0].section_updates.get(isocosm_native::MODE), Some(Some(_))),
         "the VTT game section is committed with it"
     );
 }

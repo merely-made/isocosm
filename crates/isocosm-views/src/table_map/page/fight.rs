@@ -60,7 +60,7 @@ pub(super) fn strip(ui: &UiState, shown: &Shown) -> Option<UiChild> {
         let whose = if mine { "Your turn".to_owned() } else { format!("{}'s turn", turn.name) };
         out.push(line("map-fight-head", whose));
         if !turn.left.is_empty() {
-            out.push(line("map-fight-left", crate::vtt_page::plain_words(&turn.left)));
+            out.push(line("map-fight-left", &turn.left));
         }
     }
     if let Some(end) = ending {

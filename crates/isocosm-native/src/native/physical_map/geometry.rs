@@ -20,10 +20,10 @@ fn material(session:&Session,id:u8) -> Result<MaterialBinding,String> {
     let material=session.sim.genesis().world.materials.get(usize::from(id))
         .ok_or("physical map material ID is absent")?;
     let density=material.density.ok_or("physical map material has no declared density")?;
-    let account=material.account.as_ref().ok_or("physical map material has no native stock account")?;
+    let account=material.account.as_ref().ok_or("physical map material has no stock account")?;
     if !matches!(session.sim.genesis().rules.accounts.get(account),Some(AccountKind::Matter { lineage,.. })
         if lineage == &material.lineage) {
-        return Err("physical map material account does not preserve its declared native lineage".into());
+        return Err("physical map material account does not preserve its declared lineage".into());
     }
     Ok(MaterialBinding { id,key:material.key.clone(),lineage:material.lineage.clone(),
         account:account.clone(),density })
@@ -31,7 +31,7 @@ fn material(session:&Session,id:u8) -> Result<MaterialBinding,String> {
 
 fn extent(shape:&Shape) -> Result<[[i64;3];2],String> {
     let around=|point:[i64;3],radius:u64| -> Result<[[i64;3];2],String> {
-        let radius=i64::try_from(radius).map_err(|_|"physical map shape radius exceeds native coordinates")?;
+        let radius=i64::try_from(radius).map_err(|_|"physical map shape radius exceeds coordinates")?;
         if radius == 0 { return Err("physical map shape has no affected cell region".into()); }
         let mut low=[0;3];
         let mut high=[0;3];
@@ -77,7 +77,7 @@ pub(super) fn command(session:&Session,input:&PhysicalMapInput,index:usize) -> R
     let volume=session.sim.volume(input.geometry.site,window.min,window.max,window.depth)?;
     if lo[0]<volume.min[0] || hi[0]>volume.max[0] || lo[2]<volume.min[1] || hi[2]>volume.max[1]
         || lo[1]<volume.datum || hi[1]>volume.ceiling() {
-        return Err("physical edit shape exceeds its explicit realized native window".into());
+        return Err("physical edit shape exceeds its explicit realized window".into());
     }
     let edit=Edit { op,shape:geometry.shape.clone() };
     edit.check(&session.sim.atlas()?)?;
@@ -85,7 +85,7 @@ pub(super) fn command(session:&Session,input:&PhysicalMapInput,index:usize) -> R
 }
 
 pub(super) fn movements(session:&Session,command:&Command) -> Result<Vec<MaterialQuantity>,String> {
-    let Command::Edit { site,edit,.. }=command else { return Err("physical map operation is not a native edit".into()); };
+    let Command::Edit { site,edit,.. }=command else { return Err("physical map operation is not an edit".into()); };
     session.sim.moved(*site,edit)?.into_iter().map(|(id,cells)| {
         let material=material(session,id)?;
         let quantity=cells.unsigned_abs().checked_mul(material.density).ok_or("physical material quantity overflow")?;

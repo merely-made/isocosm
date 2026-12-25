@@ -62,7 +62,7 @@ fn goal(built: &mut Built, hook: GoalHook) {
         actions: vec![
             action("vtt.goal-take-up", "Take up", "Take up this goal.", NULL, DOMAIN),
             action("vtt.goal-drop", "Drop", "Drop this goal.", NULL, DOMAIN),
-            action("vtt.goal-reshape", "Reshape", "Reshape this goal; the payload is the note.", NOTE, DOMAIN),
+            action("vtt.goal-reshape", "Reshape", "Reshape this goal; what you type is the note.", NOTE, DOMAIN),
         ] },
         vec![Act::Hook(HookIntent::TakeUpGoal { arc, goal: key.clone() }),
             Act::Hook(HookIntent::DropGoal { arc, goal: key.clone() }), Act::Reshape { arc, goal: key }]);
@@ -81,7 +81,7 @@ fn polity(built: &mut Built, read: PolityReading) {
     }
     for member in &read.members {
         values.push(value(format!("Member {}", member.id),
-            format!("constitution {} · native relation {}", member.constitutional, member.relation)));
+            format!("constitution {} · relation {}", member.constitutional, member.relation)));
         values.extend(member.acts.iter().map(|act| value(&act.id,
             format!("tick {} · subject {}, object {:?} · {}", act.tick, act.subject, act.object, act.process))));
     }
@@ -114,7 +114,7 @@ fn place(built: &mut Built, view: PlaceView) {
 pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let mut built = Built::new();
     let access = cx.cut.access;
-    let read = if access.seat != Seat::Dm { Err("Adventure and goal authoring belongs to the DM.".to_string()) }
+    let read = if access.seat != Seat::Dm { Err("Adventure and goal authoring belongs to the GM.".to_string()) }
         else { endpoint.read(|session, game| {
             let packs = pack::read_packs(session, game, access, &BTreeSet::new())?;
             let goals = goal_hooks(session, access.subject.map_or(u64::MAX, |id| id.0), Mode::Creative)?;
@@ -126,7 +126,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     let (packs, goals, places, polities, storylets) = match read {
         Ok(read) => read,
         Err(reason) => {
-            built.push(Item { id: "adventure".into(), card: card("Adventures and current goals",
+            built.push(Item { id: "adventure".into(), card: card("Adventures",
                 vec![value("Note", reason)], &["note"]), actions: Vec::new() }, Vec::new());
             return Ok(built);
         },
@@ -146,7 +146,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     for view in places { place(&mut built, view); }
     for read in polities { polity(&mut built, read); }
     if built.items.is_empty() {
-        built.push(Item { id: "adventure".into(), card: card("Adventures and current goals",
+        built.push(Item { id: "adventure".into(), card: card("Adventures",
             vec![value("Note", "No packs, storylets, current goals, places or polities in this world.")], &["note"]),
             actions: Vec::new() }, Vec::new());
     }

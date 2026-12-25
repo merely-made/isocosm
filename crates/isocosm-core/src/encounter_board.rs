@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const BADGE: &str = "pf2e-board-v1";
+pub const BADGE: &str = "encounter-board-v1";
 pub const VALUE: &str = "Board";
 pub const HUNK_VALUE: &str = "Hunks";
 

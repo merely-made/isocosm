@@ -7,13 +7,13 @@ use isometer_space::places::Places;
 pub(crate) fn current_access(session: &Session, access: OrdinaryAccess) -> Result<(), String> {
     if !session.sim.state().population.get(access.participant.0)
         .is_some_and(cosmograph::directing::is_participant)
-    { return Err("table caller is not a native participant".into()); }
+    { return Err("table caller is not a participant".into()); }
     if access.seat == Seat::CreativeObserver {
         return Err("creative observation admits no table movement or authoring".into());
     }
     let subject = access.subject.map(|s| s.0);
     if session.sim.observer(access.participant.0, subject).ok() != Some(subject) {
-        return Err("table access names a stale native subject".into());
+        return Err("table access names a stale subject".into());
     }
     Ok(())
 }
@@ -33,13 +33,13 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
     envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
     current_access(session, access)?;
     if envelope.tick.0 != session.sim.state().tick || envelope.participant != access.participant {
-        return Err("table batch names another native participant or tick".into());
+        return Err("table batch names another participant or tick".into());
     }
     let Intent::Game(VttIntent::Table(batch)) = &envelope.intent else {
-        return Err("this play input requires an explicit native table batch".into());
+        return Err("this play input requires an explicit table batch".into());
     };
     if batch.acts.iter().any(|act| matches!(&act.kind, TableActKind::Act { .. })) {
-        return Err("table acts require an explicit ruleset-to-native resolution mapping".into());
+        return Err("table acts require an explicit ruleset-to-resolution mapping".into());
     }
     if batch.acts.is_empty() { return Ok(("moved: 0".into(), game)); }
     let mut bindings = GameBindings::decode(&game)?;
@@ -54,13 +54,13 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
         let character = character.clone();
         let recipe = recipe.clone();
         let previous = bindings.positions().get(&character)
-            .ok_or_else(|| format!("move {index}: character has no explicit native position"))?;
+            .ok_or_else(|| format!("move {index}: character has no explicit position"))?;
         let origin = previous.current(&candidate)?;
         let TableActKind::Move { to } = &act.kind else {
             return Err("unsupported table action".into());
         };
         if to.site.0 != previous.placement.site {
-            return Err(format!("move {index}: a table move cannot cross a native site"));
+            return Err(format!("move {index}: a table move cannot cross a site"));
         }
         let mut placement = previous.placement.clone();
         placement.at = to.at.0.map(i64::from);
@@ -74,7 +74,7 @@ pub fn submit_table(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess
         let window = &placement.window;
         let volume = candidate.sim.volume(placement.site, window.min, window.max, window.depth)?;
         placement.patch = Places::derive(&volume, placement.places)?.place_at(placement.at)
-            .ok_or_else(|| format!("move {index}: destination has no derived native patch"))?;
+            .ok_or_else(|| format!("move {index}: destination has no derived patch"))?;
         let position = match &previous.spatial {
             Some(spatial)=>super::placement::place_spatial_character(&mut candidate,
                 &super::placement::CharacterSpatialPlacement {placement,spatial:spatial.clone()},&recipe),

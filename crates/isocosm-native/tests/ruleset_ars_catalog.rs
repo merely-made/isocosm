@@ -26,7 +26,7 @@ fn founded(world: &World, edition: PackSet) {
     };
     content.validate().unwrap();
     let bytes = serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).unwrap();
-    world.put_section("isocosm-native:campaign", bytes).unwrap();
+    world.put_section(isocosm_native::founding::CAMPAIGN_SECTION, bytes).unwrap();
 }
 
 struct Seen {

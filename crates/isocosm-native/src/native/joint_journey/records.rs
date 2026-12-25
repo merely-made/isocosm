@@ -10,7 +10,7 @@ impl Witness {
     pub(super) fn validate(&self, session: &Session, record: &Record) -> Result<(), String> {
         let entry = session.entries.iter().find(|e| e.id == self.entry).ok_or("journey witness entry is absent")?;
         let Command::Assert(Assertion::History(line)) = &entry.command else {
-            return Err("journey witness is not an accepted native history record".into());
+            return Err("journey witness is not an accepted history record".into());
         };
         let event = session.sim.state().events.get(&self.event_key).ok_or("journey witness event is absent")?;
         if line.key != format!("vtt:journey:{}:{}", entry.order, self.tick)
@@ -23,7 +23,7 @@ impl Witness {
             || !line.tags.is_empty() || i64::try_from(self.tick).ok() != Some(line.time)
             || line.text != serde_json::to_string(record).map_err(|e| e.to_string())?
             || serde_json::from_str::<Record>(&line.text).map_err(|e| e.to_string())? != *record {
-            return Err("journey native entry, event and typed record differ".into());
+            return Err("journey entry, event and typed record differ".into());
         }
         Ok(())
     }
@@ -58,7 +58,7 @@ impl Proposal {
         if key != self.witness.event_key || declaration.tick != self.witness.tick
             || !session.sim.state().population.get(declaration.proposer)
                 .is_some_and(cosmograph::directing::is_participant) || declaration.departures.is_empty() {
-            return Err("joint journey declaration has no native GM, group or original tick".into());
+            return Err("joint journey declaration has no GM, group or original tick".into());
         }
         let mut players = BTreeSet::new();
         let mut bodies = BTreeSet::new();
@@ -83,13 +83,13 @@ impl Proposal {
             approval.witness.validate(session, &Record::Approved { participant:approval.participant,
                 body:approval.body, proposal:key.into(), event:self.witness.event })?;
             let order = approval.witness.order(session)?;
-            if order <= previous { return Err("journey approvals are not in native record order".into()); }
+            if order <= previous { return Err("journey approvals are not in record order".into()); }
             previous = order;
         }
         if let Some(done) = &self.completed {
             if approved != players || done.participant != declaration.proposer
                 || done.witness.tick != declaration.tick || done.departures.len() != declaration.departures.len() {
-                return Err("joint departure lacks the exact listed approvals or original DM".into());
+                return Err("joint departure lacks the exact listed approvals or original GM".into());
             }
             for (departure, result) in declaration.departures.iter().zip(&done.departures) {
                 previous = validate_action(session, departure, result, previous)?;
@@ -111,7 +111,7 @@ fn validate_action(session: &Session, departure: &Departure, result: &DepartureR
         DepartureResult::Departed { participant,body,entry,.. } | DepartureResult::Goal { participant,body,entry } =>
             (*participant,*body,entry),
     };
-    let entry = session.entries.iter().find(|e| &e.id == key).ok_or("joint departure native action is absent")?;
+    let entry = session.entries.iter().find(|e| &e.id == key).ok_or("joint departure action is absent")?;
     if participant != input.participant || body != input.body || entry.tick != departure.journey.departed
         || entry.order <= previous {
         return Err("joint departure action differs from its listed player/body/order".into());
@@ -128,7 +128,7 @@ fn validate_action(session: &Session, departure: &Departure, result: &DepartureR
                 || acted.debits != selections.iter().map(|s| s.request.clone()).collect::<Vec<_>>()
                 || selections.iter().zip(&input.debits).any(|(s,d)| !d.matches(&s.request)
                     || s.lots != d.lots || s.unowned != d.unowned) {
-                return Err("actual native journey action differs from approved process/stock terms".into());
+                return Err("actual journey action differs from approved process/stock terms".into());
             }
         },
         (DepartureResult::Goal { .. }, Command::Nudge { participant,critter,aim,toward,act })
@@ -136,7 +136,7 @@ fn validate_action(session: &Session, departure: &Departure, result: &DepartureR
                 && *aim == cosmograph::directing::Aim::Act && *toward == cosmograph::directing::Toward::Site(input.to)
                 && act.as_deref() == Some(input.process.as_str()) && input.debits.is_empty()
                 && entry.outcome == "nudged" => {},
-        _ => return Err("joint journey result is not its actual native departure or accepted goal".into()),
+        _ => return Err("joint journey result is not its actual departure or accepted goal".into()),
     }
     Ok(entry.order)
 }

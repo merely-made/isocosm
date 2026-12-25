@@ -62,7 +62,7 @@ pub(crate) struct Form {
 
 fn input(name: &str, fallback: &str, required: bool, schema: &Value) -> Option<Input> {
     let title = schema["title"].as_str().map_or_else(
-        || super::words::plain_words(&fallback.replace(['_', '-'], " ")),
+        || super::words::capital(&fallback.replace(['_', '-'], " ")),
         str::to_owned,
     );
     let kind = if let Some(offered) = schema["enum"].as_array() {

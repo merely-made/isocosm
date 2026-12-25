@@ -61,7 +61,7 @@ fn base(
     let campaign =
         serde_json::json!({ "content": { "edition": PackSet::bundled(edition).unwrap() } });
     sections.insert(
-        "isocosm-native:campaign".into(),
+        isocosm_native::founding::CAMPAIGN_SECTION.into(),
         serde_json::to_vec(&campaign).unwrap(),
     );
     let body = t.bodies[0];
@@ -404,7 +404,7 @@ fn a_use_is_a_gm_ruling_over_classified_records_and_mapped_materials() {
         };
     assert_eq!(
         try_use(&b.sections, b.player, "spells/shatter", Some("3d8")).unwrap_err(),
-        "this edit requires the DM seat"
+        "this edit requires the GM seat"
     );
     assert_eq!(
         try_use(&b.sections, b.dm, "spells/shatter", None).unwrap_err(),

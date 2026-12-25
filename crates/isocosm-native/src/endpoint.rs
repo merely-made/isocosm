@@ -49,10 +49,10 @@ pub const ADVENTURE: &str = "vtt:adventure";
 pub const AUTHORING: &str = "vtt:authoring";
 pub const SHEETS: &str = "vtt:sheets";
 pub const STORY: &str = "vtt:story";
-const SESSIONS: [(&str, &str); 9] = [(MAP, "Map"), (TABLE, "Table time and party"), (JOURNEYS, "Joint journeys"),
-    (OVERMAP, "Disclosed overmap"), (KNOWLEDGE, "Held map knowledge"),
-    (ADVENTURE, "Adventures and current goals"), (AUTHORING, "Native operation authoring"),
-    (SHEETS,"Character sheets"),
+const SESSIONS: [(&str, &str); 9] = [(MAP, "Map"), (TABLE, "Table"), (JOURNEYS, "Journeys"),
+    (OVERMAP, "Overmap"), (KNOWLEDGE, "Knowledge"),
+    (ADVENTURE, "Adventures"), (AUTHORING, "World tools"),
+    (SHEETS, "Characters"),
     (STORY, "Story")];
 
 #[derive(Clone, Debug)]
@@ -224,7 +224,7 @@ impl VttEndpoint {
             AUTHORING => authoring::build(self, &cx),
             SHEETS => sheets::build(self, &cx),
             STORY => story::build(self, &cx),
-            _ => Err("projection request names an unknown VTT session".into()),
+            _ => Err("the request names a page this table does not have".into()),
         }
     }
 
@@ -356,7 +356,7 @@ impl VttEndpoint {
             Act::Assert => {
                 let access = self.window.projection()?.access;
                 if access.seat != Seat::Dm {
-                    return Err("native table assertions require the DM seat".into());
+                    return Err("table assertions require the GM seat".into());
                 }
                 self.read(|_, game| crate::native::seats::require_held(game, access))?;
                 let assertions: Vec<Assertion> = chirograph::wire::decode(payload).map_err(|e| e.to_string())?;
@@ -396,7 +396,7 @@ impl ProjectionSource for VttEndpoint {
 
     fn snapshot(&mut self, request: ProjectionRequest) -> Result<ProjectionSnapshot, Self::Error> {
         let (&session, _) = self.disclosures.get_key_value(request.session.0.as_str())
-            .ok_or("projection request names an unknown VTT session")?;
+            .ok_or("the request names a page this table does not have")?;
         let built = self.build(session)?;
         self.acts.insert(session, built.acts);
         let adapter = format!("isocosm-native.{session}");

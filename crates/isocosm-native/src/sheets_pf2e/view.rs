@@ -80,6 +80,7 @@ pub(super) fn sheet(state: &State, sheet: &SheetData, token: TokenId, id: u64, n
         stats,
         groups,
         notes,
+        changes: Vec::new(),
     }
 }
 

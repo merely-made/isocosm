@@ -35,7 +35,7 @@ Not here: the VTT's V2 phases that replace the campaign's world with the sim's, 
 - From: `archive_docs/2026-10-28/2026-10-15_campaign_retirement_plan.md:71-77,91-94`
 
 ### R3. The world into the sim, and the crate retires
-The remaining `content/` families move into Cosmograph by 247's table under the sim's phases, then `isocosm-campaign` is deleted, including its dependents' imports: `isonetry`, `isocosm-genet`, `isocosm-views`, `isocosm-native`, `isocosm-system`, `isocosm-graphshell` and one `wing-integration` test. The table, kept here so its destination column is not lost (modules named, destinations as ruled):
+The remaining `content/` families move into Cosmograph by 247's table under the sim's phases, then `isocosm-campaign` is deleted, including its dependents' imports: `isonetry`, `isocosm-genet`, `isocosm-views`, `isocosm-native`, `isocosm-system` and one `wing-integration` test. The table, kept here so its destination column is not lost (modules named, destinations as ruled):
 - the campaign world: factions and polities derived from members (63 to 68); places and routes as the place graph (72); characters as denizens with a faction (36, 200); laws as world-scope rules (41); history as the record; storylets as a pack's requirements and role slots (89, 190); a party's known places as knowledge (84) and its stores as the ledger (38);
 - the faction turn: gone from code; the entropy tape's far-rung stand-in retires entirely once the sim's factions run (247);
 - facts and items: notes and secrets (80, 87); items bearing provenance, a hidden modifier a note revealed, an item of note a relic (143, 157);

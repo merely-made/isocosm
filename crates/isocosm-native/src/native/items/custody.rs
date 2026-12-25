@@ -21,7 +21,7 @@ fn collision_check(session:&Session,records:&[PhysicalItemRecord],position:&Posi
     let boxes=item_bounds(body,MountPose {at:pose.at,yaw:pose.yaw})?;
     let carrier=item_bounds(actor,position.current_pose(session)?)?;
     if boxes.iter().any(|ours|carrier.iter().any(|theirs|ours.overlaps(theirs))) {
-        return Err("supplied whole-item mount intersects the carrier's actual native tissue".into());
+        return Err("supplied whole-item mount intersects the carrier's actual tissue".into());
     }
     let mut seen=std::collections::BTreeSet::new();
     for binding in records.iter().rev().filter_map(|record|record.binding.as_ref()) {
@@ -34,7 +34,7 @@ fn collision_check(session:&Session,records:&[PhysicalItemRecord],position:&Posi
         let body=session.sim.state().population.get(other.entity).ok_or("other held item is absent")?;
         let theirs=item_bounds(body,MountPose {at:other.at,yaw:other.yaw})?;
         if boxes.iter().any(|ours|theirs.iter().any(|theirs|ours.overlaps(theirs))) {
-            return Err("supplied item mount intersects another actually held native item".into());
+            return Err("supplied item mount intersects another actually held item".into());
         }
     }
     Ok(())
@@ -54,11 +54,11 @@ pub(super) fn perform(session:&mut Session,records:&[PhysicalItemRecord],positio
             || prior.site!=position.placement.site => return Err("pickup requires the actual resident item at the carrier's admitted root".into()),
         Action::Equip if prior.carrier!=Some(input.actor) || prior.worn => return Err("equip requires this actual carried and unworn item".into()),
         Action::Unequip if prior.carrier!=Some(input.actor) || !prior.worn => return Err("unequip requires this actual worn item".into()),
-        Action::Drop if prior.carrier!=Some(input.actor) => return Err("drop requires the actual native carrier".into()),
+        Action::Drop if prior.carrier!=Some(input.actor) => return Err("drop requires the actual carrier".into()),
         _=>{},
     }
     if carry.action==Action::Drop {
-        let drop=carry.drop.as_ref().ok_or("drop needs complete supplied native item geometry")?;
+        let drop=carry.drop.as_ref().ok_or("drop needs complete supplied item geometry")?;
         if carry.mount.is_some() || drop.placement.at!=prior.at || drop.yaw!=prior.yaw
             || drop.placement.site!=prior.site || drop.placement.body_revision!=carry.item_body_revision {
             return Err("drop changes the currently admitted item root, orientation, body or site".into());

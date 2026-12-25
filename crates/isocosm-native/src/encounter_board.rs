@@ -15,6 +15,7 @@ use std::collections::BTreeMap;
 mod offers;
 
 struct Board {
+    pathfinder: bool,
     site: u64,
     spacing: u32,
     cells: BTreeMap<[i64; 3], Option<String>>,
@@ -32,16 +33,18 @@ impl Board {
 
     fn stride(&mut self, actor: u64, at: [i64; 3], ruled: bool) {
         let [x, y, z] = at;
-        let id = format!("vtt.pf2e-board-stride-{actor}-{x}-{y}-{z}");
+        let id = format!("vtt.board-move-{actor}-{x}-{y}-{z}");
         self.cells.insert(at, Some(id.clone()));
+        let (verb, why) = match (self.pathfinder, ruled) {
+            (true, true) => ("Stride", "Spend an action on a GM-ruled move."),
+            (true, false) => ("Stride", "Spend an action to move within Speed."),
+            (false, true) => ("Move", "Move as the GM rules."),
+            (false, false) => ("Move", "Move with the movement you have left."),
+        };
         self.offer(
             &id,
-            &format!("Stride to ({x}, {y}, {z})"),
-            if ruled {
-                "Spend an action on a GM-ruled move."
-            } else {
-                "Spend an action to move within Speed."
-            },
+            &format!("{verb} to ({x}, {y}, {z})"),
+            why,
             if ruled {
                 Action::RuleStride { actor, to: at }
             } else {
@@ -53,7 +56,7 @@ impl Board {
     #[allow(clippy::too_many_arguments)]
     fn push(mut self, built: &mut Built, state: &State, access: OrdinaryAccess, session: &Session,
         sections: &BTreeMap<String, Vec<u8>>, game: &GameBindings, edition: Option<Edition>) -> Result<(), String> {
-        let pathfinder = edition == Some(Edition::Pf2e);
+        let pathfinder = self.pathfinder;
         let mut values = Vec::new();
         let edition_key = ruleset::edition(sections)?;
         let map = state.current_map(session)?;
@@ -98,14 +101,9 @@ impl Board {
             super::edition_controls::casts(&board, layer.as_ref(), state, session, access,
                 &mut self.actions, &mut self.acts, &mut values)?;
         }
-        let edition = match edition {
-            Some(Edition::Pf2e) => "pf2e",
-            Some(Edition::Srd5e) => "5e",
-            None => "ars",
-        };
         built.push(
             Item {
-                id: format!("{edition}-board:{}", self.site),
+                id: format!("encounter-board:{}", self.site),
                 card: card("Encounter board", values, &[BADGE]),
                 actions: self.actions,
             },
@@ -213,6 +211,7 @@ pub(super) fn append(
             None
         };
         let mut board = Board {
+            pathfinder,
             site,
             spacing: if pathfinder { state.cells_per_square.unwrap_or(1) }
                 else { ruleset::world::lattice(&state,session,site,edition.unwrap_or(Edition::Srd5e)).cells_per_square },
@@ -290,8 +289,7 @@ pub(super) fn append(
             && let control = ruleset::controls(session, access, actor)
             && (control || access.seat == Seat::Dm)
         {
-            let end = if pathfinder { "vtt.pf2e-end-turn" } else { "vtt.end-turn" };
-            board.offer(end, "End turn", "Pass to the next in initiative order.", Action::EndTurn(actor));
+            board.offer("vtt.end-turn", "End turn", "Pass to the next in initiative order.", Action::EndTurn(actor));
             let token = ruleset::token(actor)?;
             let map = state.current_map(session)?;
             let gm = access.seat == Seat::Dm;

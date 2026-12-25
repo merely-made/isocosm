@@ -29,7 +29,7 @@ const WIDE: &str = "ars-test-wide-wounds";
 const AGREEMENT: &str = "ars-test-wound-reconciliation";
 const TARGET: &str = "play.wounds.first_band";
 const EDITOR: &str = "ars-rules";
-const CAMPAIGN: &str = "isocosm-native:campaign";
+const CAMPAIGN: &str = isocosm_native::founding::CAMPAIGN_SECTION;
 
 fn rule_id(pack: &str) -> String {
     format!("{pack}:band")

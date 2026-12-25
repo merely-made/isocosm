@@ -32,7 +32,7 @@ fn founded(world: &World, edition: &str) {
     };
     content.validate().unwrap();
     let bytes = serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).unwrap();
-    world.put_section("isocosm-native:campaign", bytes).unwrap();
+    world.put_section(isocosm_native::founding::CAMPAIGN_SECTION, bytes).unwrap();
 }
 
 fn snapshot(endpoint: &mut VttEndpoint) -> ProjectionSnapshot {
@@ -128,7 +128,7 @@ fn a_5e_founding_admits_no_draft() {
     let content = serde_json::json!({"content": {"id": "x", "name": "x", "maps": draft.maps,
         "storylets": draft.world.storylets, "rewards": [], "starting_map": draft.starting_map,
         "final_storylet": draft.final_storylet, "table": TableMetadata::default()}, "origin": null});
-    sections.insert("isocosm-native:campaign".into(), serde_json::to_vec(&content).unwrap());
+    sections.insert(isocosm_native::founding::CAMPAIGN_SECTION.into(), serde_json::to_vec(&content).unwrap());
     assert!(State::read(&sections).is_err(), "drafts under a 5e founding are refused");
     assert!(sections.contains_key(SECTION));
 }
@@ -184,18 +184,18 @@ fn encounter_strikes_shield_checks_and_the_dying_track_reach_the_body() {
         }).unwrap_err();
         assert!(error.contains("twice") || error.contains("living Pathfinder"), "{error}");
     }
-    let roster = format!("pf2e-encounter-roster:{site}");
-    assert_eq!(click(&mut seats[0], &format!("pf2e-encounter-site:{site}"), "vtt.pf2e-start-encounter"), IntentResult::Accepted);
+    let roster = format!("encounter-roster:{site}");
+    assert_eq!(click(&mut seats[0], &format!("encounter-site:{site}"), "vtt.encounter-start"), IntentResult::Accepted);
     for body in bodies {
-        assert_eq!(click(&mut seats[0], &roster, &format!("vtt.pf2e-encounter-exclude-{body}")), IntentResult::Accepted);
+        assert_eq!(click(&mut seats[0], &roster, &format!("vtt.encounter-exclude-{body}")), IntentResult::Accepted);
     }
-    assert_ne!(click(&mut seats[0], &roster, "vtt.pf2e-confirm-encounter"), IntentResult::Accepted);
+    assert_ne!(click(&mut seats[0], &roster, "vtt.encounter-confirm"), IntentResult::Accepted);
     assert_eq!(host.sequence(), sequence);
     assert_eq!(host.world().save().unwrap(), before_roster);
     for body in bodies {
-        assert_eq!(click(&mut seats[0], &roster, &format!("vtt.pf2e-encounter-include-{body}")), IntentResult::Accepted);
+        assert_eq!(click(&mut seats[0], &roster, &format!("vtt.encounter-include-{body}")), IntentResult::Accepted);
     }
-    assert_eq!(click(&mut seats[0], &roster, "vtt.pf2e-confirm-encounter"), IntentResult::Accepted);
+    assert_eq!(click(&mut seats[0], &roster, "vtt.encounter-confirm"), IntentResult::Accepted);
     let first = state(&host).encounter.unwrap().current().unwrap().token;
     let (actor, target) = if u64::from(first) == bodies[0] { (bodies[0], bodies[1]) } else { (bodies[1], bodies[0]) };
     let card = format!("sheet:{actor}");
@@ -207,7 +207,7 @@ fn encounter_strikes_shield_checks_and_the_dying_track_reach_the_body() {
     assert!(strikes[0].expr.contains("MAP 0") && strikes[1].expr.contains("MAP -5"), "{strikes:?}");
     assert_eq!(click(&mut seats[acting], &card, "vtt.pf2e-raise-shield"), IntentResult::Accepted);
     assert_eq!(state(&host).encounter.unwrap().current().unwrap().actions, 0);
-    assert_eq!(click(&mut seats[acting], &card, "vtt.pf2e-end-turn"), IntentResult::Accepted);
+    assert_eq!(click(&mut seats[acting], &card, "vtt.end-turn"), IntentResult::Accepted);
     assert_eq!(click(&mut seats[defending], &format!("sheet:{target}"), "vtt.pf2e-check-athletics"), IntentResult::Accepted);
     let before = lost_cells(&host, target);
     let target_card = format!("sheet:{target}");

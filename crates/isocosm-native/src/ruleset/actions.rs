@@ -74,7 +74,7 @@ pub(super) fn apply(
             }
             sheet.set_int(field, value);
             effects::advance(map, clock(session))?;
-            format!("DM adjusted Character {actor} {field} by {delta:+}")
+            format!("GM adjusted Character {actor} {field} by {delta:+}")
         },
         Action::Learn(actor) => {
             let id = edit(session, access, *actor)?;
@@ -83,7 +83,7 @@ pub(super) fn apply(
                 .ok_or("no edition sheet")?
                 .fields
                 .insert("known:dnd5:magic-weapon".into(), FieldValue::Bool(true));
-            format!("DM granted Magic Weapon to Character {actor}")
+            format!("GM granted Magic Weapon to Character {actor}")
         },
         Action::Give { actor, template } => {
             let give = Action::GiveItem { actor: *actor, item: template.clone(), count: 1 };
@@ -159,7 +159,7 @@ pub(super) fn apply(
                 return Err("damage needs a positive amount".into());
             }
             let extra = frame::hurt(state, map, session, token(*target)?, *amount, &mut rolls)?;
-            format!("DM adjudicated {amount} external damage to Character {target}{extra}")
+            format!("GM adjudicated {amount} external damage to Character {target}{extra}")
         },
         Action::Dismiss { actor, effect } => {
             let id = authorize(session, access, *actor)?;
@@ -169,20 +169,20 @@ pub(super) fn apply(
         Action::Calibrate => {
             dm(access)?;
             let scale: crate::ruleset::Scale = chirograph::wire::decode(payload)
-                .map_err(|_| "enter native cells per five-foot square")?;
+                .map_err(|_| "enter cells per five-foot square")?;
             if scale.cells_per_square == 0 {
                 return Err("physical scale must be positive".into());
             }
             state.cells_per_square = Some(scale.cells_per_square);
             format!(
-                "DM calibrated {} native cells per five-foot square",
+                "GM calibrated {} cells per five-foot square",
                 scale.cells_per_square
             )
         },
         Action::UseRulings => {
             dm(access)?;
             state.cells_per_square = None;
-            "DM selected explicit reach rulings".into()
+            "GM selected explicit reach rulings".into()
         },
         Action::Choose { .. } | Action::Undo(_) | Action::Finish(_) | Action::Discard(_)
         | Action::ScheduleEvent(_) | Action::CancelEvent(_) | Action::ReopenPassage(_) | Action::JoinEncounterAt { .. }

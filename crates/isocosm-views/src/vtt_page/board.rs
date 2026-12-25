@@ -252,6 +252,6 @@ pub(super) fn render(view: &VttProjectionView, item: &VttCardView) -> (UiChild, 
         .attr("role", "group")
         .attr("aria-label", item.title.clone());
     let hint = (!strides.is_empty())
-        .then(|| el("div", text("Select a marked square to Stride.")).attr("class", "vtt-value"));
+        .then(|| el("div", text("Select a marked square to move there.")).attr("class", "vtt-value"));
     (Box::new(el("div", (viewport, hint, legend))), strides)
 }

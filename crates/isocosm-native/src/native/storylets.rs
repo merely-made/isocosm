@@ -35,7 +35,7 @@ fn supported(effects:&[StoryletEffect])->Result<(),String> {
 
 pub fn read_storylets(session:&Session,game:&[u8],access:OrdinaryAccess)->Result<Vec<StoryletView>,String> {
     current_access(session,access)?;
-    if access.seat!=Seat::Dm {return Err("storylet authoring requires the DM seat".into());}
+    if access.seat!=Seat::Dm {return Err("storylet authoring requires the GM seat".into());}
     let content=pack::active_content(session,game,access)?;
     let source=cosmograph::digest(&content);
     let native=cosmograph::digest(&session.save());
@@ -55,7 +55,7 @@ pub fn submit_storylet(session:&mut Session,game:Vec<u8>,access:OrdinaryAccess,i
     current_access(session,access)?;
     if access.seat!=Seat::Dm || input.participant!=access.participant.0 || input.tick!=session.sim.state().tick
         || input.expected_native!=cosmograph::digest(&session.save()) {
-        return Err("storylet input names another DM or a changed native preview".into());
+        return Err("storylet input names another GM or a changed preview".into());
     }
     let content=pack::active_content(session,&game,access)?;
     if input.expected_content!=cosmograph::digest(&content) {return Err("storylet content changed since preview".into());}

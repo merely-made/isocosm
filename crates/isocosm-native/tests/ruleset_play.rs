@@ -137,7 +137,7 @@ fn casting_attack_concentration_save_and_family_replay_use_one_authority() {
         &format!("vtt.weapon-rule-attack-{}", bodies[1]),
     );
     let attack = state(&host).log.last().unwrap().clone();
-    assert!(attack.note.contains("DM reach ruling"));
+    assert!(attack.note.contains("GM reach ruling"));
     assert_eq!(
         attack.rolls[0].total,
         i32::from(attack.rolls[0].dice[0]) + 3

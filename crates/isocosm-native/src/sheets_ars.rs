@@ -168,12 +168,12 @@ fn busy(r: &records::Records, state: &State, token: TokenId, tick: u64) -> Optio
     if let Some(study) = covenant.studies.get(&token) {
         let book = covenant.library.get(&study.copy)?;
         let left = study.until.saturating_sub(tick);
-        return Some((format!("studying the summa on {}; {left} native ticks to go", r.name(&book.subject)), left == 0));
+        return Some((format!("studying the summa on {}; {left} ticks to go", r.name(&book.subject)), left == 0));
     }
     let work = covenant.charter.works.get(&token)?;
     let left = work.until.saturating_sub(tick);
     let kind = if work.open { "offering to teach" } else { work.kind.as_str() };
-    Some((format!("{kind}; {left} native ticks to go"), left == 0))
+    Some((format!("{kind}; {left} ticks to go"), left == 0))
 }
 
 fn finished(r: &records::Records, state: &State, map: &MapDocument, session: &cosmograph::Session, id: u64, token: TokenId,

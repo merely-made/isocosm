@@ -72,7 +72,7 @@ impl Seats {
         let native = |id: &Id| session.sim.state().population.get(*id).is_some_and(cosmograph::directing::is_participant);
         if !self.gms.iter().all(native) || !self.claims.keys().all(native) || !self.edits.keys().all(native)
             || !self.names.keys().all(native) || !self.owner.iter().all(native) {
-            return Err("saved seats name no actual native participant".into());
+            return Err("saved seats name no actual participant".into());
         }
         if self.claims.iter().any(|(claimant, claim)| self.gms.contains(claimant)
             || !claim.yeses.is_subset(&claim.consenters) || claim.consenters.contains(claimant)) {
@@ -104,7 +104,7 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess, i
     let players = bindings.shared_players().cloned().unwrap_or_default();
     let Some(mut seats) = bindings.seats().cloned() else {
         if input.action != SeatAction::Configure || access.seat != Seat::Dm || input.expected_revision != 0 {
-            return Err("this table keeps no seats yet; its DM window configures them first".into());
+            return Err("this table keeps no seats yet; its GM window configures them first".into());
         }
         bindings.record_seats(Seats { gms: BTreeSet::from([me]), claims: BTreeMap::new(), revision: 1,
             edits: BTreeMap::new(), names: BTreeMap::new(), owner: Some(me) });

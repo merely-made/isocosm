@@ -289,6 +289,7 @@ impl Body<'_> {
             stats,
             groups,
             notes,
+            changes: Vec::new(),
         })
     }
 }

@@ -1,39 +1,11 @@
-use crate::VttProjectionView;
-
 pub(crate) const SHEETS: &str = "vtt:sheets";
-const TABLE: &str = "vtt:table";
-const JOURNEYS: &str = "vtt:journeys";
-const OVERMAP: &str = "vtt:overmap";
-const KNOWLEDGE: &str = "vtt:knowledge";
-const ADVENTURE: &str = "vtt:adventure";
-const AUTHORING: &str = "vtt:authoring";
 
-pub(super) fn page_name(view: &VttProjectionView) -> String {
-    let known = match view.id.as_str() {
-        crate::table_map::MAP => "Map",
-        SHEETS => "Characters",
-        TABLE => "Table",
-        JOURNEYS => "Journeys",
-        OVERMAP => "Overmap",
-        KNOWLEDGE => "Knowledge",
-        ADVENTURE => "Adventures",
-        AUTHORING => "World tools",
-        _ => return plain_words(&view.label),
-    };
-    known.to_owned()
-}
-
-pub(super) fn card_title(title: &str) -> String {
-    let known = match title {
-        "Native operation authoring" => "World tools",
-        "Seat cut" => "Your seat",
-        "Disclosed overmap" => "Overmap",
-        "Held map knowledge" => "What you know",
-        "Ruleset physical scale" => "Map scale",
-        "Adventures and current goals" => "Adventures",
-        _ => return plain_words(title),
-    };
-    known.to_owned()
+pub(crate) fn capital(words: &str) -> String {
+    let mut letters = words.chars();
+    match letters.next() {
+        Some(first) => first.to_uppercase().chain(letters).collect(),
+        None => String::new(),
+    }
 }
 
 pub(crate) fn plain_words(words: &str) -> String {
@@ -45,16 +17,8 @@ pub(crate) fn plain_words(words: &str) -> String {
         .replace("Native ", "")
         .replace("native ", "")
         .replace("Disclosed ", "Known ")
-        .replace("disclosed ", "known ")
-        .replace("payload", "details")
-        .replace("Action refused: ", "Not possible: ")
-        .replace("Action failed: ", "That did not work: ")
-        .replace("projection", "view");
-    let mut letters = words.chars();
-    match letters.next() {
-        Some(first) => first.to_uppercase().chain(letters).collect(),
-        None => words,
-    }
+        .replace("disclosed ", "known ");
+    capital(&words)
 }
 
 const HIDDEN: [&str; 7] = [
@@ -84,7 +48,7 @@ pub(super) fn shown_value(label: &str, value: &str) -> Option<(String, String)> 
     if internal || structured(value) || hash_like(value) {
         return None;
     }
-    Some((plain_words(label), plain_words(value)))
+    Some((capital(label), capital(value)))
 }
 
 pub(super) fn shown_badge(badge: &str) -> bool {
@@ -103,9 +67,10 @@ mod tests {
         assert_eq!(shown_value("Roster", "[1,2]"), None);
         assert_eq!(shown_value("Seal", &"a1".repeat(32)), None);
         assert_eq!(
-            shown_value("Native ticks needed", "12"),
-            Some(("Ticks needed".into(), "12".into()))
+            shown_value("Ticks needed", "open"),
+            Some(("Ticks needed".into(), "Open".into()))
         );
+        assert_eq!(plain_words("native body 4 is not disclosed here"), "Character 4 is not known here");
         assert_eq!(
             shown_value("Wounds", "[none] yet"),
             Some(("Wounds".into(), "[none] yet".into()))

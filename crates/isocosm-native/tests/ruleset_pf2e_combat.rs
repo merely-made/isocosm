@@ -37,7 +37,7 @@ fn founded(world: &World) {
         storylets: draft.world.storylets, rewards: vec![], starting_map: draft.starting_map,
         final_storylet: draft.final_storylet, table: TableMetadata::default(), edition: "pf2e-srd".into() };
     let bytes = serde_json::to_vec(&serde_json::json!({"content": content, "origin": null})).unwrap();
-    world.put_section("isocosm-native:campaign", bytes).unwrap();
+    world.put_section(isocosm_native::founding::CAMPAIGN_SECTION, bytes).unwrap();
 }
 
 fn click(endpoint: &mut VttEndpoint, projection: &str, card: &str, intent: &str, payload: &[u8]) -> IntentResult {
@@ -103,8 +103,8 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
     let (rogue_card, fighter_card) = (format!("sheet:{rogue}"), format!("sheet:{fighter}"));
     assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-off-guard-on", &[]), IntentResult::Accepted);
     let site = host.read(|session, _| session.sim.state().population.get(fighter).unwrap().resident_site().unwrap()).unwrap();
-    assert_eq!(click(&mut gm, SHEETS, &format!("pf2e-encounter-site:{site}"), "vtt.pf2e-start-encounter", &[]), IntentResult::Accepted);
-    assert_eq!(click(&mut gm, SHEETS, &format!("pf2e-encounter-roster:{site}"), "vtt.pf2e-confirm-encounter", &[]), IntentResult::Accepted);
+    assert_eq!(click(&mut gm, SHEETS, &format!("encounter-site:{site}"), "vtt.encounter-start", &[]), IntentResult::Accepted);
+    assert_eq!(click(&mut gm, SHEETS, &format!("encounter-roster:{site}"), "vtt.encounter-confirm", &[]), IntentResult::Accepted);
     let before = arrows(&host, rogue);
     let mut strikes = 0;
     let mut sneak = false;
@@ -114,7 +114,7 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
             if !blocked {
                 let _ = click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-raise-shield", &[]);
             }
-            assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+            assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.end-turn", &[]), IntentResult::Accepted);
             continue;
         }
         let round = state(&host).encounter.unwrap().round;
@@ -134,7 +134,7 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
         }
         if state(&host).pending.is_some() {
             let held = host.world().save().unwrap();
-            assert_ne!(click(&mut seat, SHEETS, &rogue_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+            assert_ne!(click(&mut seat, SHEETS, &rogue_card, "vtt.end-turn", &[]), IntentResult::Accepted);
             assert_eq!(host.world().save().unwrap(), held);
             assert_eq!(state(&host).events.last().unwrap().disposition, Disposition::Pending);
             assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-shield-block", &[]), IntentResult::Accepted);
@@ -145,21 +145,21 @@ fn ranged_strikes_sneak_attack_shield_block_and_battle_medicine() {
             break;
         }
         if current(&host) == rogue {
-            assert_eq!(click(&mut seat, SHEETS, &rogue_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+            assert_eq!(click(&mut seat, SHEETS, &rogue_card, "vtt.end-turn", &[]), IntentResult::Accepted);
         }
     }
     assert!(sneak, "an off-guard target took Sneak Attack within {strikes} Strikes");
     assert!(blocked, "a hit on the raised shield waited for Shield Block");
     assert_eq!(arrows(&host, rogue), before - strikes, "each ranged Strike spent an arrow");
     if current(&host) != rogue {
-        assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+        assert_eq!(click(&mut gm, SHEETS, &fighter_card, "vtt.end-turn", &[]), IntentResult::Accepted);
     }
     if current(&host) == rogue {
         let heal = format!("vtt.pf2e-battle-medicine-{rogue}");
         assert_eq!(click(&mut seat, SHEETS, &rogue_card, &heal, &[]), IntentResult::Accepted);
         assert_ne!(click(&mut seat, SHEETS, &rogue_card, &heal, &[]), IntentResult::Accepted);
         assert_eq!(state(&host).events.last().unwrap().disposition, Disposition::Pending);
-        assert_eq!(click(&mut seat, SHEETS, &rogue_card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+        assert_eq!(click(&mut seat, SHEETS, &rogue_card, "vtt.end-turn", &[]), IntentResult::Accepted);
         assert!(state(&host).events.iter().all(|e| e.disposition == Disposition::Applied));
         assert_eq!(state(&host).sheets[&isocosm_native::ruleset::token(rogue).unwrap()].int("off_guard"), Some(1));
     }

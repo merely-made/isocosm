@@ -191,7 +191,7 @@ fn board(ui: &UiState, shown: &Shown) -> UiChild {
     nodes.extend(results::latest(ui, shown));
     nodes.extend(build::labels(ui, shown));
     nodes.push(line("map-hint", hint(ui, shown)));
-    if !matches!(ui.status.as_str(), "" | "Action accepted") {
+    if !ui.status.is_empty() {
         nodes.push(line("map-status", crate::vtt_page::plain_words(&ui.status)));
     }
     Box::new(el("div", nodes).attr("class", "map-board").attr("style", size))

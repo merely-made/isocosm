@@ -198,7 +198,7 @@ impl PeerView {
             .projections
             .into_iter()
             .find(|offer| offer.request.session == request.session)
-            .ok_or_else(|| "resume names an unknown VTT projection".to_owned())?;
+            .ok_or_else(|| "resume names a page this table does not have".to_owned())?;
         let built = self.endpoint.snapshot(offer.request)?;
         let shown = request.engine_revision.as_ref().map(|shown| shown.cursor);
         let held = self.sent.insert(built.session.0.clone(), built.clone());

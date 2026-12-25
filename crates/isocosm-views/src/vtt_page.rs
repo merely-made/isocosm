@@ -11,7 +11,7 @@ pub(crate) mod sheet;
 mod tests;
 mod words;
 pub(crate) use board::CSS as BOARD_CSS;
-pub(crate) use words::{SHEETS, plain_words};
+pub(crate) use words::{SHEETS, capital, plain_words};
 
 #[derive(Default)]
 pub(crate) struct Pages {
@@ -58,7 +58,7 @@ fn tab(label: impl Into<String>, on: bool, act: impl Fn(&mut UiState) + 'static)
 fn page_tab(ui: &UiState, projection: &VttProjectionView) -> UiChild {
     let id = projection.id.clone();
     let on = id == ui.vtt_selected_projection && !ui.drafts.open;
-    tab(words::page_name(projection), on, move |ui| ui.select_vtt_projection(&id))
+    tab(projection.label.clone(), on, move |ui| ui.select_vtt_projection(&id))
 }
 
 const ITEM_APPEARANCE: &str = "Item appearance";
@@ -134,7 +134,7 @@ fn control(
         el("button", text(action.label.clone()))
             .attr("type", "button")
             .attr("class", "vtt-action")
-            .attr("title", plain_words(&action.explanation))
+            .attr("title", capital(&action.explanation))
             .attr("aria-label", action.label.clone()),
         move |ui: &mut UiState, _| {
             if has_form {
@@ -145,7 +145,7 @@ fn control(
         },
     );
     let help = (explained && !action.explanation.is_empty()).then(|| {
-        el("div", text(plain_words(&action.explanation))).attr("class", "vtt-action-help")
+        el("div", text(capital(&action.explanation))).attr("class", "vtt-action-help")
     });
     let class = match (explained, filled.is_some()) {
         (true, _) => "vtt-control",
@@ -162,7 +162,7 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
     }
     let is_board = board::is_board(view, item);
     let mut children: Vec<UiChild> = vec![Box::new(
-        el("div", text(words::card_title(&item.title))).attr("class", "vtt-card-title"),
+        el("div", text(capital(&item.title))).attr("class", "vtt-card-title"),
     )];
     children.extend(
         item.badges
@@ -342,7 +342,7 @@ fn page(ui: &UiState, head: Vec<UiChild>) -> Option<UiChild> {
     };
     Some(crate::widgets::overlay_panel(
         class,
-        words::page_name(selected),
+        selected.label.clone(),
         Vec::new(),
         body,
     ))

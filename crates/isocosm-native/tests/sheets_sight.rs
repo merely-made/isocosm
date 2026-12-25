@@ -257,10 +257,10 @@ fn a_dnd_player_is_offered_only_those_their_character_can_see() {
     }).to_owned();
     assert_eq!(targets(&card, &strike, "target"), ["Moss"]);
 
-    let choose = format!("pf2e-encounter-site:{}", table.site);
-    done(&mut table.gm, SHEETS, &choose, "vtt.pf2e-start-encounter", Value::Null);
-    let roster = format!("pf2e-encounter-roster:{}", table.site);
-    done(&mut table.gm, SHEETS, &roster, "vtt.pf2e-confirm-encounter", Value::Null);
+    let choose = format!("encounter-site:{}", table.site);
+    done(&mut table.gm, SHEETS, &choose, "vtt.encounter-start", Value::Null);
+    let roster = format!("encounter-roster:{}", table.site);
+    done(&mut table.gm, SHEETS, &roster, "vtt.encounter-confirm", Value::Null);
     for _ in 0..4 {
         if table.state().encounter.unwrap().current().unwrap().token == u32::try_from(hero).unwrap() {
             break;

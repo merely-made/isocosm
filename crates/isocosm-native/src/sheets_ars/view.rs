@@ -216,5 +216,6 @@ pub(super) fn view(r: &records::Records, sheet: &SheetData, seen: Seen) -> Sheet
         stats,
         groups,
         notes,
+        changes: Vec::new(),
     }
 }

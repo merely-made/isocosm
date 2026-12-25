@@ -5,10 +5,10 @@ use std::collections::{BTreeMap,BTreeSet};
 
 fn cell(volume:&Volume,places:&Places,at:[i64;3],patch:Option<PlaceId>)->Result<bool,String> {
     if !volume.holds(at[0],at[2]) || at[1]<volume.datum || at[1]>=volume.ceiling() {return Ok(false);}
-    let realized=places.place_at(at).ok_or("sight target has no realized native place")?;
+    let realized=places.place_at(at).ok_or("sight target has no realized place")?;
     if patch.is_some_and(|patch|patch!=realized)
         || !volume.material(at).is_some_and(|material|material==volume.materials.air || material==volume.materials.water) {
-        return Err("sight target differs from its admitted clear native patch".into());
+        return Err("sight target differs from its admitted clear patch".into());
     }
     Ok(true)
 }
@@ -35,9 +35,9 @@ impl Eye {
 pub(crate) fn current(session: &Session, game: &GameBindings, observer: Id, site: Id) -> Result<Eye, String> {
     game.validate(session)?;
     let native=session.sim.state().population.get(observer).ok_or("sight observer is absent")?;
-    if !native.alive || native.resident_site()!=Some(site) {return Err("sight observer is dead or outside this native site".into());}
+    if !native.alive || native.resident_site()!=Some(site) {return Err("sight observer is dead or outside this site".into());}
     let (key,_)=game.characters().iter().find(|(_,character)|character.entity==observer)
-        .ok_or("sight observer has no admitted native character")?;
+        .ok_or("sight observer has no admitted character")?;
     let position=game.positions().get(key).ok_or("sight observer has no supplied current position")?;
     let (eye,range)=position.current_eye(session)?.ok_or("marked VTT sight needs this observer's authored eye and range")?;
     let geometry=position.placement.geometry(session)?;
@@ -69,7 +69,7 @@ pub fn refine(session:&Session,game:&GameBindings,observer:Id,mode:Mode,site:Id)
         let patch=session.sim.state().population.get(binding.entity).and_then(|body|body.patch);
         if cell(volume,places,pose.at,patch)? {
             if targets.get(&binding.entity).is_some_and(|at|at!=&pose.at) {
-                return Err("character and item sight points disagree on one native body".into());
+                return Err("character and item sight points disagree on one character".into());
             }
             targets.insert(binding.entity,pose.at);
         }

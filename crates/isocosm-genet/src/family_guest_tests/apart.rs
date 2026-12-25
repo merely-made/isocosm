@@ -447,7 +447,7 @@ fn large_files_cross_a_link_both_ways() {
     });
     sends(&sitting, BRING, bring("A".repeat(1_500_000), None, None));
     sitting.until("a damaged file was not refused by the host", |_, _, notes| {
-        said(notes, "Action refused")
+        said(notes, "Not possible")
     });
 
     let values = sitting.seen.iter().flat_map(|view| &view.cards).flat_map(|card| &card.values);
@@ -468,7 +468,7 @@ fn large_files_cross_a_link_both_ways() {
     });
     let Some(FileNotice::Ready { data, .. }) = notice(&sitting.seen) else { unreachable!() };
     assert!(data.len() > 300_000, "only {} bytes came back", data.len());
-    assert!(!said(&sitting.notes, "Action failed"), "{:?}", sitting.notes);
+    assert!(!said(&sitting.notes, "That did not work"), "{:?}", sitting.notes);
     let Sitting { host, guest, table, .. } = sitting;
     guest.close();
     host.close();

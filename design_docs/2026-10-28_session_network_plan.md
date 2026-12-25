@@ -9,7 +9,7 @@
 `2026-07-09_shared_authority_and_collaborative_building_plan.md` and
 `2026-10-15_campaign_retirement_plan.md` (the H7 follow-on), which are archived
 in their products' `archive_docs/2026-10-28/`. `isonetry` has begun its remake:
-`family`, `family_network` and `source_time` modules exist, with a host-signed
+`family` and `family_network` modules exist, with a host-signed
 record lane over `JoinedSpace` and in-process and loopback tests. 2026-11-01: the
 working table's invite and join flow is built (case 1060; `1f1d38f4` and after),
 and that initial headed run stopped at custody. The ordinary table now serves

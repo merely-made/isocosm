@@ -9,7 +9,7 @@ pub fn validate_policies(session:&Session,game:&GameBindings)->Result<(),String>
     for (key,policy) in game.project_carry() {
         if key!=&policy.character || !entities.insert(policy.entity)
             || game.characters().get(key).is_none_or(|recipe|recipe.entity!=policy.entity) {
-            return Err("project carry policy differs from its unique admitted native character".into());
+            return Err("project carry policy differs from its unique admitted character".into());
         }
         session.sim.custody_provider(&policy.provider)?;
     }
@@ -28,7 +28,7 @@ pub(super) fn configure_rows(session:&Session,game:&mut GameBindings,dm:Id,input
     ->Result<(),String> {
     if input.kind!=CONFIG_KIND || input.version!=1 || input.expected_native!=source(session)
         || !session.sim.state().population.get(dm).is_some_and(cosmograph::directing::is_participant) {
-        return Err("project carry configuration differs from its actual native/game/DM cut".into());
+        return Err("project carry configuration differs from its actual native/game/GM cut".into());
     }
     let mut rows:BTreeMap<Key,ProjectCarryPolicy>=game.project_carry().clone();
     let mut supplied=BTreeSet::new();
@@ -46,7 +46,7 @@ pub(super) fn configure_rows(session:&Session,game:&mut GameBindings,dm:Id,input
 pub fn submit_project_carry_config(session:&Session,game:Vec<u8>,access:OrdinaryAccess,input:&ProjectCarryConfig)
     ->Result<Vec<u8>,String> {
     super::super::movement::current_access(session,access)?;
-    if access.seat!=Seat::Dm {return Err("project carry configuration requires the actual DM seat".into());}
+    if access.seat!=Seat::Dm {return Err("project carry configuration requires the actual GM seat".into());}
     if input.expected_game!=cosmograph::digest(&game) {return Err("project carry configuration has a stale game cut".into());}
     let mut next=GameBindings::decode(&game)?;
     next.validate(session)?;
@@ -57,7 +57,7 @@ pub fn submit_project_carry_config(session:&Session,game:Vec<u8>,access:Ordinary
 
 pub(super) fn provider<'a>(game:&'a GameBindings,actor:Id)->Result<&'a str,String> {
     let mut rows=game.project_carry().values().filter(|policy|policy.entity==actor);
-    let row=rows.next().ok_or("project carrier needs an explicit DM-authored native capacity provider")?;
+    let row=rows.next().ok_or("project carrier needs an explicit GM-authored capacity provider")?;
     if rows.next().is_some() {return Err("project carrier has ambiguous capacity policies".into());}
     Ok(&row.provider)
 }
@@ -68,19 +68,19 @@ pub(super) fn perform(session:&mut Session,records:&[PhysicalItemRecord],positio
     let native=session.sim.state().projects.get(*project).ok_or("selected project is absent")?;
     if native.output.is_some() {return Err("completed project has no unfinished ledger to carry".into());}
     let place=location(session,records,*project,&|actor| {
-        if actor!=input.actor {return Err("project is held by another native carrier".into());}
+        if actor!=input.actor {return Err("project is held by another carrier".into());}
         Ok(position.clone())
     })?;
     if place.site!=position.placement.site || place.at!=position.current(session)?
         || *carried && place.carrier.is_some() || !*carried && place.carrier!=Some(input.actor) {
-        return Err("project pickup/drop differs from the actor's current native custody and point".into());
+        return Err("project pickup/drop differs from the actor's current custody and point".into());
     }
     session.sim.custody_provider(provider)?;
     if *carried {
         let burden=session.sim.item_burden(input.actor)?.checked_add(session.sim.project_matter(*project)?)
             .ok_or("project carry burden overflows")?;
         if burden>u128::from(session.sim.item_capacity(input.actor,provider)?) {
-            return Err("project exceeds the actual authored native carry capacity".into());
+            return Err("project exceeds the actual authored carry capacity".into());
         }
     }
     let outcome=session.command(Command::Project(Change::Carry {participant,actor:input.actor,project:*project,carried:*carried}))?;
@@ -106,11 +106,11 @@ pub(super) fn location(session:&Session,records:&[PhysicalItemRecord],id:Project
     let accepted_carry=records.iter().rev().find(|record|record.project_custody.as_ref()
         .is_some_and(|witness|witness.receipt.project==id));
     if last_carry.is_some_and(|entry|accepted_carry.is_none_or(|record|!record.entries.contains(&entry.id))) {
-        return Err("project's latest native custody change has no admitted physical witness".into());
+        return Err("project's latest custody change has no admitted physical witness".into());
     }
     let (site,at,window,places)=if let Some(carrier)=native.carrier {
         let carry=accepted_carry.and_then(|record|record.project_custody.as_ref())
-            .ok_or("native carried project has no admitted physical custody witness")?;
+            .ok_or("carried project has no admitted physical custody witness")?;
         if carry.receipt.carrier!=Some(carrier) {return Err("project carrier differs from its accepted custody witness".into());}
         let held=position(carrier)?;
         historical_position(session,&held)?;
@@ -123,7 +123,7 @@ pub(super) fn location(session:&Session,records:&[PhysicalItemRecord],id:Project
         let places=isometer_space::places::Places::derive(&volume,rules)?;
         if places.place_at(place.at).is_none() || !volume.material(place.at).is_some_and(|material|
             material==volume.materials.air || material==volume.materials.water) {
-            return Err("project point is outside its current realized clear native window".into());
+            return Err("project point is outside its current realized clear window".into());
         }
         (place.site,place.at,window,rules)
     };

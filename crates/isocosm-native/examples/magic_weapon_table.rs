@@ -113,7 +113,7 @@ fn main() -> Result<(), String> {
     content.validate().map_err(|e| e.to_string())?;
     sections.insert("vtt".into(), GameBindings::decode(&[])?.encode()?);
     sections.insert(
-        "isocosm-native:campaign".into(),
+        isocosm_native::founding::CAMPAIGN_SECTION.into(),
         serde_json::to_vec(&serde_json::json!({"content":content,"origin":null}))
             .map_err(|e| e.to_string())?,
     );

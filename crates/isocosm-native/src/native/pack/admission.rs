@@ -5,7 +5,7 @@ pub fn submit_pack(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     private: &BTreeSet<Key>, envelope: &PackEnvelope) -> Result<(String, Vec<u8>), String> {
     dm(session,access)?;
     if envelope.participant != access.participant.0 || envelope.tick != session.sim.state().tick {
-        return Err("pack input names another authenticated participant or native tick".into());
+        return Err("pack input names another authenticated participant or tick".into());
     }
     let mut bindings = GameBindings::decode(&game)?;
     bindings.validate(session)?;
@@ -14,7 +14,7 @@ pub fn submit_pack(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     let label = match &envelope.intent {
         PackInput::Content { content } => {
             content.validate().map_err(|e| e.to_string())?;
-            if catalogue.content.is_some() { return Err("base native catalogue content already registered".into()); }
+            if catalogue.content.is_some() { return Err("base catalogue content already registered".into()); }
             let witness = append(&mut candidate,&Record::Content { participant:envelope.participant,content:content.clone() })?;
             catalogue.content = Some(ContentBinding { content:content.clone(),participant:envelope.participant,witness });
             "registered campaign content"
@@ -41,10 +41,10 @@ pub fn submit_pack(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             let selected = pack.previews.last().ok_or("preview the dormant pack before accepting it")?;
             if selected.witness.event != *preview || selected.participant != envelope.participant
                 || selected.prepared.forced != force {
-                return Err("acceptance names another DM preview or acceptance mode".into());
+                return Err("acceptance names another GM preview or acceptance mode".into());
             }
             reading::current(session,&bindings,private,key,selected)?;
-            if let Some(why) = &selected.prepared.probe.native_refusal { return Err(format!("pack native admission refused: {why}")); }
+            if let Some(why) = &selected.prepared.probe.native_refusal { return Err(format!("pack admission refused: {why}")); }
             if !force && !selected.prepared.probe.compatible { return Err("pack requirements are unmet; ordinary acceptance remains dormant".into()); }
             reading::apply_definition(&mut candidate,&pack.definition,force)?;
             let witness = append(&mut candidate,&Record::Activated { participant:envelope.participant,key:key.clone(),

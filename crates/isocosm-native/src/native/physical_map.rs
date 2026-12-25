@@ -19,12 +19,12 @@ fn check_access(session:&Session,game:&[u8],access:OrdinaryAccess,input:&Physica
     -> Result<super::GameBindings,String> {
     super::movement::current_access(session,access)?;
     if access.seat != Seat::Dm || !session.sim.plays_body(access.participant.0, input.actor) {
-        return Err("physical map authoring needs the actual DM's currently played body".into());
+        return Err("physical map authoring needs the actual GM's currently played body".into());
     }
     if input.version != 1 || input.expected_source != physical_source(session)
         || input.expected_game != cosmograph::digest(&game)
         || input.expected_terrain != session.sim.terrain_revision() {
-        return Err("physical map input names a changed native or product source".into());
+        return Err("physical map input names a changed or product source".into());
     }
     let bindings=super::GameBindings::decode(game)?;
     bindings.validate(session)?;
@@ -38,7 +38,7 @@ fn check_access(session:&Session,game:&[u8],access:OrdinaryAccess,input:&Physica
     }
     let (character,_) = bindings.characters().iter().find(|(_,recipe)| recipe.entity == input.actor)
         .ok_or("physical edit body has no admitted character recipe")?;
-    bindings.positions().get(character).ok_or("physical edit body has no supplied native position")?.current(session)?;
+    bindings.positions().get(character).ok_or("physical edit body has no supplied position")?.current(session)?;
     geometry::check(input)?;
     Ok(bindings)
 }
@@ -72,7 +72,7 @@ pub fn prepare_physical_map(session:&Session,game:&[u8],access:OrdinaryAccess,in
             preview.refusal=Some(why);
             return Ok(preview);
         }
-        edit_entries.push(candidate.entries.last().ok_or("physical edit quote has no accepted native entry")?.id.clone());
+        edit_entries.push(candidate.entries.last().ok_or("physical edit quote has no accepted entry")?.id.clone());
     }
     if let Err(why)=finish(&mut candidate,&mut bindings,access,input,edit_entries) {
         preview.refusal=Some(why);
@@ -90,11 +90,11 @@ pub fn submit_physical_map(session:&mut Session,game:Vec<u8>,access:OrdinaryAcce
     for index in 0..input.steps.len() {
         let quote=quoted(&candidate,input,index)?;
         if !quote.supplied || quote.refusal.is_some() {
-            return Err(format!("physical cell {index} needs its exact measured material quantities and native debit selections"));
+            return Err(format!("physical cell {index} needs its exact measured material quantities and debit selections"));
         }
         candidate.command(Command::Owned { command:Box::new(quote.command),
             selections:input.steps[index].selections.clone() })?;
-        edit_entries.push(candidate.entries.last().ok_or("physical edit has no accepted native entry")?.id.clone());
+        edit_entries.push(candidate.entries.last().ok_or("physical edit has no accepted entry")?.id.clone());
     }
     let next=finish(&mut candidate,&mut bindings,access,input,edit_entries)?;
     *session=candidate;
@@ -107,7 +107,7 @@ fn finish(candidate:&mut Session,bindings:&mut super::GameBindings,access:Ordina
     candidate.sim.volume(input.geometry.site,window.min,window.max,window.depth)?;
     super::submit_contract_assertions(candidate,&[Assertion::Edit(input.metadata.clone())])
         .map_err(|error|error.to_string())?;
-    let metadata_entry=candidate.entries.last().ok_or("physical metadata has no native entry")?.id.clone();
+    let metadata_entry=candidate.entries.last().ok_or("physical metadata has no entry")?.id.clone();
     let record=PhysicalMapRecord { input:input.clone(),participant:access.participant.0,edit_entries,metadata_entry,
         terrain_after:candidate.sim.terrain_revision() };
     bindings.record_physical_edit(record);

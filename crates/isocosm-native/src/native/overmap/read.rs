@@ -77,7 +77,7 @@ pub fn read_overmap(session: &Session, game: &[u8], access: OrdinaryAccess, part
         let source = types::disclosure(session, &cell.disclosure)?;
         if source.party != party { continue; }
         let place = source.places.iter().find(|place| place.site == cell.site)
-            .ok_or("display cell has no exact disclosed place")?;
+            .ok_or("display cell has no exact known place")?;
         let tags = place.authored.as_ref().map(|place| place.tags.clone()).unwrap_or_default();
         let biomes = presentation.biomes.iter().filter(|biome| biome.tags.is_subset(&tags))
             .map(|biome| BiomeReading { key:biome.key.clone(), name:biome.name.clone(), color:biome.color,

@@ -195,13 +195,13 @@ fn game() -> Game {
     accept(&mut gm, &format!("sheet:{reserve}"), "vtt.pf2e-rest");
     accept(
         &mut gm,
-        &format!("pf2e-encounter-site:{site}"),
-        "vtt.pf2e-start-encounter",
+        &format!("encounter-site:{site}"),
+        "vtt.encounter-start",
     );
     accept(
         &mut gm,
-        &format!("pf2e-encounter-roster:{site}"),
-        "vtt.pf2e-confirm-encounter",
+        &format!("encounter-roster:{site}"),
+        "vtt.encounter-confirm",
     );
     assert_eq!(read(&world).encounter.unwrap().order.len(), 4);
     Game {
@@ -315,22 +315,22 @@ fn gate_rechecks_its_cells_at_its_place_in_a_shared_round() {
         click(&mut gm, SHEETS, &sheet(&world), &intent, &[]) == IntentResult::Accepted
     });
     assert!(aside, "the first to act steps out of the lane");
-    accept(&mut gm, &sheet(&world), "vtt.pf2e-end-turn");
+    accept(&mut gm, &sheet(&world), "vtt.end-turn");
     stale.after = original[0].token;
     assert_ne!(schedule(&mut gm, &stale), IntentResult::Accepted);
     let before = read(&world).encounter.unwrap();
     accept(
         &mut gm,
-        &format!("pf2e-encounter-site:{away}"),
-        "vtt.pf2e-join-encounter",
+        &format!("encounter-site:{away}"),
+        "vtt.encounter-join",
     );
-    let roster = format!("pf2e-encounter-roster:{away}");
+    let roster = format!("encounter-roster:{away}");
     accept(
         &mut gm,
         &roster,
-        &format!("vtt.pf2e-encounter-exclude-{reserve}"),
+        &format!("vtt.encounter-exclude-{reserve}"),
     );
-    accept(&mut gm, &roster, "vtt.pf2e-confirm-join");
+    accept(&mut gm, &roster, "vtt.encounter-confirm-join");
     let joined = read(&world).encounter.unwrap();
     assert_eq!(joined.order.len(), 5);
     assert_eq!(joined.current(), before.current());
@@ -348,10 +348,10 @@ fn gate_rechecks_its_cells_at_its_place_in_a_shared_round() {
     let jammed = World::resume(world.save().unwrap(), Execution::Individuals).unwrap();
     let mut jam = VttEndpoint::open(&jammed, dm, Seat::Dm).unwrap();
     accept(&mut jam, &sheet(&jammed), "vtt.pf2e-stride-1-cells-east");
-    accept(&mut jam, &sheet(&jammed), "vtt.pf2e-end-turn");
+    accept(&mut jam, &sheet(&jammed), "vtt.end-turn");
     assert_eq!(read(&jammed).events[0].disposition, Disposition::Jammed);
     if read(&jammed).encounter.unwrap().current().unwrap().token != original[2].token {
-        accept(&mut jam, &sheet(&jammed), "vtt.pf2e-end-turn");
+        accept(&mut jam, &sheet(&jammed), "vtt.end-turn");
     }
     accept(&mut jam, &sheet(&jammed), "vtt.pf2e-stride-4-cells-east");
 
@@ -359,7 +359,7 @@ fn gate_rechecks_its_cells_at_its_place_in_a_shared_round() {
     let mut gm = VttEndpoint::open(&resumed, dm, Seat::Dm).unwrap();
     assert_eq!(read(&resumed).events[0].disposition, Disposition::Pending);
     accept(&mut gm, &sheet(&resumed), "vtt.pf2e-stride-4-cells-east");
-    accept(&mut gm, &sheet(&resumed), "vtt.pf2e-end-turn");
+    accept(&mut gm, &sheet(&resumed), "vtt.end-turn");
     assert_eq!(read(&resumed).events[0].disposition, Disposition::Applied);
     assert_eq!(elapsed(&resumed), start);
     let world = World::resume(resumed.save().unwrap(), Execution::Individuals).unwrap();
@@ -391,7 +391,7 @@ fn gate_rechecks_its_cells_at_its_place_in_a_shared_round() {
             blocked.push(current);
         }
         assert_eq!(elapsed(&world), start);
-        accept(&mut gm, &card, "vtt.pf2e-end-turn");
+        accept(&mut gm, &card, "vtt.end-turn");
     }
     assert_eq!(blocked, [original[2].token, original[3].token]);
     assert_eq!(read(&world).activities, initial.activities);
@@ -432,7 +432,7 @@ fn ending_early_transfers_only_unresolved_events_to_the_world_clock() {
     };
     assert_eq!(schedule(&mut gm, &trigger), IntentResult::Accepted);
     accept(&mut gm, "pf2e-events", "vtt.pf2e-cancel-event-1");
-    accept(&mut gm, "pf2e-table", "vtt.pf2e-end-encounter");
+    accept(&mut gm, "pf2e-table", "vtt.encounter-end");
     let state = read(&world);
     assert_eq!(state.events[1].disposition, Disposition::Cancelled);
     let Disposition::OnClock { deadline, .. } = state.events[0].disposition else {

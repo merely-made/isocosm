@@ -354,7 +354,7 @@ impl<'a> Session<'a> {
                 },
             };
             if next.session != offer.request.session {
-                return Err("table snapshot belongs to another projection session".into());
+                return Err("table snapshot belongs to another page".into());
             }
             fresh.push(next);
         }

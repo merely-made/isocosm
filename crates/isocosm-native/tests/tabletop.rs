@@ -165,14 +165,14 @@ impl Table {
 
     fn start_fight(&mut self) {
         let site = self.site;
-        let choose = format!("pf2e-encounter-site:{site}");
-        done(&mut self.gm, SHEETS, &choose, "vtt.pf2e-start-encounter", Value::Null);
-        let roster = format!("pf2e-encounter-roster:{site}");
-        done(&mut self.gm, SHEETS, &roster, "vtt.pf2e-confirm-encounter", Value::Null);
+        let choose = format!("encounter-site:{site}");
+        done(&mut self.gm, SHEETS, &choose, "vtt.encounter-start", Value::Null);
+        let roster = format!("encounter-roster:{site}");
+        done(&mut self.gm, SHEETS, &roster, "vtt.encounter-confirm", Value::Null);
     }
 
     fn gm_cannot_stride(&mut self) {
-        let prefix = format!("vtt.pf2e-board-stride-{}-", self.current());
+        let prefix = format!("vtt.board-move-{}-", self.current());
         let shown = Shown::read(&mut self.gm, TABLE);
         let board = shown.cards.iter().find(|c| c.id.contains("-board:")).expect("an encounter board");
         assert!(board.actions.iter().all(|a| !a.0.starts_with(&prefix)), "the GM moves a player's character");
@@ -185,7 +185,7 @@ impl Table {
         let endpoint = &mut self.player;
         let shown = Shown::read(endpoint, TABLE);
         let board = shown.cards.iter().find(|c| c.id.contains("-board:")).expect("an encounter board");
-        let prefix = format!("vtt.pf2e-board-stride-{body}-");
+        let prefix = format!("vtt.board-move-{body}-");
         let (intent, to) = board.actions.iter().filter_map(|a| {
             let rest = a.0.strip_prefix(&prefix)?;
             let parts: Vec<i64> = rest.split('-').map(|n| n.parse().unwrap()).collect();
@@ -297,7 +297,7 @@ fn a_gm_and_a_player_run_a_dnd_fight_on_a_blank_table() {
     done(&mut table.gm, SHEETS, &hero_card, "vtt.heal", json!({"amount": 100}));
     assert_eq!(table.sheet_view(hero).health.unwrap().now, 30);
 
-    done(&mut table.gm, SHEETS, "fight-table", "vtt.pf2e-end-encounter", Value::Null);
+    done(&mut table.gm, SHEETS, "fight-table", "vtt.encounter-end", Value::Null);
     assert!(table.state().encounter.is_none());
     assert!(table.world.read_sections(|_, sections| sections.contains_key(SECTION)).unwrap());
 }
@@ -341,7 +341,7 @@ fn a_gm_and_a_player_run_a_pathfinder_fight_on_a_blank_table() {
     let fight = table.fight_view("pf2e-table");
     assert_eq!((fight.round, fight.order.len()), (1, 2));
     if table.current() != hero {
-        done(&mut table.gm, SHEETS, &foe_card, "vtt.pf2e-end-turn", Value::Null);
+        done(&mut table.gm, SHEETS, &foe_card, "vtt.end-turn", Value::Null);
     }
     assert_eq!(table.current(), hero);
     let (_, to) = table.board_stride();
@@ -356,9 +356,9 @@ fn a_gm_and_a_player_run_a_pathfinder_fight_on_a_blank_table() {
         done(&mut table.gm, SHEETS, &foe_card, "vtt.pf2e-take-hit", Value::Null);
     }
 
-    done(&mut table.gm, SHEETS, &hero_card, "vtt.pf2e-end-turn", Value::Null);
+    done(&mut table.gm, SHEETS, &hero_card, "vtt.end-turn", Value::Null);
     assert_eq!(table.current(), foe);
-    done(&mut table.gm, SHEETS, &foe_card, "vtt.pf2e-end-turn", Value::Null);
+    done(&mut table.gm, SHEETS, &foe_card, "vtt.end-turn", Value::Null);
     assert_eq!((table.current(), table.state().encounter.unwrap().round), (hero, 2));
     table.gm_cannot_stride();
     table.board_stride();
@@ -368,9 +368,9 @@ fn a_gm_and_a_player_run_a_pathfinder_fight_on_a_blank_table() {
     assert_eq!(hurt.now, hurt.most - 3);
     done(&mut table.gm, SHEETS, &foe_card, "vtt.heal", json!({"amount": 3}));
     done(&mut table.player, SHEETS, "dice", "vtt.roll-dice", json!({"dice": "1d20"}));
-    done(&mut table.gm, SHEETS, "pf2e-table", "vtt.pf2e-end-encounter", Value::Null);
+    done(&mut table.gm, SHEETS, "pf2e-table", "vtt.encounter-end", Value::Null);
     assert!(table.state().encounter.is_none());
-    assert!(Shown::read(&mut table.gm, SHEETS).starting("pf2e-encounter-site:").is_some());
+    assert!(Shown::read(&mut table.gm, SHEETS).starting("encounter-site:").is_some());
 }
 
 #[test]
@@ -502,7 +502,7 @@ fn a_dnd_fight_keeps_turns_conditions_death_saves_and_spells() {
     assert_eq!(slot, Some(1));
     assert!(matches!(table.attack(true, hero, "Attack with Longsword", foe), IntentResult::Rejected { .. }));
 
-    done(&mut table.gm, SHEETS, "fight-table", "vtt.pf2e-end-encounter", Value::Null);
+    done(&mut table.gm, SHEETS, "fight-table", "vtt.encounter-end", Value::Null);
     for _ in 0..2 {
         assert_eq!(table.attack(true, hero, "Attack with Longsword", foe), IntentResult::Accepted);
     }
