@@ -17,6 +17,10 @@ pub(crate) struct Preferences {
 }
 
 fn config_path(title: &str, lower: &str) -> Option<PathBuf> {
+    app_folder(title, lower).map(|root| root.join("terrain.json"))
+}
+
+pub(crate) fn app_folder(title: &str, lower: &str) -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     let root = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)?
@@ -34,7 +38,7 @@ fn config_path(title: &str, lower: &str) -> Option<PathBuf> {
     )?
     .join(lower);
     let _ = (title, lower);
-    root.is_absolute().then(|| root.join("terrain.json"))
+    root.is_absolute().then_some(root)
 }
 
 #[cfg(any(test, not(any(target_os = "windows", target_os = "macos"))))]

@@ -8,14 +8,17 @@ use murm_replication::MunimentStore;
 use murm_replication::WriterKey;
 use p2panda_core::{Operation, Topic};
 
-use super::{FamilyRecordExt, sign_record, verify_host_record};
+use super::{FamilyRecordExt, sign_record_after, verify_host_record};
 use crate::family::{AcceptedRecord, SessionId, WireLimits};
 
 pub(super) fn verify_parent_link(
     record: &AcceptedRecord,
     previous: Option<&AcceptedRecord>,
 ) -> Result<(), String> {
-    if previous.is_some_and(|previous| record.parent_digest != previous.digest) {
+    if previous.is_some_and(|previous| {
+        record.parent_digest != previous.digest
+            || previous.sequence.checked_add(1) != Some(record.sequence)
+    }) {
         return Err("accepted record parent digest does not match its predecessor".into());
     }
     Ok(())
@@ -111,6 +114,13 @@ where
         .get_latest_entry(host, &session.0)
         .await
         .map_err(|error| error.to_string())?;
+    let after = match &previous {
+        Some(previous) => previous.header.extensions.after,
+        None => record
+            .sequence
+            .checked_sub(1)
+            .ok_or("accepted record sequence must start at one")?,
+    };
     let (sequence, backlink, previous_record) = match previous {
         Some(previous) => {
             let sequence = previous
@@ -133,7 +143,7 @@ where
         None => (0, None, None),
     };
     verify_parent_link(record, previous_record.as_ref())?;
-    let operation = sign_record(record, key, sequence, backlink, limits)?;
+    let operation = sign_record_after(record, key, after, sequence, backlink, limits)?;
     verify_host_record(&operation, host, session, limits)?;
     Ok(operation)
 }

@@ -10,6 +10,7 @@ pub use contract::ContractError;
 
 mod borrowed;
 pub use borrowed::{WindowReading, submit_contract_assertions};
+pub(crate) use borrowed::unforged;
 
 mod characters;
 pub use characters::{CharacterAdmission, RecipeBinding, admit_character};
@@ -24,14 +25,29 @@ pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_a
 #[cfg(feature = "endpoint")]
 pub(crate) use game::{Input, submit_game_input};
 mod shared_roster;
-pub use shared_roster::SharedRosterInput;
+pub use shared_roster::{SharedRosterInput, bind_shared_player};
+pub(crate) use shared_roster::at_the_table;
 pub mod seats;
-pub use seats::{SeatAction, SeatInput, Seats};
+pub use seats::{NAME_LIMIT, SeatAction, SeatInput, Seats};
 pub mod edit_rights;
-pub use edit_rights::{EditRight, Ops, Scope};
+pub use edit_rights::{EditRight, Hand, Ops, Scope};
 pub mod edits;
 pub mod hunks;
 pub use edits::{EditInput, TableEdit, submit_edit};
+mod footing;
+mod map_people;
+pub use map_people::{
+    JoinMap, join_map, NewCharacter, OPEN_TAG, create_character,
+    open_to_players, person_lineage, standing};
+pub(crate) use map_people::keep_standing;
+mod map_moves;
+pub use map_moves::{MoveCharacter, move_character, set_aside};
+#[cfg(feature = "endpoint")]
+pub(crate) use map_moves::settle_in;
+#[cfg(feature = "endpoint")]
+pub(crate) use map_people::{HIGHEST, arrivals, create_character_as, in_region, lift, stand};
+pub mod handoff;
+pub use handoff::{AnswerAsk, AssignCharacter, LendCharacter, answer_ask, assign_character, lend_character};
 mod movement;
 pub use movement::{seat_controls, submit_table};
 pub(crate) use movement::current_access;

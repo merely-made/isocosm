@@ -18,10 +18,14 @@ use ledger::DurableState;
 pub use ledger::{DEFAULT_MAX_LEDGER_BYTES, FamilyLedgerLimits};
 mod durable;
 mod handoff;
+mod wire;
+pub use wire::{Packed, Piece, SectionChange};
+use wire::{checkpoint_digest, record_digest, section_diff};
 
 pub const FAMILY_FORMAT_VERSION: u16 = 1;
 
-pub const DEFAULT_MAX_WIRE_BYTES: usize = 1_048_576;
+pub const DEFAULT_MAX_WIRE_BYTES: usize = 64 * 1_048_576;
+pub const DEFAULT_MAX_RECORD_BYTES: usize = 32 * 1_048_576;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WireLimits {
@@ -50,6 +54,7 @@ pub struct Checkpoint {
     pub final_tick: u64,
     pub section_digest: Digest,
     pub revision: u64,
+    #[serde(with = "wire::packed_world")]
     pub world: WorldSave,
     pub digest: Digest,
 }
@@ -72,15 +77,12 @@ impl Checkpoint {
     }
 
     fn seal(mut self) -> Self {
-        self.digest.clear();
-        self.digest = cosmograph::digest(&self);
+        self.digest = checkpoint_digest(&self);
         self
     }
 
     fn authentic(&self) -> bool {
-        let mut unsigned = self.clone();
-        let digest = std::mem::take(&mut unsigned.digest);
-        !digest.is_empty() && digest == cosmograph::digest(&unsigned)
+        !self.digest.is_empty() && self.digest == checkpoint_digest(self)
     }
 
     pub fn validate(&self) -> Result<(), String> {
@@ -103,7 +105,10 @@ pub struct AcceptedRecord {
     pub native_cut: usize,
     pub final_tick: u64,
     pub native_hash: u64,
+    #[serde(with = "wire::packed_updates")]
     pub section_updates: BTreeMap<String, Option<Vec<u8>>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub section_changes: BTreeMap<String, SectionChange>,
     pub section_digest: Digest,
     pub revision: u64,
     pub native_suffix: Vec<Entry>,
@@ -127,16 +132,13 @@ impl AcceptedRecord {
         decode_bounded(bytes, limits)
     }
 
-    fn seal(mut self) -> Self {
-        self.digest.clear();
-        self.digest = cosmograph::digest(&self);
+    pub(crate) fn seal(mut self) -> Self {
+        self.digest = record_digest(&self);
         self
     }
 
-    fn authentic(&self) -> bool {
-        let mut unsigned = self.clone();
-        let digest = std::mem::take(&mut unsigned.digest);
-        !digest.is_empty() && digest == cosmograph::digest(&unsigned)
+    pub(crate) fn authentic(&self) -> bool {
+        !self.digest.is_empty() && self.digest == record_digest(self)
     }
 }
 
@@ -450,12 +452,17 @@ impl FamilyReplica {
             }
             Ok(())
         };
+        let section_updates = wire::resolved_updates(
+            &record,
+            &before.save.sections,
+            DEFAULT_MAX_WIRE_BYTES,
+        )?;
         self.world.apply_replica_record(
             before.revision,
             expected_cut,
             &record.native_suffix,
             record.final_tick,
-            &record.section_updates,
+            &section_updates,
             verify,
         )?;
         self.sequence = next_sequence;
@@ -516,22 +523,6 @@ fn cut(save: &WorldSave) -> Cut {
     }
 }
 
-fn section_diff(
-    before: &BTreeMap<String, Vec<u8>>,
-    after: &BTreeMap<String, Vec<u8>>,
-) -> BTreeMap<String, Option<Vec<u8>>> {
-    let keys: std::collections::BTreeSet<_> = before.keys().chain(after.keys()).collect();
-    keys.into_iter()
-        .filter_map(|key| match after.get(key) {
-            Some(bytes) if before.get(key) != Some(bytes) => {
-                Some((key.clone(), Some(bytes.clone())))
-            },
-            None if before.contains_key(key) => Some((key.clone(), None)),
-            _ => None,
-        })
-        .collect()
-}
-
 #[cfg(test)]
 #[path = "family/tests.rs"]
 mod tests;
@@ -539,3 +530,7 @@ mod tests;
 #[cfg(test)]
 #[path = "family/durable_tests.rs"]
 mod durable_tests;
+
+#[cfg(test)]
+#[path = "family/size_tests.rs"]
+mod size_tests;

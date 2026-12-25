@@ -133,18 +133,22 @@ pub fn undo<A: Atlas + ?Sized>(
     settings: &Settings,
     act_id: Option<ActId>,
 ) -> Result<BTreeMap<(SiteId, HunkId), HunkId>> {
+    let mut written: BTreeMap<SiteId, BTreeMap<[i64; 3], u8>> = BTreeMap::new();
     for (site, patches) in &receipt.patches {
-        let store = stores
-            .get(site)
-            .ok_or("stale: a store the act wrote is gone")?;
+        if !stores.contains_key(site) {
+            return Err("stale: a store the act wrote is gone".into());
+        }
+        let cells = written.entry(*site).or_default();
         for (chunk, patch) in patches {
-            let changed = store
-                .changes_since(patch.revision)
-                .map_err(|_| "stale: the store moved past the act")?;
-            if changed.contains(chunk) {
-                return Err("stale: a brick the act wrote changed since".into());
+            for change in &patch.changes {
+                let at = [0, 1, 2].map(|k| chunk[k] * store::EDGE + i64::from(change.cell[k]));
+                cells.insert(at, change.value);
             }
         }
+    }
+    let mut probe = stores.clone();
+    if !store::put(a, &mut probe, written, settings.store_log as usize)?.is_empty() {
+        return Err("stale: a brick the act wrote changed since".into());
     }
     let none = HunkTable::default();
     for (site, hunks) in &receipt.hunks {

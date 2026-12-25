@@ -45,7 +45,7 @@ fn click(endpoint: &mut VttEndpoint, projection: &str, card: &str, intent: &str,
     let snap = endpoint.snapshot(offer.request).unwrap();
     let target = snap.scene.active_items_in_order().into_iter()
         .find(|(_, item)| snap.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id == card)
-        .unwrap().0;
+        .unwrap_or_else(|| panic!("no card {card} for {intent}")).0;
     endpoint.invoke(IntentInvocation { session: snap.session, target, observed_epoch: snap.scene.epoch,
         observed_revision: snap.scene.revision, intent: intent.into(), payload: payload_cbor(payload) }).unwrap()
 }

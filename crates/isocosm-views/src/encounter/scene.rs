@@ -1,5 +1,5 @@
 use super::*;
-use crate::{BoardProducer, BoardSource, BoardView};
+use crate::{BoardProducer, BoardSource, BoardView, scene::Leaf, table_map};
 use isometer::{
     BodyGeometry, FrameRequest, GroundTerrain, Pose, Scene, SceneBody, SceneFrame, SceneHost,
     SceneSignature, SceneVolumes, SubjectKey, TerrainSource,
@@ -24,7 +24,9 @@ impl FamilyScenes {
     }
 
     pub fn producer(&mut self, key: u64, ui: &UiState) -> Option<Producer> {
-        ui.visible_pictures().find(|p| p.key == key)?;
+        if ui.table_map_leaf() != Some(key) {
+            ui.visible_pictures().find(|p| p.key == key)?;
+        }
         Some(
             self.slots
                 .entry(key)
@@ -47,6 +49,18 @@ impl FamilyScenes {
         for (key, slot) in &self.slots {
             let mut producer = slot.borrow_mut();
             let source = producer.source_mut();
+            if *key == table_map::LEAF {
+                match (&mut source.family, ui.table_map_leaf()) {
+                    (Some(Leaf::Map(pass)), Some(_)) => pass.sync(ui),
+                    (None, None) => {},
+                    (_, None) => isometer::SceneSource::retire(source),
+                    (_, Some(_)) => {
+                        let pass = table_map::Pass::new(ui).map(Box::new);
+                        source.family = pass.map(Leaf::Map);
+                    },
+                }
+                continue;
+            }
             let Some(picture) = ui.visible_pictures().find(|p| p.key == *key) else {
                 if source.family.is_some() {
                     isometer::SceneSource::retire(source);
@@ -56,12 +70,12 @@ impl FamilyScenes {
             if source
                 .family
                 .as_ref()
-                .is_none_or(|held| !Rc::ptr_eq(&held.picture, picture))
+                .is_none_or(|held| !matches!(held, Leaf::Encounter(held) if Rc::ptr_eq(&held.picture, picture)))
             {
                 self.serial = self.serial.wrapping_add(1);
-                source.family = Some(Pass::new(picture.clone(), self.serial));
+                source.family = Some(Leaf::Encounter(Pass::new(picture.clone(), self.serial)));
             }
-            if let Some(pass) = &mut source.family {
+            if let Some(Leaf::Encounter(pass)) = &mut source.family {
                 pass.profile = self.profile;
                 pass.progress = picture.progress(now);
                 moving |= pass.progress < 1.;
@@ -76,7 +90,7 @@ impl FamilyScenes {
                 .source()
                 .family
                 .as_ref()
-                .is_some_and(|p| p.progress < 1.)
+                .is_some_and(|p| matches!(p, Leaf::Encounter(p) if p.progress < 1.))
         })
     }
 }

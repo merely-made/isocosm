@@ -1,5 +1,7 @@
 # The family session layer
 
+**Status · 2026-12-24:** inviting, joining, presence and actions kept while the host is away are used from the interface in the [tabletop application plan](2026-12-24_tabletop_application_plan.md), A6.
+
 **Status · 2026-12-20:** H7e replaces repeated state histories as the persistent representation. H7d, AU1–AU2, membership, sealed delivery and satellite authority still apply.
 
 **Status:** 2026-10-28: cut from `mesocosm/design_docs/archive_docs/2026-10-28/2026-10-14_sim_host_plan.md` (H7),

@@ -1,4 +1,5 @@
 use super::*;
+use isonetry::family_network::reach::Reach;
 use crate::{family_guest::FamilyGuest, family_table::FamilyTable};
 use isocosm_views::{DraftPane, DraftPublish, VttProjectionView};
 use personae::{IdentityProvider, InMemoryProvider};
@@ -84,6 +85,7 @@ store = "authors.redb"
             owner.clone(),
             handoff.clone(),
             None,
+            Reach::ThisNetwork,
             wake.clone(),
             Some(options),
         )
@@ -93,6 +95,7 @@ store = "authors.redb"
     assert!(FamilyGuest::start_with_authoring(
         seat.clone(),
         root.join("not-a-host"),
+        Reach::ThisNetwork,
         false,
         None,
         wake.clone(),
@@ -100,7 +103,7 @@ store = "authors.redb"
     )
     .is_err());
     let (mut guest, _) =
-        FamilyGuest::start(seat.clone(), handoff.clone(), false, wake.clone()).unwrap();
+        FamilyGuest::start(seat.clone(), handoff.clone(), Reach::ThisNetwork, false, wake.clone()).unwrap();
     let mut pumps = Vec::new();
     let missing_recognition = std::cell::Cell::new(false);
     let mut pane: Option<DraftPane> = None;
@@ -195,6 +198,7 @@ store = "authors.redb"
             owner.clone(),
             handoff.clone(),
             None,
+            Reach::ThisNetwork,
             wake.clone(),
             Some(late_founding)
         )
@@ -212,9 +216,9 @@ store = "authors.redb"
     std::fs::write(&config, format!("{settings}\n[recognition]\nmoot_store = \"missing-moot.redb\"\nproposal_log = \"missing-proposals.redb\"\n")).unwrap();
     let options = AuthoringOptions::read(&config, Some(&write), None, None).unwrap();
     let mut host = table
-        .host_peers_with_authoring(owner, handoff.clone(), None, wake.clone(), Some(options))
+        .host_peers_with_authoring(owner, handoff.clone(), None, Reach::ThisNetwork, wake.clone(), Some(options))
         .unwrap();
-    let (mut guest, _) = FamilyGuest::start(seat, handoff, false, wake.clone()).unwrap();
+    let (mut guest, _) = FamilyGuest::start(seat, handoff, Reach::ThisNetwork, false, wake.clone()).unwrap();
     views.clear();
     let deadline = Instant::now() + Duration::from_secs(30);
     while views.is_empty() || label(&views) {
@@ -385,13 +389,14 @@ type = "{policy}"
             owner.clone(),
             handoff.clone(),
             None,
+            Reach::ThisNetwork,
             wake.clone(),
             Some(options("any_eligible")),
         )
         .is_err());
     assert_eq!(table.sequence(), before);
     let host = table
-        .host_peers_with_authoring(owner, handoff, None, wake, Some(options("unanimous")))
+        .host_peers_with_authoring(owner, handoff, None, Reach::ThisNetwork, wake, Some(options("unanimous")))
         .unwrap();
     assert_eq!(table.sequence(), before + 1);
     let save = table.world_save().unwrap();

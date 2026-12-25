@@ -1,0 +1,442 @@
+version = 1
+
+[[spell]]
+id = "footsteps-of-slippery-oil"
+name = "Footsteps of Slippery Oil"
+technique = "creo"
+form = "aquam"
+level = 5
+range = "Touch"
+duration = "Diam"
+target = "Ind"
+base = "Base 3, +1 Touch, +1 Diam"
+summary = "From each of the next ten footsteps the caster of this spell takes, nonflammable grease spreads out, leaving a slick area 10 paces wide."
+text = "From each of the next ten footsteps the caster of this spell takes, nonflammable grease spreads out, leaving a slick area 10 paces wide. Dexterity stress rolls are required to remain upright whenever a character on the oil does something more challenging than walking. A roll against an Ease Factor of 6 is needed for the average maneuver, with Ease Factors of up to 15 needed to (for example) make a right turn at full speed on a smooth, greased surface. The duration is the length of time that the oil lasts.\nThis spell was invented by a rather good-natured magus, and the gestures associated with the most common variations of the spell are as comical as the effects themselves. You stand first on one leg, and then the other, vigorously rubbing the bottom of each upturned foot, as if spreading on a salve."
+source = "Definitive Edition, lines 13574-13582"
+
+[[spell]]
+id = "creeping-oil"
+name = "Creeping Oil"
+technique = "creo"
+form = "aquam"
+level = 15
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun"
+summary = "Saturates a porous material with flammable oil."
+text = "Saturates a porous material with flammable oil. When casting this spell, you make a flicking motion with your index finger and thumb, as if propelling something at the target. A dot of oil appears on the target after the spell is finished, and slowly spreads over the target, saturating enough cloth to cover a person. If used on a person's clothes and ignited, the oil does +12 damage the first round, +6 the second, and +0 the third."
+source = "Definitive Edition, lines 13585-13589"
+
+[[spell]]
+id = "mighty-torrent-of-water"
+name = "Mighty Torrent of Water"
+technique = "creo"
+form = "aquam"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +2 Voice"
+summary = "A 3-foot-diameter jet of water sprays from your outstretched arms towards your target."
+text = "A 3-foot-diameter jet of water sprays from your outstretched arms towards your target. The target of this gusher of water takes +10 damage and must make a Strength + Size stress roll against an Ease Factor of 9 or be sent flying back.\nMarbaid of Flambeau's wizard's sigil is connected to his obsession with blood. In his version of the spell the target is hit by a gush of blood, and the stains do not go away until sunrise/sunset. This does not require a requisite, as it is a purely cosmetic effect."
+source = "Definitive Edition, lines 13592-13597"
+
+[[spell]]
+id = "deluge-of-rushing-and-dashing"
+name = "Deluge of Rushing and Dashing"
+technique = "creo"
+form = "aquam"
+level = 40
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +2 Voice, +1 Concentration, +3 size, so that the whole stream floods"
+summary = "Causes a stream to flood, starting at the stream's nearest point to you and continuing downstream."
+text = "Causes a stream to flood, starting at the stream's nearest point to you and continuing downstream. The results of this spell are generally quite impressive. As the stream overflows its original bed, it becomes a raging torrent, sucking in everything near it. Damage from the spell can last for many years.\nAs long as you concentrate, the stream remains at flood levels. Anyone caught near the stream when it floods is struck by the rush of water (+10 damage), caught up in the flood, and dragged along. Every round, a victim makes a Strength + Swim stress roll against an Ease Factor of 9. Success means the character escapes the flood. Otherwise, the character loses one Fatigue level and takes +5 damage. Any who fall unconscious drown. This roll is repeated until the character either escapes the flood or dies."
+source = "Definitive Edition, lines 13600-13605"
+
+[[spell]]
+id = "clear-sight-of-the-naiad"
+name = "Clear Sight of the Naiad"
+technique = "intellego"
+form = "aquam"
+level = 5
+range = "Per"
+duration = "Mom"
+target = "Vision"
+base = "Base 1, +4 Vision"
+summary = "You can see as clearly through water as through air, for a single moment."
+text = "You can see as clearly through water as through air, for a single moment."
+source = "Definitive Edition, lines 13629-13633"
+
+[[spell]]
+id = "subtle-taste-of-poison-and-purity"
+name = "Subtle Taste of Poison and Purity"
+technique = "intellego"
+form = "aquam"
+level = 5
+range = "Per"
+duration = "Conc"
+target = "Taste"
+base = "Base 4, +1 Concentration"
+summary = "You can taste all of the properties of any liquid or mixture of liquids."
+text = "You can taste all of the properties of any liquid or mixture of liquids. Unlike Touch of the Pearls, you can use this sense on any number of liquids during the duration of the spell, but you must taste the liquids in question."
+source = "Definitive Edition, lines 13634-13640"
+
+[[spell]]
+id = "touch-of-the-pearls"
+name = "Touch of the Pearls"
+technique = "intellego"
+form = "aquam"
+level = 5
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +1 Touch"
+summary = "Tells you whether a liquid you hold or touch is poisonous, just as a pearl sometimes does."
+text = "Tells you whether a liquid you hold or touch is poisonous, just as a pearl sometimes does. Safer than Subtle Taste of Poison and Purity, as you don't have to taste the possibly poisonous liquid.\nIn Verdan of Ex Miscellanea's version of the spell, poisonous liquids turn a faint green. According to his sigil, all his spells involve the color green."
+source = "Definitive Edition, lines 13641-13646"
+
+[[spell]]
+id = "call-of-the-rushing-waters"
+name = "Call of the Rushing Waters"
+technique = "intellego"
+form = "aquam"
+level = 15
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +4 Arcane Connection, +1 Concentration"
+summary = "Allows you to find any natural body of water for which you have an Arcane Connection (for example, a vial of water from it)."
+text = "Allows you to find any natural body of water for which you have an Arcane Connection (for example, a vial of water from it). Once you cast the spell, you can hear the water while you concentrate. Following the sound eventually brings you to the water, but you must make simple Perception rolls against an Ease Factor of 6 to follow the sound accurately (roll once per day for long journeys). If you break concentration, you must cast the spell again. A body of water that does not move or that makes little noise requires a roll against an Ease Factor of 9 to be traced."
+source = "Definitive Edition, lines 13649-13653"
+
+[[spell]]
+id = "voice-of-the-lake"
+name = "Voice of the Lake"
+technique = "intellego"
+form = "aquam"
+level = 25
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 15, +1 Touch, +1 Concentration"
+summary = "You can hold a conversation with a body of water."
+text = "You can hold a conversation with a body of water. A body of water usually knows about things directly in contact with it, such as boats and fish. Genuine lakes are too complex for this spell to affect; they are not Individuals of Aquam."
+source = "Definitive Edition, lines 13656-13660"
+
+[[spell]]
+id = "enchantment-of-the-scrying-pool"
+name = "Enchantment of the Scrying Pool"
+technique = "intellego"
+form = "aquam"
+requisites = ["imaginem"]
+level = 30
+range = "Touch"
+duration = "Year"
+target = "Ind"
+ritual = true
+summary = "Turns a body of water into a scrying pool."
+text = "Turns a body of water into a scrying pool. Innately magical people (including most companions with mystical powers) who look into the pool can see any spot they know of that is within sight of some natural body of water. The view you get is the same view that someone would have from a low boat on the water — either close to shore or far from shore, as desired. Maximum range for scrying is 500 miles; the range of the spell is the range to the pool when the spell is cast. This ritual is not entirely of Hermetic magic, and does not conform to the normal InAq guidelines. It is an old Mercurian ritual that has become known throughout the Order, and which appears to use one body of water as an Arcane Connection to any other body of water. A number of theoreticians would like to make that work more generally, but so far this has not proved possible.\n(Special spell)"
+source = "Definitive Edition, lines 13663-13668"
+
+[[spell]]
+id = "incantation-of-putrid-wine"
+name = "Incantation of Putrid Wine"
+technique = "muto"
+form = "aquam"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Room"
+base = "Base 2, +1 Touch, +2 Sun, +2 Room"
+summary = "Makes all liquids within the target room vile, and malodorous."
+text = "Makes all liquids within the target room vile, and malodorous. The room where this spell is cast may not lose the stench for weeks or months. Note that this spell only affects liquids that are in the room when it is cast, and they remain malodorous even if removed from the room."
+source = "Definitive Edition, lines 13690-13696"
+
+[[spell]]
+id = "lungs-of-the-fish"
+name = "Lungs of the Fish"
+technique = "muto"
+form = "aquam"
+requisites = ["auram"]
+level = 20
+range = "Touch"
+duration = "Sun"
+target = "Part"
+base = "Base 4, +1 Touch, +2 Sun, +1 Part"
+summary = "Turns water into air as it enters your lungs, allowing you to breathe water as you do air."
+text = "Turns water into air as it enters your lungs, allowing you to breathe water as you do air. This spell puzzles Hermetic theoreticians, as it behaves like a dynamic container target despite not being a container target.\nAll known attempts to create analogous effects have failed, even though analysis of this spell has not revealed any sign of non-Hermetic influence, or integrated experimentation. Most magi just point to it as an example of how Hermetic magic is not fully understood, and get on with their lives."
+source = "Definitive Edition, lines 13699-13705"
+
+[[spell]]
+id = "vile-water-of-sterility"
+name = "Vile Water of Sterility"
+technique = "muto"
+form = "aquam"
+level = 45
+range = "Touch"
+duration = "Year"
+target = "Group"
+ritual = true
+base = "Base 4 (a very unnatural liquid), +1 Touch, +4 Year, +2 Group, +2 size"
+summary = "Ruins a body of water up to the size of a small lake, making it unfit for natural habitation and consumption."
+text = "Ruins a body of water up to the size of a small lake, making it unfit for natural habitation and consumption. The water becomes dark and murky, and noxious fumes emanate from it. Vegetation on the banks either dies or becomes corrupt. Nearby trees become gnarled and blackened, and land animals flee the area."
+source = "Definitive Edition, lines 13708-13712"
+
+[[spell]]
+id = "comfort-of-the-drenched-traveler"
+name = "Comfort of the Drenched Traveler"
+technique = "perdo"
+form = "aquam"
+level = 5
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +1 Touch"
+summary = "Dries a person and his or her clothes."
+text = "Dries a person and his or her clothes."
+source = "Definitive Edition, lines 13732-13736"
+
+[[spell]]
+id = "parching-wind"
+name = "Parching Wind"
+technique = "perdo"
+form = "aquam"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 5, +2 Voice, +1 Part"
+summary = "Removes most of the water from any object, including plants (with a Herbam requisite), possibly making the object brittle and fragile."
+text = "Removes most of the water from any object, including plants (with a Herbam requisite), possibly making the object brittle and fragile. With a Corpus or Animal requisite, the spell can affect humans or animals. This causes +10 damage, against which armor is no defense, and makes the target extremely thirsty."
+source = "Definitive Edition, lines 13739-13743"
+
+[[spell]]
+id = "closing-the-earth-s-gate"
+name = "Closing the Earth's Gate"
+technique = "perdo"
+form = "aquam"
+level = 25
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 20, +1 Touch"
+summary = "Dries a single spring, so that it never flows again."
+text = "Dries a single spring, so that it never flows again. This spell targets the spring, not the water in it at a particular time, so the spring does not start to flow again later."
+source = "Definitive Edition, lines 13746-13750"
+
+[[spell]]
+id = "curse-of-the-desert"
+name = "Curse of the Desert"
+technique = "perdo"
+form = "aquam"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 10, +2 Voice, +1 Part"
+summary = "Removes virtually all the fluid from the target's body, doing +15 damage, which armor does not protect against."
+text = "Removes virtually all the fluid from the target's body, doing +15 damage, which armor does not protect against. The target must drink within a few minutes of being struck with this spell, or it dies. Casting requisites are Animal for beasts, and Corpus for humans."
+source = "Definitive Edition, lines 13751-13755"
+
+[[spell]]
+id = "calling-the-odious-drought"
+name = "Calling the Odious Drought"
+technique = "perdo"
+form = "aquam"
+requisites = ["auram"]
+level = 50
+range = "Touch"
+duration = "Year"
+target = "Bound"
+ritual = true
+base = "Base 5, +1 Touch, +4 Year, +4 Boundary, no increase for requisite"
+summary = "Causes a drought over the surrounding area."
+text = "Causes a drought over the surrounding area. Only one-tenth the normal rain falls, streams dry up, and rivers dwindle."
+source = "Definitive Edition, lines 13758-13765"
+
+[[spell]]
+id = "ward-against-faeries-of-the-waters"
+name = "Ward against Faeries of the Waters"
+technique = "rego"
+form = "aquam"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+base = "Base spell"
+summary = "No water faerie whose Faerie Might is equal to or less than the level of the spell can affect those targeted by the spell."
+text = "No water faerie whose Faerie Might is equal to or less than the level of the spell can affect those targeted by the spell. Faeries cannot directly or indirectly break the magic circle, nor can they use ranged attacks or magic to affect those within it.\nSeen from certain angles at night, the ring appears as a light blue dome."
+source = "Definitive Edition, lines 13789-13794"
+
+[[spell]]
+id = "cloak-of-the-duck-s-feathers"
+name = "Cloak of the Duck's Feathers"
+technique = "rego"
+form = "aquam"
+level = 5
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 1, +1 Touch, +2 Sun, +1 for slightly unnatural control"
+summary = "Makes water run off one object or creature, protecting the target and the target's apparel from dampness."
+text = "Makes water run off one object or creature, protecting the target and the target's apparel from dampness. The spell is broken if the target is submerged in water."
+source = "Definitive Edition, lines 13797-13801"
+
+[[spell]]
+id = "break-the-oncoming-wave"
+name = "Break the Oncoming Wave"
+technique = "rego"
+form = "aquam"
+level = 10
+range = "Per"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +1 Conc, ward, so the target is the warded Individual, not the water"
+summary = "Breaks all waves and torrents of water (including magical ones) just before they touch you."
+text = "Breaks all waves and torrents of water (including magical ones) just before they touch you. The water either crashes to the ground or flows around you in a truly impressive display.\nIn Ferramentum of Verditius's version of this spell, the water breaks precisely one inch from the target, leaving a very clean line showing where the waves stopped. All of his spells may be recognized by their orderliness."
+source = "Definitive Edition, lines 13804-13809"
+
+[[spell]]
+id = "breath-of-winter"
+name = "Breath of Winter"
+technique = "rego"
+form = "aquam"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Part"
+base = "Base 3, +1 Touch, +2 Sun, +1 Part"
+summary = "Turns a circle of water up to five paces across into snow."
+text = "Turns a circle of water up to five paces across into snow. The Duration ensures that it will not melt until the spell expires, no matter how warm the weather."
+source = "Definitive Edition, lines 13812-13816"
+
+[[spell]]
+id = "push-of-the-gentle-wave"
+name = "Push of the Gentle Wave"
+technique = "rego"
+form = "aquam"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +2 Voice, +1 Conc"
+summary = "A low wave is formed to propel a small boat slowly through the water."
+text = "A low wave is formed to propel a small boat slowly through the water. When casting this spell, you commonly make a pushing gesture. This spell, and other similar ones, pick out a particular current in the body of water and make it behave as desired, and thus have Individual Targets.\nIn Silva of Merinita's version of this spell, the wave occasionally drifts or bobs about, as if it is happy and playful."
+source = "Definitive Edition, lines 13817-13822"
+
+[[spell]]
+id = "bridge-of-frost"
+name = "Bridge of Frost"
+technique = "rego"
+form = "aquam"
+level = 30
+range = "Voice"
+duration = "Sun"
+target = "Part"
+base = "Base 3, +2 Voice, +2 Sun, +1 Part, +1 size, +1 to allow various shapes"
+summary = "Causes a thick layer of frost (firm enough to walk on) to form on the surface of a body of water."
+text = "Causes a thick layer of frost (firm enough to walk on) to form on the surface of a body of water. The frost can take any shape up to fifteen paces in any direction.\nIn Cralian of Tremere's version of this spell, the frost is so crystal clear that it can hardly be seen. All of his spells are very subtle."
+source = "Definitive Edition, lines 13825-13830"
+
+[[spell]]
+id = "chaos-of-the-angry-waves"
+name = "Chaos of the Angry Waves"
+technique = "rego"
+form = "aquam"
+level = 30
+range = "Voice"
+duration = "Conc"
+target = "Part"
+base = "Base 5, +2 Voice, +1 Conc, +1 Part, +1 size"
+summary = "Causes water to churn wildly, overturning small water craft and forcing Swim rolls at –6, in a circular area 20 paces across."
+text = "Causes water to churn wildly, overturning small water craft and forcing Swim rolls at –6, in a circular area 20 paces across."
+source = "Definitive Edition, lines 13831-13835"
+
+[[spell]]
+id = "parting-the-waves"
+name = "Parting the Waves"
+technique = "rego"
+form = "aquam"
+level = 30
+range = "Touch"
+duration = "Conc"
+target = "Group"
+base = "Base 10, +1 Touch, +1 Conc, +2 Group"
+summary = "Parts a body of water, revealing a dry path 5 paces wide along the bottom."
+text = "Parts a body of water, revealing a dry path 5 paces wide along the bottom. Very large bodies of water are too large for the Group target, and are thus unaffected."
+source = "Definitive Edition, lines 13836-13840"
+
+[[spell]]
+id = "waves-of-drowning-and-smashing"
+name = "Waves of Drowning and Smashing"
+technique = "rego"
+form = "aquam"
+level = 30
+range = "Sight"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +3 Sight, +1 size"
+summary = "Raises a wave 5 feet high and 30 paces wide, which can submerge swimmers, overturn rowboats, and damage sailing ships."
+text = "Raises a wave 5 feet high and 30 paces wide, which can submerge swimmers, overturn rowboats, and damage sailing ships. It starts as a small, curved wave and grows for the first 10 paces, at which point it reaches maximum size. If it travels 100 paces without striking an object large enough to break it up, it dissipates."
+source = "Definitive Edition, lines 13841-13845"
+
+[[spell]]
+id = "ice-of-drowning"
+name = "Ice of Drowning"
+technique = "rego"
+form = "aquam"
+level = 35
+range = "Voice"
+duration = "Conc"
+target = "Part"
+base = "Base 5 (for the violent pounding), +2 Voice, +1 Concentration, +1 Part, +1 size, +1 additional effect, changing the water to ice"
+summary = "Turns part of the water in a circle 10 paces across into large, jagged chunks of ice and drives them to pound against anything on the water's surface."
+text = "Turns part of the water in a circle 10 paces across into large, jagged chunks of ice and drives them to pound against anything on the water's surface. The ice can punch holes in small boats but does not damage ships. Any swimmers in the area take +15 damage, and suffer –6 and two extra botch checks on Swim rolls."
+source = "Definitive Edition, lines 13848-13854"
+
+[[spell]]
+id = "pull-of-the-watery-grave"
+name = "Pull of the Watery Grave"
+technique = "rego"
+form = "aquam"
+level = 35
+range = "Sight"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +3 Sight, +1 Conc, +1 size"
+summary = "Creates a strong undertow that pulls any object smaller than a rowboat 25 fathoms (150 feet) into the depths."
+text = "Creates a strong undertow that pulls any object smaller than a rowboat 25 fathoms (150 feet) into the depths. Each of those caught in the undercurrent must make a Strength + Swim stress roll against an Ease Factor of 9 to avoid being dragged down. A roll is made each round that the spell is maintained."
+source = "Definitive Edition, lines 13855-13859"
+
+[[spell]]
+id = "tower-of-whirling-water"
+name = "Tower of Whirling Water"
+technique = "rego"
+form = "aquam"
+level = 35
+range = "Voice"
+duration = "Conc"
+target = "Group"
+base = "Base 10, +2 Voice, +1 Conc, +2 Group"
+summary = "From a large body of water you form a waterspout that moves under your mental direction."
+text = "From a large body of water you form a waterspout that moves under your mental direction. It causes a simple die +15 damage to anyone it hits (no Attack roll necessary). In addition, those struck must make a Quickness stress roll against an Ease Factor of 6 to avoid being sucked up by the waterspout. Those who fail are helplessly pulled into the spout and begin to drown immediately. When the waterspout fails, they fall up to 20 feet to the water's surface. If you direct the waterspout to move across land, you must make an Intelligence + Concentration stress roll against an Ease Factor of 9 each round to maintain it."
+source = "Definitive Edition, lines 13860-13864"
+
+[[spell]]
+id = "neptune-s-wrath"
+name = "Neptune's Wrath"
+technique = "rego"
+form = "aquam"
+level = 40
+range = "Sight"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 10, +3 Sight, +3 size, ritual for large effect"
+summary = "A gigantic wave is created in a very large body of water."
+text = "A gigantic wave is created in a very large body of water. The wave, which is only 20 feet high but up to a mile wide, is capable of capsizing ships at sea, smashing and drowning people near shore, and seriously damaging coastline communities. The tidal wave needs 5 miles of water surface to build itself up to proper proportions. The magus cannot control the wave without casting another spell.\n---"
+source = "Definitive Edition, lines 13867-13873"

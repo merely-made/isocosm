@@ -39,7 +39,7 @@ fn click(endpoint: &mut VttEndpoint, projection: &str, card: &str, intent: &str,
     let snap = endpoint.snapshot(offer.request).unwrap();
     let target = snap.scene.active_items_in_order().into_iter()
         .find(|(_, item)| snap.scene.tables.sources[item.source.0 as usize].as_ref().unwrap().id == card)
-        .unwrap().0;
+        .unwrap_or_else(|| panic!("no card {card} for {intent}")).0;
     endpoint.invoke(IntentInvocation { session: snap.session, target, observed_epoch: snap.scene.epoch,
         observed_revision: snap.scene.revision, intent: intent.into(), payload: payload_cbor(payload) }).unwrap()
 }
@@ -135,7 +135,7 @@ fn stride_carries_the_native_move_ruled_then_measured() {
     assert!(offers.iter().any(|id| id == "vtt.pf2e-end-turn"));
     let (_, gm_board, gm_offers, _) = boards(&mut gm).pop().unwrap();
     assert!(gm_board.cells.iter().all(|cell| cell.stride.is_none()) && !gm_offers.iter().any(|id| id == stride));
-    assert_ne!(click(&mut gm, TABLE, &card, "vtt.pf2e-end-turn", &[]), IntentResult::Accepted);
+    assert!(gm_offers.iter().any(|id| id == "vtt.pf2e-end-turn"), "a GM may pass an absent player's turn");
     assert_ne!(click(&mut gm, TABLE, &card, stride, &[]), IntentResult::Accepted);
     assert_eq!(at(&host, characters[0]), before);
     assert_eq!(click(&mut seat, TABLE, &card, stride, &[]), IntentResult::Accepted);

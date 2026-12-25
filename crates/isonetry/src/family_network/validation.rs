@@ -63,6 +63,7 @@ fn sign_with_format(
             FamilyRecordExt {
                 session: record.session,
                 format,
+                after: 0,
             },
         );
     Operation {
@@ -100,8 +101,7 @@ fn signed_records_reject_tampering_wrong_envelopes_positions_and_caps() {
 
     let mut other_session = record.clone();
     other_session.session = SessionId([0x99; 16]);
-    other_session.digest.clear();
-    other_session.digest = cosmograph::digest(&other_session);
+    let other_session = other_session.seal();
     let wrong_session = sign_record(&other_session, &key, 0, None, WireLimits::default()).unwrap();
     assert!(verify_host_record(&wrong_session, &author, SESSION, WireLimits::default()).is_err());
 
@@ -214,8 +214,7 @@ async fn wrong_family_parent_is_refused_before_store_queue_and_recovery_return()
     let first_op = sign_record(&first, &key, 0, None, WireLimits::default()).unwrap();
     let mut wrong_parent = second;
     wrong_parent.parent_digest = "wrong-prior-family-digest".into();
-    wrong_parent.digest.clear();
-    wrong_parent.digest = cosmograph::digest(&wrong_parent);
+    let wrong_parent = wrong_parent.seal();
     let wrong_op = sign_record(
         &wrong_parent,
         &key,
@@ -293,5 +292,57 @@ async fn wrong_family_parent_is_refused_before_store_queue_and_recovery_return()
         .await
         .is_err(),
         "recovery page checks its cursor predecessor's family digest"
+    );
+}
+
+#[tokio::test]
+async fn a_signed_log_may_begin_after_a_checkpoint_and_stays_contiguous() {
+    let (first, second) = accepted_pair();
+    let key = TestKey::from_seed([0x51; 32]);
+    let author = key.verifying_key();
+    let store: MunimentStore<MemoryBackend, FamilyRecordExt> =
+        MunimentStore::new(MemoryBackend::new());
+    let operation = sign_next_record(
+        &store,
+        &second,
+        &key,
+        &author,
+        SESSION,
+        WireLimits::default(),
+    )
+    .await
+    .unwrap();
+    assert_eq!((operation.header.seq_num, operation.header.extensions.after), (0, 1));
+    assert_eq!(
+        verify_host_record(&operation, &author, SESSION, WireLimits::default()).unwrap(),
+        second
+    );
+    let (received_tx, mut received_rx) = tokio::sync::mpsc::channel(2);
+    let rejected = Arc::new(AtomicU64::new(0));
+    assert!(
+        accept_incoming(
+            &store,
+            operation,
+            TOPIC,
+            SESSION,
+            &author,
+            WireLimits::default(),
+            received_tx,
+            Arc::clone(&rejected),
+        )
+        .await
+    );
+    assert_eq!(received_rx.try_recv().unwrap(), second);
+    assert!(
+        sign_next_record(
+            &store,
+            &first,
+            &key,
+            &author,
+            SESSION,
+            WireLimits::default(),
+        )
+        .await
+        .is_err()
     );
 }

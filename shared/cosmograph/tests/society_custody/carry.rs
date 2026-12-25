@@ -35,6 +35,23 @@ fn a_carried_item_rides_the_carriers_journey_and_rests_where_dropped() {
 }
 
 #[test]
+fn a_relocated_carrier_brings_what_it_carries() {
+    let w = custody_world(63);
+    let [a, _, _] = w.bodies;
+    let (mut s, players) = session(&w);
+    let item = arrive_item(&mut s, &w, w.home, ITEM_MG);
+    let mass = s.sim.matter();
+    custody_acted(s.command(custody(change(players[0], a, item, Action::Carry))));
+    assert!(s.command(Command::Relocate { entity: item, to: w.away }).is_err());
+    s.command(Command::Relocate { entity: a, to: w.away }).unwrap();
+    for body in [a, item] {
+        assert_eq!(s.sim.state().population.get(body).unwrap().resident_site(), Some(w.away));
+    }
+    assert_eq!(s.sim.item_carrier(item).unwrap(), Some(a));
+    exact(&s, mass);
+}
+
+#[test]
 fn equip_and_unequip_keep_the_exclusive_custody() {
     let w = custody_world(62);
     let [a, _, _] = w.bodies;

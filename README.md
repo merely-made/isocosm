@@ -26,94 +26,172 @@ overrides can be supplied with Cargo's `--config` option. Each product's
 
 ## Isocosm
 
-A pixel-art isometric virtual tabletop. One player preps maps and hosts; the
-group joins peer-to-peer and plays in turns. GBA-tactics look (2:1 diamond
-tiles, sculpted elevation, integer-scaled pixels) with voxel-sourced
-appearance baked to a locked isometric 2D lens. The core is system-agnostic:
-game rules arrive as schema-plus-Lua plugins, and the substrate only knows
-tiles, tokens, turns, facing, and elevation.
+A voxel tabletop you share with friends. You build a world out of blocks
+together, make characters in it, walk around it in third person, and play
+your campaign there. Anyone at the table can help build, write and run it. The
+world is one saved file, and it works over an ordinary network, the internet
+or Reticulum.
 
-The [effect examples](crates/isocosm-system/data/effects/README.md) execute
-nine experimental body, sight and lasting weapon procedures across D&D SRD
-5.1, Pathfinder Player Core and Ars Magica Definitive Fifth Edition. Run
-`cargo run -p isocosm-system --example cast_effects` for their saved lifecycle
-and derived-state receipts. The desktop's **Character sheets** tab now makes
-D&D Magic Weapon playable in free play: cast on a wielded table weapon,
-resolve an enhanced attack, check concentration on damage and expire it with
-accepted table time. The effect examples describe the exact boundaries.
+```sh
+cargo run --release -p isocosm-genet
+```
 
-<p align="center">
-  <img src="assets/screenshots/battlemap-demo.png" alt="The VTT's painted battlemap with terrain, tokens, and turn order" width="900"><br>
-  <sub>A painted battlemap with terrain, tokens, editing tools, and turn order in view.</sub>
-</p>
+### Start
 
-### Play with Ars Magica books
+The first screen lists your campaigns. To make one, give it a name, choose the
+rules (D&D SRD 5.1, Pathfinder or Ars Magica), the kind of land and a size,
+and press **Make campaign**. You arrive on empty ground as the GM. The land is
+divided into regions about half a kilometer (2,048 feet) on a side, from four
+in a small campaign to sixty-four in a large one.
 
-In **Generate**, select **Ars Magica**, open **Show supplements**, choose the
-books, then open **Show optional rules** to see the options they offer.
-Enable the rules the campaign uses.
-When enabled amendments disagree, select the proposal to apply or a
-reconciliation from a selected pack. Choose the quick-start world to found
-the campaign. It saves the
-book versions and hashes, enabled rules and amendment choices.
+Campaigns are saved as you play, in
+`~/Library/Application Support/Isocosm/campaigns`, or in a `campaigns` folder
+beside where you start the app if there is one. A campaign is its `.family`
+file and the `.family.history` file beside it: copy both, or use **Files** to
+save the whole campaign as one.
+**Rename** and **Put away** sit under each campaign; putting one away moves it
+to a `put away` folder beside the others, and it can be brought back.
 
-In an admitted GM table, open **Native operation authoring**. Under
-**Campaign rules**, **Configure rules** opens a pending edit and **Save rules**
-applies it. A selected book’s **Contents** opens its source sections, and
-**Keep as a reference** saves an individual section in the campaign. Earlier
-edition books are labeled **3e reference** or **4e reference**. **Character
-sheets** offers the campaign’s learnable spells and identifies which have
-casting procedures.
+### Build
 
-Install an authored amendment or reconciliation pack in the active edition
-`packs` directory before starting the app. The supplement picker uses the
-pack’s `extends = "ars5"` manifest entry. See the [content packs
-plan](design_docs/2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign).
-Invited players receive the content disclosed to their seats from the host.
+Open **Build** beside the map, or press B.
 
-To open an already admitted Ars table from a development build, run
-`ars_table campaigns/ars_bench.family --book ars5-covenants` in a fresh
-campaign directory with a `campaigns` subdirectory. Launch
-`isocosm-genet --campaign "Ars Bench"` from the same directory. The
-`ars_table` example belongs to `isocosm-native` with the `endpoint`
-feature. Repeat `--book` to include additional supplements.
+| Tool | Does |
+| --- | --- |
+| Place, Remove, Paint | adds, digs out or changes blocks, as single blocks, floors, room walls or balls; drag to stretch |
+| Pieces | puts down houses, trees, furniture and other ready-made things in a size and material you choose |
+| Ground, Water | raises, lowers, smooths and levels land; fills and drains water |
+| Loosen, Objects | turns blocks into one loose object, then picks it up, moves it or turns it |
+| Copy | keeps a box of what you built, to put down again anywhere |
 
-### Cast on the Family board
+Undo and redo (Cmd+Z, Cmd+Shift+Z) take back your own changes and leave other
+people's alone. The GM chooses who may build, and where.
 
-On a 5e Family table, use **Character sheets** as GM to create a sheet
-for each placed combatant. In **Spellcasting**, enter `{"ability":"int"}`
-under **Action details** and choose **Set Fire Bolt** or **Set Shatter**.
-The sheet calculates the attack bonus from the chosen ability and
-proficiency, and the save DC by adding 8. The fields `attack_override` and
-`dc_override` replace their respective results for that grant only.
-Resubmit the ability alone to return to calculated values.
+### People and rules
 
-- Give Shatter a slot of level 2 or higher and **Supply component or focus**.
-  Losing the component leaves the grant intact. **Mark inorganic** gives
-  that creature disadvantage on its Shatter save.
-- If a five-foot square spans the site, set the physical scale first in
-  **Native operation authoring**. Enter e.g. `{"cells_per_square":1}`
-  for a world where each native cell represents five feet. Once a strike
-  fixes a site's section grid, that site's measure takes precedence.
-- On **Table time and party**, use the window for the body you control.
-  In a marked world select its admitted eye. Choose a named creature for
-  Fire Bolt, or select a solid cell and use the object action. A creature
-  hit does not ignite terrain. Select a point and a slot for Shatter:
-  the 10-foot burst includes allies and the caster. One damage roll feeds
-  saves and section damage. Bodies without 5e sheets skip edition damage.
-- Inspect a piece by its settled marker, even during the 200 ms motion.
-  To aim by hand enter `{"to":[12,4,9]}` in native x, height, z cells.
-  Choose a disclosed location on that actor’s board. Check the last cast
-  and the GM’s **Table result** for rolls. Rejected casts spend nothing.
-- In **Native operation authoring** the GM can rule any of the 70 5e or
-  two PF2e world records. Use the actor’s body ID and a native aim, e.g.
-  `{"actor":1,"aim":{"to":[12,4,9]},"damage":"3d8"}`. Include damage for
-  rolled strikes; put a listed `option`, extra `points` or a `drawn` shape
-  inside `aim` as needed. **World materials** maps a pack name to a world
-  key; `{"key":null}` clears the override. A GM world use does not charge
-  a slot or change creature HP. Use the normal cast for those effects.
+**People** adds characters and creatures and says who plays them. A character's
+sheet opens beside the map when you pick them. **Make a character** fills it
+in from the edition's own choices, **Use a creature** takes one from the
+bestiary, and the sheet's buttons roll its checks, attacks and spells. Every
+roll goes into the table's log.
 
-### Play the Pathfinder encounter
+The GM can change any sheet, move anyone and end any turn, and acts for
+everyone no player has. A player can let the GM act for their character too,
+with **A GM may play them too** in **People**, and turn it off again. Choosing
+someone else under **Played by** asks the character's player first.
+
+If a player is away and has not allowed that, the GM can press **Play on with a
+copy**. The copy takes the character's place on the map and is a character of
+its own. When the player comes back they choose **Keep what happened**, which
+makes the copy's story, sheet and belongings the character's, or **Leave it
+out**, which drops them and counts the time as downtime.
+
+Ars Magica campaigns also get an open catalog of abilities, Virtues, Flaws,
+spells, equipment, templates and creatures. Some Virtues, Flaws, spells and
+creature powers are described for the table to rule on; the app does not
+calculate those. To learn from another player's character, that character
+presses **Offer to teach for a season** first.
+
+### Play
+
+Pick your character and press F to follow them. Walk with W A S D, the arrows
+or a right-click, turn the view with Q and E, and zoom by scrolling. Walking off
+the edge of a region takes you into the next one, and your view goes with you.
+Press **Look inside** (C) to take off roofs and see into rooms and cellars.
+The GM sees everyone in **People**, wherever they are, and can go to them or
+bring them to the region on screen.
+**Set aside** takes a character off the map; **Put on the map** brings a player's
+character back where they stood.
+
+The GM presses **Start a fight**, chooses who is in it and rolls initiative.
+On your turn the map marks where you can go. **End turn** passes play on, and
+everyone outside the fight can keep moving.
+
+In a D&D fight your turn has an action, a bonus action, a reaction and your
+speed, and the strip above the map shows what is left. The sheet offers Dash,
+Dodge, Disengage and Help, and every roll can have advantage or disadvantage.
+Out of turn you can still strike once with your reaction. A character at 0 hit
+points falls unconscious and rolls death saves; a creature from the bestiary
+goes down. The GM is not held to these limits and can give anyone another
+action. Casting a spell spends its slot and writes its text in the log. Magic
+Weapon, Fire Bolt and Shatter are worked out for you, and the table decides
+what the others do.
+
+### Story
+
+**Story** holds the table's talk, with whispers, dice (`/roll 2d6+3`) and
+narration, and a journal of people, places, things and events. Entries can be
+linked, tagged, pinned to the map, and kept from chosen players until you
+reveal them.
+
+### Friends
+
+Playing together uses your [Djinn](https://github.com/merely-made/graphshell/tree/main/host/ports/mere-resident)
+identity, so each of you needs Djinn open and unlocked. The first time, Djinn
+asks whether Isocosm may use it: say yes, then try again. Everything else works
+without Djinn.
+
+1. Your friend opens **Join a friend's table**, enters a name, presses
+   **Make my code** and sends you the code.
+2. You open **Friends**, choose this network, the internet or Reticulum, press
+   **Open this table to friends**, then **Paste a friend's code**. You get an
+   invitation to send back. Only that friend can use it, for seven days;
+   after that, **New invitation** beside their name makes another.
+3. They paste it and join.
+
+Everyone needs the same version of Isocosm. What a friend does while you are
+away is kept and sent when your table opens again, up to 64 actions; answering
+a question, such as whether someone may take a character, needs you both to be
+there. Whoever is hosting can make a friend a GM together with them, or remove
+a friend, which leaves their characters for others to play. Nobody can take the
+GM's seat from whoever made the campaign.
+
+### Files
+
+**Files** saves and brings in characters, creatures, items, ground, the
+journal and whole campaigns, each as its own file. Ground and buildings also
+travel as MagicaVoxel `.vox`, and characters as a 3D model. A character keeps
+their identity and history in every campaign and every Isocosm game that opens
+them. Changes a player's file would make to a sheet wait for the GM. Files go
+to and come from the `Isocosm` folder in your documents.
+
+### Limits
+
+| What | Most |
+| --- | --- |
+| Characters a player adds for themselves | 8 living |
+| Saved copies of what you built | 32, of 20,000 blocks each and 80,000 together |
+| One file | 16 MB; 1.5 MB when you are at a friend's table |
+| One journal entry | 4,000 letters and 8 tags |
+
+### Books and world rulings
+
+An Ars Magica campaign made on the start screen has the books in `packs/` that
+extend `ars5`. In **World tools**, **Configure rules** turns optional rules on
+and settles amendments that disagree, a book's **Contents** opens its
+sections, and **Keep as a reference** saves one in the campaign. Books of
+earlier editions are labeled **3e reference** or **4e reference**. To add a
+book of your own, put its pack beside the others with `extends = "ars5"` in its
+manifest before starting the app
+([content packs plan](design_docs/2026-10-28_content_packs_plan.md#cp6-ars-books-in-a-living-campaign)).
+Friends receive only what the host shows them; joining installs nothing.
+
+The Ars Magica catalog in `packs/ars5-open-catalog` is made from the open text
+that Atlas Games released. To rebuild it, fetch that text at the revision named
+in [SOURCE-NOTICES.md](SOURCE-NOTICES.md) and run
+`python3 scripts/extract_ars_records.py --source <folder>`; `--check` compares
+instead of writing.
+
+**World tools** also lets the GM rule any of the spells that change the world
+itself, such as fire, walls and shattered stone. **World materials** says what
+a pack's material is in this world.
+
+### Host from the command line
+
+The **Friends** panel is the ordinary way to play together. The commands below
+suit packaged installations, separate machines without a screen in reach, and
+seats that need the full world or take over hosting.
+
 
 The installed macOS app includes the table tool and its rules packs. From the
 host's chosen campaign directory, these commands create a fresh two-character encounter.
@@ -146,6 +224,7 @@ the player's rogue, and Brisa is the GM's fighter. The seat assignment below
 takes the participant ID.
 
 Each device needs an unlocked Djinn identity and an owner grant for `isocosm`.
+Djinn asks for the grant the first time, or you can install one yourself.
 Both seats use the device carrier labeled `isocosm-table`. The host also signs invitations for
 the `mere.graphshell` delegation scope. A host can name its open persona with
 `--persona <name>`. The signed app includes matching owner grant templates in
@@ -314,33 +393,25 @@ membership key.
 
 ### Status
 
-Pre-release. Built in Rust on the Merely stack
-(Cambium, genet-layout, netrender); no published releases yet.
+Pre-release. Built in Rust on the Merely stack (Cambium, genet-layout,
+netrender); no published releases yet. What works and what is still open is
+kept in the [tabletop plan](design_docs/2026-12-24_tabletop_application_plan.md);
+the other plans are in [design_docs/](design_docs/DOC_README.md).
 
-- Native campaigns run through the family host and `VttEndpoint`, including
-  table time, parties, journeys, disclosed knowledge, authoring and sheets.
-- The retained battlemap screenshot above records the earlier board path.
-  The native Pathfinder table renders the cells, tokens and legal landings
-  disclosed to the current seat.
-- The family host keeps the encounter ledger. Invited players receive seat
-  projections over an admitted connection. Full-world replay has a separate grant.
-- A 5e SRD content pack ships in `isocosm-system` (sheets, bestiary, items,
-  spells) with Lua rules via piccolo.
-- Eight-crate workspace (core, campaign, graphshell, views, genet, net,
-  system and VTT). The voxel appearance pipeline folded into the isometer family's
-  `isometer-mesh` on 2026-09-15; `isocosm-views` bakes tileset sprites
-  through `isometer_mesh::bake`.
+The scripts in `testing/table/` play the real app from the start screen and
+take pictures as they go:
 
-Current plans live in [design_docs/](design_docs/DOC_README.md), including
-the native table, board and session-layer work.
+```sh
+ISOCOSM_SCENARIO=testing/table/first-evening.scenario ISOCOSM_CAPTURE_DIR=/tmp/evening cargo run -p isocosm-genet
+```
 
 ### Use
 
 ```sh
-cargo run -p isocosm-genet                  # desktop app
-cargo run -p isocosm-genet -- --campaign <name>   # restore a campaign checkpoint
+cargo run -p isocosm-genet                        # start screen
+cargo run -p isocosm-genet -- --campaign <name>   # open a saved campaign directly
 
-cargo test --workspace --all-features        # default features skip the campaign networking lanes
+cargo test --workspace --all-features             # default features skip the campaign networking lanes
 ```
 
 ### License

@@ -323,7 +323,7 @@ fn outside_rest_completes_on_its_exact_deadline_during_combat() {
     fighter(&mut gm, bodies[0]);
     fighter(&mut outside, bodies[1]);
     let resting = format!("sheet:{}", bodies[1]);
-    accepted(&mut gm, SHEETS, &resting, "vtt.sheet-damage-1");
+    assert_eq!(click(&mut gm, SHEETS, &resting, "vtt.hurt", br#"{"amount":1}"#), IntentResult::Accepted);
     accepted(&mut outside, SHEETS, &resting, "vtt.pf2e-rest");
     accepted(
         &mut gm,

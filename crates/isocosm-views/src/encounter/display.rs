@@ -17,14 +17,14 @@ pub(crate) fn landing(
     at: Cell,
     style: String,
 ) -> UiChild {
-    let label = format!("Aim Shatter at {at:?}");
+    let label = "Aim Shatter here";
     let cut = (view.epoch, view.revision);
     let card = item.id.clone();
     Box::new(clickable(
         el("button", ())
             .attr("class", "tile vtt-point")
             .attr("type", "button")
-            .attr("aria-label", label.clone())
+            .attr("aria-label", label)
             .attr("title", label)
             .attr("style", style),
         move |ui: &mut UiState, _| {
@@ -69,7 +69,7 @@ pub(crate) fn render(
             .attr("style", size.clone())
             .attr(
                 "aria-label",
-                "Disclosed terrain and objects. Select a settled cell to inspect and aim.",
+                "The fight. Pick a spot or an object to aim at it.",
             ),
         move |ui: &mut UiState, event: PointerEvent| {
             if matches!(
@@ -144,7 +144,7 @@ pub(crate) fn render(
                     .attr("style", format!("left:{}px;top:{}px;", x - 8., y - 12.)),
             ));
         } else {
-            name.push_str(&format!(" · outside this view at {:?}", t.at));
+            name.push_str(" · out of view");
         }
         legend.push(format!("{number}  {name}"));
     }
@@ -164,7 +164,7 @@ pub(crate) fn render(
         let Some((x, y)) = picture.pixel(target.at, 0.5) else {
             continue;
         };
-        let label = format!("Inspect settled {}", target.description());
+        let label = format!("Aim at {}", target.description());
         let p = picture.clone();
         let class = if Some(target) == selected {
             "vtt-object vtt-aimed"
@@ -195,7 +195,7 @@ pub(crate) fn render(
         ));
     }
     let target = selected.map_or_else(
-        || "Select terrain or an object to inspect. Rings mark settled targets.".to_owned(),
+        || "Pick the ground or a ringed object to aim at it.".to_owned(),
         |t| format!("Aiming at {}", t.description()),
     );
     let canvas = el("div", nodes)
@@ -210,7 +210,7 @@ pub(crate) fn render(
         .attr("class", "vtt-target")
         .attr("role", "status");
     let stride = (!strides.is_empty())
-        .then(|| el("div", text("Select a marked square to Stride.")).attr("class", "vtt-value"));
+        .then(|| el("div", text("Pick a marked square to move there.")).attr("class", "vtt-value"));
     Some((
         Box::new(el("div", (viewport, target, legend, stride))),
         strides,

@@ -24,6 +24,9 @@ const COMPOSED_STORYLET_VERSION: u32 = 14;
 const SPATIAL_VERSION: u32 = 15;
 const SEATS_VERSION: u32 = 16;
 const PASSAGE_VERSION: u32 = 17;
+const ADDED_VERSION: u32 = 18;
+const ASIDE_VERSION: u32 = 19;
+mod added;
 mod passages;
 pub use passages::Passage;
 const SPATIAL_ADMISSION_VERSION: u32 = 4;
@@ -94,6 +97,10 @@ pub struct GameBindings {
     seats: Option<super::seats::Seats>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     closed_passages: BTreeMap<String, Passage>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    added: BTreeMap<Id, Id>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    aside: BTreeMap<Key, (Id, [i64; 3])>,
 }
 
 fn is_zero(value: &u64) -> bool { *value == 0 }
@@ -105,7 +112,9 @@ impl GameBindings {
             game.controls = std::mem::take(&mut game.controls).into_values()
                 .map(|binding| (binding.entity, binding)).collect();
             if !matches!(game.version, VERSION | PLACEMENT_VERSION | TIME_VERSION | HOLD_VERSION | SHARED_VERSION | JOURNEY_VERSION
-                | OVERMAP_VERSION | HOOK_VERSION | CATALOGUE_VERSION | PHYSICAL_VERSION | ITEM_VERSION | CUSTODY_VERSION | PROJECT_CARRY_VERSION | COMPOSED_STORYLET_VERSION | SPATIAL_VERSION | SEATS_VERSION | PASSAGE_VERSION)
+                | OVERMAP_VERSION | HOOK_VERSION | CATALOGUE_VERSION | PHYSICAL_VERSION | ITEM_VERSION | CUSTODY_VERSION | PROJECT_CARRY_VERSION | COMPOSED_STORYLET_VERSION | SPATIAL_VERSION | SEATS_VERSION | PASSAGE_VERSION | ADDED_VERSION | ASIDE_VERSION)
+                || game.version < ASIDE_VERSION && !game.aside.is_empty()
+                || game.version < ADDED_VERSION && !game.added.is_empty()
                 || game.version < PASSAGE_VERSION && !game.closed_passages.is_empty()
                 || game.closed_passages.iter().any(|(key,gate)| key.trim().is_empty() || !gate.valid())
                 || game.version == VERSION && (!game.positions.is_empty() || !game.controls.is_empty())
@@ -138,7 +147,7 @@ impl GameBindings {
                 controls:BTreeMap::new(), payload:bytes.to_vec(), downtime:BTreeMap::new(),
                 time_holds:Vec::new(), roster_revision:0, shared_players:None, journeys:BTreeMap::new(),
                 overmap:None, hooks:Vec::new(), catalogue:None, physical_edits:Vec::new(), item_records:Vec::new(),
-                project_carry:BTreeMap::new(), composed_storylets:Vec::new(), seats:None, closed_passages:BTreeMap::new() })
+                project_carry:BTreeMap::new(), composed_storylets:Vec::new(), seats:None, closed_passages:BTreeMap::new(), added:BTreeMap::new(), aside:BTreeMap::new() })
         }
     }
 
@@ -285,8 +294,20 @@ impl GameBindings {
 
     pub(super) fn record_position(&mut self, character: Key, position: PositionBinding) {
         self.version = self.version.max(if position.spatial.is_some() {SPATIAL_VERSION} else {PLACEMENT_VERSION});
+        self.aside.remove(&character);
         self.positions.insert(character, position);
     }
+
+    pub(super) fn forget_position(&mut self, character: &str) -> bool {
+        self.positions.remove(character).is_some()
+    }
+
+    pub(super) fn record_control(&mut self, control: ControlBinding) {
+        self.version = self.version.max(PLACEMENT_VERSION);
+        self.controls.insert(control.entity, control);
+    }
+
+    pub(super) fn forget_control(&mut self, body: Id) { self.controls.remove(&body); }
 
     pub fn validate(&self, session: &Session) -> Result<(), String> {
         super::storylets::validate_composed_records(session, &self.composed_storylets,
@@ -360,7 +381,7 @@ fn submit_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: Ord
     super::movement::current_access(session, access)?;
     super::seats::require_held(&game, access)?;
     let input: Input = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
-    let accepted = dispatch(session, game, input, access, roster, shared)?;
+    let accepted = super::unforged(session, |session| dispatch(session, game, input, access, roster, shared))?;
     super::hunks::settle(session)?;
     Ok(accepted)
 }
@@ -382,7 +403,7 @@ pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<Strin
     {
         return Err("encounter rounds own the clock until the encounter ends".into());
     }
-    let accepted = dispatch(session, game, input, access, None, true)?;
+    let accepted = super::unforged(session, |session| dispatch(session, game, input, access, None, true))?;
     super::hunks::settle(session)?;
     Ok(accepted)
 }
@@ -443,7 +464,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
 fn submit(session: &mut Session, game: Vec<u8>, bytes: &[u8], dm: Option<Id>)
     -> Result<(String, Vec<u8>), String> {
     let input: Input = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
-    submit_decoded(session, game, input, dm)
+    super::unforged(session, |session| submit_decoded(session, game, input, dm))
 }
 
 fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option<Id>)
@@ -531,8 +552,8 @@ fn submit_decoded(session: &mut Session, game: Vec<u8>, input: Input, dm: Option
     for (index, control) in batch.controls.iter().enumerate() {
         let recipe = bindings.characters.get(&control.character)
             .ok_or("control needs an explicitly admitted character")?;
-        let binding = take_character(&mut candidate, control, recipe,
-            dm.ok_or("native control has no admitted DM participant")?)
+        dm.ok_or("native control has no admitted DM participant")?;
+        let binding = take_character(&mut candidate, control, recipe)
             .map_err(|reason| format!("control {index} ({}): {reason}", control.character))?;
         accepted.push(format!("participant:{} took {}", binding.participant, control.character));
         bindings.controls.insert(binding.entity, binding);

@@ -198,7 +198,8 @@ fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) -> 
             || state.relations.iter().any(|r| r.kind == cosmograph::directing::PLAYS && r.object == **id)))
         .map(|(id, _)| *id);
     let hops = session.sim.genesis().rules.telling().event_hops;
-    for hearer in hearers {
+    let handoffs = crate::native::handoff::Handoffs::read(session)?;
+    for hearer in hearers.filter(|hearer| !handoffs.retired(*hearer)) {
         use cosmograph::knowing::telling::Topic;
         let (mut actions, mut acts): (Vec<_>, Vec<_>) = places.iter().map(|place| (
             action(&format!("vtt.tell-{place}"), &format!("Tell body {hearer} about site {place}"),

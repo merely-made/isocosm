@@ -831,9 +831,6 @@ Construction declares function and geometry measures what a mechanic needs,
 each reading naming its measurement: the sim keeps where each part attaches,
 for reach, clearance and contact, and physiology never writes geometry.
 
-*Not yet built:* the glTF exporter and the skinned pass that shares its
-buffers.
-
 Links: draws on 26, 405, 462, 674, 699, 706, 1313, stack.5, stack.8 · summary Geometry is isometer's body document (glTF for animation and interchange, drawn by isometer's passes); physiology is the sim's, keyed by part id; measurements are named.
 
 *Refined 2026-12-06 from case 1313. Mark: "Retire it, native skinned
@@ -2228,7 +2225,9 @@ Links: draws on 443, 815 · summary A window plays one mode and switches in plac
 log and opaque section changes over Stickleback without redeciding intent.
 Full replication is a separate grant from seeing a projection or holding a
 seat. The host resolves exact pack pins and discloses only each seat's
-content. An explicit transfer names the new host at the last accepted record
+content. The Djinn identity signs for a shared table and the app keeps no keys
+of its own; building, playing alone and files need no identity. Whoever is
+hosting may invite. An explicit transfer names the new host at the last accepted record
 and freezes the old host. Its signed card redirects live and offline guests.
 The willing replica replays that record and hosts on its original carrier.
 Ownership, private saves and replica grants stay separate.
@@ -2241,9 +2240,9 @@ Isocosm stages each draft list locally. The authorized Gemot manager signs
 the membership change and its digest; Isocosm verifies the returned change.
 Staging leaves the existing grant in force.
 
-Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, record.1 · summary A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier.
+Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, record.1 · summary A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier.
 
-*Refined 2026-12-13 from case 1336 (Mark: "Keep signing in Gemot. Isocosm stages the draft lists, hands Gemot the digest and checks the returned membership change. Keep Isocosm grants unchanged.").*
+*Refined 2026-12-24 from cases 1435 and 1436 (Mark: "it should, you know, work with the stack and use the stack's capabilities"; "Djinn only now, personae later").*
 
 ## Mesocosm
 
@@ -2489,6 +2488,11 @@ numbers (818, 819) stay in their cases, awaiting native measurement.*
 
 ### VTT 1. The table runs over the sim, or without it
 
+Isocosm is first a complete voxel tabletop that friends share: they build
+the world, make characters, play and run the campaign together. Mesocosm,
+Eponym and the running sim enrich it and are never required. The table keeps
+the state its rules need, and a character's identity and history survive a
+change of control or a move between games.
 A campaign may run with the sim off, as a plain board. Its session still
 carries its facts as assertions (Schema 1), so the sim can be switched on
 later over the same history. With the sim on, a battlemap is projected from
@@ -2502,9 +2506,11 @@ table's note kinds (reveal, narration, history) are declared in its world's
 founding rules; an event's handle is the adapter's reading of its native key,
 one mapping shared and checked.
 
-Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, schema.1, processes.2, schema.4 · summary A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed.
+Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, schema.1, processes.2, schema.4 · summary The tabletop is complete without the sim. A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed.
 
-*Refined 2026-12-06 from case 1308. Mark: "understanding that spacing would
+*Refined 2026-12-23 from case 1433. Mark: "a lightweight, collaborative
+voxel-based virtual tabletop that can work over Reticulum". Refined
+2026-12-06 from case 1308. Mark: "understanding that spacing would
 remain the same, so we could determine relative movement across a
 destructible environment".*
 
@@ -2517,6 +2523,8 @@ and persistent module rules. Eligible seats change views, not those rules.
 Seated GMs consent to another; absent GMs, the table consents. Without a GM
 a declared policy chooses (default any bound player, hooks as proposals)
 with recognition by consent behind it.
+A character changes hands with their player's yes, given then or beforehand.
+The table plays an absent player's as a copy, kept or dropped on their return.
 Downtime needs every bound player's consent, disconnected players included.
 Only that player releases a hold until retaken, across proposals. Each binds
 tick, roster, maximum span and observable stops. The GM chooses a ready one.
@@ -2528,7 +2536,7 @@ map windows and snapshots keep their source revisions after departure;
 changes need new disclosure. Joint departures need each player's approval
 for their own body. The DM applies them together through native admission.
 
-Links: draws on 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, record.1 · summary Seats share campaign rules and consent to downtime. Party membership and disclosure are voluntary and never transfer control.
+Links: draws on 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, 1434, record.1 · summary Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control.
 
 *Consolidated 2026-12-20 with former VTT 3, applying the seat and party cases without changing them. Case 1293, Mark: "1a".*
 

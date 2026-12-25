@@ -1,0 +1,87 @@
+# Tabletop cleanup
+
+**Status · 2026-12-24:** in progress. K1 landed; K2 to K7 are under way. Rulings 1437 (the voxel map is the one map) and 1438 (a saved world is a `.cosm` file) settle K6 and K7.
+
+**For:** one consistent tabletop under the [application plan](2026-12-24_tabletop_application_plan.md): code left by earlier migrations removed, one way of doing each thing, the interface in the player's words, and exchange files other programs can read and write. An audit of the root workspace on 2026-12-24 produced the list; each item is sorted below as delete, merge, wire up or keep.
+Not here: new features, the simulation, and Mesocosm and Eponym.
+
+## Constraints
+
+- Nothing a saved campaign needs is removed: a `.family` file written by any committed build still opens, and is renamed to `.cosm` when it does (1438). Saves of the flat board are not kept (1437).
+- A removal lands with its tests, its documentation and its `SOURCE-NOTICES.md` rows in the same change.
+- Code a ruling asks for but nothing yet calls is wired up or stays listed here; it is not deleted without the ruling changing.
+- No second implementation is added to replace one being removed.
+
+## Phases
+
+### K1. Exchange files
+One codec for each format, a written description, and files that say where they came from.
+- `.vox` is read and written by `isometer_mesh::vox` alone; `bake::load_vox` uses it and `dot_vox` is gone. Axes keep their hand (file `(x, -z - 1, y)`), a missing palette is MagicaVoxel's default, hidden nodes and layers and later frames are left out, and large shapes are split into models of 256.
+- `.isocosm` carries the producer and the content packs it draws on with their license and credit lines; a character's journal has one shape (`journal.entries`, `journal.links`); the body fields nothing read are gone; an older or newer version is refused by name.
+- A whole region is offered only in the forms that can be made from it: `.vox` always, a map file when it fits the 512-foot limit.
+- The `.glb` export writes the look's colours and a matte material itself.
+- One base64 implementation and one file-name rule.
+- [docs/exchange_formats.md](../docs/exchange_formats.md) describes every file.
+- Done when: a file written by the app is read back identically, a `.vox` made in MagicaVoxel arrives the right way round, and the reference matches the code.
+- Open: whole-region ground that can be brought back in; a body's exact shape into a world without its lineage; Mesocosm and Eponym reading these files.
+
+### K2. Dead code
+Removed because nothing reaches it and no ruling asks for it.
+- The earlier iroh session bridge in the desktop app and `isonetry` (`net.rs`, `net/`, `iroh_link*`, the `iroh` feature and its examples). Friends connect through the stack (`family_network/reach`).
+- The governance overlay in the views, whose state only tests set.
+- Constructors, bench variants and guards without callers in `isocosm-native`; `narrate.rs` and the two-dimensional sight rules in `isocosm-core`; `content/construction.rs` in `isocosm-campaign`; the Lua world-emission hooks in `isocosm-system`.
+- Unused dependencies, style rules, re-exports, scripts and images.
+- Done when: `cargo check --workspace --all-features --all-targets` is clean of unused-item warnings in the root crates, and the line count of the root workspace has fallen by what was listed.
+
+### K3. One vocabulary
+- Encounter actions and cards are named for the encounter, not for Pathfinder (`vtt.encounter-*`, one board prefix), since every edition uses them.
+- Messages say GM. Seat cards show names, not participant numbers. Region is the word for a part of the map.
+- One `Edition` type and one list of editions; section keys are constants declared once.
+- Words on screen are written at their source; the after-the-fact rewriting in `vtt_page/words.rs` and behaviour that depends on a message's wording are removed.
+- Done when: no player-facing string carries an identifier, a number standing for a person, or another edition's term, and no code branches on message text.
+
+### K4. Stale assumptions in the app
+- The start screen appears unless a campaign or a network seat was named on the command line.
+- A campaign keeps the name it was given; the file is named for it.
+- The map follows the window's size.
+- The limit on friends at one table is counted and enforced.
+- One place decides where campaigns, exchanged files and saved codes live on each system.
+- Done when: each is covered by a test or a scenario.
+
+### K5. Documents
+`CLAUDE.md`, the README, `DOC_README.md`, the crate READMEs and descriptions, and the board, overlay, retirement and session plans say what the code does. The guide for players is [docs/tabletop_guide.md](../docs/tabletop_guide.md).
+- Done when: no document names a file, crate, feature or command that is gone.
+
+### K6. One map
+The voxel map (`table_map`) is the tabletop's map (1437). The scene board, the flat board behind it and everything that serves only them are removed.
+- Founded worlds open on the voxel map from the start screen, beside blank campaigns: Mill Ford and every world `founding` makes, at the cell size the founding gives them. The founders stand where the founding put them and are moved by the map's own actions.
+- Removed after that: the scene board and flat board screens and panels (`scene/`, `board.rs` and what only they call), `maps/*.json` and `campaigns/*.redb` saves and their code, the earlier session protocol and reducer in `isonetry`, the lift from a site to a board (`isonetry::lift`, `native::standing`), the tests that drive only these, `isocosm-graphshell`'s fixture endpoint, `CampaignMap` (retirement plan R2a), and the parts of `isocosm-core` (grid, iso, path, template, turn, event, map) nothing else uses.
+- The environment-variable self-tests are deleted with the application fields that exist only for them; scenarios under `testing/table` cover the application.
+- Done when: one map surface remains, nothing in the workspace builds the other, a founded world is opened, built on and played from the start screen, and no self-test switch is read.
+
+### K7. One extension
+A saved Cosmograph world is a `.cosm` file (1438).
+- The tabletop writes `<name>.cosm` with `<name>.cosm.history` and a `.cosm-lock` beside it, from one constant.
+- Opening a `.family` campaign renames it and its history; the start screen lists both until then.
+- Friend copies, examples, scripts, tests and documents use the new name.
+- Done when: no code or document names `.family` except the rename, and a campaign saved before the change opens, is renamed and plays.
+- Open: Mesocosm and Eponym saves take the extension under their own plans.
+
+### Kept
+- `campaign_secrets` (D4) and campaign governance events (D14, D15): ruled, not yet called by the app. Wire up under the session network plan.
+- `pack_author`: a deliberate authoring tool.
+- The chronicle's earlier readers (ruling 1040) and `MESOBODY`: the wing's formats, not the tabletop's.
+- The whole-file reader for `.family` ledgers: committed builds wrote that form.
+- `FAMILY_FORMAT_VERSION` stays 1. This session changed how a record's bytes are packed, and the reader accepts both packings; raising the number would refuse every campaign already saved. Builds that cannot talk to each other are told apart by the version in a friend code (`share/codes.rs`).
+
+## Findings
+
+- 2026-12-24. The earlier `.vox` writer and both readers swapped y and z without negating one axis, which mirrors the model; `bake::load_vox` also read the palette one slot off. `make_hood.py` was written against the mirror and is corrected with its asset.
+- 2026-12-24. `Shape::Box` excludes its far corner (`isometer-space/src/edit/shape.rs`). Two test fixtures built walls of no thickness and passed for that reason.
+- 2026-12-24. A campaign's name lived only in its file name, lowercased with punctuation replaced, so "Goblin's Road" came back as "Goblin S Road" (`isocosm-genet/src/start.rs`).
+- 2026-12-24. Any command-line argument, including `--persona`, suppressed the start screen.
+- 2026-12-24. Building near someone could leave them unable to move: a roof over a standing character changed which clear space their cell belonged to, and the place the game held for them stopped matching. An edit now stands such a character again where they are (`native/map_people.rs`, `keep_standing`), and an undo entry is the edit's own, not the last one written.
+
+## Progress
+
+- 2026-12-24. K1 landed, with the first K4 items (start screen, campaign names).

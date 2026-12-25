@@ -38,6 +38,9 @@ castellan-client = { git = "https://github.com/merely-made/dramatis.git", branch
 personae = { workspace = true }
 insigne = { git = "https://github.com/merely-made/dramatis.git", branch = "main" }
 uuid = "1"
+base64 = ">=0.22.1"
+flate2 = "1"
+zeroize = "1"
 transport = { workspace = true }
 murm-sync = { workspace = true }
 murm-replication = { workspace = true }
@@ -51,6 +54,8 @@ cambium = { workspace = true }
 sceno = { workspace = true }
 cambium-desktop = { workspace = true }
 isomere = { workspace = true, features = ["host"] }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+taproot = { workspace = true }
 sprigging = { workspace = true }
 layout-dom-api = { workspace = true }
 genet-scripted-dom = { workspace = true }
@@ -63,7 +68,6 @@ ab_glyph = "0.2"
 
 [dev-dependencies]
 graphshell-host = { git = "https://github.com/merely-made/graphshell.git", branch = "main", default-features = false, features = ["test-signer"] }
-taproot = { workspace = true }
 isometer = { workspace = true }
 wgpu = { version = "30.0.2", default-features = false, features = [
     "std",

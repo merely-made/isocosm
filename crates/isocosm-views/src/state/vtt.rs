@@ -51,6 +51,8 @@ pub struct VttActionRequest {
 impl UiState {
     pub fn set_vtt_projections(&mut self, projections: Vec<VttProjectionView>) {
         self.refresh_encounters(&projections);
+        self.refresh_table_map(&projections);
+        self.refresh_story(&projections);
         if !projections
             .iter()
             .any(|view| view.id == self.vtt_selected_projection)
@@ -59,8 +61,13 @@ impl UiState {
                 .first()
                 .map_or_else(String::new, |view| view.id.clone());
         }
+        if projections.is_empty() {
+            self.fields.clear("form:");
+            self.pages = Default::default();
+        }
         self.vtt_projections = projections;
         self.vtt_action_request = None;
+        self.page_followed();
     }
 
     pub fn select_vtt_projection(&mut self, id: &str) {
@@ -84,6 +91,29 @@ impl UiState {
         action: &str,
         cut: (u64, u64),
     ) {
+        if std::env::var_os("ISOCOSM_VTT_ACTION_TRACE").is_some() {
+            let current = self
+                .vtt_projections
+                .iter()
+                .find(|v| v.id == projection)
+                .map(|v| (v.epoch, v.revision));
+            eprintln!(
+                "[vtt-input] action={action} cut={cut:?} current={current:?} selected={}",
+                projection == self.vtt_selected_projection,
+            );
+        }
+        if projection == self.vtt_selected_projection {
+            self.press_vtt_action(projection, card, action, cut);
+        }
+    }
+
+    pub(crate) fn press_vtt_action(
+        &mut self,
+        projection: &str,
+        card: &str,
+        action: &str,
+        cut: (u64, u64),
+    ) {
         let view = self
             .vtt_projections
             .iter()
@@ -94,21 +124,6 @@ impl UiState {
                 .find(|item| item.id == card)
                 .and_then(|item| item.actions.iter().find(|candidate| candidate.id == action))
         });
-        if std::env::var_os("ISOCOSM_VTT_ACTION_TRACE").is_some() {
-            let current = self
-                .vtt_projections
-                .iter()
-                .find(|v| v.id == projection)
-                .map(|v| (v.epoch, v.revision));
-            eprintln!(
-                "[vtt-input] action={action} cut={cut:?} current={current:?} selected={} advertised={}",
-                projection == self.vtt_selected_projection,
-                action_view.is_some()
-            );
-        }
-        if projection != self.vtt_selected_projection {
-            return;
-        }
         if let (Some(view), Some(action_view)) = (view, action_view) {
             if action_view.requires_payload() && self.mismatched_aim(card, action) {
                 self.status = "Choose a target on this board. Fire Bolt needs a solid cell.".into();
@@ -127,6 +142,17 @@ impl UiState {
                 revision: view.revision,
             });
         }
+    }
+
+    pub(crate) fn open_map(&mut self, story: bool) {
+        self.select_vtt_projection(crate::table_map::MAP);
+        self.table_map.side = if story {
+            crate::table_map::Side::Story
+        } else if self.table_map.side == crate::table_map::Side::Story {
+            crate::table_map::Side::People
+        } else {
+            self.table_map.side
+        };
     }
 }
 

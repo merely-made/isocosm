@@ -196,10 +196,21 @@ pub(super) fn authorize(
     token(actor)
 }
 
+pub(super) fn make(session: &Session, access: OrdinaryAccess, actor: u64) -> Result<TokenId, String> {
+    authorize(session, access, actor).or_else(|refused| edit(session, access, actor).map_err(|_| refused))
+}
+
 pub(super) fn edit(session: &Session, access: OrdinaryAccess, actor: u64) -> Result<TokenId, String> {
     dm(access)?;
     if !session.sim.state().population.get(actor).is_some_and(|body| body.alive) {
         return Err("a GM edits only a living native body's sheet".into());
+    }
+    playing(session, actor)
+}
+
+pub(crate) fn playing(session: &Session, actor: u64) -> Result<TokenId, String> {
+    if crate::native::handoff::waits(session, actor) {
+        return Err("a copy of that character is playing; change the copy instead".into());
     }
     token(actor)
 }
@@ -241,6 +252,7 @@ pub(super) fn hurt(
         .ok_or("damage target has no edition sheet")?;
     let hp = sheet.int("hp_current").ok_or("HP is undeclared")?;
     sheet.set_int("hp_current", hp.saturating_sub(i64::from(amount)).max(0));
+    let fall = super::dnd::wounded(map, target, hp, amount);
     if let Some(check) =
         effects::concentration_check(map, target, amount, clock(session), &mut state.rng)?
     {
@@ -251,9 +263,9 @@ pub(super) fn hurt(
             total: i32::try_from(check.total)
                 .map_err(|_| "concentration total overflows roll record")?,
         });
-        Ok(format!("; concentration {} vs {}", check.total, check.dc))
+        Ok(format!("{fall}; concentration {} vs {}", check.total, check.dc))
     } else {
-        Ok(String::new())
+        Ok(fall.to_owned())
     }
 }
 

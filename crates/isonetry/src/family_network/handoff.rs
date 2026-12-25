@@ -334,7 +334,7 @@ fn validate_route(terms: &InvitationTerms, route: &HandoffRoute) -> Result<(), S
 
 fn candidate_peer(terms: &InvitationTerms, card: &Card) -> Result<(), String> {
     card.owner.check(terms)?;
-    let (peer, _) = transport::parse_ticket(&card.ticket).map_err(|error| error.to_string())?;
+    let peer = super::reach::CardAddress::parse(&card.ticket)?.peer()?;
     if card.version != graphshell_native::invitation::VERSION
         || peer.to_bytes() != card.owner.peer()
     {

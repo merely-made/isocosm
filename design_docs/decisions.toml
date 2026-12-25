@@ -8068,6 +8068,56 @@ draws_on = ["259", "284", "454", "1163", "1366"]
 amends = ["285"]
 plans = ["cosmograph-simplification", "sim-execution"]
 
+[cases."1433"]
+title = "The VTT is a complete application first"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required."
+draws_on = ["188", "1253", "1254", "1267", "1268", "1285", "1308"]
+amends = ["1253", "1254"]
+plans = ["content-packs", "one-product", "session-network", "vtt-overlay"]
+
+[cases."1434"]
+title = "A player's character changes hands with their yes; an absent player's is played as a copy"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did."
+draws_on = ["1059", "1060", "vtt.2"]
+plans = ["tabletop-application"]
+
+[cases."1435"]
+title = "Whoever is hosting may invite"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "The current host may invite players, including one who took the table over."
+draws_on = ["1325", "1327", "host.5"]
+plans = ["session-network", "tabletop-application"]
+
+[cases."1436"]
+title = "Sharing a table uses the Djinn identity; the app keeps no keys of its own"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none."
+draws_on = ["962", "host.5"]
+amends = ["962"]
+plans = ["session-network", "tabletop-application"]
+
+[cases."1437"]
+title = "The voxel map is the tabletop's one map"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed."
+draws_on = ["1433", "vtt.1"]
+plans = ["board-on-isometer", "campaign-retirement", "tabletop-application", "tabletop-cleanup"]
+
+[cases."1438"]
+title = "A saved world is a `.cosm` file"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Naming"
+summary = "A saved Cosmograph world is a .cosm file in every game; the tabletop renames .family campaigns when they are opened."
+draws_on = ["1253"]
+plans = ["tabletop-cleanup"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10758,7 +10808,7 @@ title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
 summary = "A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier."
-draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "record.1"]
+draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
@@ -11375,15 +11425,15 @@ stack = true
 title = "The table runs over the sim, or without it"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed."
-draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "processes.2", "schema.1", "schema.4"]
+summary = "The tabletop is complete without the sim. A campaign runs sim-off as a board still writing assertions; sim-on, maps are edits over the volume, moves batch per tick, the board's lattice is fixed while its volume changes, and destroying owned matter is a deed."
+draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "processes.2", "schema.1", "schema.4"]
 
 [statements."vtt.2"]
 title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "Seats share campaign rules and consent to downtime. Party membership and disclosure are voluntary and never transfer control."
-draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "record.1"]
+summary = "Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control."
+draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "1434", "record.1"]
 
 [statements."vtt.4"]
 title = "The sim offers; the DM decides"

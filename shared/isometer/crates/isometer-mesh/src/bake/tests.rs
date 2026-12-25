@@ -50,7 +50,6 @@ fn png_data_uri_is_wellformed() {
     assert!(uri.len() > 100);
 }
 
-#[cfg(feature = "vox")]
 fn synth_vox() -> Vec<u8> {
     fn chunk(id: &[u8; 4], content: &[u8], children: &[u8]) -> Vec<u8> {
         let mut c = Vec::new();
@@ -82,14 +81,14 @@ fn synth_vox() -> Vec<u8> {
     out
 }
 
-#[cfg(feature = "vox")]
 #[test]
 fn loads_and_bakes_a_vox_model() {
     let (vox, pal) = load_vox(&synth_vox()).expect("parse .vox");
     assert_eq!((vox.dx, vox.dy, vox.dz), (2, 3, 2));
     assert_eq!(vox.filled(), 2);
-    assert_eq!(pal.color(1), [220, 60, 60]);
-    assert_eq!(pal.color(2), [60, 200, 90]);
+    assert_eq!(pal.color(0), [220, 60, 60]);
+    assert_eq!(pal.color(1), [60, 200, 90]);
+    assert_eq!((vox.get(0, 0, 1), vox.get(1, 2, 0)), (Some(0), Some(1)));
     let sheet = bake_facing(&vox, &pal, 0, &BakeParams::default());
     assert!(sheet.opaque_pixels() > 0, "a .vox bakes");
 }

@@ -50,6 +50,44 @@ fn click(
     }
 }
 
+fn fill(
+    endpoint: &mut VttEndpoint,
+    projection: &str,
+    id: &str,
+    intent: &str,
+    input: &str,
+) -> Result<(), String> {
+    let offer = endpoint
+        .describe()
+        .projections
+        .into_iter()
+        .find(|o| o.request.session.0 == projection)
+        .ok_or("missing projection")?;
+    let snap = endpoint.snapshot(offer.request)?;
+    let target = snap
+        .scene
+        .active_items_in_order()
+        .into_iter()
+        .find(|(_, item)| {
+            snap.scene.tables.sources[item.source.0 as usize]
+                .as_ref()
+                .is_some_and(|source| source.id == id)
+        })
+        .ok_or("missing card")?
+        .0;
+    match endpoint.invoke(IntentInvocation {
+        session: snap.session,
+        target,
+        observed_epoch: snap.scene.epoch,
+        observed_revision: snap.scene.revision,
+        intent: intent.into(),
+        payload: isocosm_native::vtt_payload(intent, input.as_bytes())?,
+    })? {
+        IntentResult::Accepted => Ok(()),
+        other => Err(format!("fixture action refused: {other:?}")),
+    }
+}
+
 fn main() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let path = args.next().ok_or("supply a new .family ledger path")?;
@@ -101,8 +139,12 @@ fn main() -> Result<(), String> {
         )?;
     }
     let caster = bodies[0];
-    for action in ["vtt.sheet-learn", "vtt.sheet-give-longsword"] {
-        click(&mut endpoint, SHEETS, &format!("sheet:{caster}"), action)?;
+    for (action, input) in [
+        ("vtt.sheet-teach", r#"{"spell":"magic-weapon"}"#),
+        ("vtt.sheet-item", r#"{"item":"longsword"}"#),
+        ("vtt.sheet-edit", r#"{"slot_2":2}"#),
+    ] {
+        fill(&mut endpoint, SHEETS, &format!("sheet:{caster}"), action, input)?;
     }
     click(
         &mut endpoint,
@@ -110,14 +152,6 @@ fn main() -> Result<(), String> {
         &format!("weapon:{caster}:ruleset:weapon:1"),
         "vtt.weapon-equip",
     )?;
-    for _ in 0..2 {
-        click(
-            &mut endpoint,
-            SHEETS,
-            &format!("slots:{caster}:2"),
-            "vtt.slot-2-1",
-        )?;
-    }
     click(&mut endpoint, TABLE, "roster", "vtt.roster-empty")?;
     println!(
         "Bench ledger {path}; caster={caster}, target={}; sequence={}",

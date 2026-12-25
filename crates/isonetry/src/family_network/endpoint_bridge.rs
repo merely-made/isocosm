@@ -14,7 +14,7 @@ use std::sync::{
 use std::time::Duration;
 
 pub const MAX_ENDPOINT_BRIDGE_QUEUE: usize = 16;
-pub const MAX_ENDPOINT_MESSAGE_BYTES: usize = 1_048_576;
+pub const MAX_ENDPOINT_MESSAGE_BYTES: usize = 4 * 1_048_576;
 pub const MAX_ENDPOINT_RESPONSE_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -27,6 +27,13 @@ impl AuthenticatedPeerKey {
         session
             .facts
             .authenticated_initiator
+            .or_else(|| {
+                session
+                    .facts
+                    .ingress
+                    .shared_link
+                    .map(|_| session.principal.subject)
+            })
             .map(Self)
             .ok_or(MissingAuthenticatedPeer)
     }
@@ -58,7 +65,7 @@ impl Default for EndpointBridgeLimits {
     fn default() -> Self {
         Self {
             queue_capacity: 8,
-            max_message_bytes: 1_048_576,
+            max_message_bytes: MAX_ENDPOINT_MESSAGE_BYTES,
             response_timeout: Duration::from_secs(5),
         }
     }
@@ -457,7 +464,7 @@ fn check_size(
     limit: usize,
     label: &str,
 ) -> Result<(), EndpointBridgeError> {
-    let size = serde_json::to_vec(value)
+    let size = chirograph::wire::encode(value)
         .map_err(|error| EndpointBridgeError(format!("serialize {label}: {error}")))?
         .len();
     if size > limit {

@@ -1,0 +1,457 @@
+version = 1
+
+[[spell]]
+id = "phantasm-of-the-talking-head"
+name = "Phantasm of the Talking Head"
+technique = "creo"
+form = "imaginem"
+level = 10
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 2, +2 Voice, +1 Diam, +1 intelligible speech"
+summary = "Creates an illusory face on a wall or other flat object."
+text = "Creates an illusory face on a wall or other flat object. The visage can speak during the spell's duration. Individual wizards' sigils can produce very interesting differences in how the voice sounds, how the face looks, and so on."
+source = "Definitive Edition, lines 15446-15450"
+
+[[spell]]
+id = "phantasmal-animal"
+name = "Phantasmal Animal"
+technique = "creo"
+form = "imaginem"
+level = 20
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Diam, +2 move under your command"
+summary = "Creates an image of any animal or beast up to the size of a pony (Size +1)."
+text = "Creates an image of any animal or beast up to the size of a pony (Size +1). Under your direct mental command, it moves about (within range) and makes appropriate noises. You need to be able to concentrate, and be within range, whenever you wish to direct the illusion to move in some manner. If you move out of range or stop concentrating, the illusion just freezes in place. The image does smell like an animal, but it has absolutely no effect on the sense of touch. Of course, a magus may not use this spell to create the image of an animal he or she does not know exists."
+source = "Definitive Edition, lines 15453-15457"
+
+[[spell]]
+id = "phantasmal-fire"
+name = "Phantasmal Fire"
+technique = "creo"
+form = "imaginem"
+requisites = ["ignem"]
+level = 20
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun, +1 for light from Ignem requisite"
+summary = "Makes an image of a fire (up to the size of a large campfire) that dances, illuminates, crackles, and (apparently) warms."
+text = "Makes an image of a fire (up to the size of a large campfire) that dances, illuminates, crackles, and (apparently) warms. It does not spread, burn, or protect against cold. Makes a great joke at gatherings of House Flambeau, although creating a real fire is even more popular."
+source = "Definitive Edition, lines 15458-15463"
+
+[[spell]]
+id = "phantasm-of-the-human-form"
+name = "Phantasm of the Human Form"
+technique = "creo"
+form = "imaginem"
+level = 25
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +2 Voice, +2 Sun, +2 move at your command, +1 intricacy"
+summary = "Makes an image of a clothed and equipped person that can make noise."
+text = "Makes an image of a clothed and equipped person that can make noise. Under your direct, unspoken command, the person can move about, speak, and behave as a human does."
+source = "Definitive Edition, lines 15466-15470"
+
+[[spell]]
+id = "haunt-of-the-living-ghost"
+name = "Haunt of the Living Ghost"
+technique = "creo"
+form = "imaginem"
+requisites = ["intellego"]
+level = 35
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +4 Arc, +1 Conc, +2 move at your command, +1 intricacy, +1 Intellego requisite"
+summary = "With this spell, you can instantly project your own image and voice to any designated spot that you have an Arcane Connection to (though troupes may wish to limit this range to …"
+text = "With this spell, you can instantly project your own image and voice to any designated spot that you have an Arcane Connection to (though troupes may wish to limit this range to some absolute distance like 300 miles). You can see and hear through the image. The image must appear in some medium, such as a fire, mirror, or pool. Some magi use this spell to attend inter-covenant councils without traveling the intervening distance. Because other magi can see you, this spell is not held to constitute scrying by magic. Using it through another covenant's Aegis counts as showing off, however."
+source = "Definitive Edition, lines 15473-15480"
+
+[[spell]]
+id = "the-shadow-of-human-life"
+name = "The Shadow of Human Life"
+technique = "creo"
+form = "imaginem"
+requisites = ["mentem"]
+level = 40
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +1 Touch, +2 Sun, +1 intricacy, +6 Mentem requisite, for a very elaborate effect"
+summary = "The human image created (as in Phantasm of the Human Form) has limited freedom and simulated intellect."
+text = "The human image created (as in Phantasm of the Human Form) has limited freedom and simulated intellect. It functions as an independent human, albeit a stupid one, capable of interpreting general orders in new situations."
+source = "Definitive Edition, lines 15483-15488"
+
+[[spell]]
+id = "discern-the-images-of-truth-and-falsehood"
+name = "Discern the Images of Truth and Falsehood"
+technique = "intellego"
+form = "imaginem"
+level = 0
+general = true
+range = "Per"
+duration = "Conc"
+target = "Vision"
+base = "Base effect, +1 Conc"
+summary = "You can tell whether an image has been created or altered through a spell, seeing both the original and false images in the case of alterations."
+text = "You can tell whether an image has been created or altered through a spell, seeing both the original and false images in the case of alterations. This spell must be at least 1 magnitude higher than an illusion in order to discern it. If you botch the spell, you mistake illusions for the real thing and reality for illusion. Your discernment is not limited to visual illusions, although you can only tell that a sound is illusory if you are looking at the apparent source."
+source = "Definitive Edition, lines 15510-15514"
+
+[[spell]]
+id = "prying-eyes"
+name = "Prying Eyes"
+technique = "intellego"
+form = "imaginem"
+level = 5
+range = "Touch"
+duration = "Conc"
+target = "Room"
+base = "Base 1, +1 Touch, +1 Conc, +2 Room"
+summary = "You can see inside a room, as long as you can touch one of its walls."
+text = "You can see inside a room, as long as you can touch one of its walls. If the room is unlit or poorly lit, you can only see as much as you could if you were inside, but magical enhancements of your senses do apply. You may change your viewpoint within the room throughout the duration of the spell."
+source = "Definitive Edition, lines 15517-15521"
+
+[[spell]]
+id = "discern-own-illusions"
+name = "Discern Own Illusions"
+technique = "intellego"
+form = "imaginem"
+level = 15
+range = "Per"
+duration = "Sun"
+target = "Vision"
+base = "Base 1, +2 Sun, +4 Vision"
+summary = "This spell makes your own illusions appear largely transparent to you, but still discernible."
+text = "This spell makes your own illusions appear largely transparent to you, but still discernible."
+source = "Definitive Edition, lines 15524-15528"
+
+[[spell]]
+id = "the-ear-for-distant-voices"
+name = "The Ear for Distant Voices"
+technique = "intellego"
+form = "imaginem"
+level = 20
+range = "Arc"
+duration = "Conc"
+target = "Room"
+base = "Base 1, +4 Arc, +1 Conc, +2 Room"
+summary = "You can hear what is happening in the place you designate."
+text = "You can hear what is happening in the place you designate. You must have an Arcane Connection with the place or with a person there."
+source = "Definitive Edition, lines 15531-15535"
+
+[[spell]]
+id = "eyes-of-the-eagle"
+name = "Eyes of the Eagle"
+technique = "intellego"
+form = "imaginem"
+level = 25
+range = "Per"
+duration = "Sun"
+target = "Vision"
+base = "Base 3, +2 Sun, +4 Vision"
+summary = "You see distant things clearly."
+text = "You see distant things clearly. No matter how far away something is, you can make out details as if it were only a foot or so from you. Things do not all appear to be a foot away; you can simply make out details as well as if they were. You can still judge distance accurately; in fact, more accurately than normal, to within an inch or so at a distance of several miles, since you can see as clearly as if you were judging distance a foot away."
+source = "Definitive Edition, lines 15538-15542"
+
+[[spell]]
+id = "summoning-the-distant-image"
+name = "Summoning the Distant Image"
+technique = "intellego"
+form = "imaginem"
+level = 25
+range = "Arc"
+duration = "Conc"
+target = "Room"
+base = "Base 2, +4 Arc, +1 Conc, +2 Room"
+summary = "You can see and hear what is happening in a distant place if you have some sort of Arcane Connection to either the location or a person there."
+text = "You can see and hear what is happening in a distant place if you have some sort of Arcane Connection to either the location or a person there."
+source = "Definitive Edition, lines 15543-15549"
+
+[[spell]]
+id = "taste-of-the-spices-and-herbs"
+name = "Taste of the Spices and Herbs"
+technique = "muto"
+form = "imaginem"
+level = 5
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +1 Touch, +2 Sun"
+summary = "A setting's worth of food or drink tastes and smells exactly as you designate."
+text = "A setting's worth of food or drink tastes and smells exactly as you designate."
+source = "Definitive Edition, lines 15570-15574"
+
+[[spell]]
+id = "aura-of-ennobled-presence"
+name = "Aura of Ennobled Presence"
+technique = "muto"
+form = "imaginem"
+level = 10
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +1 Touch, +2 Sun"
+summary = "The target appears more forceful, authoritative, and believable."
+text = "The target appears more forceful, authoritative, and believable. Numerous subtle changes in appearance bring about this change, including a slight supernatural illumination of the face, a more erect posture, and a louder and smoother voice. The character gets a +3 on rolls to influence, lead, or convince others."
+source = "Definitive Edition, lines 15577-15581"
+
+[[spell]]
+id = "notes-of-a-delightful-sound"
+name = "Notes of a Delightful Sound"
+technique = "muto"
+form = "imaginem"
+level = 10
+range = "Touch"
+duration = "Sun"
+target = "Room"
+base = "Base 1, +1 Touch, +2 Sun, +2 Room"
+summary = "Causes all sounds in a room, particularly music, to be especially clear and sonorous."
+text = "Causes all sounds in a room, particularly music, to be especially clear and sonorous. The notes are clearer, sharper, and more distinct."
+source = "Definitive Edition, lines 15582-15586"
+
+[[spell]]
+id = "disguise-of-the-transformed-image"
+name = "Disguise of the Transformed Image"
+technique = "muto"
+form = "imaginem"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun"
+summary = "Makes someone look, sound, feel, and smell different, though at least passably human."
+text = "Makes someone look, sound, feel, and smell different, though at least passably human."
+source = "Definitive Edition, lines 15589-15593"
+
+[[spell]]
+id = "image-phantom"
+name = "Image Phantom"
+technique = "muto"
+form = "imaginem"
+level = 20
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 5, +1 Touch, +2 Sun"
+summary = "Any one thing, including a living thing, can be made to appear as if it were something else of approximately the same shape and size."
+text = "Any one thing, including a living thing, can be made to appear as if it were something else of approximately the same shape and size. The illusion cannot be cast on things that have a shape or size improper to the final appearance. If the target moves or is moved in such a way that the illusion is inappropriate, it looks very strange indeed."
+source = "Definitive Edition, lines 15596-15602"
+
+[[spell]]
+id = "dispel-the-phantom-image"
+name = "Dispel the Phantom Image"
+technique = "perdo"
+form = "imaginem"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect"
+summary = "Destroys the image from any one CrIm spell whose level you match or exceed on a stress die + the level of your spell."
+text = "Destroys the image from any one CrIm spell whose level you match or exceed on a stress die + the level of your spell."
+source = "Definitive Edition, lines 15625-15629"
+
+[[spell]]
+id = "taste-of-the-dulled-tongue"
+name = "Taste of the Dulled Tongue"
+technique = "perdo"
+form = "imaginem"
+level = 5
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +1 Touch, +2 Sun"
+summary = "Hides the taste of any substance, liquid or solid."
+text = "Hides the taste of any substance, liquid or solid."
+source = "Definitive Edition, lines 15632-15636"
+
+[[spell]]
+id = "illusion-of-cool-flames"
+name = "Illusion of Cool Flames"
+technique = "perdo"
+form = "imaginem"
+level = 10
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +2 Voice, +2 Sun"
+summary = "A source of heat, such as a fire, seems to lose its heat and drop to the surrounding temperature."
+text = "A source of heat, such as a fire, seems to lose its heat and drop to the surrounding temperature. It still, however, has its normal beneficial and harmful effects (that is, glowing coals still cook meat or burn a person's hand, though they do not feel hot)."
+source = "Definitive Edition, lines 15639-15643"
+
+[[spell]]
+id = "invisibility-of-the-standing-wizard"
+name = "Invisibility of the Standing Wizard"
+technique = "perdo"
+form = "imaginem"
+level = 15
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun"
+summary = "The target becomes invisible, but the spell is broken if the target moves (aside from breathing and shifting slightly in place)."
+text = "The target becomes invisible, but the spell is broken if the target moves (aside from breathing and shifting slightly in place). He still casts a shadow."
+source = "Definitive Edition, lines 15646-15650"
+
+[[spell]]
+id = "veil-of-invisibility"
+name = "Veil of Invisibility"
+technique = "perdo"
+form = "imaginem"
+level = 20
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Touch, +2 Sun, +1 changing image"
+summary = "The target becomes completely undetectable to normal sight, regardless of what it does, but still casts a shadow."
+text = "The target becomes completely undetectable to normal sight, regardless of what it does, but still casts a shadow."
+source = "Definitive Edition, lines 15653-15657"
+
+[[spell]]
+id = "removal-of-the-conspicuous-sigil"
+name = "Removal of the Conspicuous Sigil"
+technique = "perdo"
+form = "imaginem"
+level = 20
+range = "Touch"
+duration = "Sun"
+target = "Part"
+base = "Base 4, +1 Touch, +2 Sun, +1 Part"
+summary = "Grooves, runes, writings, and similar markings are obscured so that they are not visible, but the overall shape of the medium remains constant."
+text = "Grooves, runes, writings, and similar markings are obscured so that they are not visible, but the overall shape of the medium remains constant. For example, runes carved into a sword blade can be made invisible, making the sword appear normal."
+source = "Definitive Edition, lines 15658-15662"
+
+[[spell]]
+id = "silence-of-the-smothered-sound"
+name = "Silence of the Smothered Sound"
+technique = "perdo"
+form = "imaginem"
+level = 20
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun, +1 changing image"
+summary = "Makes one being or object incapable of producing sound."
+text = "Makes one being or object incapable of producing sound. Magi who cannot utter their magic words suffer the normal penalties to their spellcasting rolls."
+source = "Definitive Edition, lines 15663-15667"
+
+[[spell]]
+id = "chamber-of-invisibility"
+name = "Chamber of Invisibility"
+technique = "perdo"
+form = "imaginem"
+level = 25
+range = "Touch"
+duration = "Sun"
+target = "Group"
+base = "Base 4, +1 Touch, +2 Sun, +2 Group"
+summary = "Causes a Group of creatures to become invisible."
+text = "Causes a Group of creatures to become invisible. Any affected character who moves or is touched makes everyone visible. All members of the Group still cast shadows."
+source = "Definitive Edition, lines 15670-15676"
+
+[[spell]]
+id = "restore-the-moved-image"
+name = "Restore the Moved Image"
+technique = "rego"
+form = "imaginem"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect"
+summary = "Cancels a ReIm spell that moves an image, putting the image back where it belongs, as long as you can match the spell's level on a stress die + the level of your spell."
+text = "Cancels a ReIm spell that moves an image, putting the image back where it belongs, as long as you can match the spell's level on a stress die + the level of your spell. This spell targets the image."
+source = "Definitive Edition, lines 15697-15701"
+
+[[spell]]
+id = "illusion-of-the-shifted-image"
+name = "Illusion of the Shifted Image"
+technique = "rego"
+form = "imaginem"
+level = 10
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +2 Voice, +2 Sun"
+summary = "Makes any person or object appear to be a pace away from its actual position."
+text = "Makes any person or object appear to be a pace away from its actual position. The image cannot be placed in a solid object. As soon as the original or image moves, the spell ends."
+source = "Definitive Edition, lines 15704-15708"
+
+[[spell]]
+id = "wizard-s-sidestep"
+name = "Wizard's Sidestep"
+technique = "rego"
+form = "imaginem"
+level = 10
+range = "Per"
+duration = "Sun"
+target = "Ind"
+base = "Base 2, +2 Sun, +1 changing image, +1 moved image matches changes"
+summary = "Your image appears up to 1 pace from where you actually are, so attacks aimed there are likely to miss you."
+text = "Your image appears up to 1 pace from where you actually are, so attacks aimed there are likely to miss you. Whenever the image is successfully struck, it disappears and reappears in another spot. In combat, early attacks are aimed at the image, and so automatically miss you. Once the image has been hit once, you have a +9 bonus to Defense, as attackers must try to find you in a fairly large area."
+source = "Definitive Edition, lines 15709-15713"
+
+[[spell]]
+id = "the-captive-voice"
+name = "The Captive Voice"
+technique = "rego"
+form = "imaginem"
+level = 30
+range = "Voice"
+duration = "Sun"
+target = "Part"
+base = "Base 4, +2 Voice, +2 Sun, +1 Part, +1 changing image"
+summary = "Captures a person's voice and places it in a bag."
+text = "Captures a person's voice and places it in a bag. The person may not speak unless the bag is open, in which case the voice comes from the bag, not the victim's mouth. If the victim screams while the bag is shut, the bag vibrates visibly."
+source = "Definitive Edition, lines 15716-15720"
+
+[[spell]]
+id = "confusion-of-the-insane-vibrations"
+name = "Confusion of the Insane Vibrations"
+technique = "rego"
+form = "imaginem"
+level = 30
+range = "Touch"
+duration = "Conc"
+target = "Vision"
+base = "Base 3, +1 Touch, +1 Conc, +4 Vision, +1 additional senses"
+summary = "The target of the spell sees everything vibrate back and forth at varying high speeds."
+text = "The target of the spell sees everything vibrate back and forth at varying high speeds. In addition, sounds are displaced and seem to come from the wrong areas. Anyone trying to fight in these circumstances suffers –3 on Attack and Defense scores, and must roll two extra botch dice. The target is likely to become desperate and terribly confused. Navigation is exceedingly difficult. The visual effects of this spell are negated if the target is in complete darkness or if they close their eyes."
+source = "Definitive Edition, lines 15721-15725"
+
+[[spell]]
+id = "image-from-the-wizard-torn"
+name = "Image from the Wizard Torn"
+technique = "rego"
+form = "imaginem"
+requisites = ["intellego"]
+level = 35
+range = "Per"
+duration = "Conc"
+target = "Ind"
+base = "Base 15, +1 Conc, +1 additional sense, +1 moving image, +1 Intellego requisite"
+summary = "Your image separates from your body."
+text = "Your image separates from your body. It can speak whatever you say and do so in your voice, and you can see through its eyes. You must make an Int + Concentration stress roll for each solid object the image passes through and for each mile it travels. If you wish the image to be able to leave your sight, you must use an Arcane Connection to yourself (for example, a fingernail or a lock of hair) when you cast the spell. That connection becomes an integral part of the image, and when the spell ends, it falls to the ground wherever the image was located. As your image is away from your body, you are invisible and silent at your actual location. The image is your image, so while you may move it in space you may not have it sit down if you are standing. Further, it appears as if illuminated by whatever light is falling on you, no matter what the level of illumination is at the image."
+source = "Definitive Edition, lines 15728-15733"
+
+[[spell]]
+id = "illusion-of-the-misplaced-castle"
+name = "Illusion of the Misplaced Castle"
+technique = "rego"
+form = "imaginem"
+level = 50
+range = "Voice"
+duration = "Sun"
+target = "Bound"
+ritual = true
+base = "Base 10, +2 Voice, +2 Sun, +4 Bound"
+summary = "Moves the image of any bounded structure or set of structures the size of a castle or less up to one mile from its actual position."
+text = "Moves the image of any bounded structure or set of structures the size of a castle or less up to one mile from its actual position.\n---"
+source = "Definitive Edition, lines 15736-15744"

@@ -2,7 +2,15 @@ use super::*;
 
 impl App {
     pub(crate) fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {
+        self.pump_files(ctx);
+        self.pump_tables(ctx);
+        self.pump_files(ctx);
+    }
+
+    fn pump_tables(&mut self, ctx: &mut Ctx<'_>) {
+        self.pump_share(ctx);
         if self.pump_peer_guest(ctx) { return; }
+        if self.pump_start(ctx) { return; }
         let before_peers = self.family_table.as_ref().map(family_table::FamilyTable::sequence);
         self.pump_peer_host(ctx);
         if self.family_table.is_some() {

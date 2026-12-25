@@ -1,0 +1,425 @@
+version = 1
+
+[[ability]]
+id = "animal-handling"
+name = "Animal Handling"
+kind = "general"
+specialties = ["falconry", "specific animals"]
+text = "Care and use of animals, including raising, tending, grooming, and healing them."
+source = "Definitive Edition, lines 7760-7763"
+
+[[ability]]
+id = "animal-ken"
+name = "Animal Ken"
+kind = "supernatural"
+specialties = ["a particular type of animal", "a particular type of communication"]
+text = "You can communicate with animals as if they were human beings. Treat your score in Animal Ken as your score in a language that the animal speaks fluently in order to determine how well you can communicate, and you can use Animal Handling as a substitute for any social abilities affecting humans. Beyond this, this Ability has no effect on the attitude of animals to you, or you to animals. Other people cannot understand your communication with the animals."
+source = "Definitive Edition, lines 7764-7767"
+
+[[ability]]
+id = "art-of-memory"
+name = "Art of Memory"
+kind = "academic"
+specialties = ["an area of knowledge"]
+text = "The Art of Memory deals with the creation of memory palaces, a form of mnemonic, in which one visualizes a number of loci (singular locus), where the scholar commits to memory a symbolic representation of a fact to be remembered. The character has a number of loci equal to five times their score in Art of Memory.\nTo memorize a complex scene, image, or piece of writing (such as a long letter, but not as long as an entire text), the character must succeed in a roll of:\nCOMPLEX MEMORIZATION ROLL: Stress Die + Intelligence + Art of Memory vs. Ease Factor of 9 (or higher)\nThe Ease Factor may be higher depending on the length or complexity of the item to be memorized."
+source = "Definitive Edition, lines 7772-7795"
+
+[[ability]]
+id = "bargain"
+name = "Bargain"
+kind = "general"
+specialties = ["specific types of products", "hard sell"]
+text = "The know-how to get the greatest return for a service or product, while paying the least. It involves reading the person with whom you haggle, a general knowledge of the value of goods, and presenting yourself in certain ways. A good haggler can easily overcome resistance in an inexperienced customer and see through attempts to over-value most merchandise."
+source = "Definitive Edition, lines 7820-7823"
+
+[[ability]]
+id = "carouse"
+name = "Carouse"
+kind = "general"
+specialties = ["power drinking", "drinking songs", "games of chance", "staying sober"]
+text = "The ability to enjoy oneself without suffering adverse effects. A person with this skill can, for example, consume prodigious amounts of alcohol without passing out. The skill also covers a familiarity with acceptable behavior, balancing enjoyment and moderation. With this Ability, a person is able to have fun and gain friends among the lower classes nearly anywhere, even among those of a different culture."
+source = "Definitive Edition, lines 7832-7835"
+
+[[ability]]
+id = "chirurgy"
+name = "Chirurgy"
+kind = "general"
+specialties = ["cauterization", "diagnosis", "binding wounds", "setting bones"]
+text = "This is Middle Ages-style surgery, used to help others recover from physical damage. It encompasses tending and binding wounds of all varieties, and the necessary but brutal skill of cauterization. See page 405 for rules."
+source = "Definitive Edition, lines 7840-7843"
+
+[[ability]]
+id = "civil-and-canon-law"
+name = "Civil and Canon Law"
+kind = "academic"
+specialties = ["laws and customs of a specific area", "papal laws"]
+text = "Civil Law is the law of the Roman Empire. Most local legal systems are based upon it (England being the notable exception), and when a law is needed to govern international relations, Civil Law is appealed to. The authority is Justinian's Digest. Canon Law is the law of the Church. It is important to Mythic Europe as it applies in all nations, governing the working of the church and some other areas, such as marriage. It is important to note that members of the clergy are only subject to Canon Law, not customary or Civil Law. Most high churchmen are skilled canonists, not theologians. Canon Law is made by Papal bulls (pronouncements), but the auctor is Gratian, in his Decretum."
+source = "Definitive Edition, lines 7844-7847"
+
+[[ability]]
+id = "code-of-hermes"
+name = "Code of Hermes"
+kind = "arcane"
+specialties = ["Wizards' Marches", "apprentices", "mundane relations", "Tribunal procedures", "political intrigue"]
+text = "Judging events according to the Code of Hermes and the Peripheral Code. In addition to memorizing important precedents, this knowledge includes the practical side of enforcing Hermetic law — for example, knowing when to push for a vote or how to present an argument."
+source = "Definitive Edition, lines 7848-7853"
+
+[[ability]]
+id = "common-law"
+name = "Common Law"
+kind = "academic"
+specialties = ["local laws", "exchequer laws"]
+text = "Knowledge of the laws of England. There is no authority for this Ability, and it is only taught in England."
+source = "Definitive Edition, lines 7854-7857"
+
+[[ability]]
+id = "corpse-magic"
+name = "Corpse Magic"
+kind = "supernatural"
+specialties = ["kings", "soldiers", "compelling truth", "animating the dead"]
+text = "The character can use Corpse Magic to temporarily revive a corpse. The target of this Supernatural Ability cannot have received any burial rites from a Divinely-sanctioned religion, and the corpse must be relatively intact, having as a minimum a spine, a skull, and more than half of its long bones. There need not be any flesh remaining. It takes fifteen minutes to chant the spells sufficiently to awaken the dead.\nCASTING TOTAL: Communication + Corpse Magic + Aura modifier + stress die\nCOMMANDING ROLL: Communication + Leadership + stress die; Leadership may be limited by Language Ability\nCompare the result to the Ease Factors at right to determine success."
+source = "Definitive Edition, lines 7862-7880"
+
+[[ability]]
+id = "craft"
+name = "Craft"
+kind = "general"
+specialties = ["as appropriate to the craft"]
+text = "A general term for countless Abilities, all dealing with handiwork of some type. In general, Craft Abilities are distinguished by the material they work with, although you may also take a Craft Ability that allows the character to work with several materials in one specific way. You may purchase Craft more than once, choosing a different one each time. Skill in one Craft does not imply skill in any others. City and Guild contains more detailed information about Craft Abilities and their use, in Chapter 4."
+source = "Definitive Edition, lines 7881-7884"
+
+[[ability]]
+id = "crafter-s-healing"
+name = "Crafter's Healing"
+kind = "supernatural"
+specialties = ["particular kinds of wounds"]
+text = "When using this Ability, each wound can only be treated once, regardless of its severity. Make a Presence + Crafter's Healing + stress die roll against an Ease Factor equal to the Improvement Ease Factor determined by the Wound Recovery Table (page 405). Healing a wound costs a Long-Term Fatigue level. If successful, the wound is healed one level: heavy wounds become medium, medium wounds light, and light wounds heal totally. If the roll fails, nothing happens besides fatigue loss. If the roll botches, the healer suffers a similar wound immediately. The wounded recipient gains a Warping Point each time this Ability is used on her, regardless of its success."
+source = "Definitive Edition, lines 7885-7890"
+
+[[ability]]
+id = "curse-throwing"
+name = "Curse-Throwing"
+kind = "supernatural"
+specialties = ["diseases", "faerie curses", "livestock"]
+text = "This Supernatural Ability is usually aligned to the Faerie Realm, but could be aligned to any supernatural realm. It enables the character to heal diseases, remove curses, and dispel detrimental magical effects, but only by transferring (or 'throwing') their effects to another person. Curse-Throwing cannot affect Flaws; specifically, someone with the Lesser or Greater Malediction Flaw is beyond the power of Curse-Throwing, unless it is a Flaw imposed by a faerie or magician with a limited duration."
+source = "Definitive Edition, lines 7891-7927"
+
+[[ability]]
+id = "dominion-lore"
+name = "Dominion Lore"
+kind = "arcane"
+specialties = ["angels", "saints", "Divine creatures"]
+text = "Knowledge of the manifestations of the power of the Divine. Different from Church Lore (a kind of (Organization) Lore) because it covers miracles rather than politics, and different from Theology because it is concerned with power rather than doctrine."
+source = "Definitive Edition, lines 7932-7935"
+
+[[ability]]
+id = "dowsing"
+name = "Dowsing"
+kind = "supernatural"
+specialties = ["searching for a particular kind of thing (water", "gold", "etc.)", "searching in a particular kind of place"]
+text = "You have the ability to find things nearby through the use of a dowsing rod (usually a forked stick) and your own intuitive sense. You concentrate on the thing to be found, hold your dowsing rod out in front of you, and follow its subtle motions to the target. If you're looking for something specific, you must have an appropriate sympathetic connection to the thing sought (such as bottled water from a stream when searching for running water). Before you roll, designate the area in which you are searching — if the item sought is not present in that area, you automatically fail. The time required to search depends on the size of the area, and must be invested whether you succeed or not."
+source = "Definitive Edition, lines 7936-7939"
+
+[[ability]]
+id = "embitterment"
+name = "Embitterment"
+kind = "supernatural"
+text = "You can cause one person to hate another. This Ability is described in the Hermetic Magic chapter, page 245."
+source = "Definitive Edition, lines 7940-7942"
+
+[[ability]]
+id = "enchanting"
+name = "Enchanting"
+kind = "supernatural"
+specialties = ["a particular emotion", "a particular sort of person"]
+text = "When you set your mind to it, you can influence others with a particular performance ability. For a specific effect, you must use words that people can understand. You can calm the grieving with tunes alone, but you need lyrics to convince peasants to rise up against the local lord. General effects work on animals, but specific effects only work on creatures that can understand words. When you use Enchanting Ability, roll a die (stress or simple, depending on the situation) and add Communication and Enchanting Ability. An Ease Factor of 9 will calm the upset, 12 will win someone's love, 15 will incite a riot, and a 24 might win back a soul from the Prince of Darkness."
+source = "Definitive Edition, lines 7943-7950"
+
+[[ability]]
+id = "enigmatic-wisdom"
+name = "Enigmatic Wisdom"
+kind = "arcane"
+text = "The understanding that Criamon magi have of the Enigma. It is described in the Hermetic Magic chapter, on page 236. (Arcane)"
+source = "Definitive Edition, lines 7951-7953"
+
+[[ability]]
+id = "entrancement"
+name = "Entrancement"
+kind = "supernatural"
+specialties = ["A specific sort of command", "a specific sort of person"]
+text = "You have the power to control another's will. By staring deeply into someone's eyes for several seconds — generally impossible in combat — you can verbally command the person to perform a certain task. Roll Presence + Entrancement against the target's Stamina roll. The person being controlled may get a bonus to resist at the option of the storyguide, according to the table below. Hermetic magi get their normal Mentem Magic Resistance, and get the normal Stamina roll if the effect penetrates Calculate Penetration using an Ease Factor of 6 + the victim's bonus. The blind, and people with their eyes closed, are immune; see page 303 for more guidelines on making eye contact."
+source = "Definitive Edition, lines 7954-7968"
+
+[[ability]]
+id = "etiquette"
+name = "Etiquette"
+kind = "general"
+specialties = ["nobility", "court", "peasants", "faeries", "the Church"]
+text = "You know the social graces and how to behave in different situations. Etiquette differs from Charm in that Etiquette covers proper behavior, rather than charming behavior. You cannot seduce someone with Etiquette, but neither can you get through an audience with the bishop on Charm alone."
+source = "Definitive Edition, lines 7969-7972"
+
+[[ability]]
+id = "faerie-lore"
+name = "Faerie Lore"
+kind = "arcane"
+specialties = ["faerie forests", "faerie mounds", "specific types of faeries"]
+text = "Familiarity with faerie powers, weaknesses, motivations, and areas."
+source = "Definitive Edition, lines 7973-7976"
+
+[[ability]]
+id = "faerie-magic"
+name = "Faerie Magic"
+kind = "arcane"
+text = "The connection to the power of the Faerie realm possessed by Merinita magi. It cannot be learned by other characters, even if they have access to Arcane Abilities. It is described in the Hermetic Magic chapter, on page 236. (Arcane)"
+source = "Definitive Edition, lines 7977-7979"
+
+[[ability]]
+id = "font-of-knowledge"
+name = "Font of Knowledge"
+kind = "supernatural"
+specialties = ["a particular topic"]
+text = "By succeeding in an Ability check (Intelligence + Font of Knowledge + stress die) against an Ease Factor of (6 plus (3 times number of uses of Font of Knowledge that day)) a creature with this Ability may attempt a task with any untrained ability as if they possessed a score of 2. Failed attempts count towards the number of uses in a given day."
+source = "Definitive Edition, lines 7988-7991"
+
+[[ability]]
+id = "heartbeast"
+name = "Heartbeast"
+kind = "arcane"
+text = "The ability shared by all Bjornaer magi to take the form of their heartbeast. It is described in the Hermetic Magic chapter, on page 233. This Ability cannot be learned by non-Bjornaer characters, even if they have access to Arcane Abilities. (Arcane)"
+source = "Definitive Edition, lines 8000-8002"
+
+[[ability]]
+id = "hex"
+name = "Hex"
+kind = "supernatural"
+text = "The character has the power to bring about injury or ruin upon her enemies. There are three ways for her to activate this power: by making eye contact with her victim and proclaiming her purpose loud enough for him to hear, by tracing temporary occult signs and symbols on her target that indicate the dark fate she intends, or by acquiring an Arcane Connection to her target and fashioning a recognizable representation that can channel the effect through sympathetic magic."
+source = "Definitive Edition, lines 8003-8043"
+
+[[ability]]
+id = "hunt"
+name = "Hunt"
+kind = "general"
+specialties = ["tracking", "covering tracks", "hunting a specific animal"]
+text = "Setting snares, choosing appropriate hunting spots, and following and identifying the spoor of creatures of all varieties. This Ability also lets you cover your tracks or not leave any in the first place."
+source = "Definitive Edition, lines 8044-8047"
+
+[[ability]]
+id = "induction"
+name = "Induction"
+kind = "supernatural"
+specialties = ["particular kinds of illusion"]
+text = "This is the supernatural ability to create illusions in a person's mind. Only the target can see those illusions. Each attempt at induction requires the inducer to talk with the victim for at least one minute. Characters who cannot hear the inducer are immune to his powers.\nAttempts at induction require a die roll of Communication + Induction. Induction is not made more difficult by the complexity of the illusion: it is made more difficult as the risk the victim takes by believing the illusion increases. On some level the victim is aware of the real world, and can snap out of the induced state if threatened."
+source = "Definitive Edition, lines 8048-8088"
+
+[[ability]]
+id = "infernal-lore"
+name = "Infernal Lore"
+kind = "arcane"
+specialties = ["demons", "undead", "curses"]
+text = "An understanding and familiarity with the Infernal and its agents. Includes knowledge of demons and their habits and weaknesses, undead and their habits and weaknesses, and the power of curses."
+source = "Definitive Edition, lines 8089-8092"
+
+[[ability]]
+id = "islamic-law"
+name = "Islamic Law"
+kind = "academic"
+specialties = ["any one of the sources of Islamic Law", "particular topics", "customs of a particular area"]
+text = "This is the Muslim version of Civil & Canon Law. The major sources of Islamic Law are the Qur'an and the Sunna."
+source = "Definitive Edition, lines 8097-8100"
+
+[[ability]]
+id = "judaic-lore"
+name = "Judaic Lore"
+kind = "general"
+specialties = ["folklore", "music", "poetry", "songs"]
+text = "Judaic Lore is the knowledge of Jewish cultural practice as opposed to strictly religious details. This includes poetry, folklore, songs, and so on. All Jewish characters are versed in Judaic Lore to some degree and experience points in this Ability at character creation can be part of their childhood abilities."
+source = "Definitive Edition, lines 8101-8104"
+
+[[ability]]
+id = "leadership"
+name = "Leadership"
+kind = "general"
+specialties = ["intimidation", "in combat", "inspiration"]
+text = "Getting people to obey your orders and to follow you. Can also be used to inspire fear in others, cowing them into submission."
+source = "Definitive Edition, lines 8105-8108"
+
+[[ability]]
+id = "legerdemain"
+name = "Legerdemain"
+kind = "general"
+specialties = ["filching", "picking pockets", "\"magic\" tricks"]
+text = "Sleight of hand and knowledge of confidence games requiring sleight of hand. It requires a delicate touch and great hand-eye coordination. Legerdemain includes filching things from market stalls, cutting purses, and picking such locks as there are, as well as the \"magical\" trickery often used to raise money from credulous folk. The target of an attempt rolls Perception + Awareness to detect your actions. If the perceiver has Legerdemain skill, he may substitute that for Awareness if he wishes. On particularly delicate moves such as picking pockets, someone trying to spot the character using Legerdemain receives a +3 bonus."
+source = "Definitive Edition, lines 8109-8112"
+
+[[ability]]
+id = "magic-sensitivity"
+name = "Magic Sensitivity"
+kind = "supernatural"
+specialties = ["auras", "magical creatures", "enchanted items", "active spells"]
+text = "You are often able to identify a place or object as magical. However, your sensitivity makes you more susceptible to magical effects: subtract your Magic Sensitivity score from your Magic Resistance. When attempting to sense the magic nature of a place or object, the storyguide will assign an Ease Factor—simply roll a simple die + Perception + Magic Sensitivity.\nDetecting a Magic aura would normally have an Ease Factor equal to 12 – aura level, so 9 for a level 3 aura and 6 for a level 6 aura.\nFor spells and enchanted items, an Ease Factor equal to 21 – magnitude of effect is a good guide. For enchanted items, use the magnitude of the most powerful effect in the item."
+source = "Definitive Edition, lines 8141-8151"
+
+[[ability]]
+id = "medicine"
+name = "Medicine"
+kind = "academic"
+specialties = ["anatomy", "apothecary", "physician"]
+text = "Medicine is the formal study of the body and its diseases. Medical practice is based on the theory of the four humors: blood, phlegm, yellow bile, and black bile. Diseases are often caused by imbalances among them, hence such practices as bloodletting, to restore the balance. Medicine also deals with treating poisons and the results of starvation and the like, but not with treating wounds (see Chirurgy, above). The auctores are Galen and Hippocrates, in many works. It is important to note that medieval medical theory is basically true in Mythic Europe."
+source = "Definitive Edition, lines 8156-8159"
+
+[[ability]]
+id = "music"
+name = "Music"
+kind = "general"
+specialties = ["sing", "compose", "any one instrument"]
+text = "The ability to sing, play musical instruments, and compose new music."
+source = "Definitive Edition, lines 8160-8163"
+
+[[ability]]
+id = "mystery-cult-lore"
+name = "Mystery Cult Lore"
+kind = "general"
+specialties = ["personalities", "history", "politics", "one specific Initiation"]
+text = "This is the (Organization) Lore of a particular cult. It provides knowledge of the legends, history, structure, operation and goals of the Mystery Cult in question.\nIt includes knowledge of the magics, rites and secret passwords and symbolism of the cult, how to covertly signal membership, and how to assess another magus's membership or non-membership in your cult. Two magi with a score in this ability for the same Mystery Cult may well be able to hold a seemingly innocuous conversation without outsiders understanding the true significance or meaning of their words."
+source = "Definitive Edition, lines 8164-8180"
+
+[[ability]]
+id = "organization-lore"
+name = "Organization Lore"
+kind = "general"
+specialties = ["personalities", "history", "politics"]
+text = "Knowledge of the legends, history, structure, operation, and goals of the specified organization. Organizations can be as large as the Church, or as small as a local craft guild. The smaller the organization, the more detailed your knowledge. Order of Hermes Lore is particularly important to most magi."
+source = "Definitive Edition, lines 8181-8184"
+
+[[ability]]
+id = "persona"
+name = "Persona"
+kind = "supernatural"
+specialties = ["priests", "peasants", "magi"]
+text = "The character with this Ability can alter his appearance to adopt a different identity. He can alter any aspect of his appearance: hair and eye color, complexion, shape of nose, build and height (within the limits of his Size), apparent age, and even gender. These changes are total, proof even to the most intimate mundane scrutiny, but do not change the character's essential nature. Consequently, all Characteristic scores remain unchanged, Virtues and Flaws are transferred to all new forms, and a character who does not normally have a womb cannot become pregnant when adopting the persona of someone who does."
+source = "Definitive Edition, lines 8200-8207"
+
+[[ability]]
+id = "philosophiae"
+name = "Philosophiae"
+kind = "academic"
+specialties = ["natural philosophy", "moral philosophy", "metaphysics", "Ritual magic", "Ceremonial magic"]
+text = "There are three philosophies — natural philosophy, moral philosophy, and metaphysics. Aristotle is the auctor for all of them, in different books. Most scholars study the philosophies after the Arts but before going on to Law, Theology or Medicine. Natural philosophy is the study of the sub-lunar world. It roughly corresponds to today's science. The main texts are the Physica, De Meteorologia, and De historia animalium. Moral philosophy is the study of the proper way of human life. It covers ethics, politics, and economics — the texts are the Ethica, Politica, and Economica. Metaphysics is the philosophy of the fundamental nature of the world. The main text is Aristotle's Metaphysica."
+source = "Definitive Edition, lines 8208-8213"
+
+[[ability]]
+id = "premonitions"
+name = "Premonitions"
+kind = "supernatural"
+specialties = ["threats to a particular person or group of people", "particular kinds of threats"]
+text = "You intuitively sense whenever something is wrong, or is likely to go wrong soon. This Ability can be called upon by you or the storyguide, as appropriate, whenever there is a chance to avoid danger. Roll Perception + Premonitions against an Ease Factor depending on the situation. The Ease Factor starts at 3 for imminent, mortal peril, and increases as the distance in time increases and the level of danger decreases. Mortal peril a week in the future would have an Ease Factor of 9, while an imminent minor inconvenience would have an Ease Factor of about 15. If you beat the Ease Factor by 3 or more, you also get some sense of the nature of the danger, with more detail if you roll more highly."
+source = "Definitive Edition, lines 8214-8217"
+
+[[ability]]
+id = "profession"
+name = "Profession"
+kind = "general"
+text = "The ability to do a job which does not involve making something. Examples include jongleur, marshal, reeve, sailor, steward, teamster, and washerwoman.\nSpecialties depend on the profession. (General)"
+source = "Definitive Edition, lines 8218-8221"
+
+[[ability]]
+id = "rabbinic-law"
+name = "Rabbinic Law"
+kind = "academic"
+specialties = ["any one of the sources of Rabbinic Law", "dietary laws", "particular topics", "precedents of a given area"]
+text = "This is the Jewish version of Civil & Canon Law. The major sources of Rabbinic Law are the Talmud, the Oral Torah, and the Responsa of the Geonim."
+source = "Definitive Edition, lines 8222-8225"
+
+[[ability]]
+id = "ride"
+name = "Ride"
+kind = "general"
+specialties = ["battle", "speed", "tricks"]
+text = "Riding and controlling a riding animal, especially under stress."
+source = "Definitive Edition, lines 8226-8229"
+
+[[ability]]
+id = "second-sight"
+name = "Second Sight"
+kind = "supernatural"
+specialties = ["regiones", "invisible things", "illusory disguises", "faeries", "ghosts"]
+text = "You are able to see through illusionary concealment and disguise, including invisibility, and can also see naturally invisible things such as spirits and the boundaries between regio levels (see page 420). The Ease Factor to see through illusionary concealment is normally equal to 6 + the magnitude of the might of the creature responsible for the effect, or 6 + the magnitude of a Hermetic spell. In general, this Virtue allows you to see through Hermetic concealment effected with Imaginem, but not other Forms. The Magic Resistance, if any, of the concealed creature does not interfere with your Second Sight."
+source = "Definitive Edition, lines 8230-8233"
+
+[[ability]]
+id = "sense-holiness-and-unholiness"
+name = "Sense Holiness and Unholiness"
+kind = "supernatural"
+specialties = ["good or evil"]
+text = "You are able to feel the presence of good and evil. A Perception + Sense Holiness and Unholiness roll against an Ease Factor of 9 lets you sense holiness or unholiness in a general area; against an Ease Factor of 15, in a person or object. The Ease Factor to detect a demon is 0, but the character must still Penetrate its Magic Resistance. If an angel is hiding its divine nature, which is unusual, the Ease Factor is 15, and the character must Penetrate. If the angel is not hiding its divine nature, the roll automatically succeeds. In auras of particularly strong divine or infernal influence, your sensitivity may overwhelm you."
+source = "Definitive Edition, lines 8234-8239"
+
+[[ability]]
+id = "sense-passions"
+name = "Sense Passions"
+kind = "supernatural"
+specialties = ["auras", "emotions", "Personality Traits", "in a general area"]
+text = "The character can sense the personality and desires of an intelligent being by recognizing and identifying the different shades of tarnish on its soul. A Perception + Sense Passions roll against an Ease Factor of 9 lets her sense the most powerful emotion currently being experienced by the person, and a roll against an Ease Factor of 15 allows her to identify the character's most dominant Personality Trait. The effect must penetrate the target's Magic Resistance if it has any kind of supernatural protection, and since this is a Supernatural Ability, it is affected by auras."
+source = "Definitive Edition, lines 8240-8256"
+
+[[ability]]
+id = "shapeshifter"
+name = "Shapeshifter"
+kind = "supernatural"
+specialties = ["One of your shapes", "particular conditions for the change"]
+text = "You may change your shape into that of a mundane animal from the size of a robin (–10) to that of a bear (+2). This requires a few seconds' (one round's) concentration, and a roll of Stamina + Shapeshifter against an Ease Factor of 9. Changing back to human form requires the same concentration, and the same roll.\nYou have a limited repertoire of shapes, one for every point you have in the Shapeshift ability. Every time you raise the Ability by one point, you may choose a new shape."
+source = "Definitive Edition, lines 8257-8262"
+
+[[ability]]
+id = "summon-animals"
+name = "Summon Animals"
+kind = "supernatural"
+text = "You can summon animals. This Ability is described in the Hermetic Magic chapter, on page 243."
+source = "Definitive Edition, lines 8271-8273"
+
+[[ability]]
+id = "teaching"
+name = "Teaching"
+kind = "general"
+specialties = ["a particular Ability", "particular kinds of student"]
+text = "The ability to teach an Ability to someone else."
+source = "Definitive Edition, lines 8282-8285"
+
+[[ability]]
+id = "theology-christian"
+name = "Theology: Christian"
+kind = "academic"
+specialties = ["biblical knowledge", "heresy", "history"]
+text = "Theology is the study of God and his work in the world. The auctores are the Bible and Peter the Lombard's Sententiae, the Bible having theoretical primacy, being infallible, and the Sentences being most studied. The speculations of theology are very abstruse, and many theologians are accused of heresy. Sometimes those accused recant, and sometimes they convince the Church that they were right after all."
+source = "Definitive Edition, lines 8286-8291"
+
+[[ability]]
+id = "theology-islam"
+name = "Theology: Islam"
+kind = "academic"
+specialties = ["the Qur'an", "debates", "history", "prophets"]
+text = "This is the Islamic equivalent of Theology: Christian. The major sources for Islamic theology are the Qur'an and the Sunna."
+source = "Definitive Edition, lines 8292-8295"
+
+[[ability]]
+id = "theology-judaism"
+name = "Theology: Judaism"
+kind = "academic"
+specialties = ["the Torah", "creation", "history", "prophecies"]
+text = "This is the Jewish equivalent of Theology: Christian. The major sources for Jewish theology are the Torah, the Nevi'im, and the Kutuvim."
+source = "Definitive Edition, lines 8296-8299"
+
+[[ability]]
+id = "whistle-up-the-wind"
+name = "Whistle Up The Wind"
+kind = "supernatural"
+text = "You can create wind by whistling. This Ability is described in the Hermetic Magic chapter, on page 246."
+source = "Definitive Edition, lines 8304-8306"
+
+[[ability]]
+id = "wilderness-sense"
+name = "Wilderness Sense"
+kind = "supernatural"
+specialties = ["direction", "weather", "hazards", "resources"]
+text = "You are mystically attuned to the ways of the wilderness. A Perception + Wilderness Sense roll against an Ease Factor of 9 lets you determine the direction of north, the upcoming weather, or the presence of natural hazards or resources. One roll will only reveal one piece of information.\n---"
+source = "Definitive Edition, lines 8307-8314"

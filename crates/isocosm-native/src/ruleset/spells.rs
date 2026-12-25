@@ -1,4 +1,5 @@
 use super::*;
+use super::dnd;
 use cosmograph::{hunks::WorldEffect, schema::EditBy};
 use isocosm_system::world_effects::{Emission, Instancing};
 
@@ -134,21 +135,16 @@ fn d20(
     by: String,
     bonus: i64,
     against: String,
-    disadvantage: bool,
+    lean: dnd::Lean,
 ) -> Result<(u16, i64), String> {
-    let mut dice = vec![state.rng.die(20) as u16];
-    let mut die = dice[0];
-    if disadvantage {
-        dice.push(state.rng.die(20) as u16);
-        die = die.min(dice[1]);
-    }
+    let (die, dice) = lean.d20(&mut state.rng);
     let total = bonus
         .checked_add(i64::from(die))
         .ok_or("roll total overflow")?;
-    let expr = if disadvantage {
-        "2d20 keep lower"
-    } else {
-        "1d20"
+    let expr = match lean {
+        dnd::Lean::Normal => "1d20",
+        dnd::Lean::Advantage => "2d20 keep higher",
+        dnd::Lean::Disadvantage => "2d20 keep lower",
     };
     rolls.push(RollRecord {
         by,
@@ -225,13 +221,17 @@ pub(super) fn cast(
                 },
                 SpellTarget::Point(_) => unreachable!(),
             };
+            let lean = victim.map_or(dnd::Lean::Normal, |victim| {
+                let (advantage, disadvantage) = dnd::attack_lean(state, map, id, victim, false, false);
+                dnd::Lean::Normal.combine(advantage, disadvantage)
+            });
             let (die, total) = d20(
                 state,
                 &mut rolls,
                 format!("{actor} Fire Bolt attack"),
                 attack,
                 format!("AC {ac}"),
-                false,
+                lean,
             )?;
             if die == 1 || (die != 20 && total < ac) {
                 return Ok((format!("{note}: missed"), rolls));
@@ -325,7 +325,7 @@ pub(super) fn cast(
                         format!("{} Shatter Constitution save", victim.0),
                         bonus,
                         format!("DC {dc}"),
-                        inorganic(sheet),
+                        dnd::Lean::Normal.combine(false, inorganic(sheet)),
                     )?;
                     let taken = if save >= dc { amount / 2 } else { amount };
                     note.push_str(&format!(

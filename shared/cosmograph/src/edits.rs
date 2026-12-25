@@ -1,5 +1,9 @@
 use crate::{Result, schema::*, simulation::Simulation, terrain::View};
-use isometer_space::{Atlas, Chunk, Edit, Op, edit::Moved, places::PlaceId, store, volume::Volume};
+use isometer_core::hunk::HunkContent;
+use isometer_space::{
+    Atlas, Chunk, Edit, Op, edit::Moved, hunks::HunkTable, places::PlaceId, store, volume::Volume,
+};
+use std::collections::BTreeMap;
 
 impl Simulation {
     pub fn atlas(&self) -> Result<View<'_>> {
@@ -10,7 +14,25 @@ impl Simulation {
     }
 
     pub(crate) fn admit(&self, site: Id, edit: &Edit) -> Result<()> {
-        let atlas = self.atlas()?;
+        self.admit_holding(site, edit, None)
+    }
+
+    pub(crate) fn admit_holding(
+        &self,
+        site: Id,
+        edit: &Edit,
+        content: Option<&HunkContent>,
+    ) -> Result<()> {
+        let mut brought = BTreeMap::new();
+        if let Some(content) = content {
+            let mut table = HunkTable::default();
+            table.contents.insert(content.volume_ref(), (content.clone(), 1));
+            brought.insert(site, table);
+        }
+        let mut atlas = self.atlas()?;
+        if content.is_some() {
+            atlas.hunks = Some(&brought);
+        }
         if !self.state.sites.contains_key(&site) && !self.genesis.contains_site(site) {
             return Err("unknown site".into());
         }

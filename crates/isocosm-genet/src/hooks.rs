@@ -38,7 +38,10 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
                 Lane::CharacterName | Lane::CharacterOwner => {
                     runner.update(|ui| ui.close_character())
                 },
-                Lane::VttPayload => {},
+                Lane::VttPayload | Lane::StartName | Lane::Field(_) => {},
+                Lane::MapName => runner.update(|ui| {
+                    ui.map_key("escape", false);
+                }),
             }
             return true;
         }
@@ -51,6 +54,9 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
                     runner.update(|ui| ui.create_character())
                 },
                 Lane::VttPayload => {},
+                Lane::MapName => runner.update(|ui| ui.map_name_entered()),
+                Lane::StartName => runner.update(|ui| ui.create_campaign()),
+                Lane::Field(key) => runner.update(|ui| ui.field_entered(&key)),
             }
             return true;
         }
@@ -73,6 +79,24 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
             runner.update(|ui| ui.cancel_look());
         }
         return true;
+    }
+    if runner.state().start.is_some() {
+        return false;
+    }
+    if runner.state().table_map_shown() {
+        let command = press.modifiers.ctrl || press.modifiers.meta;
+        let key = match &press.key {
+            Key::Character(character) => character.to_string(),
+            Key::Named(NamedKey::ArrowLeft) => "left".into(),
+            Key::Named(NamedKey::ArrowRight) => "right".into(),
+            Key::Named(NamedKey::ArrowUp) => "up".into(),
+            Key::Named(NamedKey::ArrowDown) => "down".into(),
+            Key::Named(NamedKey::Escape) => "escape".into(),
+            _ => return false,
+        };
+        let mut taken = false;
+        runner.update(|ui| taken = ui.map_key(&key, command));
+        return taken;
     }
     let Some(claimed) = board_press(press) else {
         return false;
@@ -185,6 +209,9 @@ pub(crate) fn init(
         ) {
             Ok(mut table) => match table.projections() {
                 Ok(projections) => {
+                    if let Some(file) = &family_ledger {
+                        ui.name_campaign(crate::start::campaign_name(file));
+                    }
                     ui.set_vtt_projections(projections);
                     ui.net_mode = NetMode::Remote;
                     app.family_table = Some(table);
@@ -194,6 +221,9 @@ pub(crate) fn init(
             },
             Err(error) => ui.status = format!("family table unavailable: {error}"),
         }
+    }
+    if app.wants_start(&ui) {
+        app.offer_start(&mut ui);
     }
     ui.generator_choices = app.generator_catalog.choices();
     for diagnostic in app.generator_catalog.diagnostics() {
@@ -256,7 +286,7 @@ pub(crate) fn init(
     ui.spells = spells_of();
     ui.items = items_of();
     app.system = Some(system);
-    if app.family_table.is_none() && !ui.invited_table && scene_board::enabled() {
+    if app.family_table.is_none() && !ui.invited_table && ui.start.is_none() && scene_board::enabled() {
         ui.scene_board = true;
         let board = scene_board::SceneBoard::new(&mut ui);
         ui.board_pick = Some(board.pick());

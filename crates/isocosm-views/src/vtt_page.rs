@@ -1,17 +1,32 @@
 use cambium::{TextInput, caret_text_field, clickable, el, lens, text};
 
 use crate::board::UiChild;
-use crate::state::{UiState, VttCardView, VttProjectionView};
+use crate::state::{UiState, VttActionView, VttCardView, VttProjectionView};
 
 mod board;
 mod drafts;
+pub(crate) mod form;
+pub(crate) mod sheet;
+#[cfg(test)]
+mod tests;
+mod words;
 pub(crate) use board::CSS as BOARD_CSS;
+pub(crate) use words::{SHEETS, plain_words};
+
+#[derive(Default)]
+pub(crate) struct Pages {
+    pub form: Option<form::FormKey>,
+    pub problem: String,
+    pub more: bool,
+    pub advanced: bool,
+    pub changing: Option<String>,
+}
 
 pub(crate) const CSS: &str = r#"
 .vtt-page { position: absolute; left: 232px; top: 36px; width: 480px; max-height: 78%; overflow-y: auto; background-color: #1b1e27; border: 1px solid #2c3347; border-radius: 4px; padding: 10px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55); }
 .vtt-family .vtt-page { left: 16px; top: 16px; }
 .vtt-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.vtt-tab { font-size: 12px; color: #aeb8cf; background-color: #232734; padding: 4px 8px; border-radius: 3px; cursor: pointer; }
+.vtt-tab { border: 0; font-size: 12px; color: #aeb8cf; background-color: #232734; padding: 4px 8px; border-radius: 3px; cursor: pointer; }
 .vtt-tab-selected { color: #fff; background-color: #31527a; }
 .vtt-card { padding: 8px; margin: 6px 0; border: 1px solid #343c52; border-radius: 3px; background-color: #151923; }
 .vtt-card-title { font-size: 14px; font-weight: bold; color: #e8ebf2; margin-bottom: 5px; }
@@ -19,24 +34,31 @@ pub(crate) const CSS: &str = r#"
 .vtt-badge { display: inline-block; color: #d6b36a; font-size: 11px; margin-right: 6px; }
 .vtt-item-appearance { display: inline-block; width: 68px; height: 44px; background-position: center; background-repeat: no-repeat; background-size: contain; image-rendering: pixelated; }
 .vtt-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-.vtt-action { display: inline-block; background-color: #2c6e49; color: #eaffea; padding: 5px 9px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+.vtt-action { border: 0; text-align: left; display: inline-block; background-color: #2c6e49; color: #eaffea; padding: 5px 9px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+.vtt-control-open { flex: 1 1 100%; }
 .vtt-action-help { color: #8a90a0; font-size: 11px; margin-top: 3px; }
 .vtt-status { color: #9fd48a; font-size: 12px; margin-top: 10px; min-height: 14px; }
 .vtt-payload { display: flex; align-items: center; min-height: 28px; padding: 4px 8px; margin: 8px 0; background-color: #232734; border: 1px solid #343c52; }
 .vtt-payload [role="textbox"] { flex: 1; color: #e8ebf2; background-color: transparent; border: 0; font-size: 12px; }
 "#;
 
-fn tab(ui: &UiState, projection: &VttProjectionView) -> UiChild {
-    let id = projection.id.clone();
-    let class = if id == ui.vtt_selected_projection {
-        "vtt-tab vtt-tab-selected"
-    } else {
-        "vtt-tab"
-    };
+fn tab(label: impl Into<String>, on: bool, act: impl Fn(&mut UiState) + 'static) -> UiChild {
+    let class = if on { "vtt-tab vtt-tab-selected" } else { "vtt-tab" };
+    let label = label.into();
     Box::new(clickable(
-        el("div", text(projection.label.clone())).attr("class", class),
-        move |ui: &mut UiState, _| ui.select_vtt_projection(&id),
+        el("button", text(label.clone()))
+            .attr("type", "button")
+            .attr("class", class)
+            .attr("aria-pressed", if on { "true" } else { "false" })
+            .attr("aria-label", label),
+        move |ui: &mut UiState, _| act(ui),
     ))
+}
+
+fn page_tab(ui: &UiState, projection: &VttProjectionView) -> UiChild {
+    let id = projection.id.clone();
+    let on = id == ui.vtt_selected_projection && !ui.drafts.open;
+    tab(words::page_name(projection), on, move |ui| ui.select_vtt_projection(&id))
 }
 
 const ITEM_APPEARANCE: &str = "Item appearance";
@@ -69,16 +91,83 @@ fn item_appearance(ui: &UiState, json: &str) -> Option<UiChild> {
         .attr("style", format!("background-image: url(\"{uri}\");"))))
 }
 
-fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
-    let is_board = board::is_board(view, item);
+pub(crate) fn action_control(
+    ui: &UiState,
+    view: &VttProjectionView,
+    item: &VttCardView,
+    action: &VttActionView,
+) -> UiChild {
+    control(ui, view, item, action, true)
+}
+
+pub(crate) fn action_brief(
+    ui: &UiState,
+    view: &VttProjectionView,
+    item: &VttCardView,
+    action: &VttActionView,
+) -> UiChild {
+    control(ui, view, item, action, false)
+}
+
+fn control(
+    ui: &UiState,
+    view: &VttProjectionView,
+    item: &VttCardView,
+    action: &VttActionView,
+    explained: bool,
+) -> UiChild {
+    let key = form::FormKey {
+        projection: view.id.clone(),
+        card: item.id.clone(),
+        action: action.id.clone(),
+    };
+    let read = action
+        .requires_payload()
+        .then(|| form::Form::read(&action.payload_schema, &action.label))
+        .flatten();
     let cut = (view.epoch, view.revision);
+    let open = read.as_ref().filter(|_| ui.pages.form.as_ref() == Some(&key));
+    let filled = open.map(|read| form::draw(ui, &key, read, &action.label));
+    let has_form = read.is_some();
+    let press = key.clone();
+    let button = clickable(
+        el("button", text(action.label.clone()))
+            .attr("type", "button")
+            .attr("class", "vtt-action")
+            .attr("title", plain_words(&action.explanation))
+            .attr("aria-label", action.label.clone()),
+        move |ui: &mut UiState, _| {
+            if has_form {
+                ui.toggle_form(press.clone());
+            } else {
+                ui.press_vtt_action(&press.projection, &press.card, &press.action, cut);
+            }
+        },
+    );
+    let help = (explained && !action.explanation.is_empty()).then(|| {
+        el("div", text(plain_words(&action.explanation))).attr("class", "vtt-action-help")
+    });
+    let class = match (explained, filled.is_some()) {
+        (true, _) => "vtt-control",
+        (false, false) => "vtt-control-brief",
+        (false, true) => "vtt-control-brief vtt-control-open",
+    };
+    Box::new(el("div", (button, help, filled)).attr("class", class))
+}
+
+fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
+    if let Some(held) = sheet::view_of(item) {
+        let body = sheet::draw(ui, view, item, &held);
+        return Box::new(el("div", body).attr("class", "vtt-card"));
+    }
+    let is_board = board::is_board(view, item);
     let mut children: Vec<UiChild> = vec![Box::new(
-        el("div", text(item.title.clone())).attr("class", "vtt-card-title"),
+        el("div", text(words::card_title(&item.title))).attr("class", "vtt-card-title"),
     )];
     children.extend(
         item.badges
             .iter()
-            .filter(|badge| !(is_board && *badge == board::BADGE))
+            .filter(|badge| words::shown_badge(badge) && !(is_board && *badge == board::BADGE))
             .map(|badge| {
                 Box::new(el("span", text(badge.clone())).attr("class", "vtt-badge")) as UiChild
             }),
@@ -91,15 +180,9 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
                 if value.label == ITEM_APPEARANCE {
                     return item_appearance(ui, &value.value);
                 }
+                let (label, held) = words::shown_value(&value.label, &value.value)?;
                 Some(Box::new(
-                    el(
-                        "div",
-                        (
-                            text(format!("{}: ", value.label)),
-                            text(value.value.clone()),
-                        ),
-                    )
-                    .attr("class", "vtt-value"),
+                    el("div", (text(format!("{label}: ")), text(held))).attr("class", "vtt-value"),
                 ) as UiChild)
             }),
     );
@@ -114,25 +197,7 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
         .actions
         .iter()
         .filter(|action| !strides.contains(&action.id))
-        .map(|action| {
-            let projection = view.id.clone();
-            let item_id = item.id.clone();
-            let action_id = action.id.clone();
-            Box::new(el(
-                "div",
-                (
-                    clickable(
-                        el("span", text(action.label.clone())).attr("class", "vtt-action"),
-                        move |ui: &mut UiState, _| {
-                            ui.request_vtt_action(&projection, &item_id, &action_id, cut)
-                        },
-                    ),
-                    (!action.explanation.is_empty()).then(|| {
-                        el("div", text(action.explanation.clone())).attr("class", "vtt-action-help")
-                    }),
-                ),
-            )) as UiChild
-        })
+        .map(|action| action_control(ui, view, item, action))
         .collect();
     if !actions.is_empty() {
         children.push(Box::new(el("div", actions).attr("class", "vtt-actions")));
@@ -140,23 +205,108 @@ fn card(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> UiChild {
     Box::new(el("div", children).attr("class", "vtt-card"))
 }
 
+pub(crate) fn character(ui: &UiState, view: &VttProjectionView, item: &VttCardView) -> Vec<UiChild> {
+    match sheet::view_of(item) {
+        Some(held) => sheet::draw(ui, view, item, &held),
+        None => vec![card(ui, view, item)],
+    }
+}
+
+const PRIMARY: [&str; 3] =
+    [crate::table_map::MAP, words::SHEETS, crate::table_map::STORY];
+
+pub(crate) fn tabs(ui: &UiState) -> Vec<UiChild> {
+    let find = |id: &str| ui.vtt_projections.iter().find(|view| view.id == id);
+    let chosen = ui.vtt_selected_projection.as_str();
+    let story = ui.table_map.side == crate::table_map::Side::Story;
+    let mut tabs = Vec::new();
+    if find(crate::table_map::MAP).is_some() {
+        tabs.push(tab("Map", chosen == crate::table_map::MAP && !story && !ui.drafts.open, |ui| {
+            ui.open_map(false);
+        }));
+    }
+    if let Some(sheets) = find(words::SHEETS) {
+        tabs.push(page_tab(ui, sheets));
+    }
+    if find(crate::table_map::MAP).is_some() {
+        tabs.push(tab("Story", chosen == crate::table_map::MAP && story && !ui.drafts.open, |ui| {
+            ui.open_map(true);
+        }));
+    }
+    let rest: Vec<&VttProjectionView> = ui
+        .vtt_projections
+        .iter()
+        .filter(|view| !PRIMARY.contains(&view.id.as_str()))
+        .collect();
+    if !rest.is_empty() || ui.drafts.pane.is_some() {
+        let held = ui.drafts.open || rest.iter().any(|view| view.id == chosen);
+        tabs.push(tab("More", held, |ui| ui.pages.more = !ui.pages.more));
+        if ui.pages.more {
+            tabs.extend(rest.into_iter().map(|view| page_tab(ui, view)));
+            if ui.drafts.pane.is_some() {
+                tabs.push(drafts::tab(ui.drafts.open));
+            }
+        }
+    }
+    tabs
+}
+
+pub(crate) fn drawer(ui: &UiState) -> Option<UiChild> {
+    let map = ui.vtt_selected_projection == crate::table_map::MAP;
+    if map && !ui.drafts.open { None } else { page(ui, Vec::new()) }
+}
+
 pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
+    let tabs = tabs(ui);
+    page(ui, vec![Box::new(el("div", tabs).attr("class", "vtt-tabs"))])
+}
+
+fn advanced(ui: &UiState, selected: &VttProjectionView) -> Vec<UiChild> {
+    let unformed = selected.cards.iter().flat_map(|item| &item.actions).any(|action| {
+        action.requires_payload()
+            && form::Form::read(&action.payload_schema, &action.label).is_none()
+    });
+    if !unformed {
+        return Vec::new();
+    }
+    let open = ui.pages.advanced;
+    let mut out: Vec<UiChild> = vec![Box::new(clickable(
+        el("button", text(if open { "Hide advanced" } else { "Advanced" }))
+            .attr("type", "button")
+            .attr("class", "vtt-fold")
+            .attr("aria-expanded", if open { "true" } else { "false" }),
+        |ui: &mut UiState, _| ui.pages.advanced = !ui.pages.advanced,
+    ))];
+    if open {
+        out.push(Box::new(
+            el("div", text("Details typed by hand, for actions without a form."))
+                .attr("class", "vtt-action-help"),
+        ));
+        out.push(Box::new(
+            el(
+                "div",
+                lens(
+                    |field: &mut TextInput| caret_text_field(field, &[]),
+                    |ui: &mut UiState| &mut ui.vtt_action_payload,
+                ),
+            )
+            .attr("class", "vtt-payload"),
+        ));
+    }
+    out
+}
+
+fn page(ui: &UiState, head: Vec<UiChild>) -> Option<UiChild> {
     if ui.vtt_projections.is_empty() && ui.drafts.pane.is_none() {
         return ui.invited_table.then(|| crate::widgets::overlay_panel(
             "vtt-page", "Table connection".to_owned(), Vec::new(),
             vec![Box::new(el("div", text(ui.status.clone())).attr("class", "vtt-status"))],
         ));
     }
-    let mut tabs: Vec<UiChild> = ui
-        .vtt_projections
-        .iter()
-        .map(|view| tab(ui, view))
-        .collect();
+    let mut body = head;
     if let Some(pane) = &ui.drafts.pane {
         let selected = ui.drafts.open || ui.vtt_projections.is_empty();
-        tabs.push(drafts::tab(selected));
         if selected {
-            let mut body = vec![Box::new(el("div", tabs).attr("class", "vtt-tabs")) as UiChild];
             body.extend(drafts::review(ui, pane));
             return Some(crate::widgets::overlay_panel(
                 "vtt-page", "Drafts".to_owned(), Vec::new(), body,
@@ -168,32 +318,6 @@ pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
         .iter()
         .find(|view| view.id == ui.vtt_selected_projection)
         .unwrap_or(&ui.vtt_projections[0]);
-    let mut body = vec![Box::new(el("div", tabs).attr("class", "vtt-tabs")) as UiChild];
-    let requires_input = selected
-        .cards
-        .iter()
-        .flat_map(|item| &item.actions)
-        .any(|action| action.requires_payload());
-    if requires_input {
-        let label = if selected.id == "vtt:authoring" {
-            "Operation or assertions (JSON)"
-        } else {
-            "Action details (JSON)"
-        };
-        body.push(Box::new(
-            el("div", text(label)).attr("class", "vtt-action-help"),
-        ));
-        body.push(Box::new(
-            el(
-                "div",
-                lens(
-                    |field: &mut TextInput| caret_text_field(field, &[]),
-                    |ui: &mut UiState| &mut ui.vtt_action_payload,
-                ),
-            )
-            .attr("class", "vtt-payload"),
-        ));
-    }
     for boards in [true, false] {
         body.extend(
             selected
@@ -203,8 +327,9 @@ pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
                 .map(|item| card(ui, selected, item)),
         );
     }
+    body.extend(advanced(ui, selected));
     body.push(Box::new(
-        el("div", text(ui.status.clone())).attr("class", "vtt-status"),
+        el("div", text(plain_words(&ui.status))).attr("class", "vtt-status"),
     ));
     let class = if selected
         .cards
@@ -217,7 +342,7 @@ pub(crate) fn overlay(ui: &UiState) -> Option<UiChild> {
     };
     Some(crate::widgets::overlay_panel(
         class,
-        selected.label.clone(),
+        words::page_name(selected),
         Vec::new(),
         body,
     ))

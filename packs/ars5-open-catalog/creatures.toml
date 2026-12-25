@@ -1,0 +1,1289 @@
+version = 1
+
+[[creature]]
+id = "adder-viperis"
+name = "Adder (Viperis)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = -1, "per" = -2, "pre" = -6, "com" = -6, "str" = -8, "sta" = 2, "dex" = 2, "qik" = 3 }
+size = -4
+confidence = 0
+confidence_points = 0
+virtues = "Lightning Reflexes, Infamous"
+qualities = "Ambush Predator, Loathsome Appearance, Slippery, Venomous"
+personality = [{ "name" = "Hostile", "score" = 2 }]
+reputations = "Venomous (local) 4"
+attacks = [{ "name" = "Fangs", "init" = 3, "attack" = 8, "defense" = 7, "damage" = -7 }]
+soak = 2
+fatigue = "OK, –1, –3, –5, Unconscious"
+wounds = "–1 (1), –3 (2), –5 (3), Incapacitated (4), Dead (5+)"
+abilities = [{ "name" = "Awareness", "score" = 2, "specialty" = "prey", "id" = "awareness" }, { "name" = "Brawl", "score" = 2, "specialty" = "fangs", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "rodents", "id" = "hunt" }, { "name" = "Stealth", "score" = 4, "specialty" = "stalking prey", "id" = "stealth" }, { "name" = "Survival", "score" = 3, "specialty" = "grassy areas", "id" = "survival" }]
+powers = [{ "name" = "Venomous Bite", "text" = "When the adder attacks, compare its Attack Advantage to the victim's armor Protection (not his Soak). If the adder's advantage is higher, the victim suffers the effects of adder venom as listed in the Poison Table on page 406, regardless of whether the bite inflicts an actual wound." }]
+appearance = "The common adder is a small snake, usually about a foot and a half in length. Its color varies from pale grey or yellow to red, with diamond-shaped black markings along its back. Some individuals are completely black. The adder's head is triangular in shape."
+source = "Definitive Edition, lines 18966-19004"
+
+[[creature]]
+id = "bear-ursus"
+name = "Bear (Ursus)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = 1, "per" = 0, "pre" = 0, "com" = -5, "str" = 6, "sta" = 4, "dex" = 2, "qik" = 0 }
+size = 2
+confidence = 1
+confidence_points = 3
+virtues = "Ferocity (when injured), Improved Characteristics (x2), Tough, Greedy (minor), Reclusive"
+qualities = "Aggressive, Extra Natural Weapons (claws), Fast Runner, Grapple, Hardy, Imposing Appearance, Large Claws, Pursuit Predator, Tough Hide"
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Slothful", "score" = 3 }, { "name" = "Aggressive", "score" = 2 }]
+reputations = "Ferocious (local) 2"
+attacks = [{ "name" = "Claws", "init" = 0, "attack" = 13, "defense" = 9, "damage" = 10 }, { "name" = "Teeth", "init" = 0, "attack" = 11, "defense" = 7, "damage" = 7 }, { "name" = "Grapple", "init" = 0, "attack" = 7, "defense" = 5 }]
+soak = 10
+fatigue = "OK, 0/0, –1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "sprinting", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "prey", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "claws", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "deer", "id" = "hunt" }, { "name" = "Survival", "score" = 5, "specialty" = "foraging", "id" = "survival" }, { "name" = "Swim", "score" = 3, "specialty" = "against the current", "id" = "swim" }]
+appearance = "The bear is a large, shaggy beast that weighs up to fifty stone (700 pounds) and stands over seven feet tall on its hind legs. Its coat may be light brown or yellowish in color to black; most often, it is medium brown. The bear has large claws and makes a bellowing roar."
+source = "Definitive Edition, lines 19005-19051"
+
+[[creature]]
+id = "boar-wild-aper"
+name = "Boar, Wild (Aper)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = 0, "per" = 0, "pre" = -4, "com" = -5, "str" = 2, "sta" = 2, "dex" = 0, "qik" = 1 }
+size = 0
+confidence = 1
+confidence_points = 3
+virtues = "Berserk, Enduring Constitution, Ferocity (when cornered), Tough, Greedy (minor), Wrathful (minor)"
+qualities = "Aggressive, Hardy, Herd Animal, Tireless, Tough Hide"
+personality = [{ "name" = "Brave", "score" = 4 }, { "name" = "Angry", "score" = 3 }]
+reputations = "Ill-tempered (local) 2"
+attacks = [{ "name" = "Tusks", "init" = 1, "attack" = 10, "defense" = 9, "damage" = 7 }, { "name" = "Tusks (berserk)", "init" = 1, "attack" = 12, "defense" = 7, "damage" = 7 }]
+soak = 7
+fatigue = "OK, 0/0, 0/0, –2/–2, –4, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20), Dead (21+)"
+abilities = [{ "name" = "Athletics", "score" = 4, "specialty" = "sprinting", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "foraging", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "tusks", "id" = "brawl" }, { "name" = "Survival", "score" = 5, "specialty" = "forests", "id" = "survival" }]
+appearance = "The wild boar has prominent tusks and a hairy ridge along its spine. It is densely covered in short bristles ranging in color from grey to black or brown. Its legs are longer than those of a domestic pig and it can run quickly for short distances."
+source = "Definitive Edition, lines 19052-19094"
+
+[[creature]]
+id = "bull-taurus"
+name = "Bull (Taurus)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = -2, "per" = 0, "pre" = -4, "com" = -4, "str" = 5, "sta" = 3, "dex" = 0, "qik" = -1 }
+size = 2
+confidence = 1
+confidence_points = 3
+virtues = "Affinity with Brawl, Ferocity (charging), Tough, Oversensitive (to provocation)"
+qualities = "Aggressive, Domesticated, Tough Hide"
+personality = [{ "name" = "Aggressive", "score" = 2 }]
+reputations = "Strong 4 (local)"
+attacks = [{ "name" = "Horns", "init" = 0, "attack" = 8, "defense" = 3, "damage" = 7 }]
+soak = 8
+fatigue = "OK, 0/0, –1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Athletics", "score" = 4, "specialty" = "charging", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "predators", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "horns", "id" = "brawl" }]
+appearance = "These statistics are for a bull of the Spanish type, which is black in color, weighs about eighty stone (1120 pounds), and has sharp, inward-curving horns and a hump on its back."
+source = "Definitive Edition, lines 19095-19134"
+
+[[creature]]
+id = "cat-felis"
+name = "Cat (Felis)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = 0, "per" = 1, "pre" = -2, "com" = -4, "str" = -7, "sta" = 0, "dex" = 3, "qik" = 4 }
+size = -3
+confidence = 0
+confidence_points = 0
+virtues = "Perfect Balance, Puissant Awareness, Sharp Ears, Nocturnal"
+qualities = "Ambush Predator, Crafty, Good Jumper, Skilled Climber, Thick Fur"
+personality = [{ "name" = "Curious", "score" = 4 }, { "name" = "Timid", "score" = 2 }]
+reputations = "Evil 2 (local) This reputation is strongest in Celtic areas, and weaker or unknown in other places."
+attacks = [{ "name" = "Claws", "init" = 3, "attack" = 8, "defense" = 10, "damage" = -5 }, { "name" = "Teeth", "init" = 4, "attack" = 8, "defense" = 7, "damage" = -6 }]
+soak = 1
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–2), –3 (3–4), –5 (5–6), Incapacitated (7–8), Dead (9+)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "jumping", "id" = "athletics" }, { "name" = "Awareness", "score" = 4, "specialty" = "at night", "id" = "awareness" }, { "name" = "Brawl", "score" = 2, "specialty" = "claws", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "mice", "id" = "hunt" }, { "name" = "Stealth", "score" = 4, "specialty" = "stalking", "id" = "stealth" }]
+appearance = "In Mythic Europe, domestic cats are shorthaired and tend to have grey or yellow-orange fur with darker stripes, though black, white, and calico cats are not uncommon."
+source = "Definitive Edition, lines 19135-19178"
+
+[[creature]]
+id = "falcon-falco"
+name = "Falcon (Falco)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = -1, "per" = 3, "pre" = -1, "com" = -2, "str" = -6, "sta" = 2, "dex" = 1, "qik" = 6 }
+size = -3
+confidence = 1
+confidence_points = 3
+virtues = "Ferocity (swooping attack), Keen Vision, Fragile Constitution"
+qualities = "Accomplished Flyer, Extra Natural Weapons, Fast Flyer, Keen Eyesight, Pursuit Predator"
+personality = [{ "name" = "Fierce", "score" = 3 }]
+reputations = "None"
+attacks = [{ "name" = "Talons", "init" = 5, "attack" = 6, "defense" = 12, "damage" = -4 }, { "name" = "Beak", "init" = 6, "attack" = 6, "defense" = 9, "damage" = -5 }]
+soak = -2
+fatigue = "OK, 0/0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–2), –3 (3–4), –5 (5–6), Incapacitated (7–8), Dead (9+)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "swift flight", "id" = "athletics" }, { "name" = "Awareness", "score" = 4, "specialty" = "spotting prey", "id" = "awareness" }, { "name" = "Brawl", "score" = 2, "specialty" = "talons", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "game birds", "id" = "hunt" }, { "name" = "Survival", "score" = 3, "specialty" = "cold climates", "id" = "survival" }]
+appearance = "These statistics are for a gyrfalcon, the largest and most prized of falcons. Its wingspan can exceed four feet. It has a short, hooked beak and dark eyes. Its plumage may be white, grey, or dark brown and has a banded pattern."
+source = "Definitive Edition, lines 19179-19216"
+
+[[creature]]
+id = "horse-courser-equus"
+name = "Horse, Courser (Equus)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = -2, "per" = 0, "pre" = 0, "com" = -4, "str" = 4, "sta" = 3, "dex" = -2, "qik" = 2 }
+size = 2
+confidence = 0
+confidence_points = 0
+virtues = "Long-Winded, Improved Characteristics, Fear (loud noises), Non-combatant"
+qualities = "Domesticated, Fast Runner, Good Jumper, Herd Animal, Imposing Appearance, Tireless"
+personality = [{ "name" = "Skittish", "score" = 3 }, { "name" = "Brave", "score" = -2 }]
+reputations = "None"
+attacks = [{ "name" = "Hooves", "init" = 4, "attack" = 0, "defense" = 4, "damage" = 5 }]
+soak = 3
+fatigue = "OK, 0/0, –1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (16–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Athletics", "score" = 4, "specialty" = "long-distance running", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "noises", "id" = "awareness" }]
+appearance = "The courser is a swift horse belonging to a mid-sized, athletic breed like the Andalusian. The Andalusian stallion is tall and strong, weighing about 80 stone (1120 pounds) and standing 15 hands (60 inches) high. It has a gracefully curving neck, a broad chest, straight back, and a flowing mane and tail. Its coat may be grey, black, chestnut, or roan."
+source = "Definitive Edition, lines 19217-19256"
+
+[[creature]]
+id = "horse-destrier-equus"
+name = "Horse, Destrier (Equus)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = -2, "per" = 0, "pre" = 0, "com" = -4, "str" = 6, "sta" = 3, "dex" = 1, "qik" = -1 }
+size = 3
+confidence = 1
+confidence_points = 3
+virtues = "Ferocity (when ridden in battle), Improved Characteristics, Long-Winded, Proud (minor)"
+qualities = "Domesticated, Fast Runner, Herd Animal, Imposing Appearance, Tireless"
+personality = [{ "name" = "Loyal", "score" = 2 }, { "name" = "Brave", "score" = 1 }]
+reputations = "Aggressive (local) 1"
+attacks = [{ "name" = "Hooves", "init" = 1, "attack" = 7, "defense" = 5, "damage" = 7 }]
+soak = 3
+fatigue = "OK, 0/0, –1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–8), –3 (9–16), –5 (17–24), Incapacitated (25–32), Dead (33+)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "balancing", "id" = "athletics" }, { "name" = "Brawl", "score" = 3, "specialty" = "hooves", "id" = "brawl" }]
+appearance = "The destrier is a heavy warhorse. One breed used as destriers is the Percheron, a huge horse weighing over 140 stone (1960 pounds) and standing over 16 hands (64 inches) high at the withers. It has a heavy, slightly curved neck, a broad and deep chest, and powerful, stocky legs. Its coat is either grey or black in color."
+source = "Definitive Edition, lines 19257-19294"
+
+[[creature]]
+id = "hound-canis"
+name = "Hound (Canis)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = 0, "per" = 2, "pre" = -4, "com" = 0, "str" = 0, "sta" = 2, "dex" = 1, "qik" = 2 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Improved Characteristics, Long-Winded, Sharp Ears, Reckless"
+qualities = "Domesticated, Keen Sense of Smell, Pack Animal, Pursuit Predator, Vocal"
+personality = [{ "name" = "Loyal", "score" = 3 }, { "name" = "Reckless", "score" = 3 }, { "name" = "Brave", "score" = 2 }]
+reputations = "Loyal 2 (local)"
+attacks = [{ "name" = "Bite", "init" = 2, "attack" = 8, "defense" = 7, "damage" = 1 }]
+soak = 2
+fatigue = "OK, 0/0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20), Dead (21+)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "distance running", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "keeping watch", "id" = "awareness" }, { "name" = "Brawl", "score" = 3, "specialty" = "bite", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "track by scent", "id" = "hunt" }]
+appearance = "These statistics are for a large hound such as the bloodhound. The bloodhound stands a little over two feet at the shoulder and weighs up to nine stone (126 pounds). It has large jowls, dangling ears, and a heavy tail. Its coat is short and may be tan, red, or liver in color."
+source = "Definitive Edition, lines 19295-19334"
+
+[[creature]]
+id = "lion-leo"
+name = "Lion (Leo)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = 2, "per" = 0, "pre" = 0, "com" = 0, "str" = 6, "sta" = 3, "dex" = 2, "qik" = 1 }
+size = 2
+confidence = 2
+confidence_points = 6
+virtues = "Ferocity (self-defense), Improved Characteristics (x2), Puissant Brawl, Self-Confident, Tough, Proud, Weakness (submission)"
+qualities = "Aggressive, Ambush Predator, Crafty, Good Jumper, Hardy, Imposing Appearance, Large Claws, Large Teeth, Tough Hide, Vocal"
+personality = [{ "name" = "Brave", "score" = 5 }, { "name" = "Fierce", "score" = 5 }]
+reputations = "Fierce (local) 4"
+attacks = [{ "name" = "Claws", "init" = 1, "attack" = 15, "defense" = 12, "damage" = 10 }, { "name" = "Bite", "init" = 1, "attack" = 13, "defense" = 9, "damage" = 9 }]
+soak = 8
+fatigue = "OK, 0/0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "pouncing", "id" = "athletics" }, { "name" = "Awareness", "score" = 2, "specialty" = "smell", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "claws", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "deer", "id" = "hunt" }, { "name" = "Stealth", "score" = 4, "specialty" = "stalking", "id" = "stealth" }, { "name" = "Survival", "score" = 5, "specialty" = "arid climates", "id" = "survival" }]
+appearance = "The lion is a legendary beast more often depicted in artwork than encountered in the flesh. It can weigh up to 35 stone (490 pounds) and have a body length of over ten feet. It has a short, broad muzzle with powerful jaws and teeth. Its coat is tawny and the male lion has a dark, shaggy mane. The fearsome roar of the lion can be heard from a great distance."
+source = "Definitive Edition, lines 19335-19376"
+
+[[creature]]
+id = "stag-cervus"
+name = "Stag (Cervus)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = -2, "per" = 2, "pre" = 0, "com" = -5, "str" = 2, "sta" = 2, "dex" = 0, "qik" = 2 }
+size = 2
+confidence = 0
+confidence_points = 0
+virtues = "Higher Purpose (protect the herd), Improved Characteristics"
+qualities = "Defensive Fighter, Extra Natural Weapons, Fast Runner, Good Jumper, Large Antlers, Sharp Ears"
+personality = [{ "name" = "Brave", "score" = 1 }]
+reputations = "Noble (local) 2"
+attacks = [{ "name" = "Antlers", "init" = 4, "attack" = 7, "defense" = 8, "damage" = 5 }, { "name" = "Hooves", "init" = 4, "attack" = 6, "defense" = 8, "damage" = 3 }, { "name" = "Dodge", "init" = 2, "defense" = 7 }]
+soak = 2
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Athletics", "score" = 4, "specialty" = "sprinting", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "predators", "id" = "awareness" }, { "name" = "Brawl", "score" = 4, "specialty" = "dodge", "id" = "brawl" }, { "name" = "Survival", "score" = 3, "specialty" = "woodlands", "id" = "survival" }]
+appearance = "These statistics are for the red deer, one of the largest deer in Mythic Europe. Adult males average 40 to 50 stone in weight (560 to 700 pounds) depending on the richness of the available food supply, and may be up to 15 hands high—as tall as some horses, but more lightly built. The red deer's coat is reddish-brown in winter and tan in summer, with a lighter rump and underbelly. Stags have a shaggy mane of dark fur and an impressive rack of antlers over four feet across from tip to tip."
+source = "Definitive Edition, lines 19377-19415"
+
+[[creature]]
+id = "wolf-lupus"
+name = "Wolf (Lupus)"
+realm = "mundane"
+might = 0
+characteristics = { "int" = 2, "per" = 0, "pre" = -2, "com" = 0, "str" = -1, "sta" = 3, "dex" = 2, "qik" = 2 }
+size = -1
+confidence = 1
+confidence_points = 3
+virtues = "Improved Characteristics (x2), Ferocity (when hungry), Long-Winded, Sharp Ears, Compulsion (killing), Infamous"
+qualities = "Aggressive, Hardy, Keen Sense of Smell, Pack Animal/Pack Leader, Pursuit Predator, Sharp Ears, Thick Fur, Vocal"
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Cowardly", "score" = 3 }]
+reputations = "Bloodthirsty (local) 4"
+attacks = [{ "name" = "Teeth", "init" = 2, "attack" = 11, "defense" = 9, "damage" = 0 }]
+soak = 4
+fatigue = "OK, 0/0, –1/–1, –3, –5, unconscious"
+wounds = "–1 (1–4), –3 (5–8), –5 (9–12), Incapacitated (13–16), Dead (17+)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "distance running", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "smell", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "teeth", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "track by smell", "id" = "hunt" }, { "name" = "Survival", "score" = 3, "specialty" = "winter", "id" = "survival" }]
+appearance = "The wolf has erect, triangular ears, a narrow muzzle, and a coat of shaggy fur. Its eyes are usually yellowish and have a steady, unsettling gaze. Its color may be any shade from pale grey through dark brown, often with lighter patches on the sides of the face and around the eyes. The wolf can bark, but its better-known sound is its eerie, piercing howl."
+source = "Definitive Edition, lines 19416-19459"
+
+[[creature]]
+id = "baghl-an-earth-jinni"
+name = "Baghl, an Earth Jinni"
+realm = "magic"
+might = 15
+might_form = "Terram"
+characteristics = { "int" = -2, "per" = 2, "pre" = 1, "com" = -1, "str" = 3, "sta" = 3, "dex" = 1, "qik" = -1 }
+size = 2
+confidence = 1
+confidence_points = 3
+virtues = "Jinn; Greater Immunity: Fire, Ways of the Mountains; Second Sight, Skinchanger, Strong-Willed, Tough; Greater Malediction (honor bargains made), Magical Air, Vulnerable Magic (mua'addhin's call); Reclusive."
+personality = [{ "name" = "Reclusive", "score" = 5 }, { "name" = "Immutable", "score" = 3 }, { "name" = "Proud", "score" = 2 }]
+attacks = [{ "name" = "Maul (warhammer)", "init" = -1, "attack" = 11, "defense" = 3, "damage" = 15 }]
+soak = 10
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Arabic", "score" = 5, "specialty" = "stone", "id" = "living-language" }, { "name" = "Athletics", "score" = 3, "specialty" = "climbing", "id" = "athletics" }, { "name" = "Great Weapon", "score" = 4, "specialty" = "maul", "id" = "great-weapon" }, { "name" = "Profession: Miner", "score" = 3, "specialty" = "gemstones", "id" = "profession" }, { "name" = "Second Sight", "score" = 4, "specialty" = "jinn", "id" = "second-sight" }, { "name" = "Theology: Islam", "score" = 3, "specialty" = "jinn", "id" = "theology-islam" }]
+powers = [{ "name" = "Flesh to Stone, 2 points, Init –4, Terram", "text" = "Baghl can change any human he touches into stone until sunrise or until the morning call to prayer (Base 20, +1 Touch, +2 Sun)." }, { "name" = "Ruler of Earth, 1–3 points, Init 0, Terram", "text" = "Duplicates any non-Ritual Perdo Terram or Rego Terram spell less than or equal to 15th level at a cost of 1 Might point per magnitude of the effect." }, { "name" = "Incorporeal, 0 points, Init Constant, Mentem", "text" = "Baghl is naturally both invisible and intangible, and cannot be influenced by the physical world. Magic can only directly target him if the caster can sense his existence. In this form he has no physical statistics or combat scores. Without taking a corporeal form, Baghl's physical characteristics are only used when dealing with other incorporeal creatures." }, { "name" = "Donning the Corporeal Veil, 2 points, Init +1, Corpus", "text" = "Baghl can form the physical body described under Appearance to house his spiritual form; when doing so he acquires the physical characteristics, size, combat statistics, and Wound levels listed earlier. His arms and armor are also created with this power. He cannot become fatigued. This body lasts until he decides he no longer needs it. Killing the body does not kill Baghl." }, { "name" = "Presence, 0 points, constant, Mentem", "text" = "Baghl is aware of everything that goes on within his haunt. This power needs to Penetrate to perceive beings with a Magic Resistance." }]
+vis = "1 pawn of Terram vis can be collected every year from his haunt, in the form of a quartz-encrusted stalactite at the back of his cave. If slain in physical form, his body yields 3 pawns of Terram vis."
+appearance = "Baghl is the jinni of a dark cave found in the Elbruz mountains that was once used as a quarry until he drove off the miners. He may be appeased mainly by being left alone to enjoy his beautiful cave formations, although he sometimes agrees to converse with theological scholars. He appears as an obese man with a mule's head, pupilless eyes of jet-black stone, and quartz-veined limbs that heft an oversized maul. In physical form he can also assume the shape of a large black mule."
+source = "Definitive Edition, lines 19753-19802"
+
+[[creature]]
+id = "caladrius"
+name = "Caladrius"
+realm = "magic"
+might = 14
+might_form = "Animal"
+characteristics = { "int" = -1, "per" = 2, "pre" = 1, "com" = -2, "str" = -4, "sta" = 3, "dex" = 1, "qik" = 2 }
+size = -2
+confidence = 0
+confidence_points = 0
+virtues = "Lesser Immunity (to non-lethal diseases), Unaffected by the Gift; Compassionate (minor), Noncombatant"
+personality = [{ "name" = "Ibis", "score" = 3 }, { "name" = "Magnificent Appearance (Presence)", "score" = 3 }]
+attacks = [{ "name" = "Dodge", "init" = 2, "defense" = 5 }]
+soak = 3
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–3), –3 (4–6), –5 (7–9), Incapacitated (10–12), Dead (13+)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "flying", "id" = "athletics" }, { "name" = "Awareness", "score" = 4, "specialty" = "food", "id" = "awareness" }, { "name" = "Brawl", "score" = 2, "specialty" = "dodging", "id" = "brawl" }, { "name" = "Ignem Resistance", "score" = 4, "specialty" = "solar heat", "id" = "" }, { "name" = "Survival", "score" = 3, "specialty" = "wetlands", "id" = "survival" }]
+powers = [{ "name" = "Healing Gaze, 4 points, Init –14, Corpus R", "text" = "Eye, D: Mom, T: Ind By gazing into a person's eyes, the caladrius can draw out any non-fatal disease from a sick person into itself. This removes any disease of up to Incapacitating strength, or resolves a critical or lesser aging crisis. The caladrius must immediately fly up toward the sun or else the disease returns to the patient. CrCo 40 (Base 30, +1 Eye, +1 affect either disease or aging)" }, { "name" = "Perceive the Afflictions of Mortal Flesh, 0 points, Init +1, Corpus R", "text" = "Per, D: Mom, T: Sight By sight, the caladrius can identify any diseases a person has and how serious they are. InCo 25 (Base 5, +4 Sight)" }]
+vis = "3 Corpus (1 in each eye, 1 in the wings)"
+appearance = "The caladrius is a magnificent, all-white bird somewhat resembling a heron (but with shorter legs and beak). It has a long, gracefully curving neck and a short, slightly downward-curving beak."
+source = "Definitive Edition, lines 19803-19857"
+
+[[creature]]
+id = "aneirin-the-bard"
+name = "Aneirin the Bard"
+realm = "magic"
+might = 15
+might_form = "Imaginem"
+characteristics = { "int" = 3, "per" = 3, "pre" = 2, "com" = 4 }
+size = 0
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Careful", "score" = 3 }, { "name" = "Observant", "score" = 2 }]
+soak = 0
+wounds = "n/a"
+abilities = [{ "name" = "Area Lore Stonehenge Tribunal", "score" = 10, "specialty" = "", "id" = "" }, { "name" = "Magic Lore", "score" = 8, "specialty" = "", "id" = "magic-lore" }, { "name" = "Music", "score" = 12, "specialty" = "", "id" = "music" }, { "name" = "Teaching", "score" = 5, "specialty" = "", "id" = "teaching" }]
+powers = [{ "name" = "Discorporate, 0 points, Vim", "text" = "Aneirin never physically manifests, save as a shadow and a melodic voice. He can only be harmed with magic." }, { "name" = "Names of Power, 0 points", "text" = "Aneirin knows many names of minor spirits and can teach them as a result of a Pact." }]
+vis = "If his spirit is somehow bottled rather than banished 2 Imaginem Vis remains."
+source = "Definitive Edition, lines 19886-19917"
+
+[[creature]]
+id = "chnoubis-the-serpent"
+name = "Chnoubis the Serpent"
+realm = "magic"
+might = 30
+might_form = "Mentem"
+characteristics = { "int" = 3, "per" = 6, "pre" = 0, "com" = 2, "str" = 0, "sta" = 3, "dex" = 3, "qik" = 5 }
+size = -1
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Curious", "score" = 4 }, { "name" = "Diplomatic", "score" = 3 }, { "name" = "Proud", "score" = 2 }, { "name" = "Noble", "score" = 1 }]
+attacks = [{ "name" = "Bite", "init" = 5, "attack" = 8, "defense" = 8, "damage" = 5 }]
+soak = 9
+wounds = "–1 (1–4), –3 (5–8), –5 (9–12), Banished (13+)"
+powers = [{ "name" = "Augury, varies, Init +5, Mentem", "text" = "By using this power Chnoubis is able to perform auguries as the Virtue Divination & Augury (see The Mysteries Revised Edition, page 58.md#chapter-seven-divination--augury>)), with each Might Point allowing ten levels of success. If you do not have access to The Mysteries Revised Edition, this power allows Chnoubis to duplicate the effects of any Hermetic Intellego spell, and costs 1 point for every ten levels of the spell." }, { "name" = "Aura of Rightful Authority, 4 points, Init +5, Mentem", "text" = "Equivalent to the ReMe20 Hermetic spell." }, { "name" = "Discorporation, varies, 1 point, Init", "text" = "+7, Mentem: Becomes a discorporate spirit which can move as fast as lightning and is only visible to Intellego Vim magics or Second Sight. He sneaks up on victims invisibly and bites them, then listens to their secrets as the toxin takes effect." }]
+vis = "On being banished his scales remain, containing 3 pawns of Intellego and 2 of Mentem vis"
+source = "Definitive Edition, lines 19918-19951"
+
+[[creature]]
+id = "dietrich-von-bern"
+name = "Dietrich Von Bern"
+realm = "magic"
+might = 35
+might_form = "Corpus"
+characteristics = { "int" = 2, "per" = 3, "pre" = 5, "com" = 3, "str" = 5, "sta" = 5, "dex" = 5, "qik" = 3 }
+size = 2
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Proud", "score" = 3 }, { "name" = "Barbarous", "score" = 2 }, { "name" = "Crafty", "score" = 2 }]
+attacks = [{ "name" = "Greatsword", "init" = 5, "attack" = 19, "defense" = 17, "damage" = 15 }]
+soak = 22
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Banished (22+)"
+abilities = [{ "name" = "Athletics", "score" = 6, "specialty" = "", "id" = "athletics" }, { "name" = "Great Weapon", "score" = 10, "specialty" = "", "id" = "great-weapon" }, { "name" = "Intrigue", "score" = 6, "specialty" = "", "id" = "intrigue" }, { "name" = "Leadership", "score" = 8, "specialty" = "", "id" = "leadership" }]
+powers = [{ "name" = "Sacred Kingship, 10 points, Init+3, Vim", "text" = "By laying hands on another character, Dietrich can permanently increase the character's Perception, Presence, or Communication by 1 point. He can only do this once per person, and can only to a maximum of +3. Increasing Presence this way is a very useful aid to the aspiring Mystagogue." }]
+vis = "7 Rego"
+source = "Definitive Edition, lines 19952-19985"
+
+[[creature]]
+id = "gydryty-kom-the-giant"
+name = "Gydryty-kom the Giant"
+realm = "magic"
+might = 40
+might_form = "Auram"
+characteristics = { "int" = 0, "per" = 1, "pre" = 0, "com" = -2, "str" = 8, "sta" = 6, "dex" = 3, "qik" = 3 }
+size = 3
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Hates Being Interrupted", "score" = 4 }, { "name" = "Determined", "score" = 3 }, { "name" = "Protective", "score" = 2 }]
+attacks = [{ "name" = "Brawl", "init" = 3, "attack" = 10, "defense" = 10, "damage" = 8 }]
+soak = 20
+wounds = "–1 (1–8), –3 (9–16), –5 (17–24), Banished (25+)"
+powers = [{ "name" = "Auram Magic, varies, Init +3, Auram", "text" = "May perform equivalent effects to any Auram magic at a cost of 1 point per magnitude, or for spells involving hail, 1 point per three magnitudes. Can perform Auram Ritual spells as if they were Formulaic spells; no extra time or vis is required." }, { "name" = "Swallow Spells, 5 points, Init +3, Vim", "text" = "Can swallow any magical spell or effect with a level of 50 or less, completely dispelling it." }]
+vis = "When he is banished his tongue remains, and contains 8 pawns of Auram Vis."
+source = "Definitive Edition, lines 19986-20014"
+
+[[creature]]
+id = "hipta-the-nurse"
+name = "Hipta the Nurse"
+realm = "magic"
+might = 15
+might_form = "Animal"
+characteristics = { "int" = 3, "per" = 1, "pre" = 3, "com" = 2 }
+size = 0
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Calm", "score" = 4 }, { "name" = "Protective", "score" = 2 }]
+soak = 0
+wounds = "Varies by form. Substitute Banished for Incapacitated"
+powers = [{ "name" = "Shapechange, 1 point, Init +5, Animal", "text" = "May change form into any natural or fantastic beast from size –5 to +2. The change is instantaneous, and she can always speak in any form." }, { "name" = "Dispel, varies, Init +5, Vim", "text" = "May perform any Perdo Vim spell at will, for the cost of one Might point per magnitude. Hipta counts as familiar with all styles of magic for this purpose, and has a Penetration Score of 30, making invoking her a common way to end malevolent curses." }]
+vis = "Leaves 3 pawns of Animal Vis in the form of a white feather when banished."
+source = "Definitive Edition, lines 20015-20044"
+
+[[creature]]
+id = "honos"
+name = "Honos"
+realm = "magic"
+might = 30
+might_form = "Corpus"
+characteristics = { "int" = 0, "per" = 1, "pre" = 2, "com" = 1, "str" = 3, "sta" = 5, "dex" = 4, "qik" = 4 }
+size = 0
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Honorable", "score" = 6 }, { "name" = "Authoritarian", "score" = 3 }, { "name" = "Disciplined", "score" = 3 }]
+attacks = [{ "name" = "Long Spear", "init" = 7, "attack" = 14, "defense" = 12, "damage" = 10 }]
+soak = 14
+wounds = "–1 (1–5), –3 (6–10), –5 (11–20), Incapacitated (21–25), Banished (26+)"
+abilities = [{ "name" = "Athletics", "score" = 4, "specialty" = "", "id" = "athletics" }, { "name" = "Great Weapon (long spear)", "score" = 6, "specialty" = "", "id" = "" }, { "name" = "Leadership", "score" = 6, "specialty" = "", "id" = "leadership" }, { "name" = "Teaching (leadership)", "score" = 3, "specialty" = "", "id" = "" }]
+powers = [{ "name" = "Instill Leadership, 5 points, Init +4, Mentem", "text" = "With a touch of his long spear, Honos can teach 17 experience points in the ability Leadership, to a maximum of Ability score 6. The Theurgist receives the insights immediately, but must then devote the season to study and reflecting upon them to gain the increase." }, { "name" = "Centurions' Feast, 30 points, Init +4, Corpus", "text" = "Produces a magical feast sufficient to feed one hundred people. All who partake of the feast who possess the Flaw Dutybound are instantly cured of any Light and Medium Wounds, and gain +10 on their next recovery checks. The food lasts for one hour, then dissipates, but the effects are permanent." }]
+vis = "Leaves 6 pawns of Corpus in his armor when banished."
+source = "Definitive Edition, lines 20045-20075"
+
+[[creature]]
+id = "portunes-spirit-of-safe-harbor"
+name = "Portunes, Spirit of Safe Harbor"
+realm = "magic"
+might = 25
+might_form = "Auram"
+characteristics = { "int" = 1, "per" = 3, "pre" = 0, "com" = 1, "str" = 0, "sta" = 0, "dex" = 0, "qik" = 0 }
+size = 0
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Watchful", "score" = 3 }]
+soak = 0
+wounds = "n/a"
+powers = [{ "name" = "Safe Harbor, 12 points, Init 0, Auram", "text" = "Guarantees calm weather in the harbor of a port for an entire season, and resists all spells that would disrupt this with a Magic Resistance of 60." }, { "name" = "Opening Enchanted Locks, 8 points, Init 0, Vim", "text" = "Portunes can dispel any magical lock with a level of less than 40 with this power." }]
+vis = "None."
+source = "Definitive Edition, lines 20076-20105"
+
+[[creature]]
+id = "pukis-dragon-of-the-hearth"
+name = "Pukis, Dragon of the Hearth"
+realm = "magic"
+might = 10
+might_form = "Ignem"
+characteristics = { "int" = -1, "per" = 3, "pre" = 0, "com" = 0, "str" = -1, "sta" = 4, "dex" = 3, "qik" = 6 }
+size = -2
+confidence = 0
+confidence_points = 0
+personality = [{ "name" = "Mischievous", "score" = 3 }, { "name" = "Loyal", "score" = 3 }, { "name" = "Fickle", "score" = 2 }]
+attacks = [{ "name" = "Bite", "init" = 5, "attack" = 6, "defense" = 9, "damage" = 3 }, { "name" = "Lashing tail", "init" = 6, "attack" = 10, "defense" = 13, "damage" = 0 }]
+soak = 8
+wounds = "–1 (1–3), –3 (4–6), –5 (7–9), Banished (10+)"
+powers = [{ "name" = "Invisibility, 3 points, Init +6, Imaginem", "text" = "Pukis can turn itself completely invisible and inaudible, for as long as it chooses, or until it touches a person or animal." }, { "name" = "Mischievous Flame, 2 points, Init +6, Ignem", "text" = "With a glance, Pukis can set anything slightly flammable aflame." }, { "name" = "Sneak Thief, 5 points, Init +6, Terram", "text" = "By touching any object weighing less than 3 pounds, Pukis can instantly teleport the object to its home so that it appears at the edge of its master's hearth." }, { "name" = "Sacred Fire, 0 points, Init +6, Ignem", "text" = "As long as Pukis lives in a particular hearth, and the fire is kept hot year round, the ashes from the fire can be collected for 1 pawn of Ignem per season." }]
+vis = "2 Ignem, 1 Rego"
+source = "Definitive Edition, lines 20106-20143"
+
+[[creature]]
+id = "an-earth-elemental"
+name = "An Earth Elemental"
+realm = "magic"
+might = 15
+might_form = "Terram"
+characteristics = { "int" = 0, "per" = 1, "pre" = -2, "com" = -4, "str" = 3, "sta" = 6, "dex" = 2, "qik" = 0 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Berserk, Great Stamina, Tough, Ways of the Cavern; Poor Memory, Short Attention Span, Simple-Minded."
+personality = [{ "name" = "Cave", "score" = 3 }]
+attacks = [{ "name" = "Bludgeon", "init" = 3, "attack" = 11, "defense" = 7, "damage" = 9 }, { "name" = "Bludgeon when Berserk", "init" = 3, "attack" = 13, "defense" = -5, "damage" = 9 }]
+soak = 9
+wounds = "–1 & 1 Might point (1–5), –3 & 3 Might points (6–10), –5 & 5 Might points (11–15), Incapacitated & 5 Might points (16–20), Dead & all Might points (21+)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "pursuit", "id" = "athletics" }, { "name" = "Awareness", "score" = 2, "specialty" = "interlopers", "id" = "awareness" }, { "name" = "Brawl", "score" = 3, "specialty" = "bludgeon", "id" = "brawl" }, { "name" = "Penetration", "score" = 3, "specialty" = "Slake Thirst Power", "id" = "penetration" }, { "name" = "Stealth", "score" = 2, "specialty" = "keeping still", "id" = "stealth" }]
+powers = [{ "name" = "Crush, 0 points, Init –2, Terram", "text" = "see insert for details" }, { "name" = "Slake Thirst, 1 point, Init +4, Aquam", "text" = "see insert for details" }]
+vis = "3 pawns of Terram, in body"
+source = "Definitive Edition, lines 20247-20282"
+
+[[creature]]
+id = "a-water-elemental"
+name = "A Water Elemental"
+realm = "magic"
+might = 15
+might_form = "Aquam"
+characteristics = { "int" = 4, "per" = -2, "pre" = 0, "com" = 0, "str" = 3, "sta" = 3, "dex" = 1, "qik" = -4 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Puissant Hunt, Tough, Ways of the River; Poor Memory, Short Attention Span, Simple-Minded."
+personality = [{ "name" = "River", "score" = 3 }]
+attacks = [{ "name" = "Bludgeon", "init" = -4, "attack" = 8, "defense" = 3, "damage" = 6 }, { "name" = "Bludgeon", "init" = -1, "attack" = 11, "defense" = 6, "damage" = 6 }]
+soak = 6
+wounds = "–1 & 1 Might point (1–5), –3 & 3 Might points (6–10), –5 & 5 Might points (11–15), Incapacitated & 5 Might points (16–20), Dead & all Might points (21+)"
+abilities = [{ "name" = "Athletics", "score" = 2, "specialty" = "when hunting", "id" = "athletics" }, { "name" = "Brawl", "score" = 3, "specialty" = "bludgeon", "id" = "brawl" }, { "name" = "Hunt", "score" = 3, "specialty" = "river banks", "id" = "hunt" }, { "name" = "Penetration", "score" = 2, "specialty" = "Chill Touch power", "id" = "penetration" }, { "name" = "Swim", "score" = 3, "specialty" = "speed", "id" = "swim" }]
+powers = [{ "name" = "Drown, 0 points, Init +0, Aquam", "text" = "see insert on previous page for details." }, { "name" = "Chill Touch, 2 point, Init 0, Ignem", "text" = "see insert on previous page for details" }, { "name" = "Crafter of Water, 1 – 3 points, Init –4 – Might Cost, Aquam", "text" = "duplicate any Creo Aquam or Rego Aquam spell of level 15 or below, at a cost of 1 Might point per magnitude of the spell." }]
+vis = "3 pawns of Aquam, in body"
+source = "Definitive Edition, lines 20314-20352"
+
+[[creature]]
+id = "an-air-elemental"
+name = "An Air Elemental"
+realm = "magic"
+might = 15
+might_form = "Auram"
+characteristics = { "int" = 1, "per" = 2, "pre" = 0, "com" = 0, "str" = 3, "sta" = -4, "dex" = -2, "qik" = 4 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Keen Vision, Shapeshifter, Ways of the Storm; Poor Memory, Short Attention Span, Simple-Minded."
+personality = [{ "name" = "Storm", "score" = 3 }]
+attacks = [{ "name" = "Jupiter's Touch Power", "init" = 5, "attack" = 5, "damage" = 30 }]
+soak = 0
+wounds = "–1 & 1 Might point (1–5), –3 & 3 Might points (6–10), –5 & 5 Might points (11–15), Incapacitated & 5 Might points (16–20), Dead & all Might points (21+)"
+abilities = [{ "name" = "Area Lore", "score" = 3, "specialty" = "high points", "id" = "area-lore" }, { "name" = "Athletics", "score" = 3, "specialty" = "storm force winds", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "metal objects", "id" = "awareness" }, { "name" = "Brawl", "score" = 3, "specialty" = "Jupiter's Touch Power", "id" = "brawl" }, { "name" = "Penetration", "score" = 2, "specialty" = "Jupiter's Touch Power", "id" = "penetration" }, { "name" = "Shapeshifter", "score" = 4, "specialty" = "birds", "id" = "shapeshifter" }]
+powers = [{ "name" = "Suffocate, 0 points, Init +2, Auram", "text" = "see insert on previous page for details" }, { "name" = "Jupiter's Touch, 1 point, Init +3, Auram", "text" = "see insert on previous page for details" }, { "name" = "Charge of the Angry Winds, 1 point, Init +5, Auram", "text" = "As the spell of the same name; add the elemental's Strength to all the Ease Factors for acting within the wind. CrAu 15 (Base 3, +2 Voice, +1 Conc, +1 unnatural)" }]
+vis = "3 pawns of Auram, in body."
+source = "Definitive Edition, lines 20384-20421"
+
+[[creature]]
+id = "a-fire-elemental"
+name = "A Fire Elemental"
+realm = "magic"
+might = 15
+might_form = "Ignem"
+characteristics = { "int" = 0, "per" = -2, "pre" = 3, "com" = 1, "str" = -4, "sta" = 0, "dex" = 5, "qik" = 2 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Lightning Reflexes, Ways of the Forest Fire; Poor Memory, Short Attention Span, Simple-Minded."
+personality = [{ "name" = "Forest Fire", "score" = 3 }]
+attacks = [{ "name" = "Burn Power", "init" = 3, "attack" = 12 }]
+soak = 4
+wounds = "–1 & 1 Might point (1–5), –3 & 3 Might points (6–10), –5 & 5 Might points (11–15), Incapacitated & 5 Might points (16–20), Dead & all Might points (21+)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "leaping between fuel sources", "id" = "athletics" }, { "name" = "Brawl", "score" = 3, "specialty" = "Burn Power", "id" = "brawl" }, { "name" = "Charm", "score" = 3, "specialty" = "small animals", "id" = "charm" }, { "name" = "Penetration", "score" = 3, "specialty" = "Fascination Power", "id" = "penetration" }]
+powers = [{ "name" = "Burn, 0 points, Init +0, Ignem", "text" = "see insert for details" }, { "name" = "Fascination, 3 points, Init +6, Mentem", "text" = "see insert for details" }, { "name" = "Enliven the Gross Fire, 6 points, Init –10, Ignem", "text" = "This ritual-like power rarefies (creates) a fire elemental from a sufficient amount of raw elemental matter. The elemental can have any Might less than that of the creature using this power. The elemental is automatically under the control of the creature; this power can also be used to control elementals which are not of the creature's own making, but in this case must Penetrate the elemental's Might." }]
+vis = "3 pawns of Ignem, in body."
+source = "Definitive Edition, lines 20453-20494"
+
+[[creature]]
+id = "ghostly-warder"
+name = "Ghostly Warder"
+realm = "magic"
+might = 10
+might_form = "Mentem"
+characteristics = { "int" = 1, "per" = 1, "pre" = 1, "com" = 1, "str" = 0, "sta" = 2, "dex" = 0, "qik" = 0 }
+size = 0
+confidence = 1
+confidence_points = 3
+virtues = "None (may take Virtues and Flaws as a grog, if desired by the troupe.)"
+personality = [{ "name" = "Protective", "score" = 3 }]
+reputations = "None"
+soak = 0
+abilities = [{ "name" = "[Area] Lore", "score" = 5, "specialty" = "places children get lost", "id" = "area-lore" }, { "name" = "Awareness", "score" = 5, "specialty" = "where her children are", "id" = "awareness" }, { "name" = "Church Lore", "score" = 1, "specialty" = "funerals", "id" = "organization-lore" }, { "name" = "Dominion Lore", "score" = 1, "specialty" = "after death", "id" = "dominion-lore" }, { "name" = "Folk Ken", "score" = 4, "specialty" = "people lying to her children", "id" = "folk-ken" }, { "name" = "Living Language", "score" = 5, "specialty" = "scolding", "id" = "living-language" }, { "name" = "Magic Lore", "score" = 2, "specialty" = "ghosts", "id" = "magic-lore" }, { "name" = "Profession (housewife)", "score" = 5, "specialty" = "cleaning", "id" = "profession" }]
+powers = [{ "name" = "Kinesis, 5 points, Init 0, Terram", "text" = "The ghost can move an object as if she were still physically present. One expenditure of Might allows her to move one object until she puts it down again. She has no combat Abilities, so she cannot fight wielding an object as a weapon." }]
+vis = "None. Magi cannot render other characters' Ghostly Warders down for vis."
+appearance = "An older peasant woman, rather gaunt, dressed in simple but well-repaired clothes and carrying the tools used in some part of daily life. This may be a distaff and spindle, or a pot, or a broom; it changes from time to time. Note that she is invisible to characters without an appropriate Virtue."
+source = "Definitive Edition, lines 20495-20531"
+
+[[creature]]
+id = "a-typical-giant"
+name = "A Typical Giant"
+realm = "magic"
+might = 12
+might_form = "Corpus"
+characteristics = { "int" = -3, "per" = 1, "pre" = 0, "com" = -3, "str" = 12, "sta" = 3, "dex" = 2, "qik" = -2 }
+size = 5
+confidence = 1
+confidence_points = 3
+virtues = "Tough, Warrior; Wrathful (minor), Weak-Willed"
+personality = [{ "name" = "Oafish", "score" = 3 }]
+attacks = [{ "name" = "Cudgel", "init" = -2, "attack" = 12, "defense" = 5, "damage" = 19 }, { "name" = "Kick", "init" = -3, "attack" = 6, "defense" = 1, "damage" = 15 }, { "name" = "Stone", "init" = -3, "attack" = 7, "defense" = 2, "damage" = 14 }]
+soak = 9
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–10), –3 (11–20), –5 (21–30), Incapacitated (31–40), Dead (41+)"
+abilities = [{ "name" = "Brawl", "score" = 4, "specialty" = "kick", "id" = "brawl" }, { "name" = "Great Weapon", "score" = 5, "specialty" = "cudgel", "id" = "great-weapon" }, { "name" = "(Living Language)", "score" = 4, "specialty" = "coarse expressions", "id" = "living-language" }, { "name" = "Thrown Weapon", "score" = 3, "specialty" = "stone", "id" = "thrown-weapon" }]
+vis = "3 Corpus in skull"
+appearance = "The common giant is an enormous, ugly man with bulging eyes, an oversized, squarish head, and a shapeless gash of a mouth full of crooked teeth. He stands about 20 feet tall and wears a crude garment stitched together from bear skins."
+source = "Definitive Edition, lines 20532-20576"
+
+[[creature]]
+id = "sir-giles-a-ghostly-knight"
+name = "Sir Giles, a Ghostly Knight"
+realm = "magic"
+might = 16
+might_form = "Mentem"
+characteristics = { "int" = -1, "per" = -1, "pre" = 1, "com" = 0, "str" = 2, "sta" = 1, "dex" = 2, "qik" = 2 }
+size = 0
+confidence = 2
+confidence_points = 6
+virtues = "Knight; Puissant Single Weapon, Self-Confident; Proud (Major); Baneful Circumstances (during the day)"
+personality = [{ "name" = "Proud", "score" = 6 }, { "name" = "Belligerent", "score" = 2 }, { "name" = "Brave", "score" = 2 }]
+reputations = "Proud 3 (local)"
+attacks = [{ "name" = "Lance & Heater, mounted", "init" = 2, "attack" = 17, "defense" = 16, "damage" = 7 }, { "name" = "Lance, dismounted", "init" = 3, "attack" = 9, "defense" = 7, "damage" = 9 }, { "name" = "Long Sword & Heater, mounted", "init" = 2, "attack" = 17, "defense" = 17, "damage" = 8 }, { "name" = "Long Sword & Heater", "init" = 2, "attack" = 14, "defense" = 14, "damage" = 8 }, { "name" = "Long Sword only", "init" = 2, "attack" = 13, "defense" = 10, "damage" = 8 }]
+soak = 10
+fatigue = "OK, –1, –3, –5, Unconscious"
+wounds = "–1(1–5), –3 (6–10), –5 (11–15), Incapacitated (16+)"
+abilities = [{ "name" = "(Area) Lore", "score" = 3, "specialty" = "nobles", "id" = "area-lore" }, { "name" = "Animal Handling", "score" = 3, "specialty" = "horses", "id" = "animal-handling" }, { "name" = "Athletics", "score" = 2, "specialty" = "running", "id" = "athletics" }, { "name" = "Awareness", "score" = 3, "specialty" = "in battle", "id" = "awareness" }, { "name" = "Brawl", "score" = 2, "specialty" = "fist", "id" = "brawl" }, { "name" = "Concentration", "score" = 1, "specialty" = "remaining invisible", "id" = "concentration" }, { "name" = "Charm", "score" = 1, "specialty" = "ladies", "id" = "charm" }, { "name" = "Etiquette", "score" = 3, "specialty" = "nobles", "id" = "etiquette" }, { "name" = "Great Weapon", "score" = 3, "specialty" = "long spear", "id" = "great-weapon" }, { "name" = "Hunt", "score" = 2, "specialty" = "deer", "id" = "hunt" }, { "name" = "Intrigue", "score" = 1, "specialty" = "noble courts", "id" = "intrigue" }, { "name" = "Leadership", "score" = 3, "specialty" = "soldiers", "id" = "leadership" }, { "name" = "Ride", "score" = 5, "specialty" = "in battle", "id" = "ride" }, { "name" = "Single Weapon", "score" = 5, "specialty" = "heater shield", "id" = "single-weapon" }]
+powers = [{ "name" = "Donning the Corporeal Veil, 5 points, Init –1, Corpus", "text" = "Sir Giles can assume material form." }, { "name" = "Riding the Phantom Steed, 2 points, Init 0, Animal R", "text" = "Touch, D: Sun, T: Ind When Sir Giles takes physical form, he can also materialize his war horse for an additional Might cost. He can dissolve the horse at will due to the Rego requisite. Use the statistics for a destrier. Cr(Re)An 40 (Base 15, +1 Touch, +2 Sun, +1 Rego requisite, +1 Size)" }, { "name" = "Invisibility, 1 point, Init 0, Imaginem R", "text" = "Touch, D: Conc, T: Group Even in material form, Sir Giles and his horse can become invisible when he wishes (though they can still be seen by Second Sight). PeIm 20 (Base 4, +1 Touch, +1 Conc, +2 Group)" }, { "name" = "Ride in Dreams, 1 point, Init 0, Mentem R", "text" = "Touch, D: Sun, T: Ind When in spirit form, Sir Giles can enter the dreams of a sleeping person whose name he knows, tormenting him with nightmares of a furious, dark knight. The victim must make a Stamina roll against an Ease Factor of Sir Giles' Presence + Leadership or lose a Long-Term Fatigue Level. CrMe 15 (Base 4, +1 Touch, +2 Sun)" }]
+vis = "4 Mentem in lance"
+appearance = "Sir Giles is a Magical apparition — a ghostly knight in black mail, riding a fearsome black destrier. His shield and surcoat are solid black without any heraldic device, and atop his helm is a crest shaped like a cockerel. If he removes his helm, he appears to be a rather handsome, well-groomed knight whose face shows an expression of fierce pride."
+source = "Definitive Edition, lines 20577-20645"
+
+[[creature]]
+id = "a-magical-wolf"
+name = "A Magical Wolf"
+realm = "magic"
+might = 20
+might_form = "Animal"
+characteristics = { "int" = 0, "per" = 3, "pre" = 1, "com" = 1, "str" = 2, "sta" = 2, "dex" = 2, "qik" = 2 }
+size = -1
+confidence = 0
+confidence_points = 0
+virtues = "None"
+personality = [{ "name" = "Leader", "score" = 3 }, { "name" = "Loyal", "score" = 2 }]
+reputations = "None"
+attacks = [{ "name" = "Bite", "init" = 12, "attack" = 10, "defense" = 14, "damage" = 9 }]
+soak = 7
+fatigue = "n/a The magical wolf is tireless."
+wounds = "–1 (1–4), –3 (5–8), –5 (9–12), Incapacitated (13–16)"
+abilities = [{ "name" = "[Area] Lore", "score" = 6, "specialty" = "game trails", "id" = "area-lore" }, { "name" = "Brawl", "score" = 6, "specialty" = "biting", "id" = "brawl" }, { "name" = "Hunt", "score" = 7, "specialty" = "in a pack", "id" = "hunt" }, { "name" = "Living Language", "score" = 5, "specialty" = "hunting terminology). Survival 6 (forests", "id" = "living-language" }]
+powers = [{ "name" = "Pack of One, 2 points, Init +10, Animal", "text" = "The wolf can create five duplicates of himself, who can then fight as a trained group. For these purposes, treat the wolf as having a Leadership score of 5, so that he can get the full +15 group bonus to his attacks. The power lasts until the pack brings down its opponent, which may be a group, or disengages from the fight. As the pack is really all one creature, the nomination of a vanguard is arbitrary." }, { "name" = "Terrifying Howl, 4 points, Init +0, Mentem", "text" = "Anyone who hears the wolf's howl is struck with fear of the wolf and of wilderness places away from the haunts of men. Someone already in a house will merely not want to leave. Overcoming this fear completely requires a Brave roll against an Ease Factor of 12. Acting sensibly while responding to it, such as heading back to the village carefully, requires a Brave roll against an Ease Factor of 6. Those who fail the easier roll simply flee in panic." }, { "name" = "Wolf Lord, 0 points, constant, Animal", "text" = "Any wolf the magical wolf strikes in deadly combat dies instantly. In addition, the magical wolf can make mundane wolves follow his instructions even when he is not around, as long as the instructions are quite simple." }]
+vis = "4 pawns of Animal, in head."
+appearance = "A gray male wolf, slightly larger than normal, but only slightly, and looking extremely healthy. His eyes, in particular, sparkle more brightly than should be possible."
+source = "Definitive Edition, lines 20646-20699"
+
+[[creature]]
+id = "adranus-the-spirit-of-mount-etna"
+name = "Adranus, the Spirit of Mount Etna"
+realm = "magic"
+might = 50
+might_form = "Ignem"
+characteristics = { "int" = 3, "per" = 3, "pre" = 2, "com" = 2, "str" = 3, "sta" = 2, "dex" = -1, "qik" = -2 }
+size = 0
+confidence = 1
+confidence_points = 3
+virtues = "Ways of the Mountains; Improved Characteristics x5; Fury, Wrathful"
+personality = [{ "name" = "Wrathful", "score" = 6 }, { "name" = "Slumbering", "score" = 3 }]
+reputations = "Bringer of Death and Destruction 5 (Local)"
+soak = 0
+abilities = [{ "name" = "Sicily Lore", "score" = 6, "specialty" = "mountains", "id" = "area-lore" }, { "name" = "Magic Lore", "score" = 8, "specialty" = "underworld", "id" = "magic-lore" }]
+powers = [{ "name" = "Crafter of Fire, variable points, Init –2 – Might cost, Ignem", "text" = "Duplicates any non-Ritual Creo Ignem or Rego Ignem spell no greater than 50th level at a cost of 1 Might point per magnitude of the effect." }, { "name" = "Crafter of Earth, variable points, Init –2 – Might cost, Terram", "text" = "Duplicates any non-Ritual Creo Terram or Rego Terram spell no greater than 50th level at a cost of 1 Might point per magnitude of the effect." }, { "name" = "Grant Visions, 5 points, Init –12, Vim", "text" = "The target gains the Visions Flaw. Adranus can grant the Flaw temporarily, in which case it does not recover the Might Points spent until it withdraws the Flaw, or permanently, in which case its Might Score is reduced by 5." }, { "name" = "Grant Simple-Minded, 5 points, Init –12, Vim", "text" = "The target gains the Simple-Minded Flaw. Adranus can grant the Flaw temporarily, in which case it does not recover the Might Points spent until it withdraws the Flaw, or permanently, in which case its Might Score is reduced by 5." }, { "name" = "Grant Wrathful, 5 points, Init –12, Vim", "text" = "The target gains the Wrathful Flaw. Adranus can grant the Flaw temporarily, in which case it does not recover the Might Points spent until it withdraws the Flaw, or permanently, in which case its Might Score is reduced by 5." }, { "name" = "Hibernation, 15 points, Init –32, Vim", "text" = "The spirit remains completely inactive for a year (spending no other Might points); the 15 points spent on this power are saved and added to the Might Pool for the first year out of hibernation. In this fashion, the Might Pool may exceed the permanent Might score (50). Using this power, the volcano can save up Might points over many years in succession and have a great amount to spend in the single year in which it awakens." }, { "name" = "Manifestation, 4 or more points, Init equal to (Qik – Might points spent), Animal R", "text" = "Touch, D: Conc, T: Ind or Group Manifests the spirit's consciousness among animals it touches, temporarily granting them a Might score equal to the Might points spent, and controlling their actions. It is a Rego Herbam effect of Level 20 to control a plant that is a pace in diameter (costing 4 Might points), and a Rego Animal of Level 25 to control a single creature of Size +1 (costing 5 Might points)." }, { "name" = "Master of Earth, variable points, Init –2 – Might cost, Terram", "text" = "Duplicates any non-Ritual Muto Terram or Perdo Terram spell no greater than 50th level at a cost of 1 Might point per magnitude of the effect." }, { "name" = "Presence, 0 points, constant, Imaginem R", "text" = "Arc, D: Sun, T: Ind Grants awareness of everything that happens within the bounds of Mount Etna. In essence, the spirit is coterminous with its associated landscape feature, so it is present simultaneously everywhere within its boundaries. The area controlled by the spirit can produce a yearly harvest of 5 pawns of Ignem vis, which manifests as physical objects within the controlled region. Harvesting this vis does not erode the spirit's Might." }, { "name" = "Regio, 15 points, Init –32, Vim", "text" = "By permanently spending Might, the spirit can add levels to the regio around the volcano's crater." }, { "name" = "Ruler of Lava, variable points, Init –2 – Might cost, Terram", "text" = "Duplicates any non-Ritual spell pertaining to lava no greater than 50th level, at a cost of 1 Might point per magnitude of the effect." }, { "name" = "Ruler of Smoke, variable points, Init –2 – Might cost, Auram", "text" = "Duplicates any non-Ritual spell pertaining to smoke no greater than 50th level, at a cost of 1 Might point per magnitude of the effect." }]
+vis = "10 pawns of Ignem vis; 5 pawns per year can also be harvested from the crater at the volcano's summit."
+appearance = "Mount Etna is a conical and blasted peak that rises ten thousand feet above the eastern end of the island of Sicily."
+source = "Definitive Edition, lines 20710-20773"
+
+[[creature]]
+id = "revenant-corpse-like-form"
+name = "Revenant, Corpse-Like Form"
+realm = "magic"
+might = 9
+might_form = "Corpus"
+characteristics = { "int" = -2, "per" = -2, "pre" = 0, "com" = -2, "str" = 3, "sta" = 3, "dex" = 1, "qik" = 0 }
+size = 0
+confidence = 1
+confidence_points = 3
+virtues = "Baneful Circumstances (in daylight)"
+personality = [{ "name" = "Vengeful", "score" = 6 }]
+attacks = [{ "name" = "Fist", "init" = 0, "attack" = 7, "defense" = 4, "damage" = 5 }]
+soak = 11
+wounds = "–1(1–5), –3 (6–10), –5 (11–15), –5 (16–20), Destroyed (21+)"
+abilities = [{ "name" = "Brawl", "score" = 3, "specialty" = "fist", "id" = "brawl" }]
+powers = [{ "name" = "Breath of Corruption, 1 point, Init +2, Auram R", "text" = "Special, D: Mom, T: Ind The walking corpse can exhale foul humors, infecting a person within 2 paces with a disease (Ease Factor 9, effect as a Medium wound). CrAu 20 (Base 10, +2 Range equivalent to Voice)" }, { "name" = "Rise from the Grave, 1 point, Init –1, Terram R", "text" = "Touch, D: Diameter, T: Part The revenant can cause the earth over its grave to open for one Diameter so it may enter or leave. The ground then seals, leaving no trace of disturbance. ReTe 5 (Base 2, +1 Touch, +1 Diameter, +1 Part)" }]
+vis = "2 Corpus in eyes (1 per eye)"
+appearance = "A shriveled, leathery corpse; its eyes blaze with unnatural fury."
+source = "Definitive Edition, lines 20822-20864"
+
+[[creature]]
+id = "revenant-skeletal-form"
+name = "Revenant, Skeletal Form"
+realm = "magic"
+might = 6
+might_form = "Corpus"
+characteristics = { "int" = -2, "per" = -2, "pre" = 0, "com" = -2, "str" = 0, "sta" = 3, "dex" = 2, "qik" = 1 }
+size = -2
+confidence = 0
+confidence_points = 0
+virtues = "Baneful Circumstances (in daylight), Weak Characteristics (x2)"
+attacks = [{ "name" = "Bony Claws", "init" = 2, "attack" = 8, "defense" = 8, "damage" = 2 }]
+soak = 9
+wounds = "–1 (1–3), –3 (4–6), –5 (7–9), –5 (10–12), Destroyed (13+)"
+abilities = [{ "name" = "Brawl", "score" = 3, "specialty" = "claws", "id" = "brawl" }]
+powers = [{ "name" = "Rise from the Grave, 2 points, Init +2, Terram R", "text" = "Touch, D: Diameter, T: Part The skeleton can cause the earth over its grave to open for one Diameter so it may enter or leave. The earth then seals, leaving no trace of disturbance. ReTe 10 (Base 3, +1 Touch, +1 Diameter, +1 Part)" }]
+vis = "1 Corpus in skull"
+appearance = "A leering skeleton whose bony fingers are as sharp as claws."
+source = "Definitive Edition, lines 20865-20898"
+
+[[creature]]
+id = "scitalis"
+name = "Scitalis"
+realm = "magic"
+might = 5
+might_form = "Animal"
+characteristics = { "int" = 1, "per" = 2, "pre" = 4, "com" = -3, "str" = -2, "sta" = 2, "dex" = 0, "qik" = -2 }
+size = -2
+confidence = 0
+confidence_points = 0
+virtues = "Great Presence, Poor Quickness, Weak Characteristics"
+personality = [{ "name" = "Lethargic", "score" = 2 }, { "name" = "Territorial", "score" = 2 }]
+attacks = [{ "name" = "Fangs", "init" = -2, "attack" = 7, "defense" = 3, "damage" = -1 }]
+soak = 4
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–3), –3 (4–6), –5 (7–9), Incapacitated (10–12), Dead (13+)"
+abilities = [{ "name" = "Brawl", "score" = 3, "specialty" = "fangs", "id" = "brawl" }, { "name" = "Ignem Resistance", "score" = 3, "specialty" = "cold", "id" = "" }, { "name" = "Survival", "score" = 2, "specialty" = "winter", "id" = "survival" }]
+powers = [{ "name" = "Dazzling Appearance, 0 points, Init –3, Mentem or Animal R", "text" = "Per, D: Conc, T: Spectacle The scitalis can use its wondrous colors and appearance to stupefy those who look at it. Victims stand in slack-jawed amazement, unable to move, speak, or act, for as long as the scitalis concentrates. It uses this power to capture its prey, for it is a slow-moving creature. ReMe(An) 45 (Base 15, +1 Conc, +4 Spectacle, +1 Animal requisite)" }, { "name" = "Venom, 0 points, Init n/a, Aquam R", "text" = "Touch, D: Sun, T: Ind The scitalis' fangs drip a venom that causes a Medium Wound (if it penetrates Magic Resistance) unless its victim can make a Stamina roll against an Ease Factor of 9. CrAq 30 (Base 10, +1 Touch, +2 Sun, +1 continuous effect)" }]
+vis = "1 Imaginem in skin"
+appearance = "The scitalis is a large snake, about six feet long and as thick as a man's arm. Its scales are patterned in a variety of spectacular colors."
+source = "Definitive Edition, lines 20899-20945"
+
+[[creature]]
+id = "stag-of-virtue"
+name = "Stag of Virtue"
+realm = "magic"
+might = 17
+might_form = "Animal"
+characteristics = { "int" = -2, "per" = 2, "pre" = 2, "com" = -3, "str" = 4, "sta" = 3, "dex" = 1, "qik" = 2 }
+size = 2
+confidence = 1
+confidence_points = 3
+virtues = "Ways of the Forest; Essential Virtue (healthy, minor), Ferocity (when at bay), Great Quickness, Lesser Immunity (fevers), Long-Winded, Puissant Athletics; Hatred (of serpents, major); Higher Purpose (protect its herd), Restricted Power (x2)"
+personality = [{ "name" = "Stag", "score" = 3 }, { "name" = "Noble", "score" = 3 }, { "name" = "Healthy (Stamina)", "score" = 3 }, { "name" = "Brave", "score" = 2 }]
+reputations = "Noble 2 (local)"
+attacks = [{ "name" = "Antlers", "init" = 4, "attack" = 10, "defense" = 10, "damage" = 7 }, { "name" = "Hooves", "init" = 4, "attack" = 8, "defense" = 9, "damage" = 5 }]
+soak = 7
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28), Dead (29+)"
+abilities = [{ "name" = "Athletics", "score" = 8, "specialty" = "sprinting", "id" = "athletics" }, { "name" = "Awareness", "score" = 5, "specialty" = "hunters", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "antlers", "id" = "brawl" }, { "name" = "Stealth", "score" = 3, "specialty" = "hiding in undergrowth", "id" = "stealth" }, { "name" = "Survival", "score" = 4, "specialty" = "forests", "id" = "survival" }]
+powers = [{ "name" = "Healing, 3 points, Init –8, Animal R", "text" = "Per, D: Mom, T: Ind The stag can heal one of its own Heavy or lesser wounds. This is a Restricted Power: the stag must eat the herb dittany to activate it. CrAn 25 (Base effect)" }, { "name" = "Delay the Serpent's Venom, 0 points, Init n/a, Aquam R", "text" = "Per, D: Sun, T: Ind The Stag of Virtue is magically warded against poison. Any poison introduced into the Stag's body takes no effect until the next sunrise or sunset (whichever comes first). This power activates whenever such a poison is introduced, and thus has an Intellego requisite. Re(In)Aq 20 (Base 5, +2 Sun, +1 Intellego requisite)" }, { "name" = "Alleviate the Serpent's Bite, 1 point, Init +1, Aquam R", "text" = "Per, D: Mom, T: Ind A Stag of Virtue can permanently neutralize any poison already inside its body. This is a Restricted Power, which the Stag must drink water to activate. PeAq 15 (Base 15)" }]
+vis = "3 Creo in right antler."
+source = "Definitive Edition, lines 20946-21008"
+
+[[creature]]
+id = "stellatus-the-dragon"
+name = "Stellatus, the Dragon"
+realm = "magic"
+might = 50
+might_form = "Ignem"
+characteristics = { "int" = 4, "per" = 4, "pre" = 7, "com" = 2, "str" = 8, "sta" = 8, "dex" = 3, "qik" = 0 }
+size = 8
+confidence = 3
+confidence_points = 12
+virtues = "Second Sight"
+personality = [{ "name" = "Proud", "score" = 3 }]
+reputations = "The Powerful Dragon who Lives in the Mountains (local) 5"
+attacks = [{ "name" = "Claws", "init" = 3, "attack" = 22, "defense" = 18, "damage" = 20 }]
+soak = 20
+fatigue = "OK, 0/0/0/0/0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–13), –3 (14–26), –5 (27–39), Incapacitated (40–52)"
+abilities = [{ "name" = "[Area] Lore", "score" = 5, "specialty" = "history", "id" = "area-lore" }, { "name" = "Awareness", "score" = 8, "specialty" = "human beings", "id" = "awareness" }, { "name" = "Brawl", "score" = 7, "specialty" = "claws", "id" = "brawl" }, { "name" = "Dominion Lore", "score" = 1, "specialty" = "saints", "id" = "dominion-lore" }, { "name" = "Faerie Lore", "score" = 2, "specialty" = "knights", "id" = "faerie-lore" }, { "name" = "Folk Ken", "score" = 2, "specialty" = "scholars", "id" = "folk-ken" }, { "name" = "Guile", "score" = 4, "specialty" = "keeping secrets", "id" = "guile" }, { "name" = "Infernal Lore", "score" = 0, "specialty" = "undead", "id" = "infernal-lore" }, { "name" = "Magic Lore", "score" = 8, "specialty" = "dragons", "id" = "magic-lore" }, { "name" = "Order of Hermes Lore", "score" = 1, "specialty" = "Tytalus", "id" = "organization-lore" }, { "name" = "Second Sight", "score" = 8, "specialty" = "magical invisibility", "id" = "second-sight" }]
+vis = "5 pawns of Ignem vis in each eye."
+appearance = "An enormous lizard with great wings, covered in scales of red so dark as to be almost black. His eyes are lit from within by a smoldering orange glow. Although he is a little on the small side for a dragon, he is larger than most houses."
+source = "Definitive Edition, lines 21009-21067"
+
+[[creature]]
+id = "zwergenstimme"
+name = "Zwergenstimme"
+realm = "magic"
+might = 15
+might_form = "Imaginem"
+characteristics = { "int" = 0, "per" = 0, "pre" = -1, "com" = 4, "str" = 0, "sta" = -1, "dex" = 0, "qik" = 3 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Great Communication, Improved Characteristics, Sharp Ears"
+personality = [{ "name" = "Mischievous", "score" = 3 }, { "name" = "Echo", "score" = 3 }]
+reputations = "Murderous 1 (Local)"
+attacks = [{ "name" = "Thrown Rock", "init" = 3, "attack" = 4, "damage" = 5 }]
+soak = 0
+abilities = [{ "name" = "Awareness", "score" = 4, "specialty" = "sounds", "id" = "awareness" }, { "name" = "Folk Ken", "score" = 1, "specialty" = "fear", "id" = "folk-ken" }, { "name" = "Guile", "score" = 1, "specialty" = "mimicry", "id" = "guile" }, { "name" = "Music", "score" = 2, "specialty" = "echoes", "id" = "music" }, { "name" = "Thrown Weapon", "score" = 4, "specialty" = "rocks", "id" = "thrown-weapon" }]
+powers = [{ "name" = "Master of Sound, variable points, Init +5 – Might cost, Imaginem", "text" = "The spirit can duplicate any non-Ritual spell involving sound up to Level 15, at a cost of 1 Might Point per magnitude of effect. (Te)Im15" }, { "name" = "Bring Down the Roof, 2 points, Init +3, Terram", "text" = "The Zwergenstimme can cause the roof of a cave to collapse, crushing any within it. This causes +20 damage, and seals the exit from the cave. PeTe 20 (base 3, +1 Touch, +2 Room, +2 Size)" }, { "name" = "Presence, 0 points, constant, Imaginem", "text" = "Grants awareness of everything that happens within the bounds of a specific domain chosen by the spirit. In essence, the spirit is coterminous with its associated landscape feature, so it is present simultaneously everywhere within its boundaries. The area controlled by the spirit can produce a yearly harvest of 2 pawns of vis of an appropriate Form, which manifests as physical objects within the controlled region. Harvesting this vis does not erode the spirit's Might." }, { "name" = "Ghost Touch, variable cost, Init +2, Terram", "text" = "The spirit can hurl rocks at enemies. It uses the combat scores listed above, but each attack costs 1 Might point." }]
+vis = "3 pawns of Imaginem, as an immaterial echo"
+appearance = "An echo. This spirit appears only as auditory species to those with Second Sight"
+source = "Definitive Edition, lines 21068-21104"
+
+[[creature]]
+id = "faerie-hounds"
+name = "Faerie Hounds"
+realm = "faerie"
+might = 5
+might_form = "Animal"
+characteristics = { "int" = 0, "per" = 2, "pre" = -4, "com" = 0, "str" = 0, "sta" = 2, "dex" = 1, "qik" = 2 }
+size = 1
+confidence = 0
+confidence_points = 0
+virtues = "Faerie Sight, Improved Characteristics, Sharp Ears, Large; Incognizant, Reckless, Traditional Wards (varies)"
+personality = [{ "name" = "Loyal", "score" = 3 }, { "name" = "Reckless", "score" = 3 }, { "name" = "Brave", "score" = 2 }]
+attacks = [{ "name" = "Bite", "init" = 2, "attack" = 10, "defense" = 9, "damage" = 1 }]
+soak = 2
+wounds = "–1 (1–6), –3 (7–12), –5 (13–18), Incapacitated (19–24), Dead (25+)"
+vis = "1 pawn Animal, dog corpse"
+appearance = "Faerie hounds are usually of chunky, hunting breeds. Many have shining eyes, and almost all have black, white or green fur. These statistics also suit the hunting hounds of the courtly fae. This type of faerie hound often has a white coat, red ears and blue eyes."
+source = "Definitive Edition, lines 21135-21195"
+
+[[creature]]
+id = "faerie-knight"
+name = "Faerie Knight"
+realm = "faerie"
+might = 10
+might_form = "Corpus or Terram"
+characteristics = { "int" = 0, "per" = 0, "pre" = -2, "com" = -2, "str" = 3, "sta" = 2, "dex" = 2, "qik" = 1 }
+size = 1
+confidence = 0
+confidence_points = 0
+virtues = "Faerie Sight, Faerie Speech, Large, Narrowly Cognizant, Observant; Sovereign Ward (varies), Vow (Chivalrous conduct), Oath of Fealty, Overconfident."
+personality = [{ "name" = "Arrogant", "score" = 3 }, { "name" = "Courteous", "score" = 3 }]
+attacks = [{ "name" = "Brawl (gauntlet)", "init" = 1, "attack" = 6, "defense" = 6, "damage" = 5 }, { "name" = "Long Sword and Heater Shield", "init" = 3, "attack" = 10, "defense" = 9, "damage" = 9 }, { "name" = "Mace and Heater shield", "init" = 2, "attack" = 9, "defense" = 8, "damage" = 11 }, { "name" = "Lance and Heater Shield (mounted)", "init" = 3, "attack" = 10, "defense" = 8, "damage" = 8 }]
+soak = 9
+wounds = "–1 (1–6), –3 (7–12), –5 (13–18), Incapacitated (19–25), Dead (26+)"
+vis = "2 pawns, often rusty pieces of armor that the knight has poured its glamour into."
+appearance = "A knight clad in silver leaves of metal, astride a fine horse. These knights often display the motif of their court on their surcoat, shield and pavilion."
+source = "Definitive Edition, lines 21196-21246"
+
+[[creature]]
+id = "poudnica"
+name = "Południca"
+realm = "faerie"
+might = 10
+might_form = "Auram"
+characteristics = { "int" = 1, "per" = 0, "pre" = 3, "com" = 0, "str" = 0, "sta" = 0, "dex" = 0, "qik" = 0 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Faerie Sight, Faerie Speech; Incognizant, Sovereign Ward (running water), Traditional Wards (questions)"
+personality = [{ "name" = "Curious", "score" = 3 }]
+attacks = [{ "name" = "Scythe", "init" = 1, "attack" = 6, "defense" = 4, "damage" = 5 }]
+soak = 0
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20), Dead (21+)"
+vis = "2 pawns (scythe, Ignem)"
+appearance = "This faerie may appear as a beautiful maiden, a crone or an adolescent girl. She wears a white dress and carries a scythe or shears. She may travel as a dust devil, and is used as a nursery terror, to frighten children so that they do not harm crops."
+source = "Definitive Edition, lines 21247-21289"
+
+[[creature]]
+id = "mateos-the-faerie-butler"
+name = "Mateos, the Faerie Butler"
+realm = "faerie"
+might = 10
+might_form = "Herbam"
+characteristics = { "int" = -1, "per" = 0, "pre" = -1, "com" = 3, "str" = -2, "sta" = 2, "dex" = 0, "qik" = -3 }
+size = -2
+confidence = 0
+confidence_points = 0
+virtues = "Narrowly Cognizant"
+personality = [{ "name" = "Convivial", "score" = 3 }, { "name" = "Generous", "score" = 2 }, { "name" = "Careful", "score" = -2 }]
+reputations = "None"
+attacks = [{ "name" = "Club", "init" = -2, "attack" = 4, "defense" = 0, "damage" = 1 }]
+soak = 2
+wounds = "–1 (1–3), –3 (4–6), –5 (7–9), Incapacitated (10–12)"
+powers = [{ "name" = "Heady Brew, 0 points, Init –10, Corpus", "text" = "Any drink served by Mateos is three times as intoxicating as normal. Drinks that were non-alcoholic to start with become as alcoholic as ale. This does not change the taste of the drink. The extra intoxication is a magical effect, with Penetration 10, and can be resisted." }, { "name" = "Unending Drinks, 1 point, Init –10, Aquam", "text" = "For as long as he is serving a particular person, the drink in Mateos's barrel does not run out, even if he serves other people as well. If the chosen person (who is not the target of the power, and thus cannot resist) leaves, passes out, or stops drinking for any other reason, the contents of the barrel start to run out." }]
+vis = "1 pawn of Herbam in each hand."
+appearance = "Mateos is the size of a child, with a large pot belly, full beard sprinkled with gray, and a slightly grubby apron. He is always smiling, and offers just about everyone he meets a drink from his barrel."
+source = "Definitive Edition, lines 21290-21336"
+
+[[creature]]
+id = "jumayl-a-jinni-guide"
+name = "Jumayl, A Jinni Guide"
+realm = "faerie"
+might = 15
+might_form = "Vim"
+characteristics = { "int" = -1, "per" = 2, "pre" = 0, "com" = 0, "str" = 2, "sta" = 0, "dex" = 2, "qik" = 3 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Jinni; Faerie Speech, Highly Cognizant, Improved Characteristics, Second Sight, Skinchanger, Warrior, Well-Traveled, Wilderness Sense; Greater Malediction (keep any bargain made); Carefree, Dutybound (Bedouin honor code), Traditional Ward (Bismillah Invocation), Vulnerable to Folk Tradition."
+personality = [{ "name" = "Impulsive", "score" = 3 }, { "name" = "Cheerful", "score" = 3 }, { "name" = "Impious", "score" = -1 }]
+attacks = [{ "name" = "Long Sword", "init" = 5, "attack" = 14, "defense" = 9, "damage" = 8 }]
+soak = 3
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20), Dead (21+)"
+powers = [{ "name" = "Cuirass of the Zephyr, 1 point, Init +3, Auram", "text" = "as Circling Winds of Protection with Duration of Recitation / Qira'a (as long as Jumayl keeps reciting verses of the Qur'an — equivalent to Concentration)." }, { "name" = "Blinding Light of the Pious, 1 point, Init +3, Ignem", "text" = "as Flash of the Scarlet Flames." }, { "name" = "Tay al-Ard (Travel), 4 points, Init +1, Corpus", "text" = "this power instantly transports Jumayl and 2 individuals he holds hands with from one location to another that he has visited before or has an Arcane Connection to, regardless of distance. As Leap of Homecoming, with R: Touch, T: Group" }]
+vis = "3 pawns of Vim vis, camel's tooth"
+appearance = "Jumayl (\"little camel\") is a comely, lithe man of uncertain oriental appearance, alabaster skin and white hair. One eye is iridescent green, the other ocean blue. He favors swirling robes dyed a deep blue color over light leather armor, highlighted by gold jewelry."
+source = "Definitive Edition, lines 21337-21386"
+
+[[creature]]
+id = "tarlan-the-wolf"
+name = "Tarlan the Wolf"
+realm = "faerie"
+might = 20
+might_form = "Animal"
+characteristics = { "int" = -2, "per" = 5, "pre" = 0, "com" = -3, "str" = 3, "sta" = 3, "dex" = 2, "qik" = 3 }
+size = -1
+confidence = 1
+confidence_points = 3
+virtues = "Incognizant"
+personality = [{ "name" = "Relentless", "score" = 3 }, { "name" = "Cheerful", "score" = -3 }]
+reputations = "Soul-eating demon (local) 1"
+attacks = [{ "name" = "Bite", "init" = 9, "attack" = 10, "defense" = 10, "damage" = 6 }]
+soak = 7
+wounds = "–1 (1–4), –3 (5–8), –5 (9–12), Incapacitated (13–16)"
+vis = "2 pawns of Intellego in his nose, 1 pawn of Intellego in each ear."
+appearance = "A large, deep black wolf with eyes that glint even when there seems to be no light around. He moves silently and can stay hidden unless he really wants his quarry to see him."
+source = "Definitive Edition, lines 21387-21440"
+
+[[creature]]
+id = "valkyrie"
+name = "Valkyrie"
+realm = "faerie"
+might = 20
+characteristics = { "int" = 0, "per" = 0, "pre" = 0, "com" = 0, "str" = 0, "sta" = 0, "dex" = 3, "qik" = 1 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Faerie Sight, Faerie Speech; Incognizant, Visions"
+personality = [{ "name" = "Brave", "score" = 5 }, { "name" = "Judgmental", "score" = 3 }]
+attacks = [{ "name" = "Axe and Round Shield (unmounted)", "init" = 2, "attack" = 16, "defense" = 12, "damage" = 6 }, { "name" = "Axe and Round Shield (mounted)", "init" = 2, "attack" = 19, "defense" = 15, "damage" = 6 }]
+soak = 9
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20), Dead (21+)"
+vis = "4 Corpus, a dead vulture"
+appearance = "Shield maidens or crones that ride wolves above battlefields, and select the worthy dead. They have excellent equipment and extraordinary training."
+source = "Definitive Edition, lines 21441-21475"
+
+[[creature]]
+id = "wolf-mount"
+name = "Wolf Mount"
+realm = "faerie"
+might = 20
+might_form = "made of the glamour of the Valkyrie and shares her Might pool"
+characteristics = { "int" = 2, "per" = 0, "pre" = -2, "com" = 0, "str" = 2, "sta" = 3, "dex" = 2, "qik" = -4 }
+size = 3
+confidence = 0
+confidence_points = 0
+virtues = "Faerie Sight, Ferocity (when hungry) Sharp Ears"
+personality = [{ "name" = "Brave", "score" = 3 }, { "name" = "Cowardly", "score" = 3 }]
+attacks = [{ "name" = "Teeth", "init" = -2, "attack" = 12, "defense" = 6, "damage" = 3 }]
+soak = 7
+wounds = "–1 (1–8), –3 (8–16), –5 (17–24), Incapacitated (25–32), Dead (33+)"
+vis = "None: the wolf is an extension of the valkyrie."
+appearance = "A wolf the size of a horse, with saddle and harness. Its thick fur gives it a Protection of 1 and it wears leather covers which act as partial barding."
+source = "Definitive Edition, lines 21476-21508"
+
+[[creature]]
+id = "great-lezi"
+name = "Great Lezi"
+realm = "faerie"
+might = 40
+might_form = "Herbam"
+characteristics = { "int" = 3, "per" = 3, "pre" = -2, "com" = 0, "str" = 6, "sta" = 3, "dex" = 0, "qik" = 0 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "3 x Great Characteristic; Faerie Sight, Faerie Speech, Highly Cognizant, 5 x Improved Characteristics; Sovereign Ward (may not leave forest), Some Lezis, particularly those with backward feet, are unable to harm humans who have turned all of their clothes backwards."
+personality = [{ "name" = "Loves Forest", "score" = 5 }]
+soak = 15
+wounds = "See chart."
+vis = "8 pawns, External vis, club"
+source = "Definitive Edition, lines 21509-21586"
+
+[[creature]]
+id = "lord-marsyne"
+name = "Lord Marsyne"
+realm = "faerie"
+might = 50
+might_form = "Aquam"
+characteristics = { "int" = 2, "per" = 1, "pre" = 4, "com" = 1, "str" = 0, "sta" = 0, "dex" = 0, "qik" = 0 }
+size = 0
+confidence = 2
+confidence_points = 6
+virtues = "Great Characteristics, Improved Characteristics x 2, Narrowly Cognizant"
+personality = [{ "name" = "Proud", "score" = 3 }, { "name" = "Just", "score" = 1 }, { "name" = "Forgiving", "score" = -3 }]
+reputations = "Grants eternal youth 2 (local)"
+attacks = [{ "name" = "Dodge", "init" = 0, "defense" = 0 }]
+soak = 25
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+powers = [{ "name" = "Commanding Presence, 1 point, Init +10, Mentem", "text" = "Anyone who can see Marsyne becomes awed by him, and gains a Personality Trait of Respectful to Lord Marsyne +3. Even magi must roll this Trait, if they fail to resist the spell. Disagreeing with him is Ease Factor 6, outright contradiction is Ease Factor 9, and attacking is Ease Factor 15. This power does not force obedience to the faerie's commands, but it does force you to be subtle about refusing." }, { "name" = "Entomb, 10 points, Init –10, Mentem", "text" = "A single human target is entombed in ice. The effect is Mentem because it also suspends the target's awareness, so that he or she does not need to eat, drink, or breathe, and does not think, dream, or remember while in the ice. Marsyne can break the effect at will, or it can be dispelled. If it is broken, the person returns to awareness without, immediately, realizing that they were unconscious. People do, normally, age while entombed, and can die of old age." }, { "name" = "Gift of Youth, 10 points, Init –10, Corpus", "text" = "This power targets a single woman, who stops aging. As long as she remains in Marsyne's castle, she does not age at all. If she leaves, she has the benefit of the Unaging Minor Virtue, so she might not realize that she is aging again. Once aging has restarted, it does not stop if the woman returns to the castle. The power only works on human women, and Marsyne normally only uses it on his wives." }, { "name" = "Inner Warmth, 1 point, Init 0, Ignem", "text" = "The recipient of this gift is unaffected by mundane cold until she (or he) enters an aura aligned with a realm other than Faerie. (Simply leaving a Faerie aura for an area with no aura doesn't end it, but entering a Magic, Infernal, or Divine aura does.) The gift provides no protection against magical cold." }, { "name" = "Lord of Ice, 1 or more points, Init +8, Aquam", "text" = "Marsyne can create any effect he wants involving ice, including effects that would require a Hermetic ritual. For every point he spends, up to a maximum of 5, the effect has three Hermetic magnitudes of power. Thus, if he spends 5 points, he can create a 15th magnitude effect." }, { "name" = "Lord of the Castle, 0 points, Init +15, Mentem or Corpus", "text" = "Marsyne can command any one of his servants to do anything, and the command is irresistible. He can also take control of the servant's body, and move it like a puppet, or even make it fly through the air. The only limits are that he can only target one servant at once, and can only target beings who have voluntarily agreed to serve him. Most are faeries, but his wives also qualify." }]
+vis = "10 Aquam, in his blood."
+appearance = "Tall, well-built, and handsome, with white skin, pale blond hair, and eyes the clear gray of sea ice. He wears fine clothes in white and blue, and a crown of diamonds rests on his brow. He almost looks like a human being, but the authority in his voice belies that, as does the fact that literal ice water runs in his veins; when he bleeds, there are small crystals of ice in the water that flows out."
+source = "Definitive Edition, lines 21587-21653"
+
+[[creature]]
+id = "baal-peor-lord-of-filth"
+name = "Baal-Peor, Lord of Filth"
+realm = "infernal"
+might = 30
+might_form = "Corpus"
+characteristics = { "int" = 1, "per" = 2, "pre" = -5, "com" = 1, "str" = 4, "sta" = 5, "dex" = 1, "qik" = 1 }
+size = 2
+confidence = 3
+confidence_points = 9
+virtues = "Oversensitive (coitus), Obese"
+personality = [{ "name" = "Proud", "score" = 6 }, { "name" = "Hungry", "score" = 3 }, { "name" = "Shame", "score" = -3 }]
+reputations = "Treasurer of Hell 6 (Infernal), Demon of Filth 5 (Infernal)"
+attacks = [{ "name" = "Noxious Vomit", "init" = 9, "attack" = 12, "damage" = 12 }, { "name" = "Claws", "init" = 4, "attack" = 5, "defense" = 6, "damage" = 6 }]
+soak = 8
+fatigue = "OK, 0/0, –1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28)"
+abilities = [{ "name" = "Artes Liberales", "score" = 4, "specialty" = "arithmetic", "id" = "artes-liberales" }, { "name" = "Brawl", "score" = 4, "specialty" = "claws", "id" = "brawl" }, { "name" = "Civil and Canon Law", "score" = 4, "specialty" = "trade", "id" = "civil-and-canon-law" }, { "name" = "Folk Ken", "score" = 6, "specialty" = "fornication", "id" = "folk-ken" }, { "name" = "Infernal Lore", "score" = 5, "specialty" = "wealth", "id" = "infernal-lore" }, { "name" = "Intrigue", "score" = 7, "specialty" = "envy", "id" = "intrigue" }, { "name" = "Medicine", "score" = 4, "specialty" = "poisons", "id" = "medicine" }, { "name" = "Profession: Merchant", "score" = 7, "specialty" = "unfair deals", "id" = "profession" }]
+powers = [{ "name" = "Form of Woman, 0 points, Init 0, Corpus", "text" = "Baal-Peor can take the form of a woman, although he cannot use this power to mimic a specific woman. He always chooses a form which will be considered beautiful by the target audience of his schemes." }, { "name" = "Noxious Vomit, 1 point, Init +9, Corpus", "text" = "This power allows Baal-Peor to spray vast amounts of vomit (or, facing the other way, even less pleasant substances) through an area. His vomit is an expression of his spiritual vileness, and does the damage indicated in his combat statistic through corrosion, except to characters with True Faith, whom it cannot touch. The target must make a Strength + Size stress roll against an Ease Factor of 9 or be sent flying backwards." }, { "name" = "Swallow Assault, 5 points, Init +3, Terram", "text" = "Baal-Peor may avoid injury from mundane objects by opening his maw so wide that the attack slides harmlessly down his throat." }, { "name" = "Coagulation, 3 points, Init –1, Corpus", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Shamelessness, Gluttony" }, { "name" = "Shroud the Stench of the Pit, variable points, Init +3, Vim", "text" = "This power may be used in two manners, both of which affect the expression of other supernatural powers. A demon can conceal the Infernal nature of any other supernatural power, making it appear to be magical or faerie instead. This power is used on an overt expression of power, to prevent spells from recognizing it as infernal in origin. Secondly, it may be used on more subtle powers to remove all stench of the supernatural, making them appear wholly mundane." }, { "name" = "The Wealth of Nations, 3 points, Init 0, Terram", "text" = "The demon can summon riches; each use of this power can create wealth equivalent to up to pound of gold for every point of Infernal Might possessed by the demon. This wealth can be of any form — gold, gems, rich tapestries, ivory, etc. — but it is always has intrinsic value, rather than being valuable because of its utility (a roomful of grain, for example). This wealth is not created, it is instead summoned from somewhere else, chosen by the demon, usually for the greatest effect." }, { "name" = "His Master's Voice, variable points, Init +1, Vim", "text" = "The demon can summon other demons or corrupt beasts to its current location. This costs one Might point for every point of Infernal Might of the being summoned, so is used sparingly. The demon has no control over the demon he has summoned." }]
+vis = "6 pawns of Perdo, in tongue"
+appearance = "Baal-Peor appears as an immensely fat naked man, with rolls of flab cascading down his body. He is completely hairless, and has a repulsive, snake-like tongue. He wears a serpent wrapped around his girth like a belt, and its head is usually draped over his shoulder."
+source = "Definitive Edition, lines 21762-21829"
+
+[[creature]]
+id = "bartholomew"
+name = "Bartholomew"
+realm = "infernal"
+might = 50
+might_form = "Mentem"
+characteristics = { "int" = 3, "per" = 2, "pre" = 3, "com" = 5, "str" = -1, "sta" = 0, "dex" = -1, "qik" = -1 }
+size = 0
+confidence = 2
+confidence_points = 9
+virtues = "None"
+personality = [{ "name" = "Slothful", "score" = 3 }, { "name" = "Gregarious", "score" = 2 }, { "name" = "Retiring", "score" = -2 }]
+reputations = "Excellent adviser on money matters 5 (local)"
+attacks = [{ "name" = "Fist", "init" = -1, "attack" = -1, "defense" = -1, "damage" = -1 }]
+soak = 8
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "[Area] Lore", "score" = 6, "specialty" = "trade routes) (Three of these, for the area where he lives, the larger area including it, and the whole of Europe", "id" = "area-lore" }, { "name" = "Artes Liberales", "score" = 2, "specialty" = "arithmetic", "id" = "artes-liberales" }, { "name" = "Bargain", "score" = 10, "specialty" = "trade goods", "id" = "bargain" }, { "name" = "Charm", "score" = 5, "specialty" = "merchants", "id" = "charm" }, { "name" = "Etiquette", "score" = 4, "specialty" = "merchants", "id" = "etiquette" }, { "name" = "Folk Ken", "score" = 8, "specialty" = "merchants", "id" = "folk-ken" }, { "name" = "Guile", "score" = 10, "specialty" = "trading", "id" = "guile" }, { "name" = "Intrigue", "score" = 5, "specialty" = "market politics", "id" = "intrigue" }, { "name" = "Language", "score" = 6, "specialty" = "trade talk", "id" = "" }, { "name" = "Latin", "score" = 6, "specialty" = "ecclesiastical", "id" = "dead-language" }, { "name" = "Profession (merchant)", "score" = 10, "specialty" = "cloth", "id" = "profession" }]
+powers = [{ "name" = "Merchant's Blessing, 2 points, Init +0, Mentem", "text" = "The recipient of this blessing seems trustworthy to most people, and gets a +3 bonus on all social rolls to do with trading. People react to him as if he has an excellent reputation for honesty, fair dealing, and getting high quality goods cheaply. The blessing lasts for a week, unless Bartholomew chooses to renew it." }, { "name" = "Merchant's Curse, 1 point, Init +0, Mentem", "text" = "The inverse of Merchant's Blessing, this curse makes people treat the victim as if he had a strong reputation for dishonesty, cheating and reneging on deals, and selling shoddy goods at inflated prices. He also has a –3 penalty to all social rolls to do with trading. The curse lasts for a week, unless Bartholomew chooses to renew it." }, { "name" = "Merchant's Knowledge, 0 points, automatic, Mentem", "text" = "Bartholomew knows what someone in receipt of his curses or blessings is doing with their business." }, { "name" = "Project Blessing, 2 points, Init +0, Vim", "text" = "Bartholomew can bless a particular commercial venture, so that chance favors it whenever possible. This results in a very successful trading venture. The blessing only lasts for one day, which isn't normally long enough to have an effect, but Bartholomew can renew the blessing every day, if he so chooses." }, { "name" = "Project Curse, 1 point, Init +0, Vim", "text" = "The inverse of Project Blessing, this effect makes everything that could go wrong, go wrong. It takes at most a month to drive someone to bankruptcy through this power. As for the blessing, the curse only lasts for one day at a time." }, { "name" = "Coagulation, 3 points, Init –1, Corpus", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Avarice" }]
+vis = "10 pawns of Mentem vis, one in each of his fingers. Infernally tainted."
+appearance = "Bartholomew appears as an older, but still vigorous, merchant. He is plump, but not fat, and while he never appears positively cheerful, he also never seems angry, or impatient, at least not with other merchants. His clothes are of excellent quality and taste."
+source = "Definitive Edition, lines 21830-21897"
+
+[[creature]]
+id = "bomburkhan"
+name = "Bomburkhan"
+realm = "infernal"
+might = 5
+might_form = "Vim"
+characteristics = { "int" = -2, "per" = 0, "pre" = 0, "com" = 0, "str" = -9, "sta" = 1, "dex" = 6, "qik" = 7 }
+size = -9
+confidence = 0
+confidence_points = 0
+virtues = "Weak-Willed, Short Attention Span"
+personality = [{ "name" = "Resentment of Being Controlled", "score" = 5 }, { "name" = "Selfish", "score" = 5 }, { "name" = "Brave", "score" = -6 }]
+reputations = "none"
+attacks = [{ "name" = "Dodge", "init" = 7, "defense" = 14 }]
+soak = 1
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1), –3 (2), –5 (3), Incapacitated (4)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "flying", "id" = "athletics" }, { "name" = "Brawl", "score" = 6, "specialty" = "dodge", "id" = "brawl" }, { "name" = "Guile", "score" = 6, "specialty" = "boasts", "id" = "guile" }]
+powers = [{ "name" = "Make a Liar of the Boastful, 5 points, Init 0, Vim", "text" = "If this imp hears a boast and expends all of his Might points, he can immediately grant someone nearby an Ability or Power which will contradict that boast, and cause them to use it immediately. Thus if someone proclaims that she is the most beautiful woman in France, Bomburkhan can immediately make someone more beautiful than the boaster. This power must penetrate Magic Resistance to grant the Ability or power to the person, and that talent lasts for 1–10 rounds only (roll a simple die)." }, { "name" = "Insignificance, 0 points, Init 0, Vim", "text" = "No Magic, Infernal or Faerie power can force Bomburkhan to use any of his powers." }, { "name" = "Misfortune, 0 points, Init 0, Vim", "text" = "As an agent of misfortune, the presence of the demon causes the worst luck. In games of sheer chance, the odds always favor the opponent of the imp's target. In other matters where luck is more of a factor than judgement or skill, the target receives a penalty of –2 to any rolls. This misfortune lasts until the demon grows bored or is driven off." }, { "name" = "Coagulation, 1 point, Init –1, Corpus", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Boastful" }]
+vis = "1 pawn of Vim, in wings"
+appearance = "Bomburkhan appears as a jet-black bat, no bigger than a person's hand, but with a pinched and twisted human face protruding from the black fur."
+source = "Definitive Edition, lines 21898-21947"
+
+[[creature]]
+id = "bordelon-a-personal-tormentor"
+name = "Bordelon, a Personal Tormentor"
+realm = "infernal"
+might = 15
+might_form = "Corpus"
+characteristics = { "int" = 2, "per" = 1, "pre" = 0, "com" = 2, "str" = -1, "sta" = 0, "dex" = 3, "qik" = 4 }
+size = 0
+confidence = 1
+confidence_points = 3
+virtues = "Piercing Gaze, Puissant Leadership"
+personality = [{ "name" = "Cruel", "score" = 6 }, { "name" = "Stern", "score" = 5 }, { "name" = "Implacable", "score" = 3 }]
+reputations = "None"
+attacks = [{ "name" = "Switch", "init" = 6, "attack" = 11, "defense" = 10, "damage" = 4 }]
+soak = 2
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "Leadership", "score" = 6, "specialty" = "children", "id" = "leadership" }, { "name" = "Single Weapon", "score" = 5, "specialty" = "switch", "id" = "single-weapon" }]
+powers = [{ "name" = "Crushing the Will, 2 points, Init 0, Mentem", "text" = "This power saps the will and vitality of its target, leaving him listless, less energetic and withdrawn. All Personality Trait rolls suffer a –3 modifier, and the target may not spend Confidence points to increase other rolls. Each use of this power lasts until the victim has slept for at least 6 hours." }, { "name" = "Chastise the Disobedient, 0 points, Init +3, Corpus", "text" = "Every strike of Bordelon's switch inflicts a fearsome sting. Double the wound penalties inflicted by the weapon, although these extra penalties vanish after an hour. Wound penalties caused by any actual wounds she inflicts are healed as normal." }, { "name" = "Coagulation, 2 points, Init –1, Corpus", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Shame" }, { "name" = "Betrayal of the Heart, 2 points, Init 0, Mentem", "text" = "Bordelon can see into the hearts of mankind and draw forth the most secret thoughts — people's fears and sins. Each use of this power reveals to the demon one fact about the target to which he would never admit. Truly holy people may be immune to this power, if they have no secrets, no matter how petty." }, { "name" = "Whispers Behind the Back, 2 points, Init 0, Mentem", "text" = "Exactly as the spell Pains of the Perpetual Worry, this power gives the victim a nagging, taunting, painful emotion linked to their secret sins. It is a recurrent sense of anxiety that their secret will be uncovered, and a suspicion that everyone already knows it and is taking about the target behind his back. This power lasts for a month." }]
+vis = "3 pawns of Mentem, in hair."
+appearance = "Bordelon appears as a stern-faced old woman, with hair tied back in such a tight bun that it distorts her face. Her small horns are hidden within this hair. Her skin is mottled with liver-spots, and she wears an austere gown which covers her cloven hooves and forked tail. She affects the demeanor of a stern governess. She carries a switch of willow bound with leather, which she wields with expert ability to inflict the most pain."
+source = "Definitive Edition, lines 21948-22002"
+
+[[creature]]
+id = "the-buran-of-yenghissar"
+name = "The Buran of Yenghissar"
+realm = "infernal"
+might = 25
+might_form = "Auram"
+characteristics = { "int" = -5, "per" = 0, "pre" = 3, "com" = -2, "dex" = 3, "qik" = 6 }
+size = 4
+confidence = 1
+confidence_points = 3
+virtues = "Jinni; Berserk, Strong-Willed, Wilderness Sense; Fury (Major) (when summoned), Greater Malediction (bound by bargains), Mute"
+personality = [{ "name" = "Untamable", "score" = 5 }]
+reputations = "Scourge of Yenghissar 2 (local)"
+soak = 0
+wounds = "Not applicable, the buran is an insubstantial spirit"
+abilities = [{ "name" = "Arabic", "score" = 5, "specialty" = "understanding", "id" = "living-language" }, { "name" = "Folk Ken", "score" = 3, "specialty" = "travelers", "id" = "folk-ken" }, { "name" = "Theology: Islam", "score" = 3, "specialty" = "jinn", "id" = "theology-islam" }, { "name" = "Survival", "score" = 5, "specialty" = "desert", "id" = "survival" }, { "name" = "Taklamakan Lore", "score" = 5, "specialty" = "legends", "id" = "area-lore" }, { "name" = "Wilderness Sense", "score" = 2, "specialty" = "weather", "id" = "wilderness-sense" }]
+powers = [{ "name" = "Delusion of the Desert, 1 or 5 points, Init +3, Imaginem", "text" = "This evil spirit can create illusions of a lost traveler's companions or a welcoming oasis, only to launch itself in fury at an unsuspecting victim. Alternatively it can create images of itself as a humanoid sandstorm with glowing fiery eyes in order to terrify its victims prior to their deaths. A minor illusion which affects an Individual amount of material (such as the demon itself) costs one point; a larger illusion which fills a room costs five points." }, { "name" = "Elemental Control of Wind, variable points; Init +1; Auram", "text" = "The buran has control over the winds of nature, which it uses to wreak destruction on the desert fringes. It may create any Creo, Muto, or Rego effect appropriate to Auram, at a cost of 1 Might Point per magnitude of effect. The demon cannot create any effect with a level greater than its Infernal Might, nor duplicate Ritual effects." }, { "name" = "Recalcitrance, 0 points, Init constant, Vim", "text" = "Any attempt to control (but not destroy) the buran with any form of Supernatural Power (magical, Divine, or otherwise) treats the demon's Might as if it were 150% its actual Might, or otherwise has its Ease Factor increased by 50%. For example, a Circular Ward Against Demons of 38th level is needed to stop this demon." }]
+vis = "5 pawns of Auram vis prava, left behind as black sand when dispersed."
+appearance = "Usually manifests as a giant shapeless vortex of raging black sand using its Auram powers. To those with Second Sight, a giant humanoid shadow can be discerned within the sandstorm."
+source = "Definitive Edition, lines 22003-22051"
+
+[[creature]]
+id = "fimus-warrior-demon"
+name = "Fimus, Warrior Demon"
+realm = "infernal"
+might = 10
+might_form = "Terram"
+characteristics = { "int" = -2, "per" = 2, "pre" = -2, "com" = 2, "str" = 4, "sta" = 4, "dex" = 0, "qik" = -4 }
+size = 2
+confidence = 0
+confidence_points = 0
+virtues = "Puissant Great Weapon, Poor Eyesight, Simple-Minded"
+personality = [{ "name" = "Untamable", "score" = 5 }, { "name" = "Intimidating", "score" = 3 }]
+reputations = "Champion of Hell 1 (Infernal)"
+attacks = [{ "name" = "Cudgel", "init" = -3, "attack" = 13, "defense" = 6, "damage" = 11 }, { "name" = "Fist", "init" = -4, "attack" = 6, "defense" = 2, "damage" = 4 }]
+soak = 15
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–7), –3 (8–14), –5 (15–21), Incapacitated (22–28)"
+abilities = [{ "name" = "Athletics", "score" = 3, "specialty" = "pursuit", "id" = "athletics" }, { "name" = "Awareness", "score" = 4, "specialty" = "foes", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "fist", "id" = "brawl" }, { "name" = "Great Weapon", "score" = 6, "specialty" = "cudgel", "id" = "great-weapon" }]
+powers = [{ "name" = "Elemental Control of Earth, variable points, Init +1, Terram", "text" = "Fimus has control over earth, which he uses to wreak destruction in the world. He may create any Creo, Muto or Rego effect appropriate to Terram, at a cost of 1 might point per magnitude of effect. The demon cannot create any effect with a level greater than his Infernal Might, nor duplicate Ritual effects. He prefers effects such as Wielding the Invisible Sling and Rusted Decay of Ten-Score Years." }, { "name" = "Born of Rock, 0 points, Init 0, Terram", "text" = "The body of this demon is made from solid rock. This makes it exceedingly heavy and almost impossible to harm with mundane means." }, { "name" = "Death's Vengeance, 0 points, Init +10, Terram", "text" = "Upon death, this demon's body explodes, sending shards of debris up to 20 paces in all directions. Treat this as a physical attack against all within range that can be dodged but not otherwise defended against. The Attack Bonus is +12, and the Damage is +15." }, { "name" = "Coagulation, 1 point, Init –1, Corpus", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Cowardice" }, { "name" = "Recalcitrance, 0 points, Init constant, Vim", "text" = "Any attempt to control (but not destroy) the demon with any form of supernatural power (Magical, Divine or otherwise) treats the demon's Might as if it were one and a half times its actual Might, or otherwise has its Ease Factor increased by 50%. For example, a Circular Ward Against Demons of 30th level is needed to stop Fimus." }]
+vis = "2 pawns of Terram, in eye."
+appearance = "Fimus appears as an immense man apparently put together out of boulders. He has but one eye, in the center of his forehead. He carries an immense cudgel made out of a stalagmite."
+source = "Definitive Edition, lines 22052-22105"
+
+[[creature]]
+id = "michael"
+name = "Michael"
+realm = "infernal"
+might = 10
+might_form = "Corpus"
+characteristics = { "int" = 2, "per" = 2, "pre" = -2, "com" = -2, "str" = 0, "sta" = 0, "dex" = 1, "qik" = 1 }
+size = -2
+confidence = 0
+confidence_points = 0
+virtues = "None"
+personality = [{ "name" = "Cruel", "score" = 3 }, { "name" = "Wrathful", "score" = 3 }]
+reputations = "None"
+soak = 0
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20) (Michael always takes wounds as a Size 0 creature, even if his current Size is different.)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "running away", "id" = "athletics" }, { "name" = "Awareness", "score" = 4, "specialty" = "victims", "id" = "awareness" }, { "name" = "Craft (practical jokes)", "score" = 8, "specialty" = "painful and humiliating ones", "id" = "craft" }, { "name" = "Folk Ken", "score" = 5, "specialty" = "figuring out what will make someone most angry", "id" = "folk-ken" }, { "name" = "Guile", "score" = 10, "specialty" = "pretending to be someone else", "id" = "guile" }, { "name" = "Intrigue", "score" = 3, "specialty" = "maneuvering people into his plots", "id" = "intrigue" }]
+powers = [{ "name" = "Change Form, 0 points, Init +0, Corpus", "text" = "Michael can change his appearance to match that of any human being. The change includes clothes and other equipment, as necessary." }, { "name" = "Coagulation, 3 points, Init –1, Corpus", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Sensitivity to Mockery" }, { "name" = "Working Material, 1 point, Init +0, Terram", "text" = "Michael can create whatever he needs to set up a particular practical joke." }]
+vis = "2 pawns of Muto in his heart (Infernally tainted)"
+appearance = "Michael appears as he needs to for his latest role. As a demon, he doesn't need, nor does he have, a 'natural' form."
+source = "Definitive Edition, lines 22106-22159"
+
+[[creature]]
+id = "polandrus"
+name = "Polandrus"
+realm = "infernal"
+might = 20
+might_form = "Animal"
+characteristics = { "int" = 1, "per" = 2, "pre" = 0, "com" = 2, "str" = 2, "sta" = 2, "dex" = 2, "qik" = 3 }
+size = 0
+confidence = 1
+confidence_points = 3
+virtues = "None"
+personality = [{ "name" = "Envious", "score" = 3 }, { "name" = "Proud", "score" = 2 }, { "name" = "Calculating", "score" = 2 }]
+reputations = "None"
+attacks = [{ "name" = "Bite", "init" = 18, "attack" = 11, "defense" = 9, "damage" = 8 }]
+soak = 6
+fatigue = "OK, 0, –1/–1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "[Area] Lore", "score" = 3, "specialty" = "livestock", "id" = "area-lore" }, { "name" = "Bargain", "score" = 7, "specialty" = "for sins", "id" = "bargain" }, { "name" = "Brawl", "score" = 5, "specialty" = "bite", "id" = "brawl" }, { "name" = "Charm", "score" = 4, "specialty" = "frightened people", "id" = "charm" }, { "name" = "Folk Ken", "score" = 3, "specialty" = "peasants", "id" = "folk-ken" }, { "name" = "Guile", "score" = 8, "specialty" = "when making deals", "id" = "guile" }, { "name" = "Hunt", "score" = 6, "specialty" = "livestock", "id" = "hunt" }, { "name" = "Language", "score" = 6, "specialty" = "making deals", "id" = "" }, { "name" = "Leadership", "score" = 4, "specialty" = "wolves", "id" = "leadership" }, { "name" = "Survival", "score" = 5, "specialty" = "woods", "id" = "survival" }]
+powers = [{ "name" = "Calm Person, 1 point, Init +18, Mentem", "text" = "Makes the target person unnaturally calm about talking to a large wolf. It doesn't lessen their fear, just the sense that it is something they should act on immediately." }, { "name" = "Dominate Wolves, 0 points, Init +18, Animal", "text" = "Polandrus can establish absolute control over any wolf. The wolf doesn't like it, but Polandrus doesn't care. This power applies to mundane wolves, wolves with Might scores, and to characters who can naturally take the form of a wolf, including shapechangers, lycanthropes, skinchangers, and Bjornaer with wolf heartbeasts, but not including magi who change using spells." }, { "name" = "Coagulation, 3 points, Init –1, Animal", "text" = "" }, { "name" = "Obsession, 1 to 3 points, Init –5, Vim", "text" = "Secrecy" }]
+vis = "1 pawn of Animal in each of four large canine teeth, all Infernally tainted."
+appearance = "An extremely large, jet black wolf, with red eyes."
+source = "Definitive Edition, lines 22160-22216"
+
+[[creature]]
+id = "demonic-steed"
+name = "Demonic Steed"
+realm = "infernal"
+might = 7
+might_form = "Animal"
+characteristics = { "int" = -2, "per" = 0, "pre" = -6, "com" = -4, "str" = 4, "sta" = 4, "dex" = 1, "qik" = 1 }
+size = 3
+confidence = 0
+confidence_points = 0
+virtues = "Enduring Constitution, Improved Characteristics, Lesser Infernal Power, Long-Winded; Proud; Corrupted Beast"
+personality = [{ "name" = "Vain", "score" = 6 }, { "name" = "Brave", "score" = 1 }]
+attacks = [{ "name" = "Kick", "init" = 3, "attack" = 7, "defense" = 7, "damage" = 5 }]
+soak = 4
+fatigue = "OK, 0/0, /0/0, –2, –4, Unconscious"
+wounds = "–1 (1–8), –3 (9–16), –5 (17–24), Incapacitated (25–32)"
+abilities = [{ "name" = "Athletics", "score" = 5, "specialty" = "long-distance running", "id" = "athletics" }, { "name" = "Brawl", "score" = 3, "specialty" = "hooves", "id" = "brawl" }]
+powers = [{ "name" = "The Unimpeded Traveler, 0 points, Init +1, Animal", "text" = "This steed is not impeded by poor terrain, and may move at maximum speed along even the poorest of roads, achieving 30 miles a day. It may even cross open water and chasms, unsupported by ground, but can do this only at a trotting pace." }]
+vis = "2 pawns of Animal, in hooves."
+appearance = "A fearsome black stallion with bloodshot eyes, fangs in its mouth, and hooves of iron."
+source = "Definitive Edition, lines 22270-22307"
+
+[[creature]]
+id = "two-headed-hound"
+name = "Two-headed Hound"
+realm = "infernal"
+might = 10
+might_form = "Animal"
+characteristics = { "int" = 0, "per" = 2, "pre" = -6, "com" = 0, "str" = 0, "sta" = 2, "dex" = 1, "qik" = 2 }
+size = 0
+confidence = 0
+confidence_points = 0
+virtues = "Greater Infernal Power; Ferocity (against intruders), Improved Characteristics, Long-Winded, Sharp Ears; Horrifying Appearance, Reckless; Corrupted Beast"
+personality = [{ "name" = "Hatred of Owner", "score" = 6 }, { "name" = "Hatred of Humans", "score" = 5 }, { "name" = "Hatred of Self", "score" = 3 }, { "name" = "Reckless", "score" = 3 }, { "name" = "Vigilant", "score" = 1 }]
+attacks = [{ "name" = "Bite", "init" = 2, "attack" = 11, "defense" = 10, "damage" = 1 }]
+soak = 2
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "Athletics", "score" = 4, "specialty" = "pursuit", "id" = "athletics" }, { "name" = "Awareness", "score" = 4, "specialty" = "keeping watch", "id" = "awareness" }, { "name" = "Brawl", "score" = 6, "specialty" = "bite", "id" = "brawl" }, { "name" = "Hunt", "score" = 4, "specialty" = "track by scent", "id" = "hunt" }]
+powers = [{ "name" = "Spit Fire, 4 points, Init +6, Ignem", "text" = "The hound may spit a bolt of fire at its opponents; which does +15 damage to the individual it hits. The creature may bite one opponent and spit fire at another in the same round." }]
+vis = "2 pawns of Vim, one in each head."
+appearance = "This huge dog has two slavering heads protruding from its massive shoulders. The two heads are cursed with independent minds which clearly hate each other and would like nothing more than to bite the other; it is only because the hound's necks are too short that it cannot. The dog is covered in gray fur in the few areas which are not affected by mange, which has left patches of puffy, purulent red flesh."
+source = "Definitive Edition, lines 22308-22345"
+
+[[creature]]
+id = "gabriel-the-archangel-of-prophecy"
+name = "Gabriel, the Archangel of Prophecy"
+realm = "divine"
+might = 100
+might_form = "Mentem"
+characteristics = { "int" = 10, "per" = 10, "pre" = 10, "com" = 10, "str" = 8, "sta" = 8, "dex" = 8, "qik" = 8 }
+size = 0
+confidence = 7
+confidence_points = 50
+virtues = "Good Teacher, Inspirational"
+personality = [{ "name" = "Compassionate", "score" = 3 }, { "name" = "Intellectual", "score" = 3 }, { "name" = "Just", "score" = 3 }, { "name" = "Love of God", "score" = 5 }, { "name" = "Patient", "score" = 3 }]
+reputations = "Messenger of God 5, among Jews, Christians and Muslims"
+attacks = [{ "name" = "Fist", "init" = 8, "attack" = 19, "defense" = 19, "damage" = 8 }]
+soak = 8
+fatigue = "OK, 0/0/0, –1/–1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "Awareness", "score" = 10, "specialty" = "the uneducated", "id" = "awareness" }, { "name" = "Charm", "score" = 10, "specialty" = "pupils", "id" = "charm" }, { "name" = "Brawl", "score" = 10, "specialty" = "fist", "id" = "brawl" }, { "name" = "Leadership", "score" = 10, "specialty" = "calling attention", "id" = "leadership" }, { "name" = "Teaching", "score" = 15, "specialty" = "Theology", "id" = "teaching" }, { "name" = "All knowledge at a score of", "score" = 15, "specialty" = "", "id" = "" }]
+powers = [{ "name" = "Enlighten, variable, Init +0, Mentem", "text" = "Gabriel can implant any Knowledge into the mind of another, at a cost of 1 Might for every experience point implanted. He may not give any character knowledge that takes their Ability score over 15." }, { "name" = "Spirit Form, 0 points, Init +30, Vim", "text" = "Gabriel can become a creature of pure spirit as he wishes. This means that he is unable to affect things physically, or be affected physically." }, { "name" = "Subtle Form, 0 points, Init +0, Corpus", "text" = "Gabriel can change his appearance to look like any human being. His statistics do not change." }]
+vis = "20 pawns of Mentem in head."
+appearance = "Gabriel usually takes the form of a compassionate, gentle man, sometimes with wings growing from his shoulders or arms."
+source = "Definitive Edition, lines 22371-22426"
+
+[[creature]]
+id = "kolazonta-the-chastiser"
+name = "Kolazonta, the Chastiser"
+realm = "divine"
+might = 30
+might_form = "Ignem"
+characteristics = { "int" = 3, "per" = 3, "pre" = 3, "com" = 3, "str" = 2, "sta" = 5, "dex" = 1, "qik" = 1 }
+size = 0
+confidence = 2
+confidence_points = 15
+virtues = "Greater Immunity (Fire)"
+personality = [{ "name" = "Love of God", "score" = 5 }, { "name" = "Grim", "score" = 4 }, { "name" = "Remorseless", "score" = 3 }]
+reputations = "Scourge of the Impious 3, amongst Jews."
+attacks = [{ "name" = "Flaming Fist", "init" = 1, "attack" = 6, "defense" = 6, "damage" = 7 }]
+soak = 5
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "Brawl", "score" = 4, "specialty" = "fists", "id" = "brawl" }, { "name" = "Dominion Lore", "score" = 6, "specialty" = "angels", "id" = "dominion-lore" }, { "name" = "Theology", "score" = 6, "specialty" = "sin", "id" = "" }]
+powers = [{ "name" = "Chastise the Sinful, 5 points, +1, Corpus", "text" = "As Curse of the Unportended Plague." }, { "name" = "Cloud form, 0 points, +30, Auram", "text" = "Can take on the form of a cloud at will, making him immune to all physical attacks (although he may be targeted by Auram spells)." }, { "name" = "Fiery Form, 0 points, +30, Ignem", "text" = "May become a fiery man at will, doing +5 damage to anyone that approaches within 5 feet." }]
+vis = "4 pawns Corpus throughout body, 2 pawns Ignem in veins."
+appearance = "Kolazonta most often appears as a dark, ominous cloud, but may rarely manifest as a man made of white fire, with veins of flame and eyes of lightning."
+source = "Definitive Edition, lines 22427-22482"
+
+[[creature]]
+id = "lupersus"
+name = "Lupersus"
+realm = "divine"
+might = 20
+might_form = "Animal"
+characteristics = { "int" = 0, "per" = 3, "pre" = 3, "com" = -2, "str" = 2, "sta" = 3, "dex" = 1, "qik" = 2 }
+size = -1
+confidence = 1
+confidence_points = 6
+virtues = "None"
+personality = [{ "name" = "Loyal", "score" = 3 }, { "name" = "Patient", "score" = 2 }, { "name" = "Helpful", "score" = 2 }]
+reputations = "None"
+attacks = [{ "name" = "Bite", "init" = 8, "attack" = 11, "defense" = 16, "damage" = 8 }]
+soak = 7
+fatigue = "OK, 0/0/0/0/0/0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–4), –3 (5–8), –5 (9–12), Incapacitated (13–16)"
+abilities = [{ "name" = "Area Lore", "score" = 5, "specialty" = "food sources", "id" = "area-lore" }, { "name" = "Awareness", "score" = 5, "specialty" = "threats to his charge", "id" = "awareness" }, { "name" = "Brawl", "score" = 4, "specialty" = "bite", "id" = "brawl" }, { "name" = "Dominion Lore", "score" = 5, "specialty" = "saints", "id" = "dominion-lore" }, { "name" = "Hunt", "score" = 8, "specialty" = "rabbits", "id" = "hunt" }, { "name" = "Stealth", "score" = 8, "specialty" = "hiding from humans", "id" = "stealth" }, { "name" = "Survival", "score" = 8, "specialty" = "hills", "id" = "survival" }]
+powers = [{ "name" = "Perfect Defender, 1 point, Init +20, Animal", "text" = "If Lupersus is acting as a defender to another character in combat, he can use this power to get a +10 bonus to Defense for the duration of the combat. For these purposes, the combat lasts until Lupersus is disengaged." }]
+vis = "4 pawns of Animal, in the whole body."
+appearance = "A silver-gray wolf, with a noble bearing. No matter what terrain he runs through, Lupersus never gets dirty."
+source = "Definitive Edition, lines 22483-22526"
+
+[[creature]]
+id = "nasir-the-helper"
+name = "Nasir, the Helper"
+realm = "divine"
+might = 25
+might_form = "Corpus"
+characteristics = { "int" = 2, "per" = 2, "pre" = 2, "com" = 2, "str" = 0, "sta" = 1, "dex" = 2, "qik" = 2 }
+size = 0
+confidence = 2
+confidence_points = 10
+virtues = "Ways of the (Local Environment); Animal Ken, Wilderness Sense"
+personality = [{ "name" = "Compassionate", "score" = 3 }, { "name" = "Just", "score" = 3 }, { "name" = "Love of God", "score" = 5 }]
+reputations = "None"
+attacks = [{ "name" = "Fist", "init" = 2, "attack" = 8, "defense" = 8, "damage" = 0 }]
+soak = 1
+fatigue = "OK, 0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–5), –3 (6–10), –5 (11–15), Incapacitated (16–20)"
+abilities = [{ "name" = "Animal Handling", "score" = 8, "specialty" = "horses", "id" = "animal-handling" }, { "name" = "Animal Ken", "score" = 8, "specialty" = "horses", "id" = "animal-ken" }, { "name" = "Athletics", "score" = 8, "specialty" = "climbing", "id" = "athletics" }, { "name" = "Awareness", "score" = 8, "specialty" = "natural hazards", "id" = "awareness" }, { "name" = "Brawl", "score" = 5, "specialty" = "fist", "id" = "brawl" }, { "name" = "Chirurgy", "score" = 8, "specialty" = "bind wound", "id" = "chirurgy" }, { "name" = "Dominion Lore", "score" = 8, "specialty" = "angels", "id" = "dominion-lore" }, { "name" = "Swim", "score" = 8, "specialty" = "rough water", "id" = "swim" }, { "name" = "Theology", "score" = 8, "specialty" = "angelology", "id" = "" }, { "name" = "Wilderness Sense", "score" = 8, "specialty" = "local environment", "id" = "wilderness-sense" }]
+powers = [{ "name" = "Calming Touch, 3 points, Init +0, Animal/Mentem", "text" = "By touching the target, Nasir can calm their fears, making them feel reassured in the face of dangerous terrain." }, { "name" = "Spirit Form, 0 points, Init +30, Vim", "text" = "Nasir can become a creature of pure spirit as he wishes. This means that he is unable to affect things physically, or be affected physically." }, { "name" = "Steadying Hand, 5 points, Init +30, Animal/Corpus", "text" = "By touching the target, Nasir can assure that their footsteps are firm and that they can cross the most impassable of terrain. The target will not slip or fall as long as contact is maintained." }, { "name" = "Subtle Form, 0 points, Init +0, Corpus", "text" = "Nasir can change his appearance to look like any human being. His statistics do not change." }]
+vis = "4 pawns of Terram in feet."
+appearance = "An unassuming man dressed in well-worn travelling clothes."
+source = "Definitive Edition, lines 22527-22585"
+
+[[creature]]
+id = "seferiel"
+name = "Seferiel"
+realm = "divine"
+might = 50
+might_form = "Corpus"
+characteristics = { "int" = 5, "per" = 5, "pre" = 5, "com" = 5, "str" = 5, "sta" = 5, "dex" = 5, "qik" = 5 }
+size = 1
+confidence = 3
+confidence_points = 18
+virtues = "None"
+personality = [{ "name" = "Just", "score" = 3 }, { "name" = "Love of God", "score" = 5 }, { "name" = "Curious", "score" = 2 }, { "name" = "Merciful", "score" = 2 }]
+reputations = "None"
+attacks = [{ "name" = "Flaming Greatsword", "init" = 18, "attack" = 21, "defense" = 18, "damage" = 25 }]
+soak = 20
+fatigue = "OK, 0/0/0/0/0/0, –1, –3, –5, Unconscious"
+wounds = "–1 (1–6), –3 (7–12), –5 (13–18), Incapacitated (19–24)"
+abilities = [{ "name" = "Awareness", "score" = 5, "specialty" = "casting magic", "id" = "awareness" }, { "name" = "Charm", "score" = 3, "specialty" = "magi", "id" = "charm" }, { "name" = "Dominion Lore", "score" = 10, "specialty" = "angels", "id" = "dominion-lore" }, { "name" = "Great Weapon", "score" = 7, "specialty" = "greatsword", "id" = "great-weapon" }, { "name" = "Leadership", "score" = 7, "specialty" = "magi", "id" = "leadership" }, { "name" = "Magic Theory", "score" = 10, "specialty" = "theological implications", "id" = "magic-theory" }, { "name" = "Order of Hermes Lore", "score" = 10, "specialty" = "interactions with the Church", "id" = "organization-lore" }, { "name" = "Theology", "score" = 10, "specialty" = "angelology", "id" = "" }]
+powers = [{ "name" = "Magic, 1 or more points, Init +18, by effect", "text" = "Seferiel can duplicate any effect of Hermetic magic, at a cost of 1 Might Point for every two magnitudes of the Hermetic effect. There is no limit, other than his remaining Might Pool, on the number of points he can spend on a single effect. This includes ritual effects, for which he needs neither vis nor long periods of time." }, { "name" = "Spirit Form, 0 points, Init +30, Vim", "text" = "Seferiel can become a creature of pure spirit as he wishes. This means that he is unable to affect things physically, or be affected physically." }, { "name" = "Subtle Form, 0 points, Init +0, Corpus", "text" = "Seferiel can change his appearance to look like any human being. His statistics do not change." }]
+vis = "10 pawns of Ignem in the sword."
+appearance = "A large man, with golden-tinged skin and burning-bright hair, dressed in a white robe that shines like the stars. He carries a burning greatsword."
+source = "Definitive Edition, lines 22586-22645"

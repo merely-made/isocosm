@@ -1,5 +1,43 @@
 use super::{BoardHandle, BoardSource, FrameRequest, SceneSignature, SlabCamera};
 
+pub(crate) enum Leaf {
+    Encounter(crate::encounter::Pass),
+    Map(Box<crate::table_map::Pass>),
+}
+
+impl Leaf {
+    pub(super) fn inputs(&self, request: &FrameRequest<'_>) -> SceneSignature {
+        match self {
+            Leaf::Encounter(pass) => pass.inputs(request),
+            Leaf::Map(pass) => pass.inputs(request),
+        }
+    }
+
+    pub(super) fn matches(&self, signature: &SceneSignature) -> bool {
+        match self {
+            Leaf::Encounter(pass) => pass.matches(signature),
+            Leaf::Map(pass) => pass.matches(signature),
+        }
+    }
+
+    pub(super) fn accepted(&self, signature: Option<&SceneSignature>) {
+        if let Leaf::Encounter(pass) = self {
+            pass.accepted(signature);
+        }
+    }
+
+    fn draw(
+        &mut self,
+        request: &FrameRequest<'_>,
+        scene: &mut isometer::Scene,
+    ) -> Result<wgpu::TextureView, String> {
+        match self {
+            Leaf::Encounter(pass) => pass.draw(request, scene),
+            Leaf::Map(pass) => pass.draw(request, scene),
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Publication {
     pub(super) pending: Option<SceneSignature>,

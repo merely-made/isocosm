@@ -17,6 +17,7 @@ use crate::theme::{PANE_GROUND, hex_rgb};
 mod hybrid;
 mod family;
 mod tokens;
+pub(crate) use family::Leaf;
 use tokens::{pose_of, token_class, token_subject};
 pub use hybrid::BoardBodyQuality;
 use hybrid::BoardHost;
@@ -62,7 +63,7 @@ pub enum BoardPick {
 }
 
 pub struct BoardSource {
-    pub(crate) family: Option<crate::encounter::Pass>,
+    pub(crate) family: Option<Leaf>,
     publication: Option<family::Publication>,
     native: native::Cache,
     view: BoardHandle,

@@ -12,6 +12,12 @@ pub struct SharedRosterInput {
     pub players: BTreeSet<Id>,
 }
 
+pub(crate) fn at_the_table(bindings: &GameBindings, me: Id, player: Id) -> bool {
+    let Some(players) = bindings.shared_players() else { return true };
+    let seated = |seats: &super::Seats| seats.holds_gm(player) || seats.owner == Some(player);
+    player == me || players.contains(&player) || bindings.seats().is_some_and(seated)
+}
+
 pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess,
     input: &SharedRosterInput) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
@@ -31,4 +37,20 @@ pub(super) fn submit(session: &Session, game: Vec<u8>, access: OrdinaryAccess,
     bindings.record_shared_players(input.players.clone())?;
     bindings.validate(session)?;
     Ok((format!("shared table player roster accepted at revision {}", bindings.roster_revision()), bindings.encode()?))
+}
+
+pub fn bind_shared_player(session: &Session, game: Vec<u8>, player: Id, bound: bool) -> Result<Vec<u8>, String> {
+    if !session.sim.state().population.get(player).is_some_and(cosmograph::directing::is_participant) {
+        return Err("shared table players must be declared native participants".into());
+    }
+    let mut bindings = GameBindings::decode(&game)?;
+    bindings.validate(session)?;
+    let mut players = bindings.shared_players().cloned().unwrap_or_default();
+    let changed = if bound { players.insert(player) } else { players.remove(&player) };
+    if !changed {
+        return Ok(game);
+    }
+    bindings.record_shared_players(players)?;
+    bindings.validate(session)?;
+    bindings.encode()
 }

@@ -1,0 +1,601 @@
+version = 1
+
+[[spell]]
+id = "bind-wound"
+name = "Bind Wound"
+technique = "creo"
+form = "corpus"
+level = 10
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +1 Touch, +2 Sun"
+summary = "This spell binds the target's wounds, so that he can undertake any activity without the risk of worsening the wounds."
+text = "This spell binds the target's wounds, so that he can undertake any activity without the risk of worsening the wounds. He still suffers from the wound penalties, however, and cannot heal naturally while under the influence of this spell.\nTypically, you place your hands on the target and pass them over his wounds, which magically seal themselves and stop bleeding."
+source = "Definitive Edition, lines 14240-14246"
+
+[[spell]]
+id = "charm-against-putrefaction"
+name = "Charm against Putrefaction"
+technique = "creo"
+form = "corpus"
+level = 10
+range = "Touch"
+duration = "Moon"
+target = "Ind"
+base = "Base 2, +1 Touch, +3 Moon"
+summary = "Prevents decay of a human corpse, or of a severed body part."
+text = "Prevents decay of a human corpse, or of a severed body part. Necromancers use it to preserve their revived corpses."
+source = "Definitive Edition, lines 14247-14251"
+
+[[spell]]
+id = "the-chirurgeon-s-healing-touch"
+name = "The Chirurgeon's Healing Touch"
+technique = "creo"
+form = "corpus"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 15, +1 Touch"
+summary = "This spell heals a single Light Wound suffered by the person touched."
+text = "This spell heals a single Light Wound suffered by the person touched. This spell does not heal damage from poison or disease."
+source = "Definitive Edition, lines 14254-14258"
+
+[[spell]]
+id = "gentle-touch-of-the-purified-body"
+name = "Gentle Touch of the Purified Body"
+technique = "creo"
+form = "corpus"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 15, +1 Touch"
+summary = "The target is cured of a Light Wound caused by poison or disease."
+text = "The target is cured of a Light Wound caused by poison or disease. This spell does not heal damage caused by injury."
+source = "Definitive Edition, lines 14259-14263"
+
+[[spell]]
+id = "purification-of-the-festering-wounds"
+name = "Purification of the Festering Wounds"
+technique = "creo"
+form = "corpus"
+level = 20
+range = "Touch"
+duration = "Moon"
+target = "Ind"
+base = "Base 4, +1 Touch, +3 Moon"
+summary = "The target gains a +9 bonus to Recovery rolls, as long as he has been under the influence of this spell for the whole of the recovery interval."
+text = "The target gains a +9 bonus to Recovery rolls, as long as he has been under the influence of this spell for the whole of the recovery interval. The recovery interval is counted from the time that the spell is cast; any previous time is ignored."
+source = "Definitive Edition, lines 14264-14268"
+
+[[spell]]
+id = "restoration-of-the-defiled-body"
+name = "Restoration of the Defiled Body"
+technique = "creo"
+form = "corpus"
+level = 25
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 20, +1 Touch"
+summary = "Removes the crippling or malignant after-effects of any injury, poison, or disease, or of premature aging."
+text = "Removes the crippling or malignant after-effects of any injury, poison, or disease, or of premature aging. The effects of natural aging cannot be undone by this or any spell. This spell does not heal wounds, only extra effects."
+source = "Definitive Edition, lines 14271-14275"
+
+[[spell]]
+id = "the-severed-limb-made-whole"
+name = "The Severed Limb Made Whole"
+technique = "creo"
+form = "corpus"
+level = 25
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 25, +1 Touch, –1 because the old limb is needed"
+summary = "A limb that has been detached from the body can be reattached, but any decay that has occurred on the severed limb remains after the limb is reattached."
+text = "A limb that has been detached from the body can be reattached, but any decay that has occurred on the severed limb remains after the limb is reattached. After a day of decomposition, a limb is weak. After seven days, it is nearly useless and infects the character on whom it is replaced (Stamina stress roll against an Ease Factor of 6 or take a Medium Wound). If it's been severed for more than two weeks, the limb is completely useless."
+source = "Definitive Edition, lines 14276-14280"
+
+[[spell]]
+id = "cheating-the-reaper"
+name = "Cheating the Reaper"
+technique = "creo"
+form = "corpus"
+level = 30
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 25, +1 Touch"
+summary = "Resolves a major (or less severe) crisis caused by aging."
+text = "Resolves a major (or less severe) crisis caused by aging. The target still requires rest for the remainder of the season to recover fully. Note that each application of this spell causes Warping. See page 392 for details on crises."
+source = "Definitive Edition, lines 14283-14287"
+
+[[spell]]
+id = "incantation-of-the-body-made-whole"
+name = "Incantation of the Body Made Whole"
+technique = "creo"
+form = "corpus"
+level = 40
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 35, +1 Touch"
+summary = "Heals all damage to a human body at the conclusion of the ritual."
+text = "Heals all damage to a human body at the conclusion of the ritual. The spell can only heal wounds, not such damage as missing limbs, or diseases and damage from poisons."
+source = "Definitive Edition, lines 14290-14294"
+
+[[spell]]
+id = "the-shadow-of-life-renewed"
+name = "The Shadow of Life Renewed"
+technique = "creo"
+form = "corpus"
+requisites = ["mentem"]
+level = 75
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 70, +1 Touch, no addition for requisite"
+summary = "Brings the semblance of life to a corpse."
+text = "Brings the semblance of life to a corpse. During the ritual, healing spells work on the corpse, which is important because the body must be physically whole or else it simply dies again once it is brought back to life. For each day that the person has been dead, roll for aging. When the ritual is complete, roll a simple die to determine the success of the attempt:"
+source = "Definitive Edition, lines 14297-14315"
+
+[[spell]]
+id = "sight-of-the-true-form"
+name = "Sight of the True Form"
+technique = "intellego"
+form = "corpus"
+level = 0
+general = true
+range = "Per"
+duration = "Mom"
+target = "Vision"
+summary = "You see the true, original form of any person whose form has been changed or masked."
+text = "You see the true, original form of any person whose form has been changed or masked. This spell can see through mundane masks and disguises at level 10, and can see through the effects of other spells that are equal to or lower than the level of this spell.\n(Variable base)"
+source = "Definitive Edition, lines 14333-14337"
+
+[[spell]]
+id = "physician-s-eye"
+name = "Physician's Eye"
+technique = "intellego"
+form = "corpus"
+level = 5
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +1 Touch"
+summary = "Determines the general health of a single person."
+text = "Determines the general health of a single person. Specific afflictions appear to you as areas of yellow coloration on the person's body. A Perception + Medicine stress roll is required to identify unusual diseases. The Ease Factor is determined by the rarity of the disease."
+source = "Definitive Edition, lines 14340-14344"
+
+[[spell]]
+id = "revealed-flaws-of-mortal-flesh"
+name = "Revealed Flaws of Mortal Flesh"
+technique = "intellego"
+form = "corpus"
+level = 10
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +1 Touch"
+summary = "You are able to find any medical defects in a person or being that you are touching."
+text = "You are able to find any medical defects in a person or being that you are touching. This provides more, and more specific, information than Physician's Eye."
+source = "Definitive Edition, lines 14347-14351"
+
+[[spell]]
+id = "whispers-through-the-black-gate"
+name = "Whispers through the Black Gate"
+technique = "intellego"
+form = "corpus"
+requisites = ["mentem"]
+level = 15
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +1 Touch, +1 Conc, no cost for requisite"
+summary = "You can speak through the barrier — the figurative \"gate\" — that stands between the dead and the living, to one corpse that has not yet decayed into a skeleton."
+text = "You can speak through the barrier — the figurative \"gate\" — that stands between the dead and the living, to one corpse that has not yet decayed into a skeleton. The corpse cannot have been buried in Church burial, nor have belonged to a spirit that went straight to Heaven (for example, a saint or a crusader). The spirit that you speak with is not compelled to tell the truth; you can, of course, find ways to coerce or trick it into doing so. All those around you can hear the voice of the corpse."
+source = "Definitive Edition, lines 14354-14359"
+
+[[spell]]
+id = "the-inexorable-search"
+name = "The Inexorable Search"
+technique = "intellego"
+form = "corpus"
+level = 20
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +4 Arc, +1 Conc"
+summary = "Determines the location of a specific person."
+text = "Determines the location of a specific person. To cast the spell you need a map and an Arcane Connection. After casting the spell, you can move your finger over the map at the rate of one hour per square foot of map. When your finger passes over the person's location as represented on the map, you sense the person's presence. (If the person is not in the area covered by the map, no sensations result.) You can locate the person to within a thumb's width on the map. A similar spell allows you to search for a dead body (Tracing the Trail of Death's Stench)."
+source = "Definitive Edition, lines 14362-14366"
+
+[[spell]]
+id = "the-eye-of-the-sage"
+name = "The Eye of the Sage"
+technique = "intellego"
+form = "corpus"
+requisites = ["imaginem"]
+level = 30
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +4 Arc, +1 Conc, +1 requisite"
+summary = "Lets you see a specific person and what is within one pace of that person."
+text = "Lets you see a specific person and what is within one pace of that person. The image is clear enough to allow reading."
+source = "Definitive Edition, lines 14369-14376"
+
+[[spell]]
+id = "gift-of-the-bear-s-fortitude"
+name = "Gift of the Bear's Fortitude"
+technique = "muto"
+form = "corpus"
+level = 25
+range = "Per"
+duration = "Sun"
+target = "Ind"
+base = "Base 15, +2 Sun"
+summary = "Your flesh becomes resistant to physical damage."
+text = "Your flesh becomes resistant to physical damage. You get +3 to your Soak. Your flesh is tough and insensitive; any rolls that involve a sensitive touch (such as for picking a lock) are at –1."
+source = "Definitive Edition, lines 14435-14439"
+
+[[spell]]
+id = "touch-of-the-goose-feather"
+name = "Touch of the Goose Feather"
+technique = "perdo"
+form = "corpus"
+level = 5
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice"
+summary = "The target lets out a loud sneeze."
+text = "The target lets out a loud sneeze. Spellcasters who sneeze must make Intelligence + Concentration stress rolls against an Ease Factor of 12 to maintain concentration, and others get –1 on most activities at the moment of the sneeze."
+source = "Definitive Edition, lines 14540-14544"
+
+[[spell]]
+id = "dust-to-dust"
+name = "Dust to Dust"
+technique = "perdo"
+form = "corpus"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +2 Voice"
+summary = "Turns a dead body or mindless undead body to dust in two rounds."
+text = "Turns a dead body or mindless undead body to dust in two rounds. The spell doesn't affect those undead possessed by spirits. To do this to an animal corpse requires a Perdo Animal spell."
+source = "Definitive Edition, lines 14547-14551"
+
+[[spell]]
+id = "the-wound-that-weeps"
+name = "The Wound That Weeps"
+technique = "perdo"
+form = "corpus"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +2 Voice"
+summary = "When casting this spell, you point at the victim and a large wound opens on his or her body."
+text = "When casting this spell, you point at the victim and a large wound opens on his or her body. The wound is not a deep one, but it bleeds profusely. This is only a Light Wound, but it looks bad."
+source = "Definitive Edition, lines 14552-14556"
+
+[[spell]]
+id = "invocation-of-weariness"
+name = "Invocation of Weariness"
+technique = "perdo"
+form = "corpus"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +2 Voice"
+summary = "The target loses a Fatigue level."
+text = "The target loses a Fatigue level. The phrases used with this spell are usually singsong melodies, which lull the victim into drowsiness."
+source = "Definitive Edition, lines 14559-14563"
+
+[[spell]]
+id = "bane-of-the-decrepit-body"
+name = "Bane of the Decrepit Body"
+technique = "perdo"
+form = "corpus"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 15, +2 Voice"
+summary = "The target ages 5 years."
+text = "The target ages 5 years. Determine effects normally. This spell does not work on children younger than age 16."
+source = "Definitive Edition, lines 14566-14570"
+
+[[spell]]
+id = "curse-of-the-leprous-flesh"
+name = "Curse of the Leprous Flesh"
+technique = "perdo"
+form = "corpus"
+level = 25
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 20, +1 Touch"
+summary = "This spell inflicts leprosy on the target, which causes a person's flesh to rot off in a matter of weeks — a truly hideous sight."
+text = "This spell inflicts leprosy on the target, which causes a person's flesh to rot off in a matter of weeks — a truly hideous sight. Much of the target's flesh literally hangs from his or her frame, and there is a pungent rotting smell about him at all times. The target takes an Incapacitating Wound from the disease, and must roll as normal to recover. The target also loses a point of Stamina by the time the disease ends. If the victim somehow survives this curse, he is shunned by mundane communities. If the victim succeeds in a Stamina roll against an Ease Factor of 6 when the spell is cast, he shakes off the disease, although he still feels unwell for a few days, and may have problems if an astute doctor realizes he is leprous."
+source = "Definitive Edition, lines 14571-14575"
+
+[[spell]]
+id = "grip-of-the-choking-hand"
+name = "Grip of the Choking Hand"
+technique = "perdo"
+form = "corpus"
+level = 25
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +2 Voice, +1 Conc"
+summary = "The target feels an invisible, strangling hand on the throat."
+text = "The target feels an invisible, strangling hand on the throat. Each round, the target loses a Fatigue level. Once the target falls unconscious, the spell has no further effect. The spell works by seriously constricting the target's windpipe, hence the feeling. This constriction is not quite enough to kill, however."
+source = "Definitive Edition, lines 14576-14580"
+
+[[spell]]
+id = "incantation-of-the-milky-eyes"
+name = "Incantation of the Milky Eyes"
+technique = "perdo"
+form = "corpus"
+level = 30
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 20, +2 Voice"
+summary = "Blinds a target, leaving the eyes milky with cataracts."
+text = "Blinds a target, leaving the eyes milky with cataracts. This heals as a Heavy Wound."
+source = "Definitive Edition, lines 14583-14587"
+
+[[spell]]
+id = "twist-of-the-tongue"
+name = "Twist of the Tongue"
+technique = "perdo"
+form = "corpus"
+level = 30
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 15, +2 Voice, +1 Part"
+summary = "Twists the target's tongue into a spiral, completely destroying the ability to speak."
+text = "Twists the target's tongue into a spiral, completely destroying the ability to speak. A grave offense to a magus. The damage heals as a Medium Wound."
+source = "Definitive Edition, lines 14588-14592"
+
+[[spell]]
+id = "clenching-grasp-of-the-crushed-heart"
+name = "Clenching Grasp of the Crushed Heart"
+technique = "perdo"
+form = "corpus"
+level = 40
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 30, +2 Voice"
+summary = "When casting this spell, you make a clenching motion with your hand."
+text = "When casting this spell, you make a clenching motion with your hand. The victim doubles over and dies at once."
+source = "Definitive Edition, lines 14595-14599"
+
+[[spell]]
+id = "the-kiss-of-death"
+name = "The Kiss of Death"
+technique = "perdo"
+form = "corpus"
+level = 45
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 30, +1 Touch, +2 for no words"
+summary = "The person you kiss dies a sudden death."
+text = "The person you kiss dies a sudden death. The only mark on the corpse is the black imprint of your lips. You do not need to speak when casting this spell, and thus gain no penalty from silence. (This is why the spell is higher level than the guidelines would indicate.)"
+source = "Definitive Edition, lines 14602-14608"
+
+[[spell]]
+id = "curse-of-the-unportended-plague"
+name = "Curse of the Unportended Plague"
+technique = "perdo"
+form = "corpus"
+level = 55
+range = "Sight"
+duration = "Mom"
+target = "Bound"
+ritual = true
+base = "Base 20, +3 Sight, +4 Bound"
+summary = "Starts a plague in a city or other Boundary."
+text = "Starts a plague in a city or other Boundary. Everyone within the boundary is afflicted with the disease when the ritual is complete, and suffers as described under Curse of the Leprous Flesh, on the previous page. The conditions causing the disease last but a moment, so people entering the area after the spell is cast are safe. Using, or even transcribing, this spell is rigorously discouraged by most of the Order of Hermes. (Note: the disease caused by this spell is not the later Bubonic Plague, which is unknown in Europe in 1220.)"
+source = "Definitive Edition, lines 14611-14615"
+
+[[spell]]
+id = "curse-of-the-unruly-tongue"
+name = "Curse of the Unruly Tongue"
+technique = "rego"
+form = "corpus"
+level = 5
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +2 Voice, +1 Conc"
+summary = "Causes the target to stutter and slur words."
+text = "Causes the target to stutter and slur words. Communication rolls are at –3. Spoken spells are at –6 to the spellcasting roll, and there is an extra botch die."
+source = "Definitive Edition, lines 14640-14644"
+
+[[spell]]
+id = "spasms-of-the-uncontrolled-hand"
+name = "Spasms of the Uncontrolled Hand"
+technique = "rego"
+form = "corpus"
+level = 5
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +2 Voice, +1 Conc"
+summary = "One of the target's hands spasms, causing him to drop anything he is holding in it."
+text = "One of the target's hands spasms, causing him to drop anything he is holding in it. It keeps spasming for as long as you concentrate."
+source = "Definitive Edition, lines 14645-14649"
+
+[[spell]]
+id = "rise-of-the-feathery-body"
+name = "Rise of the Feathery Body"
+technique = "rego"
+form = "corpus"
+level = 10
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +1 Touch, +1 Conc"
+summary = "Allows the target to float vertically to any height, carrying up to 50 pounds, and rising as fast as smoke rises, slower if carrying a heavy load."
+text = "Allows the target to float vertically to any height, carrying up to 50 pounds, and rising as fast as smoke rises, slower if carrying a heavy load. The target cannot move horizontally through this spell."
+source = "Definitive Edition, lines 14652-14656"
+
+[[spell]]
+id = "despair-of-the-quivering-manacles"
+name = "Despair of the Quivering Manacles"
+technique = "rego"
+form = "corpus"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +2 Voice, +1 Conc"
+summary = "Your target shakes vigorously from side to side without falling."
+text = "Your target shakes vigorously from side to side without falling. Those affected get –3 on rolls requiring physical movement, and –1 to most other rolls."
+source = "Definitive Edition, lines 14659-14665"
+
+[[spell]]
+id = "endurance-of-the-berserkers"
+name = "Endurance of the Berserkers"
+technique = "rego"
+form = "corpus"
+level = 15
+range = "Per"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +1 Conc"
+summary = "Your body acts as though it were unwounded and unfatigued for as long as you concentrate."
+text = "Your body acts as though it were unwounded and unfatigued for as long as you concentrate. Keep track of the actual Fatigue levels that the body loses while \"berserk,\" because as soon as the spell wears off, you lose those levels. If you run out of Fatigue levels, the spell terminates immediately and you fall unconscious.\nA character under the influence of this spell does risk worsening wounds, but he may not notice."
+source = "Definitive Edition, lines 14666-14672"
+
+[[spell]]
+id = "gift-of-the-frog-s-legs"
+name = "Gift of the Frog's Legs"
+technique = "rego"
+form = "corpus"
+level = 15
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +1 Touch."
+summary = "Allows the target to leap up to 15 feet vertically or 25 feet horizontally (2 feet less for every Encumbrance point)."
+text = "Allows the target to leap up to 15 feet vertically or 25 feet horizontally (2 feet less for every Encumbrance point). The person must make a Dexterity – Encumbrance stress roll against an Ease Factor of 0 to land without injury. A miss indicates that he takes a Light Wound, and a botch indicates a Medium Wound. The target can only leap once for each casting of the spell, and that leap must be made within ten seconds. As with a frog's leap, a running start does not improve the leap."
+source = "Definitive Edition, lines 14673-14677"
+
+[[spell]]
+id = "lifting-the-dangling-puppet"
+name = "Lifting the Dangling Puppet"
+technique = "rego"
+form = "corpus"
+level = 15
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +2 Voice, +1 Conc"
+summary = "Lifts a person of Size +1 or less vertically into the air."
+text = "Lifts a person of Size +1 or less vertically into the air. Generally, you can make the target rise or descend as fast as smoke rises, but a heavier person rises more slowly and falls more quickly."
+source = "Definitive Edition, lines 14678-14682"
+
+[[spell]]
+id = "the-gift-of-vigor"
+name = "The Gift of Vigor"
+technique = "rego"
+form = "corpus"
+level = 20
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+base = "Base 15, +1 Touch"
+summary = "Transfers bodily energy from you to any target who is at a lower Fatigue level than you."
+text = "Transfers bodily energy from you to any target who is at a lower Fatigue level than you. You are thus at the target's current Fatigue level, and he or she assumes your previous level. If you lose a Fatigue level from casting this spell, the loss comes after the transfer. Magi have long looked for a way to restore their energy in order to cast more spells. This is the closest they've come."
+source = "Definitive Edition, lines 14685-14689"
+
+[[spell]]
+id = "awaken-the-slumbering-corpse"
+name = "Awaken the Slumbering Corpse"
+technique = "rego"
+form = "corpus"
+level = 25
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +2 Voice, +1 Conc"
+summary = "Causes a corpse to function at your verbal command."
+text = "Causes a corpse to function at your verbal command. Commands have to be very simple, like \"attack anyone who comes through here.\" The corpse used cannot have been buried by Church ceremony."
+source = "Definitive Edition, lines 14692-14696"
+
+[[spell]]
+id = "strings-of-the-unwilling-marionette"
+name = "Strings of the Unwilling Marionette"
+technique = "rego"
+form = "corpus"
+level = 25
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +2 Voice, +1 Conc"
+summary = "You can control the physical movements of a person, such as walking, standing, and turning."
+text = "You can control the physical movements of a person, such as walking, standing, and turning. If the target resists the control, the movements are jerky. The target can yell, but you can prevent intelligible speech by controlling the target's mouth. The target must be conscious to be moved about."
+source = "Definitive Edition, lines 14697-14701"
+
+[[spell]]
+id = "seven-league-stride"
+name = "Seven-league Stride"
+technique = "rego"
+form = "corpus"
+level = 30
+range = "Per"
+duration = "Mom"
+target = "Ind"
+base = "Base 30"
+summary = "Transports you to any place within seven leagues either that you can see or that you have an Arcane Connection with."
+text = "Transports you to any place within seven leagues either that you can see or that you have an Arcane Connection with. If you fail an Intelligence + Finesse stress roll against an Ease Factor of 9, your arrival goes slightly awry. For instance, you might fall when you appear, or just be facing the wrong way. A botch means you appear in the wrong place, perhaps even in a wall.\nPraefactus of Bonisagus's version of this spell always allows him to appear in a safe, unembarrassing place (assuming he doesn't fail his Finesse roll). All Praefactus's spells make him seem as dignified as possible — manifesting his wizard's sigil."
+source = "Definitive Edition, lines 14704-14710"
+
+[[spell]]
+id = "the-leap-of-homecoming"
+name = "The Leap of Homecoming"
+technique = "rego"
+form = "corpus"
+level = 35
+range = "Per"
+duration = "Mom"
+target = "Ind"
+base = "Base 35"
+summary = "Transports you to any place to which you have an Arcane Connection."
+text = "Transports you to any place to which you have an Arcane Connection. Most magi use this to return to their laboratories."
+source = "Definitive Edition, lines 14713-14719"
+
+[[spell]]
+id = "the-walking-corpse"
+name = "The Walking Corpse"
+technique = "rego"
+form = "corpus"
+level = 35
+range = "Touch"
+duration = "Year"
+target = "Ind"
+ritual = true
+base = "Base 10, +1 Touch, +4 Year"
+summary = "Turns a corpse into a nearly mindless servant that can follow your simple verbal commands faithfully but unimaginatively."
+text = "Turns a corpse into a nearly mindless servant that can follow your simple verbal commands faithfully but unimaginatively. Unless the corpse is preserved with Charm Against Putrefaction or the equivalent, the body decays normally, but even a skeleton can be animated.\n---"
+source = "Definitive Edition, lines 14720-14726"

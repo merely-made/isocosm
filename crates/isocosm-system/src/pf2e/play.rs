@@ -22,6 +22,8 @@ pub struct Turn {
     pub reaction: bool,
     pub attacks: u8,
     pub shield_raised: bool,
+    #[serde(default, skip_serializing_if = "zero_offset")]
+    pub moved: u64,
 }
 
 impl Encounter {

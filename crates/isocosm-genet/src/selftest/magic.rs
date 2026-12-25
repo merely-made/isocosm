@@ -65,6 +65,24 @@ impl MagicSelftest {
                 }
             })
     }
+    fn hurt_caster(&self, ctx: &mut Ctx<'_>) -> bool {
+        let card = format!("sheet:{}", self.caster);
+        let ui = ctx.runner.state();
+        let Some(view) = ui.vtt_projections.iter().find(|view| view.id == SHEETS) else {
+            return false;
+        };
+        let request = isocosm_views::VttActionRequest {
+            projection: view.id.clone(),
+            card,
+            action: "vtt.hurt".into(),
+            payload: br#"{"amount":1}"#.to_vec(),
+            epoch: view.epoch,
+            revision: view.revision,
+        };
+        ctx.runner.update(|ui| ui.vtt_action_request = Some(request));
+        true
+    }
+
     pub(crate) fn done(&self) -> bool {
         self.phase == Phase::Done
     }
@@ -132,7 +150,7 @@ impl MagicSelftest {
             },
             Phase::Damage => {
                 self.wait_log = state.log.len();
-                if self.painted.button(ctx, "vtt.sheet-damage-1", Some(self.caster)) {
+                if self.hurt_caster(ctx) {
                     self.damage_checks += 1;
                     self.phase = Phase::WaitDamage;
                 }

@@ -62,26 +62,45 @@ struct GeometryKey {
     window: PlacementWindow,
     places: Rules,
     terrain: String,
+    matter: u64,
 }
 
+const KEPT_GEOMETRY: usize = 8;
+
 std::thread_local! {
-    static GEOMETRY: std::cell::RefCell<Option<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> = const {
-        std::cell::RefCell::new(None)
-    };
+    static GEOMETRY: std::cell::RefCell<std::collections::VecDeque<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> =
+        const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
+}
+
+fn matter(session: &Session) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let state = session.sim.state();
+    let mut hasher = std::hash::DefaultHasher::new();
+    for (site, store) in &state.stores {
+        site.hash(&mut hasher);
+        for deviation in store.deviations() { deviation.hash(&mut hasher); }
+    }
+    for (site, table) in &state.hunks {
+        site.hash(&mut hasher);
+        cosmograph::digest(table).hash(&mut hasher);
+    }
+    hasher.finish()
 }
 
 impl CharacterPlacement {
     pub(crate) fn geometry(&self, session: &Session) -> Result<std::rc::Rc<PlacementGeometry>, String> {
         let key = GeometryKey { site: self.site, window: self.window.clone(), places: self.places,
-            terrain: session.sim.terrain_revision() };
-        let cacheable = session.sim.state().hunks.is_empty() && session.sim.state().stores.is_empty();
-        if cacheable && let Some(hit) = GEOMETRY.with(|g| g.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
-            return Ok(hit);
-        }
+            terrain: session.sim.terrain_revision(), matter: matter(session) };
+        let hit = GEOMETRY.with(|kept| kept.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+        if let Some(hit) = hit { return Ok(hit); }
         let volume = session.sim.volume(self.site, self.window.min, self.window.max, self.window.depth)?;
         let places = Places::derive(&volume, self.places)?;
         let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
-        if cacheable { GEOMETRY.with(|g| *g.borrow_mut() = Some((key, ground.clone()))); }
+        GEOMETRY.with(|kept| {
+            let mut kept = kept.borrow_mut();
+            kept.truncate(KEPT_GEOMETRY - 1);
+            kept.push_front((key, ground.clone()));
+        });
         Ok(ground)
     }
     pub(crate) fn check(&self, session: &Session, entity: Id, placed: bool) -> Result<(), String> {
@@ -110,13 +129,11 @@ impl CharacterPlacement {
 }
 
 impl super::GameBindings {
-    #[cfg(feature = "endpoint")]
     pub(crate) fn current_positions(&self, session: &Session) -> Vec<Key> {
         self.positions().iter().filter(|(_, p)| p.current(session).is_ok())
             .map(|(key, _)| key.clone()).collect()
     }
 
-    #[cfg(feature = "endpoint")]
     pub(crate) fn recheck_positions(&mut self, session: &Session, keys: Vec<Key>) -> bool {
         let revision = session.sim.terrain_revision();
         let mut changed = false;
@@ -205,7 +222,7 @@ pub(crate) fn place_character(session: &mut Session, input: &CharacterPlacement,
 }
 
 pub(crate) fn take_character(session: &mut Session, input: &CharacterControl,
-    recipe: &RecipeBinding, dm: Id) -> Result<ControlBinding, String> {
+    recipe: &RecipeBinding) -> Result<ControlBinding, String> {
     let (participant, join_entry) = match input.participant {
         ParticipantInput::Existing(id) => (id, None),
         ParticipantInput::Join => {
@@ -216,10 +233,9 @@ pub(crate) fn take_character(session: &mut Session, input: &CharacterControl,
             (id, Some(entry))
         },
     };
-    if participant == dm && session.sim.state().relations.iter().any(|relation|
-        relation.kind == cosmograph::directing::PLAYS && relation.object == recipe.entity
-            && relation.subject != dm)
-    { return Err("the DM may take up only an unclaimed character".into()); }
+    if super::handoff::holders(session, recipe.entity).any(|held| held != participant) {
+        return Err("someone else plays that character".into());
+    }
     if session.sim.played(participant).is_empty() {
         session.command(Command::Take { participant, critter: recipe.entity })?;
     } else {

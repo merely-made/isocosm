@@ -1,0 +1,572 @@
+version = 1
+
+[[spell]]
+id = "words-of-the-unbroken-silence"
+name = "Words of the Unbroken Silence"
+technique = "creo"
+form = "mentem"
+level = 10
+range = "Sight"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +3 Sight"
+summary = "Lets you say two words directly to the mind of a target."
+text = "Lets you say two words directly to the mind of a target. The target can recognize your voice and knows that the message is of supernatural origin."
+source = "Definitive Edition, lines 15778-15782"
+
+[[spell]]
+id = "panic-of-the-trembling-heart"
+name = "Panic of the Trembling Heart"
+technique = "creo"
+form = "mentem"
+level = 15
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Eye, +2 Sun"
+summary = "Creates an overpowering fear in one person of a specific object, person, or place."
+text = "Creates an overpowering fear in one person of a specific object, person, or place."
+source = "Definitive Edition, lines 15785-15789"
+
+[[spell]]
+id = "rising-ire"
+name = "Rising Ire"
+technique = "creo"
+form = "mentem"
+level = 15
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Eye, +2 Sun"
+summary = "Makes the target furious at someone or something of your choice."
+text = "Makes the target furious at someone or something of your choice. A stress roll against an Ease Factor of 9 using an appropriate Personality Trait (like Calm) can hold the anger in check, but it is felt strongly regardless of the roll."
+source = "Definitive Edition, lines 15790-15794"
+
+[[spell]]
+id = "memory-of-the-distant-dream"
+name = "Memory of the Distant Dream"
+technique = "creo"
+form = "mentem"
+level = 20
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 5, +1 Eye, +2 Sun"
+summary = "Inserts a full and complete memory into a person's mind."
+text = "Inserts a full and complete memory into a person's mind. If the target gives the memory some thought and concentration, and makes an Intelligence roll against an Ease Factor of 9, the memory is revealed as false. When the duration expires, the memory vanishes, although the subject may remember remembering it."
+source = "Definitive Edition, lines 15797-15801"
+
+[[spell]]
+id = "pains-of-the-perpetual-worry"
+name = "Pains of the Perpetual Worry"
+technique = "creo"
+form = "mentem"
+level = 20
+range = "Eye"
+duration = "Moon"
+target = "Ind"
+base = "Base 4, +1 Eye, +3 Moon"
+summary = "Gives someone a nagging, taunting, painful emotion — a recurrent sense of anxiety, a fear of something he or she does not know, a fear of everything, and a fear of nothing."
+text = "Gives someone a nagging, taunting, painful emotion — a recurrent sense of anxiety, a fear of something he or she does not know, a fear of everything, and a fear of nothing. To have this spell cast on you is truly a curse."
+source = "Definitive Edition, lines 15802-15806"
+
+[[spell]]
+id = "weight-of-a-thousand-hells"
+name = "Weight of a Thousand Hells"
+technique = "creo"
+form = "mentem"
+level = 25
+range = "Eye"
+duration = "Moon"
+target = "Ind"
+base = "Base 4, +1 Eye, +3 Moon, +1 complex effect"
+summary = "Causes the victim to feel the despair, anguish, pain, and sorrow of a thousand sinners in Hell."
+text = "Causes the victim to feel the despair, anguish, pain, and sorrow of a thousand sinners in Hell. This is a horrible spell, for the victim loses almost all motivation and earthly cares. All he can feel is his own pain – endless, inexorable, and searing. Appropriate Personality Trait rolls suffer a harmful adjustment of –5, and the target suffers –2 on any rolls that require thought or concentration. The target has a strong tendency to do nothing but brood."
+source = "Definitive Edition, lines 15809-15815"
+
+[[spell]]
+id = "gift-of-reason"
+name = "Gift of Reason"
+technique = "creo"
+form = "mentem"
+level = 35
+range = "Touch"
+duration = "Mom"
+target = "Ind"
+ritual = true
+base = "Base 30, +1 Touch"
+summary = "Permanently increases the target's Intelligence by 1 point, to no higher than 0."
+text = "Permanently increases the target's Intelligence by 1 point, to no higher than 0."
+source = "Definitive Edition, lines 15818-15822"
+
+[[spell]]
+id = "sight-of-the-transparent-motive"
+name = "Sight of the Transparent Motive"
+technique = "intellego"
+form = "mentem"
+level = 10
+range = "Eye"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +1 Eye"
+summary = "Detects the general motive most powerfully influencing the target at the moment."
+text = "Detects the general motive most powerfully influencing the target at the moment. General motives are such things as fear, anger, and greed, not specific things like the desire to look good before one's superiors."
+source = "Definitive Edition, lines 15848-15852"
+
+[[spell]]
+id = "perception-of-the-conflicting-motives"
+name = "Perception of the Conflicting Motives"
+technique = "intellego"
+form = "mentem"
+level = 15
+range = "Eye"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +1 Eye"
+summary = "You can detect the conflicting motives behind one target's actions."
+text = "You can detect the conflicting motives behind one target's actions. Thus you might learn that a guard feels conflict between fear and duty. This spell is often used before application of a Muto or Rego spell, since it is usually easier to change a target's emotions after you've sensed them than it is to create emotions."
+source = "Definitive Edition, lines 15855-15859"
+
+[[spell]]
+id = "frosty-breath-of-the-spoken-lie"
+name = "Frosty Breath of the Spoken Lie"
+technique = "intellego"
+form = "mentem"
+level = 20
+range = "Eye"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +1 Eye, +1 Conc, mist is a purely cosmetic effect and thus is free"
+summary = "For as long as you maintain this spell, the target exhales a misty breath with each spoken lie."
+text = "For as long as you maintain this spell, the target exhales a misty breath with each spoken lie. Small bits of ice form on the person's lips if the lie is particularly severe. In winter, when breath is visible anyway, lies produce a greater than normal amount of mist (the mist actually billows out). A target who makes a Communication + Guile stress roll against an Ease Factor of 15 can determine whether any given statement will be taken by the spell as a lie. The spell can be defeated through extensive and judicious application of Creo Auram and Perdo Auram spells, and a demon is able to manipulate it in any way it wishes, as demons are the embodiment of deception and are never caught in a lie if they do not wish to be. House Guernicus brought the Order this spell, and it is a very poor Quaesitor who is without it."
+source = "Definitive Edition, lines 15862-15866"
+
+[[spell]]
+id = "posing-the-silent-question"
+name = "Posing the Silent Question"
+technique = "intellego"
+form = "mentem"
+level = 20
+range = "Eye"
+duration = "Mom"
+target = "Ind"
+base = "Base 15, +1 Eye"
+summary = "You can ask one silent mental question of the target, then detect the answer."
+text = "You can ask one silent mental question of the target, then detect the answer. The truth of the answer is limited by the knowledge of the target. Questions to the effect of \"What would you do if …?\" often receive inaccurate replies. You are likely to get what the target thinks he would do, not necessarily what he would really do. The target of this spell does not notice the questioning unless he or she resists the spell, in which case they notice the attempt."
+source = "Definitive Edition, lines 15867-15871"
+
+[[spell]]
+id = "thoughts-within-babble"
+name = "Thoughts within Babble"
+technique = "intellego"
+form = "mentem"
+level = 25
+range = "Per"
+duration = "Conc"
+target = "Hearing"
+base = "Base 5, +1 Conc, +3 Hearing"
+summary = "You can understand the speech of those within the target area."
+text = "You can understand the speech of those within the target area. Perception or Communication stress rolls are needed for difficult exchanges. You also understand people who misuse a language that you do speak; you know what they meant to say, as well as hearing what they actually said."
+source = "Definitive Edition, lines 15874-15878"
+
+[[spell]]
+id = "peering-into-the-mortal-mind"
+name = "Peering into the Mortal Mind"
+technique = "intellego"
+form = "mentem"
+level = 30
+range = "Eye"
+duration = "Mom"
+target = "Ind"
+base = "Base 25, +1 Eye"
+summary = "You can thoroughly probe and understand the contents of the mind of the target, including his or her immediate and long-term motives, personal strengths and weaknesses, and other …"
+text = "You can thoroughly probe and understand the contents of the mind of the target, including his or her immediate and long-term motives, personal strengths and weaknesses, and other pertinent information."
+source = "Definitive Edition, lines 15881-15887"
+
+[[spell]]
+id = "recollection-of-memories-never-quite-lived"
+name = "Recollection of Memories Never Quite Lived"
+technique = "muto"
+form = "mentem"
+level = 4
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 1, +1 Eye, +2 Sun"
+summary = "Changes the target's memory of a detail into a similar, though different, memory."
+text = "Changes the target's memory of a detail into a similar, though different, memory. The target is no more sure of this manufactured memory than of the authentic one, so he may discover strange fabrications to be false."
+source = "Definitive Edition, lines 15917-15921"
+
+[[spell]]
+id = "mind-of-the-beast"
+name = "Mind of the Beast"
+technique = "muto"
+form = "mentem"
+requisites = ["animal"]
+level = 30
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 15, +1 Eye, +2 Sun"
+summary = "You turn the mind of the target into that of an animal of your choice."
+text = "You turn the mind of the target into that of an animal of your choice. The victim acts and thinks like that animal as much as possible; a person who thinks he is a bird will try to fly, but will not be able to. This can be dangerous for the target."
+source = "Definitive Edition, lines 15924-15929"
+
+[[spell]]
+id = "past-of-another"
+name = "Past of Another"
+technique = "muto"
+form = "mentem"
+level = 35
+range = "Eye"
+duration = "Year"
+target = "Ind"
+ritual = true
+base = "Base 10, +1 Eye, +4 Year"
+summary = "The target's memories are completely rewritten, and he is unable to remember his actual life until the effect is dispelled or expires."
+text = "The target's memories are completely rewritten, and he is unable to remember his actual life until the effect is dispelled or expires."
+source = "Definitive Edition, lines 15932-15936"
+
+[[spell]]
+id = "inmost-companion"
+name = "Inmost Companion"
+technique = "muto"
+form = "mentem"
+requisites = ["animal"]
+level = 40
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 25, +1 Eye, +2 Sun"
+summary = "The target's mind is made physical as a bird."
+text = "The target's mind is made physical as a bird. This bird normally stays close to the target's body, but need not. If the target has Magic Resistance, it protects both his body and mind, as normal. No matter how far it travels, the target's mind controls his body, as well as the bird's, as normal. In particular, it can see through both sets of sense organs. If the bird is killed, the target also dies, as his mind has been killed."
+source = "Definitive Edition, lines 15939-15944"
+
+[[spell]]
+id = "vision-of-the-haunting-spirits"
+name = "Vision of the Haunting Spirits"
+technique = "muto"
+form = "mentem"
+requisites = ["imaginem"]
+level = 40
+range = "Touch"
+duration = "Sun"
+target = "Room"
+base = "Base 15, +1 Touch, +2 Sun, +2 Room"
+summary = "All spirits within the target area become visible, although they might remain unseen if hiding behind something."
+text = "All spirits within the target area become visible, although they might remain unseen if hiding behind something. This includes the spirits of living people, which appear as the person normally does. If the person is invisible or otherwise changed from his normal shape, his normal appearance is superimposed on his current appearance."
+source = "Definitive Edition, lines 15945-15952"
+
+[[spell]]
+id = "lay-to-rest-the-haunting-spirit"
+name = "Lay to Rest the Haunting Spirit"
+technique = "perdo"
+form = "mentem"
+level = 0
+general = true
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base effect"
+summary = "If your spell Penetrates the resistance of a ghost or similar spirit, it loses a number of points from its Might equal to the level of this spell."
+text = "If your spell Penetrates the resistance of a ghost or similar spirit, it loses a number of points from its Might equal to the level of this spell. If this reduces the spirit's Might to zero, it vanishes, apparently destroyed. Philosophers concur that the spirit goes to the afterlife, or is perhaps weakened to helplessness, but is not actually destroyed. Souls, after all, are immortal."
+source = "Definitive Edition, lines 15972-15976"
+
+[[spell]]
+id = "tip-of-the-tongue"
+name = "Tip of the Tongue"
+technique = "perdo"
+form = "mentem"
+level = 5
+range = "Eye"
+duration = "Diam"
+target = "Ind"
+base = "Base 3, +1 Eye, +1 Diam"
+summary = "Causes the target to forget one word of your choosing."
+text = "Causes the target to forget one word of your choosing. The target cannot remember that word for the spell's duration, but afterwards he can come up with the word without assistance by making an Intelligence + Concentration stress roll against an Ease Factor of 9. If the target fails he may try again, but each additional roll adds +1 to the difficulty."
+source = "Definitive Edition, lines 15979-15983"
+
+[[spell]]
+id = "trust-of-childlike-faith"
+name = "Trust of Childlike Faith"
+technique = "perdo"
+form = "mentem"
+level = 10
+range = "Eye"
+duration = "Diam"
+target = "Ind"
+base = "Base 4, +1 Eye, +1 Diam"
+summary = "The target loses judgment and believes almost any passable lie for the duration of the spell."
+text = "The target loses judgment and believes almost any passable lie for the duration of the spell. An Intelligence stress roll against an Ease Factor of 6 is allowed to resist. Truly incredible lies allow easier resistance rolls."
+source = "Definitive Edition, lines 15986-15990"
+
+[[spell]]
+id = "calm-the-motion-of-the-heart"
+name = "Calm the Motion of the Heart"
+technique = "perdo"
+form = "mentem"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +2 Voice"
+summary = "Removes one emotion from the target until it appears again naturally."
+text = "Removes one emotion from the target until it appears again naturally. An angry person stops being angry, and a curious one stops being inquisitive. Many a magus finds this spell useful for keeping his apprentice's nose out of his immediate business."
+source = "Definitive Edition, lines 15993-15997"
+
+[[spell]]
+id = "enchantment-of-detachment"
+name = "Enchantment of Detachment"
+technique = "perdo"
+form = "mentem"
+level = 15
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Eye, +2 Sun"
+summary = "Calms and greatly lowers the intensity of the target's current emotions."
+text = "Calms and greatly lowers the intensity of the target's current emotions."
+source = "Definitive Edition, lines 15998-16002"
+
+[[spell]]
+id = "loss-of-but-a-moment-s-memory"
+name = "Loss of But a Moment's Memory"
+technique = "perdo"
+form = "mentem"
+level = 15
+range = "Eye"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +1 Eye"
+summary = "Removes up to five continuous minutes from a target's memory, leaving a blank."
+text = "Removes up to five continuous minutes from a target's memory, leaving a blank. You target the loss of memory to a specific event or time. With an Intelligence stress roll against an Ease Factor of 9, the target realizes that memories of a certain period are missing. This Ease Factor can change, depending on how important the missing memory is and what sort of circumstances surrounded the event. Careful introspection over a period of time can allow reconstruction of much of the memory, but some details are lost forever."
+source = "Definitive Edition, lines 16003-16007"
+
+[[spell]]
+id = "blessing-of-childlike-bliss"
+name = "Blessing of Childlike Bliss"
+technique = "perdo"
+form = "mentem"
+level = 25
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 10, +1 Eye, +2 Sun"
+summary = "Reduces an adult mind to a child's level."
+text = "Reduces an adult mind to a child's level. The target solves problems, reasons, and expresses emotions as would a three-year-old. Magi affected cannot cast spells. At first, anyway, the target is likely to be happy at having lost a world of cares and troubles that are no longer imaginable."
+source = "Definitive Edition, lines 16010-16014"
+
+[[spell]]
+id = "passion-s-lost-feeling"
+name = "Passion's Lost Feeling"
+technique = "perdo"
+form = "mentem"
+level = 25
+range = "Eye"
+duration = "Conc"
+target = "Ind"
+base = "Base 15, +1 Eye, +1 Conc"
+summary = "The target is unable to feel any sort of emotion and acts listlessly, without motivation or cares."
+text = "The target is unable to feel any sort of emotion and acts listlessly, without motivation or cares."
+source = "Definitive Edition, lines 16015-16019"
+
+[[spell]]
+id = "black-whisper"
+name = "Black Whisper"
+technique = "perdo"
+form = "mentem"
+level = 40
+range = "Touch"
+duration = "Moon"
+target = "Ind"
+base = "Base 15, +1 Touch, +3 Moon, +1 for not needing to gesture"
+summary = "You whisper a magic sentence in the target's ear."
+text = "You whisper a magic sentence in the target's ear. It takes several seconds to speak the sentence, so an unwilling, able-bodied target can stop you. If you speak the whole sentence, the target must make a Stamina stress roll against an Ease Factor of 15 or go completely insane. You need not use your hands for this spell, but you must be able to speak."
+source = "Definitive Edition, lines 16022-16026"
+
+[[spell]]
+id = "poisoning-the-will"
+name = "Poisoning the Will"
+technique = "perdo"
+form = "mentem"
+level = 65
+range = "Touch"
+duration = "Moon"
+target = "Bound"
+ritual = true
+base = "Base 4, +1 Touch, +3 Moon, +4 Bound, +5 size"
+summary = "You curse a place, be it a valley, town, city, or covenant."
+text = "You curse a place, be it a valley, town, city, or covenant. The curse gradually saps the will and vitality from the people there. They become less energetic, and slowly stop caring about the place, what happens there, other people, and finally themselves. Colors seem more drab and the days longer, and there is an all-pervading sense of boredom and lassitude. Strong-willed individuals and those with strong Personality Traits are less affected, but still suffer to an extent. All Personality Trait rolls while in the area suffer a –3 modifier. This spell affects only those who are within the cursed area, including visitors to it. Those who leave the area are overwhelmed by the return of their vigor and sense of purpose."
+source = "Definitive Edition, lines 16029-16035"
+
+[[spell]]
+id = "ring-of-warding-against-spirits"
+name = "Ring of Warding against Spirits"
+technique = "rego"
+form = "mentem"
+level = 0
+general = true
+range = "Touch"
+duration = "Ring"
+target = "Circle"
+base = "Base effect"
+summary = "Only ghosts and spirits with current Magic Might higher than the spell's level can enter the ring you create."
+text = "Only ghosts and spirits with current Magic Might higher than the spell's level can enter the ring you create. At certain angles, the ring may be seen as an orange-hued dome. This spell does not affect ghosts or spirits associated with the other realms."
+source = "Definitive Edition, lines 16057-16061"
+
+[[spell]]
+id = "the-call-to-slumber"
+name = "The Call to Slumber"
+technique = "rego"
+form = "mentem"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "The target becomes sleepy and falls asleep within a few seconds."
+text = "The target becomes sleepy and falls asleep within a few seconds."
+source = "Definitive Edition, lines 16064-16068"
+
+[[spell]]
+id = "snap-of-awakening"
+name = "Snap of Awakening"
+technique = "rego"
+form = "mentem"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "When you snap your fingers you instantly awaken the target from sleep to alert consciousness."
+text = "When you snap your fingers you instantly awaken the target from sleep to alert consciousness. Does not work on someone unconscious from Fatigue-level loss, wounds, or magic."
+source = "Definitive Edition, lines 16069-16073"
+
+[[spell]]
+id = "confusion-of-the-numbed-will"
+name = "Confusion of the Numbed Will"
+technique = "rego"
+form = "mentem"
+level = 15
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +1 Eye, +2 Sun"
+summary = "Confuses a person, who must make an Intelligence stress roll to take any direct action."
+text = "Confuses a person, who must make an Intelligence stress roll to take any direct action. A roll of 12+ ends the spell, while a roll of 9+ lets the character take the intended action, but the spell remains in effect. Any lower roll means the character is confused and takes some other type of action. When it is imperative for the victim to take an action, the storyguide should allow an appropriate modifier to the roll. While under this spell, a character always strikes last in combat and gets at least a –1 on all attacking and defending rolls."
+source = "Definitive Edition, lines 16076-16080"
+
+[[spell]]
+id = "aura-of-rightful-authority"
+name = "Aura of Rightful Authority"
+technique = "rego"
+form = "mentem"
+level = 20
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 5, +1 Eye, +2 Sun"
+summary = "The target of the spell is strongly inclined to obey you, as if you were his natural superior."
+text = "The target of the spell is strongly inclined to obey you, as if you were his natural superior."
+source = "Definitive Edition, lines 16083-16087"
+
+[[spell]]
+id = "coerce-the-spirits-of-the-night"
+name = "Coerce the Spirits of the Night"
+technique = "rego"
+form = "mentem"
+level = 20
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 5, +2 Voice, +1 Conc"
+summary = "Makes a ghost obey you as long as you can coerce it with threats, such as a threat to defile its grave or to banish it to Hell."
+text = "Makes a ghost obey you as long as you can coerce it with threats, such as a threat to defile its grave or to banish it to Hell. The more lurid and dramatic the threat, the more cooperative the ghost is. If the spell penetrates the ghost's Magic Resistance, roll Communication + Leadership to see how effective your threats are. The storyguide should always give a bonus or penalty that depends on the potency of the threat, and any roll other than a botch will compel at least minimal obedience."
+source = "Definitive Edition, lines 16088-16092"
+
+[[spell]]
+id = "scent-of-peaceful-slumber"
+name = "Scent of Peaceful Slumber"
+technique = "rego"
+form = "mentem"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Room"
+base = "Base 4, +2 Voice, +2 Room"
+summary = "Everyone in the room falls asleep over a few seconds, with the smell of lilacs in their nostrils."
+text = "Everyone in the room falls asleep over a few seconds, with the smell of lilacs in their nostrils."
+source = "Definitive Edition, lines 16093-16097"
+
+[[spell]]
+id = "visions-of-the-infernal-terrors"
+name = "Visions of the Infernal Terrors"
+technique = "rego"
+form = "mentem"
+level = 30
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 10, +2 Voice, +2 Sun"
+summary = "Causes everything the target sees to look and sound terrifying."
+text = "Causes everything the target sees to look and sound terrifying. The world looks basically the same, save that everything is hideously transformed somehow. The target must roll a stress die, adding his Stamina and adding or subtracting an appropriate Personality Trait to see what the effects are. The nature of the Personality Trait used determines how it affects the Stamina roll. A Trait like Brave makes you resistant to fear, while one like Cowardly reduces the result of your roll."
+source = "Definitive Edition, lines 16100-16115"
+
+[[spell]]
+id = "enslave-the-mortal-mind"
+name = "Enslave the Mortal Mind"
+technique = "rego"
+form = "mentem"
+level = 40
+range = "Eye"
+duration = "Sun"
+target = "Ind"
+base = "Base 25, +1 Eye, +2 Sun"
+summary = "Enables you to completely control the loyalty, emotions, desires, interests, and activities of any person."
+text = "Enables you to completely control the loyalty, emotions, desires, interests, and activities of any person. People revert to normal when the spell ends, and may be extremely angry with the magus."
+source = "Definitive Edition, lines 16118-16122"
+
+[[spell]]
+id = "incantation-of-summoning-the-dead"
+name = "Incantation of Summoning the Dead"
+technique = "rego"
+form = "mentem"
+level = 40
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+ritual = true
+base = "Base 15, +4 Arc, +1 Conc"
+summary = "Calls up a person's ghost."
+text = "Calls up a person's ghost. You must be on the spot where the person died, or must have the corpse (either of these constitutes an Arcane Connection). Alternatively, you can summon any ghost that haunts the area you are in, if you know the ghost's full name, according to the Law of Names. Those buried by Church ceremony and those have who gone straight to heaven (that is, saints and crusaders, as opposed to the normal folk who must wait for a time before going on) are not available for summoning. This spell is a ritual because it can summon those who are beyond the mortal world, as long as they are not in heaven. If the ghost has Magic Resistance, you must penetrate that resistance in order to summon it."
+source = "Definitive Edition, lines 16123-16127"
+
+[[spell]]
+id = "the-shrouded-glen"
+name = "The Shrouded Glen"
+technique = "rego"
+form = "mentem"
+level = 40
+range = "Touch"
+duration = "Year"
+target = "Bound"
+ritual = true
+base = "Base 3, +1 Touch, +4 Year, +4 Bound"
+summary = "Enchants the Boundary in which the ritual is cast so that anyone moving through it is subtly diverted, effectively keeping some place within it from being discovered accidentally."
+text = "Enchants the Boundary in which the ritual is cast so that anyone moving through it is subtly diverted, effectively keeping some place within it from being discovered accidentally. Anyone not actively searching for the hidden place never finds it. Those actively searching can find the place by making a Perception stress roll against an Ease Factor of 12 (allowed once per day). If the surrounding terrain is more difficult to search than the average forest, the Ease Factor increases. Likewise, the Ease Factor drops if the terrain is more open than a forest, and completely open terrain is unsuitable for this spell. Once a searcher spots the hidden place, the spell does not prevent approach. Those who are present for the ritual are unaffected by the spell. This spell mimics the properties of many faerie forests."
+source = "Definitive Edition, lines 16128-16132"
+
+[[spell]]
+id = "exchange-of-the-two-minds"
+name = "Exchange of the Two Minds"
+technique = "rego"
+form = "mentem"
+level = 55
+range = "Touch"
+duration = "Year"
+target = "Group"
+ritual = true
+base = "Base 20, +1 Touch, +4 Year, +2 Group"
+summary = "This spell switches the minds (but not the souls) of two creatures."
+text = "This spell switches the minds (but not the souls) of two creatures. A new body greatly confuses those who are unprepared for the shock, and even those who are ready take a day to adjust completely. Magi who transport their own minds into younger, healthier bodies usually find that having a strong body entails having powerful passions that interfere with the clear thinking needed to pursue the magical Arts. Both people involved must make a Stamina stress roll against an Ease Factor of 3, rolled before the switch is made, to survive the transfer. If only one person fails the roll, that person dies and the spell fails. The other target is unaffected.\n---"
+source = "Definitive Edition, lines 16135-16143"

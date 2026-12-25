@@ -23,6 +23,8 @@ pub struct Covenant {
     pub library: BTreeMap<ItemId, Summa>,
     pub studies: BTreeMap<TokenId, Study>,
     next_copy: usize,
+    #[serde(skip_serializing_if = "Charter::is_empty")]
+    pub charter: Charter,
 }
 
 pub(super) fn copy_id(index: usize) -> ItemId {
@@ -65,6 +67,7 @@ impl Covenant {
         {
             return Err("study refers to a missing summa copy".into());
         }
+        self.charter.validate(r)?;
         Ok(())
     }
 }
@@ -75,6 +78,7 @@ struct SavedLibrary {
     library: Option<Books>,
     studies: BTreeMap<TokenId, SavedStudy>,
     next_copy: Option<usize>,
+    charter: Charter,
 }
 
 #[derive(Deserialize)]
@@ -103,7 +107,7 @@ impl TryFrom<SavedLibrary> for Covenant {
 
     fn try_from(saved: SavedLibrary) -> Result<Self, String> {
         let legacy = saved.next_copy.is_none();
-        let mut result = Self::default();
+        let mut result = Self { charter: saved.charter, ..Self::default() };
         match (saved.library, saved.next_copy) {
             (Some(Books::ById(books)), Some(next)) => {
                 for key in books.keys() {

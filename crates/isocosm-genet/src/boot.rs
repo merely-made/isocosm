@@ -67,11 +67,26 @@ pub(crate) fn map_path(name: &str) -> std::path::PathBuf {
 }
 
 pub(crate) fn campaign_path(name: &str) -> std::path::PathBuf {
-    std::path::PathBuf::from("campaigns").join(format!("{}.redb", document_slug(name)))
+    campaign_folder().join(format!("{}.redb", document_slug(name)))
 }
 
 pub(crate) fn family_path(name: &str) -> std::path::PathBuf {
-    std::path::PathBuf::from("campaigns").join(format!("{}.family", document_slug(name)))
+    let folder = campaign_folder();
+    let kept = folder.join(format!("{}.family", isocosm_core::table_files::file_stem(name)));
+    let earlier = folder.join(format!("{}.family", document_slug(name)));
+    match !kept.exists() && earlier.exists() {
+        true => earlier,
+        false => kept,
+    }
+}
+
+pub(crate) fn campaign_folder() -> std::path::PathBuf {
+    let here = std::path::PathBuf::from("campaigns");
+    if here.is_dir() || cfg!(test) {
+        return here;
+    }
+    crate::terrain_preferences::app_folder("Isocosm", "isocosm")
+        .map_or(here, |folder| folder.join("campaigns"))
 }
 
 impl App {
@@ -130,6 +145,7 @@ impl App {
             family_wake: None,
             family_host_net: None,
             family_guest: None,
+            sharing: Default::default(),
             last_net_version: 0,
             net_selftest: std::env::var_os("ISOCOSM_NET_SELFTEST").is_some(),
             travel_selftest: std::env::var_os("ISOCOSM_TRAVEL_SELFTEST").is_some(),

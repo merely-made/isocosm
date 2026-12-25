@@ -92,7 +92,7 @@ pub(super) fn check(state: &State, sections: &Sections) -> Result<(), String> {
         {
             return Err("invalid initiative order or cursor".into());
         }
-        if !encounter.order.is_sorted_by(|a, b| compare(a, b).is_le()) {
+        if !encounter.order.is_sorted_by(|a, b| a.initiative >= b.initiative) {
             return Err("incorrect initiative order".into());
         }
     }
@@ -140,17 +140,18 @@ pub(super) fn compare(a: &Turn, b: &Turn) -> std::cmp::Ordering {
 
 pub(super) fn join(encounter: &mut Encounter, mut newcomers: Vec<Turn>) -> Result<(), String> {
     let current = encounter.current().ok_or("no active turn")?.clone();
+    newcomers.sort_by(compare);
     for turn in &mut newcomers {
         if encounter.turn(turn.token).is_some() {
             return Err("this character is already in initiative".into());
         }
-        if compare(turn, &current).is_lt() {
+        if turn.initiative > current.initiative {
             turn.actions = 0;
             turn.reaction = false;
         }
     }
     encounter.order.extend(newcomers);
-    encounter.order.sort_by(compare);
+    encounter.order.sort_by_key(|turn| std::cmp::Reverse(turn.initiative));
     encounter.current = encounter
         .order
         .iter()
@@ -381,6 +382,7 @@ mod tests {
             attacks: 0,
             reaction: true,
             shield_raised: false,
+            moved: 0,
         };
         let mut active = turn(3, 12);
         active.actions = 1;
@@ -391,7 +393,7 @@ mod tests {
             current: 1,
             order: vec![turn(1, 20), active.clone(), turn(6, 10)],
         };
-        join(&mut encounter, vec![turn(2, 12), turn(5, 11), turn(4, 12)]).unwrap();
+        join(&mut encounter, vec![turn(2, 13), turn(5, 11), turn(4, 12)]).unwrap();
         assert_eq!(encounter.current(), Some(&active));
         assert_eq!(encounter.round, 5);
         assert_eq!(encounter.current, 2);

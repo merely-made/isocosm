@@ -1,0 +1,482 @@
+version = 1
+
+[[spell]]
+id = "moonbeam"
+name = "Moonbeam"
+technique = "creo"
+form = "ignem"
+level = 3
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 1, +1 Touch, +1 Conc"
+summary = "Causes a gentle light, bright enough to read by, to shine down from above and illuminate the area described by your encircled arms."
+text = "Causes a gentle light, bright enough to read by, to shine down from above and illuminate the area described by your encircled arms. Lasts as long as you hold your arms in a circle."
+source = "Definitive Edition, lines 15104-15108"
+
+[[spell]]
+id = "palm-of-flame"
+name = "Palm of Flame"
+technique = "creo"
+form = "ignem"
+level = 5
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +1 Touch, +1 Conc"
+summary = "A flame leaps up in your palm, which must be upturned for the spell's duration."
+text = "A flame leaps up in your palm, which must be upturned for the spell's duration. The flame casts light like a torch, and can ignite very flammable items. It does no damage, and does not burn the caster."
+source = "Definitive Edition, lines 15111-15115"
+
+[[spell]]
+id = "heat-of-the-searing-forge"
+name = "Heat of the Searing Forge"
+technique = "creo"
+form = "ignem"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Heats a piece of metal so that it is too hot to touch."
+text = "Heats a piece of metal so that it is too hot to touch. Something the size of a breastplate or helmet does +5 damage if in direct contact with the skin for one round. For each additional round, more damage is done, the amount dropping by two points each round (+3 damage on round two, then +1). Smaller objects do less damage. Most metal armor has leather or cloth underneath that gives the victim a +3 Soak bonus against the heat."
+source = "Definitive Edition, lines 15118-15122"
+
+[[spell]]
+id = "lamp-without-flame"
+name = "Lamp without Flame"
+technique = "creo"
+form = "ignem"
+level = 10
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 4, +1 Touch, +1 Conc"
+summary = "This spell creates a steady light as bright as daylight on a cloudy day."
+text = "This spell creates a steady light as bright as daylight on a cloudy day. The light has no apparent source, but illuminates an area about ten paces across, centered on a point indicated by the caster. This point may be a mobile item."
+source = "Definitive Edition, lines 15123-15127"
+
+[[spell]]
+id = "blade-of-the-virulent-flame"
+name = "Blade of the Virulent Flame"
+technique = "creo"
+form = "ignem"
+level = 15
+range = "Touch"
+duration = "Diameter"
+target = "Ind"
+base = "Base 5, +1 Touch, +1 Diameter"
+summary = "Forms a fire along the length of a metal blade."
+text = "Forms a fire along the length of a metal blade. This flame doubles the weapon damage score for the blade (or adds +5, whichever is greater), and can start fires as well. If the spell is cast repeatedly on the same blade, the blade gets hot enough to melt after half an hour, which ends the spell. Letting the blade cool for half an hour between castings avoids this."
+source = "Definitive Edition, lines 15130-15134"
+
+[[spell]]
+id = "flash-of-the-scarlet-flames"
+name = "Flash of the Scarlet Flames"
+technique = "creo"
+form = "ignem"
+level = 15
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 5, +2 Voice"
+summary = "A brilliant red flash explodes in the air where you designate."
+text = "A brilliant red flash explodes in the air where you designate. If you target a person's face the target needs a Stamina stress roll against an Ease Factor of 9 to avoid temporary blindness. If the target botches the roll, he is permanently blinded. If temporarily blinded, he can try to make a simple Stamina roll against an Ease Factor of 9 each minute to recover. The flash is equivalent to looking straight at the sun.\nIn Rose of Jerbiton's version of this spell, there is a faint odor of roses in the area where the flash explodes."
+source = "Definitive Edition, lines 15135-15141"
+
+[[spell]]
+id = "pilum-of-fire"
+name = "Pilum of Fire"
+technique = "creo"
+form = "ignem"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +2 Voice"
+summary = "A 2-foot, thick, spear-shaped jet of fire flies from your palms, doing +15 damage to the individual it hits."
+text = "A 2-foot, thick, spear-shaped jet of fire flies from your palms, doing +15 damage to the individual it hits."
+source = "Definitive Edition, lines 15144-15148"
+
+[[spell]]
+id = "arc-of-fiery-ribbons"
+name = "Arc of Fiery Ribbons"
+technique = "creo"
+form = "ignem"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Group"
+base = "Base 5, +2 Voice, +2 Group"
+summary = "A dozen multi-hued ribbons of flame leap from your hands and fly out as far as your voice carries, covering a 60-degree arc."
+text = "A dozen multi-hued ribbons of flame leap from your hands and fly out as far as your voice carries, covering a 60-degree arc. All those in the arc take +10 damage."
+source = "Definitive Edition, lines 15151-15155"
+
+[[spell]]
+id = "coat-of-flame"
+name = "Coat of Flame"
+technique = "creo"
+form = "ignem"
+requisites = ["rego"]
+level = 25
+range = "Voice"
+duration = "Diam"
+target = "Ind"
+base = "Base 5, +2 Voice, +1 Diam, +1 Rego requisite"
+summary = "The target is swathed in fire, and takes +5 damage every round while the spell is in effect."
+text = "The target is swathed in fire, and takes +5 damage every round while the spell is in effect. That is, the damage must be rolled against Soak twenty times during the spell. The Rego requisite ensures that the fire does not spread."
+source = "Definitive Edition, lines 15156-15161"
+
+[[spell]]
+id = "ball-of-abysmal-flame"
+name = "Ball of Abysmal Flame"
+technique = "creo"
+form = "ignem"
+level = 35
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 25, +2 Voice; the ball appearing to shoot from your hand is a cosmetic effect"
+summary = "A ball of flame shoots from your hand to strike a single target, doing +30 damage."
+text = "A ball of flame shoots from your hand to strike a single target, doing +30 damage.\nMarius of Tremere's version of the spell causes the ball to make a loud bang when it hits the target. His sigil is a gaudiness in his spells."
+source = "Definitive Edition, lines 15164-15170"
+
+[[spell]]
+id = "circle-of-encompassing-flames"
+name = "Circle of Encompassing Flames"
+technique = "creo"
+form = "ignem"
+level = 35
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 20, +2 Voice, +1 Conc"
+summary = "Creates a circle of flames 6 feet high."
+text = "Creates a circle of flames 6 feet high. The circle begins at a 1-pace radius, but you can make it shrink to a pillar or grow to a 3-pace radius as you concentrate if you cast with a Rego requisite. Anyone moving through the flames takes +20 damage. You cannot move the center of the circle."
+source = "Definitive Edition, lines 15171-15177"
+
+[[spell]]
+id = "tales-of-the-ashes"
+name = "Tales of the Ashes"
+technique = "intellego"
+form = "ignem"
+level = 5
+range = "Touch"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +1 Touch, +1 Conc"
+summary = "Lets you see what the ashes you touch originally were, and how and when the object was burned."
+text = "Lets you see what the ashes you touch originally were, and how and when the object was burned. The latter two are divined from markings and signs in the ashes."
+source = "Definitive Edition, lines 15195-15199"
+
+[[spell]]
+id = "shadows-of-the-fires-past"
+name = "Shadows of the Fires Past"
+technique = "intellego"
+form = "ignem"
+level = 15
+range = "Per"
+duration = "Mom"
+target = "Vision"
+base = "Base 3, +4 Vision"
+summary = "Allows you to see where fires have been in the past lunar month."
+text = "Allows you to see where fires have been in the past lunar month. A light red flickering haze appears where the fire was, and you gain an intuitive sense of when the fire was there. This spell does not look into the past, but detects the traces of fire."
+source = "Definitive Edition, lines 15202-15206"
+
+[[spell]]
+id = "vision-of-heat-s-light"
+name = "Vision of Heat's Light"
+technique = "intellego"
+form = "ignem"
+level = 20
+range = "Per"
+duration = "Sun"
+target = "Vision"
+base = "Base 2, +2 Sun, +4 Vision"
+summary = "Allows you to see the heat of objects that are of human body temperature or hotter."
+text = "Allows you to see the heat of objects that are of human body temperature or hotter. Excellent for use in the dark, but it doesn't give true vision. You can see well enough to use a weapon, even a missile weapon, without penalty, but recognizing people is very difficult."
+source = "Definitive Edition, lines 15209-15213"
+
+[[spell]]
+id = "eyes-of-the-flame"
+name = "Eyes of the Flame"
+technique = "intellego"
+form = "ignem"
+level = 35
+range = "Arc"
+duration = "Conc"
+target = "Ind"
+base = "Base 10, +4 Arc, +1 Conc"
+summary = "Lets you see a fire to which you have an Arcane Connection."
+text = "Lets you see a fire to which you have an Arcane Connection. You can also see all those things which the fire illuminates."
+source = "Definitive Edition, lines 15216-15220"
+
+[[spell]]
+id = "words-of-the-flickering-flame"
+name = "Words of the Flickering Flame"
+technique = "intellego"
+form = "ignem"
+level = 35
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 20, +2 Voice, +1 Conc"
+summary = "Allows you to converse with a fire, commonly very chaotic and distractible."
+text = "Allows you to converse with a fire, commonly very chaotic and distractible. Promising a fire more fuel might keep its interest. Fires are mostly aware of what they've burned, but they have a limited awareness of what goes on around them as well."
+source = "Definitive Edition, lines 15221-15225"
+
+[[spell]]
+id = "the-many-hued-conflagration"
+name = "The Many-hued Conflagration"
+technique = "muto"
+form = "ignem"
+level = 5
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice"
+summary = "Makes a fire burn brightly in shifting colors for an instant."
+text = "Makes a fire burn brightly in shifting colors for an instant. Each being looking at the fire must make a Stamina stress roll against an Ease Factor of 6 or be blinded for one round by the multicolored lights."
+source = "Definitive Edition, lines 15244-15248"
+
+[[spell]]
+id = "show-of-the-flames-and-smoke"
+name = "Show of the Flames and Smoke"
+technique = "muto"
+form = "ignem"
+level = 10
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 Conc"
+summary = "Causes smoke of different colors, streams of flame, and strange popping and sizzling noises to come from a fire."
+text = "Causes smoke of different colors, streams of flame, and strange popping and sizzling noises to come from a fire. The effect is so spectacular that onlookers are either entranced or horrified, depending on the circumstances. The pyrotechnics might ignite nearby flammable objects and cause minor burns to those within 2 paces of the fire."
+source = "Definitive Edition, lines 15251-15255"
+
+[[spell]]
+id = "hornet-fire"
+name = "Hornet Fire"
+technique = "muto"
+form = "ignem"
+requisites = ["rego"]
+level = 10
+range = "Voice"
+duration = "Conc"
+target = "Ind"
+base = "Base 2, +2 Voice, +1 Conc, +1 Rego requisite"
+summary = "Turns a fire into a swarm of fireballs, each the size of a large insect, that fly and harass at your command."
+text = "Turns a fire into a swarm of fireballs, each the size of a large insect, that fly and harass at your command. Their burning touch gives one person within range both a –3 penalty on all rolls and two extra botch dice, but they do not cause actual damage."
+source = "Definitive Edition, lines 15256-15261"
+
+[[spell]]
+id = "prison-of-flames"
+name = "Prison of Flames"
+technique = "muto"
+form = "ignem"
+level = 20
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 3, +2 Voice, +2 Sun, +1 Size"
+summary = "Turns a bonfire into a prison shaped like a miniature castle."
+text = "Turns a bonfire into a prison shaped like a miniature castle. A person thrown into the middle is not burned, but takes +15 damage if he or she tries to escape."
+source = "Definitive Edition, lines 15264-15270"
+
+[[spell]]
+id = "trapping-the-fire"
+name = "Trapping the Fire"
+technique = "muto"
+form = "ignem"
+requisites = ["terram"]
+level = 25
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 5, +2 Voice, +2 Sun, requisite is free"
+summary = "This spell turns the heat and flames of a large campfire into a small, very hard object, such as a gem or a piece of metal."
+text = "This spell turns the heat and flames of a large campfire into a small, very hard object, such as a gem or a piece of metal. If the object is broken, the flame returns, but dies if there is nothing to burn."
+source = "Definitive Edition, lines 15273-15278"
+
+[[spell]]
+id = "flames-of-sculpted-ice"
+name = "Flames of Sculpted Ice"
+technique = "muto"
+form = "ignem"
+requisites = ["aquam"]
+level = 35
+range = "Voice"
+duration = "Sun"
+target = "Ind"
+base = "Base 5, +2 Voice, +2 Sun, +2 size"
+summary = "Turns a fire up to the size of a small house into ice."
+text = "Turns a fire up to the size of a small house into ice. The ice forms beautiful sculptures of leaping flame, until it begins to melt. When the ice has melted halfway, the flames start again, but probably won't spread, because of wet surroundings."
+source = "Definitive Edition, lines 15281-15286"
+
+[[spell]]
+id = "gloom-of-evening"
+name = "Gloom of Evening"
+technique = "perdo"
+form = "ignem"
+level = 10
+range = "Touch"
+duration = "Diam"
+target = "Room"
+base = "Base 2, +1 Touch, +1 Diam, +2 Room"
+summary = "The level of light in the target room drops substantially, making the room gloomy, with deep shadows everywhere."
+text = "The level of light in the target room drops substantially, making the room gloomy, with deep shadows everywhere."
+source = "Definitive Edition, lines 15306-15310"
+
+[[spell]]
+id = "winter-s-icy-touch"
+name = "Winter's Icy Touch"
+technique = "perdo"
+form = "ignem"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 4, +2 Voice"
+summary = "Causes the target to feel a chill and lose body heat."
+text = "Causes the target to feel a chill and lose body heat. The target loses a Fatigue level."
+source = "Definitive Edition, lines 15311-15315"
+
+[[spell]]
+id = "soothe-the-raging-flames"
+name = "Soothe the Raging Flames"
+technique = "perdo"
+form = "ignem"
+level = 20
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 10, +2 Voice"
+summary = "Eradicates the heat of a bonfire, which, however, continues to burn until the fuel already covered in flame is consumed."
+text = "Eradicates the heat of a bonfire, which, however, continues to burn until the fuel already covered in flame is consumed. The flames do not spread, or harm anything beyond what they were already burning. If the fire is extinguished and relit, it will burn hot again, as it is now a different fire."
+source = "Definitive Edition, lines 15318-15322"
+
+[[spell]]
+id = "well-without-light"
+name = "Well without Light"
+technique = "perdo"
+form = "ignem"
+level = 25
+range = "Touch"
+duration = "Sun"
+target = "Str"
+base = "Base 3, +1 Touch, +2 Sun, +3 Str"
+summary = "Removes light from the target structure."
+text = "Removes light from the target structure. Only spells greater than level 25 can create light within this area. When casting this spell, magi typically clench a hand into a fist, and the light flows into the fist like a living entity, until the entire area is dark."
+source = "Definitive Edition, lines 15325-15329"
+
+[[spell]]
+id = "conjuration-of-the-indubitable-cold"
+name = "Conjuration of the Indubitable Cold"
+technique = "perdo"
+form = "ignem"
+level = 25
+range = "Voice"
+duration = "Mom"
+target = "Part"
+base = "Base 4, +2 Voice, +1 Part, +2 size"
+summary = "Cools the air within ten paces of the target, leaving it slightly below freezing."
+text = "Cools the air within ten paces of the target, leaving it slightly below freezing. All nonliving things are chilled thoroughly, not just on the surface. All living things (except you, if you cast with a Rego requisite) lose one Fatigue level. House fires become as small as campfires, bonfires become as small as torch fires, and campfires and smaller fires go out."
+source = "Definitive Edition, lines 15330-15334"
+
+[[spell]]
+id = "wizard-s-icy-grip"
+name = "Wizard's Icy Grip"
+technique = "perdo"
+form = "ignem"
+level = 30
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 20, +2 Voice"
+summary = "Chills a single target so that it takes +20 damage."
+text = "Chills a single target so that it takes +20 damage. If this is enough to kill, the target is frozen solid. Armor does not add to Soak against this spell."
+source = "Definitive Edition, lines 15337-15341"
+
+[[spell]]
+id = "wizard-s-eclipse"
+name = "Wizard's Eclipse"
+technique = "perdo"
+form = "ignem"
+level = 35
+range = "Touch"
+duration = "Diam"
+target = "Bound"
+ritual = true
+base = "Base 2, +1 Touch, +1 Diam, +4 Bound, +3 size"
+summary = "The sun is eclipsed within the target area, making it as dark as night."
+text = "The sun is eclipsed within the target area, making it as dark as night. The darkness begins very suddenly — the superstitious are likely to panic, especially if they see that there is normal daylight just beyond the boundary of the spell."
+source = "Definitive Edition, lines 15344-15350"
+
+[[spell]]
+id = "tremulous-vault-of-the-torch-s-flame"
+name = "Tremulous Vault of the Torch's Flame"
+technique = "rego"
+form = "ignem"
+level = 5
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice"
+summary = "Causes a fire to quiver a few seconds and then make a leap of up to 10 feet in any direction."
+text = "Causes a fire to quiver a few seconds and then make a leap of up to 10 feet in any direction. A Targeting roll is required to hit a specific target. The flame stays at the spot it hits if it can burn there (see rules for fire damage on page 407). Otherwise, it simply scorches the spot and goes out (doing +5 damage)."
+source = "Definitive Edition, lines 15377-15381"
+
+[[spell]]
+id = "leap-of-the-fire"
+name = "Leap of the Fire"
+technique = "rego"
+form = "ignem"
+level = 10
+range = "Voice"
+duration = "Mom"
+target = "Ind"
+base = "Base 3, +2 Voice, +1 size"
+summary = "Causes a bonfire to make a leap of up to 10 paces in any direction, where it catches if there is fuel, or burns out if there is none."
+text = "Causes a bonfire to make a leap of up to 10 paces in any direction, where it catches if there is fuel, or burns out if there is none. Make a Targeting roll to hit a target; the flames do +10 damage."
+source = "Definitive Edition, lines 15384-15388"
+
+[[spell]]
+id = "light-shaft-of-the-night"
+name = "Light Shaft of the Night"
+technique = "rego"
+form = "ignem"
+level = 20
+range = "Voice"
+duration = "Conc"
+target = "Group"
+base = "Base 3, +2 Voice, +1 Conc, +2 Group"
+summary = "Collects moonbeams and starlight into a single vertical shaft of soft, silvery light that moves under your control."
+text = "Collects moonbeams and starlight into a single vertical shaft of soft, silvery light that moves under your control. It illuminates an area 15 paces across with light nearly equal to sunlight (if the moon is out) or moonlight (if the moon is not out). If the sky is overcast, the spell does not work. Can only be cast under the night sky."
+source = "Definitive Edition, lines 15391-15395"
+
+[[spell]]
+id = "burst-of-the-sweeping-flames"
+name = "Burst of the Sweeping Flames"
+technique = "rego"
+form = "ignem"
+level = 25
+range = "Sight"
+duration = "Mom"
+target = "Ind"
+base = "Base 10 (4 + 2 magnitudes for the intensity of the fire), +3 Sight"
+summary = "This spell causes a fire to explode outwards from its source along the ground, as if a giant wind were blowing on it from above."
+text = "This spell causes a fire to explode outwards from its source along the ground, as if a giant wind were blowing on it from above. The fire travels for no more than 10 paces, but it ferociously ignites anything in its path. The original fire is left dead, but in all probability a number of new fires will be started. The flames cause +5 to +15 damage, depending on the intensity of the original fire."
+source = "Definitive Edition, lines 15398-15402"
+
+[[spell]]
+id = "ward-against-heat-and-flames"
+name = "Ward against Heat and Flames"
+technique = "rego"
+form = "ignem"
+level = 25
+range = "Touch"
+duration = "Sun"
+target = "Ind"
+base = "Base 4, +2 for up to +15 damage, +1 Touch, +2 Sun"
+summary = "Keeps heat and fire at bay, unable to approach within a couple of inches of the target."
+text = "Keeps heat and fire at bay, unable to approach within a couple of inches of the target. This renders the target immune to damage from flames or heat of intensity less than that of molten iron. The target gets a +15 Soak against all fire-related damage. Any fire doing less than +15 damage per round doesn't penetrate the ward. Such fires simply dim at the protected person's passing and flare back up after he or she is gone.\n---"
+source = "Definitive Edition, lines 15403-15409"
