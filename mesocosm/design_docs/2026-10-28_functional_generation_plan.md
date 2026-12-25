@@ -1,6 +1,6 @@
 # Functional generation: magic as world operations
 
-**Status · 2026-12-24:** F6 proposes how to fit, measure and pay for constructed forms. The specification is open; the magic work retains its status below. Cases 1446 to 1448 settle shell growth, footprint inputs and additions. F6 also distinguishes shared and borrowed measurements (1451).
+**Status · 2026-12-24:** F6 proposes how to fit, measure and pay for constructed forms. The specification is open; the magic work retains its status below. Cases 1446 to 1448 settle shell growth, footprint inputs and additions. F6 also distinguishes shared and borrowed measurements (1451). Architectural traits are proposed as measurements and relationships.
 
 **Status:** 2026-10-30: F10 to F12, the VTT's edition procedures, moved to `vtt-overlay`. Cut from `2026-09-09_functional_generation_plan.md` and its effects-remainders item from `2026-09-11_orthographic_voxel_presentation_plan.md`, which are archived in
 `archive_docs/2026-10-28/`. The first slice is built: `shared/wing-functions` (network, operators, generation, carriage) is shared and used by `shared/cosmograph` (`effects/functions.rs`, `systems/carry.rs`) and by Eponym. The composition design (rulings 404 to 407, case 1009) is written; no cost formula, script runtime or ruleset adapter is selected. F1 to F9 are not a priority (parked; `wing-organs` D1).
@@ -252,8 +252,11 @@ solid material and passage separately.
   a legal alternative or name the failed lock. Report budget exhaustion
   separately. A bounding box is not a substitute.
 
-**What a family prefers.** Give authors related examples and contrasting
-failures in the same units as the rules. A required relation rejects a
+**What a family prefers.** A family can be authored or read from
+[local practice](2026-10-28_sim_plan.md#regional-building-traditions).
+Compare related examples and contrasting failures in the same units as
+the rules. An explicit binding can constrain a choice. A statistical
+description of neighbouring work cannot. A required relation rejects a
 proposal. A preference ranks the survivors within that family. For a target
 band [lo, hi], an example loss is the distance outside the band divided by
 the author's falloff, capped at one. Inside the band the loss is zero.
@@ -354,6 +357,66 @@ and interrupted work replays without duplicating stock or finished parts.
 Reject an unavailable intermediate width between two valid offers. Change
 a borrowed eave and a binding common eave separately; only the latter
 reopens the other front's fit.
+
+#### Architectural traits
+
+**Reading, not ruled.** The [settlement plan](2026-10-28_sim_plan.md#regional-building-traditions)
+needs a way to borrow a form without importing somebody else's whole
+building. Treat a trait here as a *measurable feature or relationship*.
+A roof can rise one unit per two units of run. A porch can repeat the main
+roof's pitch. These are different traits: the first fixes a value, the
+second says what follows what when the value changes.
+
+Neither is an anatomical trait on a builder. Keep four things separate:
+
+| Proposed record | What it can answer |
+| --- | --- |
+| Feature definition | Which roles and frames are comparable? What measurement, unit, category or relation can be read? What must be visible or inspected? |
+| Evidence | Which work, revision and occasion did the observer encounter? What could they recover, with what uncertainty? Which facts came from a lesson rather than a view? |
+| Method | What operations and joints are known, on what supports, with which prerequisites, alternative bindings, tolerances and failure conditions? |
+| Realization | Which choices were wanted, feasible, tried, substituted and actually built? Which prior parts were kept, covered, repaired or removed? |
+
+**What the author supplies.** Specify operations, measurable features,
+compatibility, material behaviour and the ranges that can work together.
+Define reusable ways to attach, span, enclose, cover, finish and drain,
+with a way to distinguish failures. The permissible geometry is authored;
+a regional combination, its name, territory and frequency need not be.
+An authored house or an imposed street design remains possible. Compare
+what the family *permits* with what particular people *prefer*.
+
+**Read relationships in the construction's own frame.** Examples below
+are illustrative, not required cultural traits.
+
+| At what scale | Compare across unlike works | Allow for |
+| --- | --- | --- |
+| Group | Direction of fronts relative to a slope, orientation to a court, ratio of common to occupied frontage | A forced street line, a single coordinated commission |
+| Mass | Ridge direction relative to the approach, height of a return relative to the main run, open or enclosed corner | The only available strip, existing foundations |
+| Structure | Span in local stock lengths, support spacing, location of joints and distribution of load | A joint hidden until disassembly or repair |
+| Elevation | Position of the accent relative to the entrance, repeating groups of solids and openings, pauses at the ends | Damaged or obscured bays and a gate that breaks the sequence |
+| Detail | Shape of an edge in section, offsets in widths of the member, material and finish at a particular seam | Weathering, replacement and a display pack's interpretation |
+
+For example, record *paired openings on either side of an unbroken entrance
+bay* in relation to the door. Test it on a longer wall and a reflected
+one. A list of world coordinates would fail both tests. A raised threshold
+forced by a flood line is weak evidence of a preference. A missing or
+hidden window is not evidence for an intentional blank. A single visible
+roof cannot establish that the builder habitually aligns two pitches.
+Record competing explanations until another example or a demonstration
+distinguishes them.
+
+The candidate and the accepted work use the same fit checks as other
+shells. Keep each choice's reason. A structurally necessary tie, a legal
+requirement, a preference and a concession to a shortage can produce the
+same outline but predict different behaviour on a new site. Preserve
+the maker's actual method separately from an observer's reconstruction.
+Return physical details to Isometer through the existing correspondence.
+A display change cannot become a lesson in a technique nobody used.
+
+**Done when** a rotated or resized example can preserve an entrance
+rhythm without sharing its exact dimensions. Compare a locked frontage
+with a freely chosen one, a hidden joint with an observed repair, actual
+and painted relief, and an original wall with a later patch. Observers
+must not recover hidden bindings or infer mastery from a likeness.
 
 ### F7. Design completion and inspection
 Before any implementation slice is selected, complete the description of effect composition, context reads, resource exchange, ongoing actions and revision changes across the construction, sim and overlay contracts, and record which parts are authored, generated, derived once, invalidated by change, scheduled or continuously resolved. An examiner traces an action's support to parts, equipment, procedures and conditions, shows cost contributions and refusal reasons, and connects accepted outcomes to causes. Moirai (scheduled transitions, property-gated reactions, execution ancestry) was reviewed as comparison only: no benchmark, no dependency choice.
@@ -489,6 +552,8 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 
 ## Findings
 
+- **2026-12-24.** [Cosmograph's lineage grammar](../../shared/cosmograph/src/lineage/grammar.rs) varies six numeric controls, differentiates parts and can propose additional rules. It regrows the body before keeping a change. The [grammar revision tests](../../shared/cosmograph/src/lineage/grammar_tests.rs) passed. They concern anatomy, not a builder learning a method.
+
 - **2026-12-24.** [Development](../../shared/cosmograph/src/rules/grammar.rs) already includes Repeat, Branch, Differentiate and Fuse. Its seed contains anatomical segments. A settlement needs fits over available intervals and joins to existing work.
 
 - **2026-12-24.** [Cosmograph's growth rules](../../shared/cosmograph/src/rules/grammar.rs) unfold a seed into anatomical parts (`Tagma`). All nine [grammar tests](../../shared/cosmograph/tests/grammar.rs) passed. They exercise biological development, not shell fit. [Müller et al.](https://www.peterwonka.net/Publications/pdfs/2006.SG.Mueller.ProceduralModelingOfBuildings.final.pdf) describe building masses, façade subdivision and context checks. The proposed design also needs stable parts, reversible edits and actual work.
@@ -501,6 +566,8 @@ A domain is a defined cut of effects that mutually influence each other, "like a
 - 2026-10-28: the registry carries fifteen functions in `rules::default_functions`, five bound to native processes; effects key on `function:<name>` (773). That is the existing hook between F3 scripts and the sim.
 
 ## Progress
+
+- **2026-12-24.** Described observable architectural traits, their relationship to methods and how to distinguish a choice from a requirement. Design only.
 
 - **2026-12-24.** Specified what a building family can offer S5 and which choices participate in a shared fit. Design only.
 
