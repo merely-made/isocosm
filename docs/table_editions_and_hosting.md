@@ -13,18 +13,15 @@ places its roads reach and its houses.
 
 ## Ars Magica books in a campaign
 
-In **Generate**, select **Ars Magica**, open **Show supplements**, choose the
-books, and open **Show optional rules** to enable campaign options. When
-enabled amendments conflict, select a proposal or a reconciliation from an
-installed pack (`extends = "ars5"` in the active edition `packs` directory; see
-[`../design_docs/2026-10-28_content_packs_plan.md`](../design_docs/2026-10-28_content_packs_plan.md)),
-then choose the quick-start world to found the campaign.
-
-In an admitted GM table, **Native operation authoring → Campaign rules** stages
-and saves rule edits, **Contents → Keep as a reference** pins individual book
-sections (including `3e reference` and `4e reference` volumes), and **Character
-sheets** lists learnable spells and which ones carry casting procedures.
-Invited players receive only seat-disclosed resources from the host.
+An Ars Magica campaign made on the start screen holds every installed book
+(a pack with `extends = "ars5"` in the `packs` directory; see
+[`../design_docs/2026-10-28_content_packs_plan.md`](../design_docs/2026-10-28_content_packs_plan.md)).
+As GM, open **More → World tools**. **Configure rules** turns optional rules on
+and, where enabled amendments conflict, takes a proposal or a reconciliation
+from an installed pack. **Contents → Keep as a reference** saves a book's
+section in the campaign (including `3e reference` and `4e reference` volumes),
+and **Characters** lists learnable spells and which ones carry casting
+procedures. Invited players receive only what the host shows their seat.
 
 To seed an admitted Ars table from a dev build in a fresh folder containing
 `campaigns/`:
@@ -34,22 +31,22 @@ cargo run -p isocosm-native --features endpoint --example ars_table -- campaigns
 cargo run -p isocosm-genet -- --campaign "Ars Bench"
 ```
 
-## Casting on the 5e Family board
+## Casting in a 5e campaign
 
-On a 5e Family table, use **Character sheets** as GM to create sheets for placed
+In a 5e campaign, use **Characters** as GM to create sheets for placed
 combatants. Under **Spellcasting → Action details**, submit `{"ability":"int"}`
 (with optional `attack_override` or `dc_override`) and choose **Set Fire Bolt**
 or **Set Shatter**.
 
 - Grant Shatter a level 2+ slot and **Supply component or focus**; **Mark
   inorganic** applies Shatter save disadvantage.
-- Set physical grid scale in **Native operation authoring** (for example
+- Set physical grid scale in **More → World tools** (for example
   `{"cells_per_square":1}` for five-foot native cells) before strikes fix a
   site's section grid.
-- On **Table time and party**, select the controlled body (and admitted eye in
+- On **More → Table**, select the controlled body (and admitted eye in
   a marked world) to target creatures, solid cells, or burst points (manual
-  native coordinates accept `{"to":[12,4,9]}`).
-- In **Native operation authoring**, the GM can also invoke any of the 70 5e or
+  coordinates accept `{"to":[12,4,9]}`).
+- In **World tools**, the GM can also invoke any of the 70 5e or
   2 PF2e world records directly (for example
   `{"actor":1,"aim":{"to":[12,4,9]},"damage":"3d8"}`) or map **World
   materials** without spending spell slots or altering creature HP.
@@ -87,7 +84,7 @@ using carrier `isocosm-table` (plus `mere.graphshell` delegation on the host):
 
    Return the emitted table card and invitation to the guest's `./handoff`
    directory (or share the folder).
-3. **Play and replication:** on **Table time and party**, choose **Review
+3. **Play and replication:** on **More → Table**, choose **Review
    encounter roster** and **Start encounter** (6 seconds per completed PF2e
    round). For full-world replication, authorize a contact with
    `--replica-contact <file>` under `replica-host.json`; the replica joins with

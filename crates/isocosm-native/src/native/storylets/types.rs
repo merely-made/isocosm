@@ -50,10 +50,3 @@ pub struct ComposedStoryletRecord {
     pub marker: Key,
     pub links: Vec<StoryletLink>,
 }
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ComposedStoryletPreview {
-    pub complete: bool,
-    pub refusal: Option<String>,
-    pub public: Option<ComposedStoryletPublic>,
-}

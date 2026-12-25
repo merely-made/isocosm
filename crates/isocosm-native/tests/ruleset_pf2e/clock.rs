@@ -1,4 +1,4 @@
-use super::{DWARF_FIGHTER, click, founded, state, table};
+use super::{DWARF_FIGHTER, click, founded, table};
 use chirograph::{IntentInvocation, IntentResult, ProjectionSnapshot};
 use cosmograph::{Execution, Session};
 use cosmograph_host::world::{CommitGate, World};

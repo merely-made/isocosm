@@ -35,10 +35,17 @@ struct CampaignMetadata {
     origin: Option<GenerationOrigin>,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PeerParticipant {
+    pub(crate) endpoint: [u8; 32],
+    pub(crate) participant: cosmograph::schema::Id,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct TableAccess {
     host_participant: cosmograph::schema::Id,
-    peers: Vec<isonetry::native_table::PeerParticipant>,
+    peers: Vec<PeerParticipant>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     invitations: Vec<graphshell_host::invitation::Invitation>,
 }
@@ -90,7 +97,9 @@ impl FamilyTable {
     #[cfg(test)]
     pub(crate) fn seated(
         initial: &isocosm_native::founding::NativeWorld,
-        seats: &isonetry::NativeTable,
+        game: Vec<u8>,
+        host_participant: cosmograph::schema::Id,
+        peers: Vec<PeerParticipant>,
         ledger_path: Option<&Path>,
     ) -> Result<Self, String> {
         if let Some(path) = ledger_path.filter(|path| path.exists()) {
@@ -99,13 +108,9 @@ impl FamilyTable {
         let campaign = initial.load(Execution::Grouped).map_err(|error| error.to_string())?;
         let saved = campaign.save();
         let metadata = CampaignMetadata { content: saved.content, origin: saved.origin };
-        let access = TableAccess {
-            host_participant: seats.host_participant,
-            peers: seats.peers.clone(),
-            invitations: Vec::new(),
-        };
+        let access = TableAccess { host_participant, peers, invitations: Vec::new() };
         let mut sections = BTreeMap::new();
-        sections.insert(VTT_SECTION.to_owned(), seats.game.clone());
+        sections.insert(VTT_SECTION.to_owned(), game);
         sections.insert(ACCESS_SECTION.to_owned(), serde_json::to_vec(&access).unwrap());
         sections.insert(CAMPAIGN_SECTION.to_owned(), serde_json::to_vec(&metadata).unwrap());
         let world = World::with_sections(Session::load(saved.native, Execution::Grouped)?, sections);

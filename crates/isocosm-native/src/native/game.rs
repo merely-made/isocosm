@@ -172,7 +172,6 @@ impl GameBindings {
     pub fn physical_edits(&self) -> &[super::physical_map::PhysicalMapRecord] { &self.physical_edits }
     pub fn item_records(&self) -> &[super::items::PhysicalItemRecord] { &self.item_records }
     pub fn project_carry(&self) -> &BTreeMap<Key, super::items::ProjectCarryPolicy> { &self.project_carry }
-    pub fn composed_storylets(&self) -> &[super::storylets::ComposedStoryletRecord] { &self.composed_storylets }
     pub fn seats(&self) -> Option<&super::seats::Seats> { self.seats.as_ref() }
     pub(super) fn record_seats(&mut self, seats: super::seats::Seats) {
         self.version = self.version.max(SEATS_VERSION);
@@ -216,42 +215,9 @@ impl GameBindings {
         self.version = self.version.max(CATALOGUE_VERSION);
         self.catalogue = Some(catalogue);
     }
-    pub(super) fn same_except_hooks(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
-    }
-    pub(super) fn same_except_catalogue(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.hooks == other.hooks
-            && self.physical_edits == other.physical_edits && self.item_records == other.item_records
-    }
-    pub(super) fn same_except_physical_edits(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.hooks == other.hooks
-            && self.catalogue == other.catalogue && self.item_records == other.item_records
-    }
-    pub(super) fn same_except_items(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.journeys == other.journeys && self.overmap == other.overmap && self.hooks == other.hooks
-            && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits
-    }
     pub(super) fn record_journey(&mut self, key: Key, proposal: super::joint_journey::Proposal) {
         self.version = self.version.max(JOURNEY_VERSION);
         self.journeys.insert(key,proposal);
-    }
-    pub(super) fn same_except_journeys(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions && self.controls == other.controls
-            && self.payload == other.payload && self.downtime == other.downtime && self.time_holds == other.time_holds
-            && self.roster_revision == other.roster_revision && self.shared_players == other.shared_players
-            && self.overmap == other.overmap && self.hooks == other.hooks && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
     }
 
     pub fn shared_roster(&self) -> Option<super::time::Roster> {
@@ -268,11 +234,6 @@ impl GameBindings {
         Ok(())
     }
 
-    pub fn record_roster_revision(&mut self, revision: u64) {
-        if revision != 0 { self.version = self.version.max(HOLD_VERSION); }
-        self.roster_revision = revision;
-    }
-
     pub(super) fn record_hold(&mut self, hold: super::time::Hold) {
         self.version = self.version.max(HOLD_VERSION);
         self.time_holds.push(hold);
@@ -281,15 +242,6 @@ impl GameBindings {
     pub(super) fn record_downtime(&mut self, key: Key, proposal: super::time::Proposal) {
         self.version = self.version.max(HOLD_VERSION);
         self.downtime.insert(key, proposal);
-    }
-
-    pub(super) fn same_except_time(&self, other: &Self) -> bool {
-        self.closed_passages == other.closed_passages && self.seats == other.seats && self.composed_storylets == other.composed_storylets && self.project_carry == other.project_carry && self.characters == other.characters && self.positions == other.positions
-            && self.controls == other.controls && self.payload == other.payload
-            && self.roster_revision == other.roster_revision
-            && self.shared_players == other.shared_players
-            && self.journeys == other.journeys
-            && self.overmap == other.overmap && self.hooks == other.hooks && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
     }
 
     pub(super) fn record_character(&mut self, character: Key, recipe: RecipeBinding) {
@@ -373,11 +325,6 @@ pub fn submit_game_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], ac
 pub fn submit_game_access_with_roster(session: &mut Session, game: Vec<u8>, bytes: &[u8],
     access: OrdinaryAccess, roster: Option<&super::time::Roster>) -> Result<(String, Vec<u8>), String> {
     submit_access(session, game, bytes, access, roster, roster.is_none())
-}
-
-pub fn submit_external_table_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: OrdinaryAccess)
-    -> Result<(String, Vec<u8>), String> {
-    submit_access(session, game, bytes, access, None, false)
 }
 
 fn submit_access(session: &mut Session, game: Vec<u8>, bytes: &[u8], access: OrdinaryAccess,

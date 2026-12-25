@@ -1,5 +1,5 @@
 use cosmograph::{Command, Session, institutions::Change, schema::{Id, Key, Tick}};
-use cosmograph_overlay::{EntityHandle, OrdinaryAccess};
+use cosmograph_overlay::OrdinaryAccess;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

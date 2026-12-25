@@ -1,5 +1,5 @@
 use cosmograph::{Command, Session, schema::{Id, Key}};
-use cosmograph_overlay::{EntityHandle, OrdinaryAccess, Seat, vtt::{Assertion, CellEdit, MapEdit}};
+use cosmograph_overlay::{OrdinaryAccess, Seat, vtt::{Assertion, CellEdit, MapEdit}};
 use isometer_space::{Edit, Op, edit::Shape};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -7,8 +7,8 @@ use std::collections::BTreeSet;
 mod geometry;
 mod records;
 mod types;
-pub use types::{PhysicalMapInput, GeometryProvider, CellGeometry, Operation, MaterialBinding,
-    MaterialQuantity, Step, StepPreview, PhysicalMapPreview, PhysicalMapRecord};
+pub use types::{PhysicalMapInput, Operation, MaterialBinding,
+    MaterialQuantity, StepPreview, PhysicalMapPreview, PhysicalMapRecord};
 pub use records::validate_records;
 
 pub fn physical_source(session:&Session) -> Key {

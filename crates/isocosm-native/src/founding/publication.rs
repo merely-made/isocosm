@@ -47,10 +47,6 @@ impl NativeWorld {
             .map(Self).map_err(|e| e.to_string())
     }
 
-    pub fn from_campaign(campaign: &Campaign) -> Result<Self, String> {
-        serde_json::to_vec(&campaign.save()).map(Self).map_err(|e| e.to_string())
-    }
-
     fn saved(&self) -> Result<CampaignSaved, String> {
         serde_json::from_slice(&self.0).map_err(|e| e.to_string())
     }
@@ -65,26 +61,5 @@ impl NativeWorld {
 
     pub fn name(&self) -> Result<String, String> {
         Ok(self.saved()?.content.name)
-    }
-
-    pub fn content_digest(&self) -> Result<String, String> {
-        Ok(cosmograph::digest(&self.saved()?.content))
-    }
-
-    pub fn validate_successor(&self, previous: &Self) -> Result<(), String> {
-        let old = previous.saved()?;
-        let next = self.saved()?;
-        if old.native.genesis != next.native.genesis
-            || old.native.branch != next.native.branch
-            || next.native.tick < old.native.tick
-            || !next.native.entries.starts_with(&old.native.entries)
-        {
-            return Err("native publication rewrites its accepted prefix".into());
-        }
-        if old.content != next.content || old.origin != next.origin {
-            return Err("native publication changes immutable campaign content".into());
-        }
-        self.load(Execution::Grouped)?;
-        Ok(())
     }
 }

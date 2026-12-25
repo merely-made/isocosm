@@ -150,13 +150,3 @@ pub fn submit_composed_storylet(session: &mut Session, game: Vec<u8>, access: Or
     let public = public_outputs(source, resolve(session, source)?);
     readmit_composed(session, game, access, input, &public)
 }
-
-pub fn prepare_composed_storylet(session: &Session, game: &[u8], access: OrdinaryAccess,
-    input: &ComposedStoryletInput) -> ComposedStoryletPreview {
-    let mut candidate = session.clone();
-    match submit_composed_storylet(&mut candidate, game.to_vec(), access, input) {
-        Ok((_, game)) => ComposedStoryletPreview { complete: true, refusal: None,
-            public: GameBindings::decode(&game).ok().and_then(|game| game.composed_storylets().last().map(|record| record.public.clone())) },
-        Err(reason) => ComposedStoryletPreview { complete: false, refusal: Some(reason), public: None },
-    }
-}

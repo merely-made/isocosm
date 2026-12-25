@@ -1,6 +1,6 @@
 use super::*;
 use cosmograph::{anatomy, schema::Method};
-use isometer_space::{Atlas,places::{Cap,Places}};
+use isometer_space::{places::{Cap,Places}};
 
 pub(super) fn check(session:&Session,entity:Id,placement:&ItemPlacement,placed:bool)->Result<(),String> {
     let body=session.sim.state().population.get(entity).ok_or("physical item entity is absent")?;

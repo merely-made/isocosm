@@ -9,7 +9,7 @@ mod types;
 mod composition;
 mod records;
 pub use types::*;
-pub use composition::{public_outputs,readmit_composed,submit_composed_storylet,prepare_composed_storylet};
+pub use composition::submit_composed_storylet;
 pub use records::validate_composed_records;
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]

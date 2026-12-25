@@ -34,7 +34,7 @@ mod works;
 
 pub(crate) use files::{AREA_SIDE, Cells, glimpses, region, solid, stamp};
 pub(crate) use ground::Cached;
-pub use works::{Keep, Land, ObjectChange, ObjectEdit, Place, Placing, Sculpt, ShareCopy, Water};
+pub use works::{Keep, Land, ObjectEdit, Place, Placing, Sculpt, ShareCopy, Water};
 
 pub(crate) const HEAD: &str = "map";
 const DOMAIN: IntentEffect = IntentEffect::DomainTruth;

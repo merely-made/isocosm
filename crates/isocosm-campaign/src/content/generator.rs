@@ -211,15 +211,6 @@ impl std::fmt::Display for GenerationRecordError {
 impl std::error::Error for GenerationRecordError {}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CastRoleRequest {
-    pub role: String,
-    #[serde(default)]
-    pub constraints: BTreeMap<String, GenValue>,
-    #[serde(default)]
-    pub locks: BTreeMap<String, GenValue>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EntropyTape {
     pub seed: u64,
     state: u64,

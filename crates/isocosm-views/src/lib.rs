@@ -21,6 +21,6 @@ pub use state::{
 };
 pub use table_map::{
     FileAsk, FileRequest, FilesUi, FolderFile, FriendRow, Outgoing, ShareRequest, ShareUi,
-    ShareView, ShareWay, StoryUi, Tool, ToolShape,
+    ShareView, ShareWay, StoryUi,
 };
 pub use theme::board_css;

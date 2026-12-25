@@ -8,7 +8,6 @@ use std::collections::BTreeSet;
 mod validation;
 pub use validation::{ready, validate_bindings};
 mod transition;
-pub use transition::validate_transition;
 
 #[cfg(feature = "endpoint")]
 pub(super) fn needs_downtime_clock(envelope: &VttIntentEnvelope) -> bool {

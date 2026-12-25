@@ -33,10 +33,6 @@ fn snapshot_for(endpoint: &mut VttEndpoint, session: &str) -> ProjectionSnapshot
     endpoint.snapshot(request).unwrap()
 }
 
-fn snapshot(endpoint: &mut VttEndpoint) -> ProjectionSnapshot {
-    snapshot_for(endpoint, TABLE)
-}
-
 fn invoke_in(
     endpoint: &mut VttEndpoint,
     session: &str,

@@ -79,23 +79,29 @@ initiative is rolled, tactical turns run on the edition's voxel-derived grid
 (VTT 8). Vocabulary (map, tile, token, tileset, campaign, system plugin,
 session): `README.md` and the board plan. `isocosm-core` stays pure substrate
 geometry, documents, and turns, while edition rules and state live in
-`isocosm-system` beside the body (VTT 5). The session model is DM authority
-plus an ordered event log (`design_docs/2026-10-28_session_network_plan.md`).
-The wing's default view is the 2:1 dimetric in quarter turns (doctrine,
-Presentation 1).
+`isocosm-system` beside the body (VTT 5). A campaign is one Cosmograph world
+kept by whoever hosts it: every change is an accepted record replicated to the
+seats, and each seat reads what it is shown
+(`design_docs/2026-10-28_session_network_plan.md`). The block-built map is the
+only map (case 1437); what is being removed and why is in
+`design_docs/2026-12-24_tabletop_cleanup_plan.md`. The wing's default view is
+the 2:1 dimetric in quarter turns (doctrine, Presentation 1).
 
 ```text
 crates/
-  isocosm-core/     Pure substrate model: grids, iso math, map documents,
-                    session events. No I/O, UI, net or genet deps.
+  isocosm-core/     Pure model: the map's records, sheets, story, file
+                    envelopes, the fight grid and dice. No I/O, UI, net or
+                    genet deps.
   isocosm-native/   The campaign authority over a Cosmograph world: map, sheets,
                     story, rulings and files, disclosed per seat.
-  isocosm-views/    Cambium view fns + CSS sheets (tilesets are stylesheets).
+  isocosm-views/    Cambium views: the start screen, the campaign map and its
+                    pages.
   isocosm-genet/    Native winit host; ISOCOSM_PROFILE=1 prints frame timers,
                     ISOCOSM_SCENARIO plays a script from testing/table.
   isocosm-campaign/ Content packs and the older checkpointed campaign.
-  isonetry/         DM-authority replication over a pure protocol seam, iroh
-                    behind a feature.
+  isonetry/         Replication of a campaign's accepted records (`family`),
+                    its network and the campaign authoring space, each behind
+                    a feature.
   isocosm-system/   System plugins: schemas plus piccolo Lua rules, with the
                     5e SRD pack.
 ```

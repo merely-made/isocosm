@@ -1,6 +1,5 @@
 use super::*;
 use graphshell_host::invitation::{Contact, Invitation, InvitationTerms, Signer};
-use isonetry::native_table::PeerParticipant;
 
 pub(crate) fn now_ms() -> u64 {
     std::time::SystemTime::now()

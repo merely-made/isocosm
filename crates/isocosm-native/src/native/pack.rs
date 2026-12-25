@@ -11,9 +11,9 @@ mod reading;
 mod transition;
 pub use types::*;
 pub use admission::submit_pack;
-pub use reading::{read_packs, preview_pack, active_content, accepted_choreography, ActiveContent};
+pub use reading::{read_packs, preview_pack, active_content};
 pub use records::validate_bindings;
-pub use transition::{Change, validate_transition};
+pub use transition::Change;
 
 fn dm(session: &Session, access: OrdinaryAccess) -> Result<(), String> {
     super::movement::current_access(session, access)?;

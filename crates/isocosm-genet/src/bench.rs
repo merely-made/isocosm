@@ -110,16 +110,12 @@ pub(crate) fn bench_family_table_at(
 ) -> (FamilyTable, u64) {
     let (world, host, player, mut content, origin) = native_table_fixture();
     content.edition = edition;
-    let table = isonetry::NativeTable {
-        version: 1,
-        game: GameBindings::decode(&[]).unwrap().encode().unwrap(),
-        host_participant: host,
-        peers: player_key.into_iter().map(|endpoint| isonetry::native_table::PeerParticipant {
-            endpoint, participant: player,
-        }).collect(),
-        boards: Vec::new(),
-    };
+    let game = GameBindings::decode(&[]).unwrap().encode().unwrap();
+    let peers = player_key
+        .into_iter()
+        .map(|endpoint| crate::family_table::PeerParticipant { endpoint, participant: player })
+        .collect();
     let (session, _) = world.into_parts().unwrap();
     let native = NativeWorld::from_session(&session, content, origin).unwrap();
-    (FamilyTable::seated(&native, &table, ledger).unwrap(), player)
+    (FamilyTable::seated(&native, game, host, peers, ledger).unwrap(), player)
 }

@@ -50,12 +50,6 @@ impl Campaign {
     }
 
 
-    pub fn from_generation(
-        genesis: Genesis, record: &GenerationRecord, max_value_depth: usize, mode: Execution,
-    ) -> Result<Prepared, FoundingError> {
-        Self::from_generation_for(genesis, record, max_value_depth, mode, Purpose::Head, None)
-    }
-
     pub fn from_generation_for(
         genesis: Genesis, record: &GenerationRecord, max_value_depth: usize, mode: Execution,
         purpose: Purpose, offered: Option<Offered<'_>>,

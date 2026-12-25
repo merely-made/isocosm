@@ -12,18 +12,19 @@ Cargo workspace:
 | **Eponym** | [`eponym/`](eponym/README.md) | Second-person action RPG: name one creature and live that life among peers (formerly Paredros) |
 
 <p align="center">
-  <img src="assets/screenshots/battlemap-demo.png" alt="The VTT's painted battlemap with terrain, tokens, and turn order" width="900"><br>
-  <sub>A painted battlemap with terrain, tokens, editing tools, and turn order in view.</sub>
+  <img src="assets/screenshots/campaign-map.png" alt="A campaign map built of blocks, with a ford, houses and the people who live there" width="900"><br>
+  <sub>A campaign opened on a settled place: the ford, its houses and its people, with the People page beside the map.</sub>
 </p>
 
 ## Architecture and crates
 
-- **Root tabletop crates:** `isocosm-core` (pure grid, iso math, map documents,
-  session events), `isocosm-system` (edition schemas, Didgeridoo Lua rules, 5e
-  SRD / PF2e / Ars Magica procedures), `isocosm-views` (Cambium views and
-  tileset sheets), `isocosm-native` (`FamilyTable` and `VttEndpoint`),
-  `isonetry` (session replication), `isocosm-campaign` (retiring
-  into stack owners), and `isocosm-genet` (desktop host).
+- **Root tabletop crates:** `isocosm-core` (the map's records, sheets, story,
+  file envelopes, the fight grid and dice), `isocosm-system` (edition schemas,
+  Didgeridoo Lua rules, 5e SRD / PF2e / Ars Magica procedures), `isocosm-views`
+  (Cambium views: the start screen, the campaign map and its pages),
+  `isocosm-native` (`FamilyTable` and `VttEndpoint`), `isonetry` (replication
+  of accepted records and its network), `isocosm-campaign` (retiring into stack
+  owners), and `isocosm-genet` (desktop host).
 - **Shared wing crates:** `shared/cosmograph`, `shared/cosmograph-overlay`,
   `cosmograph-host`, `shared/isometer` (`isometer-core`, `-space`, `-fields`,
   `-mesh`, `-render`, `-lens`, `-tactile`), `shared/isomere`, and
@@ -39,9 +40,10 @@ active plans live in [`design_docs/DOC_README.md`](design_docs/DOC_README.md).
 - The tabletop starts on a screen that makes, opens and joins campaigns, and
   plays on a voxel map built with blocks
   ([plan](design_docs/2026-12-24_tabletop_application_plan.md)).
-- Native campaigns run over `FamilyTable` and `VttEndpoint` with table time,
-  parties, journeys, seat-disclosed boards and supplements, character sheets,
-  destructible voxel hunks, and Gemot-governed campaign drafts.
+- A campaign is one persistent world kept by whoever hosts it (`FamilyTable`
+  and `VttEndpoint`). Friends join as peers and each seat is shown its own
+  part: characters and sheets, story, parties and journeys, table time, rule
+  books, blocks that break, and Gemot-governed campaign drafts.
 - Nine experimental body, sight, and weapon effect procedures execute across
   D&D SRD 5.1, Pathfinder Player Core, and Ars Magica 5e
   ([`crates/isocosm-system/data/effects/README.md`](crates/isocosm-system/data/effects/README.md)).
@@ -73,7 +75,7 @@ Enable commit hooks with `prek install` and run `prek run --all-files`.
 - [Exchange formats](docs/exchange_formats.md): what the `.isocosm`, `.vox`,
   `.chronicle` and `.glb` files hold, for other programs.
 - [Table editions, packaging, and peer hosting](docs/table_editions_and_hosting.md):
-  playing in a founded world, Ars Magica supplements, 5e Family board casting, Pathfinder 2e encounters,
+  playing in a founded world, Ars Magica books, 5e casting, Pathfinder 2e encounters,
   macOS bundling, and Djinn host/guest/replica handoffs.
 - [Collaborative campaign drafts](docs/campaign_drafts.md): scoped Gemot
   authoring logs, publishing, retraction recognition, and author cutoffs.

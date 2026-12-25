@@ -9,11 +9,11 @@ pub use types::{DebitTerm, DepartureInput, JourneyInput, JourneyEnvelope, Witnes
 use types::Record;
 mod records;
 mod admission;
-pub use admission::{submit_journey, quote_departures, preview_departure};
+pub use admission::{submit_journey, quote_departures};
 mod reading;
-pub use reading::{JourneyView, read_journeys};
+pub use reading::read_journeys;
 mod transition;
-pub use transition::{Change,validate_transition};
+pub use transition::Change;
 
 pub(super) fn validate_bindings(session: &Session, proposals: &BTreeMap<Key,Proposal>) -> Result<(),String> {
     records::validate(session,proposals)

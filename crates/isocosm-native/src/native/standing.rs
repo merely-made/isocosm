@@ -23,12 +23,6 @@ pub fn grid(session: &Session, site: Id, calibrated: Option<u32>, feet: u64) -> 
         cells_per_square: calibrated.unwrap_or_else(|| u32::try_from(physical).unwrap_or(u32::MAX)).max(1) }
 }
 
-pub fn shows_whole(session: &Session, site: Id, calibrated: Option<u32>) -> bool {
-    let Some(footprint) = session.sim.genesis().world.footprint.as_ref() else { return false };
-    let square = grid(session, site, calibrated, SQUARE_FEET).cells_per_square;
-    u64::try_from(MOST_SQUARES).is_ok_and(|most| footprint.side.div_ceil(u64::from(square)) <= most)
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Square {
     pub surface: Key,
@@ -45,7 +39,6 @@ pub struct SiteBoard {
     pub rows: u32,
     pub squares: Vec<Square>,
     pub terrain: Key,
-    pub materials: Vec<Key>,
     window: PlacementWindow,
     rules: Rules,
     ground: Rc<PlacementGeometry>,
@@ -145,7 +138,7 @@ impl SiteBoard {
         }
         keep_reachable(&mut squares, held[0] as usize, side / 2);
         let board = Rc::new(Self { site, grid, first, columns: held[0] as u32, rows: held[1] as u32,
-            squares, terrain, materials, window, rules, ground });
+            squares, terrain, window, rules, ground });
         BOARDS.with_borrow_mut(|held| { held.insert(0, (key, board.clone())); held.truncate(HELD_BOARDS); });
         Ok(Some(board))
     }
@@ -166,8 +159,6 @@ impl SiteBoard {
         self.squares.iter().enumerate()
             .map(|(i, square)| ([i as u32 % self.columns, i as u32 / self.columns], square))
     }
-
-    pub fn volume(&self) -> &Volume { &self.ground.volume }
 
     fn patch(&self, at: [i64; 3]) -> Option<PlaceId> { self.ground.places.place_at(at) }
 

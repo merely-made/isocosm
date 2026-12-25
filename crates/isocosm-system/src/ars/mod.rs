@@ -10,7 +10,6 @@ pub mod sample;
 use isocosm_core::{FieldValue, SheetData};
 
 pub const SYSTEM: &str = "ars5";
-pub const LABEL: &str = "Ars Magica Fifth Edition";
 
 pub fn field(name: &str) -> String {
     format!("ars:{name}")

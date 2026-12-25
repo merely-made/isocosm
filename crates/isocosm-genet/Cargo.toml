@@ -27,7 +27,7 @@ cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host" }
 cosmograph-overlay = { workspace = true }
 isocosm-views = { workspace = true }
-isonetry = { workspace = true, features = ["iroh", "family-net", "campaign-p2p-net"] }
+isonetry = { workspace = true, features = ["family-net", "campaign-p2p-net"] }
 gemot = { workspace = true }
 mooting = { workspace = true }
 toml = "1"

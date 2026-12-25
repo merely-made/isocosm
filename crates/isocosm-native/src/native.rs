@@ -22,8 +22,7 @@ pub use placement::{CharacterControl, CharacterPlacement, ControlBinding, Partic
 pub mod standing;
 pub mod eye;
 mod game;
-pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access,
-    submit_game_access_with_roster, submit_external_table_access};
+pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access};
 #[cfg(feature = "endpoint")]
 pub(crate) use game::{Input, submit_game_input};
 mod shared_roster;
@@ -41,7 +40,7 @@ pub use footing::cells_per_foot;
 mod map_people;
 pub use map_people::{
     JoinMap, join_map, NewCharacter, OPEN_TAG, create_character,
-    open_to_players, person_lineage, standing};
+    open_to_players, standing};
 pub(crate) use map_people::keep_standing;
 pub mod appearance;
 pub use appearance::{Appearances, CharacterAppearance, set_appearance};
@@ -63,14 +62,13 @@ pub mod time;
 pub use time::submit_time;
 pub mod overmap;
 pub mod hooks;
-pub use hooks::{goal_hooks, submit_hook};
+pub use hooks::goal_hooks;
 pub mod pack;
 pub mod storylets;
 pub mod physical_map;
 pub mod institutions;
 pub mod items;
-pub use items::{ProjectCarryPolicy,ProjectCarryConfig,ProjectCustodyWitness,ProjectLocation,
-    submit_project_carry_config,current_project};
+pub use items::{ProjectCarryPolicy,ProjectCarryConfig,ProjectLocation};
 pub mod graft;
 
 mod reading;
@@ -107,13 +105,6 @@ pub struct Replay {
 }
 
 impl Replay {
-    pub fn from_assertions(
-        genesis: Genesis,
-        assertions: &[Assertion],
-        mode: Execution,
-    ) -> Result<Self, ReplayError> {
-        Self::from_assertions_for(genesis, assertions, mode, Purpose::Head, None)
-    }
 
     pub fn from_bench_assertions(
         genesis: Genesis, assertions: &[Assertion], mode: Execution,

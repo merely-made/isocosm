@@ -1,6 +1,6 @@
 use super::{GameBindings,PositionBinding};
-use cosmograph::{Command,Session,projects::{Acted,Change,DebitSelection,OwnedActed,OwnedProjectActed},schema::{Id,Key}};
-use cosmograph_overlay::{EntityHandle,OrdinaryAccess,Seat};
+use cosmograph::{Command,Session,projects::{Change,DebitSelection,OwnedActed,OwnedProjectActed},schema::{Id,Key}};
+use cosmograph_overlay::{OrdinaryAccess,Seat};
 mod types;
 mod placement;
 mod records;
@@ -11,7 +11,7 @@ mod project_carry;
 pub use types::{EntityRef,ItemPlacement,ItemBindingInput,ItemAction,ItemInput,BoundItem,
     ProjectPosition,PhysicalItemRecord,ItemPreview,ItemCustodyInput,ItemMount,ItemDrop,ItemPose,
     ProjectCarryPolicy,ProjectCarryConfig,ProjectCustodyWitness,ProjectLocation};
-pub use project_carry::{current_project,submit_project_carry_config,validate_policies};
+pub use project_carry::{submit_project_carry_config,validate_policies};
 pub use records::validate_item_records;
 pub use current::current_item;
 pub use metadata::unmarked_inventory;

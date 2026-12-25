@@ -30,19 +30,6 @@ pub(super) fn identity(session: &Session, roster: &Roster, party: &str, input: &
     }
 }
 
-pub fn preview_departure(session: &Session, access: OrdinaryAccess, roster: &Roster,
-    party: &str, input: &DepartureInput) -> Result<cosmograph::projects::DebitPreview,String> {
-    super::super::movement::current_access(session,access)?;
-    if access.seat != Seat::Dm {
-        return Err("only a GM window authors joint departure quotes".into());
-    }
-    roster.validate(session)?;
-    if identity(session,roster,party,input)? != DepartureKind::Normative {
-        return Err("critter goal costs are admitted when its native scheduled process is chosen".into());
-    }
-    session.sim.prepare_owned_act(input.body,input.target,&input.process,None)
-}
-
 fn selections(session: &Session, input: &DepartureInput) -> Result<Vec<DebitSelection>, String> {
     let quote = session.sim.prepare_owned_act(input.body,input.target,&input.process,None)?;
     if let Some(why) = quote.refusal { return Err(format!("native paced departure refused: {why}")); }

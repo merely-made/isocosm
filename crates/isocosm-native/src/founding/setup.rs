@@ -97,10 +97,6 @@ impl Setup {
 }
 
 impl Campaign {
-    pub fn from_setup(setup: &Setup, record: &GenerationRecord, depth: usize)
-        -> Result<Prepared, FoundingError> {
-        Self::from_setup_for(setup, record, depth, Purpose::Head, None)
-    }
 
     pub fn from_setup_for(setup: &Setup, record: &GenerationRecord, depth: usize,
         purpose: Purpose, offered: Option<Offered<'_>>) -> Result<Prepared, FoundingError> {

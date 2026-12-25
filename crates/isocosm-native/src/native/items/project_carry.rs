@@ -94,11 +94,6 @@ pub(super) fn perform(session:&mut Session,records:&[PhysicalItemRecord],positio
         ProjectCustodyWitness {provider:provider.into(),receipt}))
 }
 
-pub fn current_project(session:&Session,game:&GameBindings,id:ProjectId)->Result<ProjectLocation,String> {
-    game.validate(session)?;
-    location(session,game.item_records(),id,&|carrier|actor_position(session,game,carrier))
-}
-
 pub(super) fn location(session:&Session,records:&[PhysicalItemRecord],id:ProjectId,
     position:&impl Fn(Id)->Result<PositionBinding,String>)->Result<ProjectLocation,String> {
     let native=session.sim.state().projects.get(id).ok_or("selected project is absent")?;

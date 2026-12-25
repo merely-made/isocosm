@@ -37,7 +37,6 @@ impl<'a> WindowReading<'a> {
             self.visible.sites.contains(id).then(|| (authored.key.clone(), *id))
         }).collect()
     }
-    pub fn events(&self) -> Vec<String> { self.visible.events.iter().cloned().collect() }
 }
 
 pub fn submit_contract_assertions(session: &mut Session,

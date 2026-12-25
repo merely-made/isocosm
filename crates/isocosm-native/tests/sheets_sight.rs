@@ -65,12 +65,6 @@ impl Shown {
         }
         Self { snapshot, cards }
     }
-
-    fn card(&self, id: &str) -> &Card {
-        self.cards.iter().find(|c| c.id == id).unwrap_or_else(|| {
-            panic!("no card {id} in {:?}", self.cards.iter().map(|c| &c.id).collect::<Vec<_>>())
-        })
-    }
 }
 
 fn invoke(endpoint: &mut VttEndpoint, session: &str, card: &str, intent: &str, payload: Value) -> IntentResult {

@@ -175,22 +175,6 @@ pub struct HiddenItemModifier {
     pub reveal: RevealCondition,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ItemModifierReveal {
-    pub id: String,
-    pub item: ItemId,
-    pub modifier: ItemModifier,
-}
-
-impl HiddenItemModifier {
-    pub fn public_face(&self) -> ItemModifierReveal {
-        ItemModifierReveal {
-            id: self.id.clone(),
-            item: self.item.clone(),
-            modifier: self.modifier.clone(),
-        }
-    }
-}
 
 #[cfg(test)]
 mod tests {

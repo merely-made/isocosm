@@ -50,11 +50,6 @@ impl System {
         })
     }
 
-    pub fn with_rules_limits(mut self, limits: RulesLimits) -> Self {
-        self.rules_limits = limits;
-        self
-    }
-
     pub fn with_defeat(mut self, func: impl Into<String>) -> Self {
         self.defeat_func = Some(func.into());
         self

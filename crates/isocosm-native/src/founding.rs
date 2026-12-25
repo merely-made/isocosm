@@ -19,14 +19,13 @@ mod quickstart;
 #[cfg(feature = "endpoint")]
 mod blank;
 #[cfg(feature = "endpoint")]
-pub use blank::{BUILDING_MATERIALS, Blank, BlankTable, CELLS_PER_SQUARE, Land, REGION_SIDE};
-pub use quickstart::quickstart_draft;
+pub use blank::{Blank, BlankTable, Land, REGION_SIDE};
 #[cfg(feature = "endpoint")]
 pub use quickstart::Quickstart;
 pub use content::{Content, TableMetadata};
-pub use editions::{PackSet, RuleSelection, default_edition, edition_label, edition_pack, editions, is_default_edition};
+pub use editions::{PackSet, RuleSelection, default_edition, edition_label, editions};
 #[cfg(feature = "ars-rules")]
-pub use isocosm_system::ars::policy::{Options as ArsRuleOptions, RuleKind as ArsRuleKind, target_label};
+pub use isocosm_system::ars::policy::{Options as ArsRuleOptions, target_label};
 pub use generation::GenerationOrigin;
 
 pub fn table_genesis(mut genesis: Genesis) -> Genesis {
@@ -77,11 +76,6 @@ pub struct Prepared {
 }
 
 impl Campaign {
-    pub fn from_draft(
-        genesis: Genesis, draft: &CampaignDraft, mode: Execution,
-    ) -> Result<Prepared, FoundingError> {
-        Self::from_draft_for(genesis, draft, mode, Purpose::Head, None)
-    }
 
     pub fn from_draft_for(
         genesis: Genesis, draft: &CampaignDraft, mode: Execution,
@@ -118,11 +112,6 @@ impl Campaign {
     pub fn save(&self) -> CampaignSaved {
         CampaignSaved { native: self.replay.save(), content: self.content.clone(),
             origin: self.origin.clone() }
-    }
-
-    pub fn with_edition(&self, edition: &str) -> Result<Self, FoundingError> {
-        let set = PackSet::bundled(edition).map_err(FoundingError::Content)?;
-        self.with_packs(set)
     }
 
     pub fn with_packs(&self, set: PackSet) -> Result<Self, FoundingError> {

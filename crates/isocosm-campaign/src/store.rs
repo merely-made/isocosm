@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{HiddenItemModifier, ItemModifierReveal};
+use crate::HiddenItemModifier;
 use crate::{SecretFact, WorldFact};
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -39,10 +39,6 @@ impl CampaignStore {
         self.secrets.values()
     }
 
-    pub fn secret_ids(&self) -> impl Iterator<Item = &str> {
-        self.secrets.keys().map(String::as_str)
-    }
-
     pub fn len(&self) -> usize {
         self.secrets.len()
     }
@@ -53,38 +49,6 @@ impl CampaignStore {
             && self.hidden_item_modifiers.is_empty()
             && self.pending_item_modifier_reveals.is_empty()
             && self.dormant_pack_secrets.is_empty()
-    }
-
-    pub fn stage_pack_secrets(&mut self, key: &str, facts: &[SecretFact]) -> Result<(), String> {
-        let mut staged = BTreeMap::new();
-        for fact in facts {
-            if fact.id.trim().is_empty() || staged.get(&fact.id).is_some_and(|old| old != fact)
-                || self.secrets.get(&fact.id).is_some_and(|old| old != fact)
-                || self.pending_reveals.get(&fact.id).is_some_and(|old| old != fact) {
-                return Err(format!("conflicting private pack secret {}",fact.id));
-            }
-            staged.insert(fact.id.clone(),fact.clone());
-        }
-        if self.dormant_pack_secrets.get(key).is_some_and(|old| old != &staged) {
-            return Err("dormant pack has different private secrets".into());
-        }
-        if !staged.is_empty() { self.dormant_pack_secrets.insert(key.into(),staged); }
-        Ok(())
-    }
-
-    pub fn activate_pack_secrets(&mut self, key: &str) -> Result<(), String> {
-        let mut candidate = self.clone();
-        if let Some(facts) = candidate.dormant_pack_secrets.remove(key) {
-            for (id,fact) in facts {
-                if candidate.secrets.get(&id).is_some_and(|old| old != &fact)
-                    || candidate.pending_reveals.get(&id).is_some_and(|old| old != &fact) {
-                    return Err(format!("conflicting active pack secret {id}"));
-                }
-                candidate.secrets.entry(id).or_insert(fact);
-            }
-        }
-        *self = candidate;
-        Ok(())
     }
 
     pub fn begin_reveal(&mut self, id: &str) -> Option<WorldFact> {
@@ -106,47 +70,6 @@ impl CampaignStore {
 
     pub fn pending_world_facts(&self) -> impl Iterator<Item = WorldFact> + '_ {
         self.pending_reveals.values().map(SecretFact::to_world_fact)
-    }
-
-    pub fn insert_hidden_item_modifier(
-        &mut self,
-        modifier: HiddenItemModifier,
-    ) -> Option<HiddenItemModifier> {
-        self.hidden_item_modifiers
-            .insert(modifier.id.clone(), modifier)
-    }
-
-    pub fn hidden_item_modifier(&self, id: &str) -> Option<&HiddenItemModifier> {
-        self.hidden_item_modifiers.get(id)
-    }
-
-    pub fn pending_item_modifier_reveal(&self, id: &str) -> Option<&HiddenItemModifier> {
-        self.pending_item_modifier_reveals.get(id)
-    }
-
-    pub fn begin_item_modifier_reveal(&mut self, id: &str) -> Option<ItemModifierReveal> {
-        let modifier = self.hidden_item_modifiers.remove(id)?;
-        let public = modifier.public_face();
-        self.pending_item_modifier_reveals
-            .insert(id.to_owned(), modifier);
-        Some(public)
-    }
-
-    pub fn finish_item_modifier_reveal(&mut self, id: &str) -> Option<HiddenItemModifier> {
-        self.pending_item_modifier_reveals.remove(id)
-    }
-
-    pub fn abort_item_modifier_reveal(&mut self, id: &str) -> Option<HiddenItemModifier> {
-        let modifier = self.pending_item_modifier_reveals.remove(id)?;
-        self.hidden_item_modifiers
-            .insert(id.to_owned(), modifier.clone());
-        Some(modifier)
-    }
-
-    pub fn pending_item_modifier_reveals(&self) -> impl Iterator<Item = ItemModifierReveal> + '_ {
-        self.pending_item_modifier_reveals
-            .values()
-            .map(HiddenItemModifier::public_face)
     }
 
     pub fn remove(&mut self, id: &str) -> Option<SecretFact> {

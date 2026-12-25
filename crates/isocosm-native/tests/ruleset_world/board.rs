@@ -161,22 +161,6 @@ fn catalog_is_edition_bound_and_gm_only() {
     }
 }
 
-fn export(host: &FamilyHost, var: &str) {
-    if let Some(path) = std::env::var_os(var) {
-        let world = host
-            .read(|session, sections| World::with_sections(session.clone(), sections.clone()))
-            .unwrap();
-        FamilyHost::create_file(
-            path,
-            SessionId([83; 16]),
-            world,
-            Default::default(),
-            Default::default(),
-        )
-        .unwrap();
-    }
-}
-
 #[test]
 fn family_cast_removes_support_and_discloses_settled_aim() {
     cast_at_structure(true);
@@ -271,9 +255,6 @@ fn cast_at_structure(overhang: bool) {
     click(&mut ep, SHEETS, &casting, "vtt.spell-focus", json!(null));
     let (_, choices, _) = card(&mut ep, TABLE, &board).unwrap();
     assert!(choices.contains(&format!("vtt.fire-bolt-body-{actor}-{other}")));
-    if overhang {
-        export(&host, "ISOCOSM_BOARD_READY");
-    }
     let before = layer(&mut ep, &board);
     assert!(
         before.terrain.iter().any(|t| t.at == aim),
@@ -335,7 +316,6 @@ fn cast_at_structure(overhang: bool) {
         replica.snapshot().unwrap().save,
         host.world().save().unwrap()
     );
-    export(&host, "ISOCOSM_BOARD_FIXTURE");
     let bolt = format!("vtt.fire-bolt-object-{actor}");
     click(&mut ep, TABLE, &board, &bolt, json!({"to":moved.at}));
 }

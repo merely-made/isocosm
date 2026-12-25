@@ -17,7 +17,7 @@ mod tests_moves;
 pub use cover::{BodySpace, Cover5e, CoverPf2e, cover};
 pub use height::{Damage, Fall, Jump, Jumper, Step, fall, jump, step};
 pub use moves::{PlannedMove, Stop, Walked, drop, walk};
-pub use read::{Readings, read_square};
+pub use read::Readings;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Edition {

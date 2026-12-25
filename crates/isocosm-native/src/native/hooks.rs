@@ -154,27 +154,3 @@ pub fn submit_hook(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     *session = candidate;
     Ok((outcome,next))
 }
-
-pub fn validate_transition(before: &Session, before_game: &[u8], after: &Session, after_game: &[u8]) -> Result<HookRecord,String> {
-    let old = before.save();
-    let next = after.save();
-    let a = GameBindings::decode(before_game)?;
-    let b = GameBindings::decode(after_game)?;
-    a.validate(before)?;
-    b.validate(after)?;
-    if old.genesis != next.genesis || old.branch != next.branch || old.movement != next.movement
-        || old.tick != next.tick || old.checkpoints != next.checkpoints
-        || next.entries.len() != old.entries.len() + 1 || !next.entries.starts_with(&old.entries)
-        || !a.same_except_hooks(&b) || b.hooks().len() != a.hooks().len() + 1 || !b.hooks().starts_with(a.hooks()) {
-        return Err("hook transition changes its native prefix, tick or unrelated game bindings".into());
-    }
-    let record = b.hooks().last().ok_or("hook transition lacks its typed record")?.clone();
-    if record.witness.entry != next.entries.last().ok_or("hook transition lacks its native entry")?.id {
-        return Err("hook record is not the newly appended actual native event".into());
-    }
-    record.validate(after)?;
-    let mut expected = a;
-    expected.record_hook(record.clone());
-    if expected != b { return Err("hook transition rewrites its retained history".into()); }
-    Ok(record)
-}

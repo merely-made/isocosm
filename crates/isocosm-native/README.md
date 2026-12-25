@@ -16,6 +16,6 @@ beside the native world through the existing family authority. Equipment on
 this page is labelled table equipment; it does not create a native physical
 item. See the [supported loop and boundaries](../isocosm-system/data/effects/README.md).
 
-The host, views and session layer remain in the `isocosm-*` and `isonetry`
+The desktop app, its views and the network are in the `isocosm-*` and `isonetry`
 crates of <https://github.com/merely-made/isocosm>. The crate carries the
 VTT's MIT OR Apache-2.0 license.

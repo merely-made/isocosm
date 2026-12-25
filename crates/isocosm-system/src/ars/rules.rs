@@ -112,14 +112,6 @@ pub fn incapacitated(r: &Records, sheet: &SheetData) -> bool {
         || lost + 1 >= r.fatigue.levels.len()
 }
 
-pub fn initiative_total(sheet: &SheetData, stress_die: i64) -> i64 {
-    let r = records::builtin();
-    sheet.int(&field("qik")).unwrap_or(0) + sheet.int(&field("weapon_initiative")).unwrap_or(0)
-        - sheet.int(&field("burden")).unwrap_or(0)
-        + penalty(r, sheet)
-        + stress_die
-}
-
 pub fn ability_xp(score: u32) -> u32 {
     5 * score * (score + 1) / 2
 }
