@@ -75,6 +75,7 @@ pub fn look_rows(ui: &UiState) -> Vec<UiChild> {
     ];
     let classes: Vec<UiChild> = library
         .classes()
+        .filter(|class| !class.starts_with(crate::appearance::PROP_CLASS))
         .map(|class| {
             let name = class.to_owned();
             button(class.to_owned(), look.sprite == class, move |ui| ui.set_look_class(&name))

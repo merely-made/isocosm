@@ -57,6 +57,9 @@ pub struct Overlays {
     pub dim: BTreeSet<TileCoord>,
     pub hidden: BTreeSet<TileCoord>,
     pub focus: Option<i32>,
+    pub people: BTreeSet<TileCoord>,
+    pub chosen: Option<TileCoord>,
+    pub turn: Option<TileCoord>,
 }
 
 impl Overlays {
@@ -93,6 +96,8 @@ impl Overlays {
                 }
             }
         }
+        let on_site = ui.site_cells().is_some();
+        let standing = |id| ui.map.token(id).filter(|token| on_site && ui.token_visible(token)).map(|token| token.at);
         Self {
             selected: ui.selected,
             reach,
@@ -103,6 +108,9 @@ impl Overlays {
             dim,
             hidden,
             focus: ui.focus_elevation,
+            people: if on_site { ui.map.tokens.iter().map(|token| token.at).collect() } else { BTreeSet::new() },
+            chosen: ui.selected_token.and_then(standing),
+            turn: ui.turns.active().and_then(standing),
         }
     }
 

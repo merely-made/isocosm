@@ -101,6 +101,28 @@ projected from the generated volume in the game's grid with the DM's map as an
 edit over it (243, 89). This plan owns the scene lowering, selection and
 presentation gates of that path; `vtt-overlay V2` owns the path (lift, held
 edits, assertion replay).
+2026-12-24: a lifted board is a `CampaignMap`, so the scene board draws it with
+its existing lowering: ground colour by the surface material, trees as props,
+one level for each two feet of height. Walls show as raised ground. That is the
+**flat tiles** view.
+The same day: the default view of a lifted board draws the site's own cells.
+`SiteCells` (`scene/site.rs`) reads the site's `Volume` once; `SiteColumns` lays
+the table over it and is a `BrickSource`, so `BoardGround` pages it as it pages
+tiles. The map stays the authority for rules, fog and the GM's paint:
+- A square's side is the board's `cells_per_square` and a level is two feet, so
+  the lens, the pan and the pick are those of the tile board at a finer cell.
+- Only layers a viewer above can see are held: each brick column runs from the
+  lowest open floor in it and its neighbours to its top.
+- A painted square shows its paint; a painted height replaces the column; a
+  removed tree takes its own square's trunk and leaves. A prop the GM adds is
+  drawn as a body.
+- Reach, doors and encounters rim a square; the path, a template and a selected
+  square fill it. The chosen person's square and the turn's are filled on the
+  ground, so no marker covers their feet.
+- Leaves in front of a person open in a round gap. A click on leaves or a trunk
+  names the ground behind it.
+- `UiState::flat_ground` (the Ground row of the side panel) switches views. A
+  site wider than 2,048 cells keeps flat tiles.
 - Done when: not stated; owed
 - Needs: `vtt-overlay V2` (phase 3, battlemap and replay); BD2 if the scene
   board is to be the default
@@ -109,12 +131,15 @@ edits, assertion replay).
   `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:27-29`.
 
 ### BD4. What the scene board does not draw
-The scene board does not draw flat-sprite props (they stay DOM and are
-counted), the `alt` checkerboard shade, or the DOM's `:hover` tile highlight (a
-board with no per-tile element cannot have one). An overlay tint on the scene
-board is about 9% darker than the same hex on the DOM board, because the tracer
-shades a top face (`#ffd766` arrives as 231, 196, 92). A one-pixel column in
-both arms tracks the window. These matter only if the scene board becomes the
+2026-12-24: a prop whose kind has a look is drawn as a body. The core pack's
+`appearance.toml` gives `prop-tree` one, and a pack can add others as
+`classes.prop-<kind>`. A click on such a body names the ground behind it. A prop
+without a look is still not drawn. The scene board also does not draw the
+`alt` checkerboard shade, or the DOM's `:hover` tile highlight (a board with no
+per-tile element cannot have one). An overlay tint on the scene board is about
+9% darker than the same hex on the DOM board, because the tracer shades a top
+face (`#ffd766` arrives as 231, 196, 92). A one-pixel column in both arms
+tracks the window. These matter only if the scene board becomes the
 default (BD2) and depend on the appearance theory (BD5).
 - Done when: not stated; owed
 - Needs: BD2, BD5
@@ -312,3 +337,9 @@ roadmap's distribution residue goes to `content-packs`.
   maps `material`, make grade and `condition` keys to palette, finish and
   wear, and the look editor shows a variant strip; PF2e level-0 arms,
   armour and shields are bound in the core pack (protocol 25).
+- 2026-12-24: BD3's first lowering. The table opens a founded world on its
+  lifted board, on the scene board, with its places and people beside it.
+- 2026-12-24: BD3 draws a lifted board from the site's own cells, with flat
+  tiles as a choice. Mill Ford's ford holds 6,333 bricks and its alder wood
+  9,303 of the default 16,383. In a development build the first fill took 0.3
+  and 0.6 s, and a move or a selection refills 0.03 to 0.06 s of it.

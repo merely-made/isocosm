@@ -2,6 +2,8 @@ use crate::{Result, schema::*};
 use serde::{Deserialize, Serialize};
 use std::{collections::{BTreeMap, BTreeSet}, sync::Arc};
 
+pub mod dynamics;
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cohort {
     pub count: u64,

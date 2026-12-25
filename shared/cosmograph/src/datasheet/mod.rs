@@ -22,10 +22,11 @@ macro_rules! sheet {
     };
 }
 
-pub const SETS: [(&str, &str); 4] = [
+pub const SETS: [(&str, &str); 5] = [
     sheet!("base"),
     sheet!("branching"),
     sheet!("jointed"),
+    sheet!("people"),
     sheet!("spaced"),
 ];
 pub const FOUNDINGS: (&str, &str) = sheet!("foundings");

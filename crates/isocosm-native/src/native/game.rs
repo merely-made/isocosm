@@ -292,6 +292,10 @@ impl GameBindings {
             && self.overmap == other.overmap && self.hooks == other.hooks && self.catalogue == other.catalogue && self.physical_edits == other.physical_edits && self.item_records == other.item_records
     }
 
+    pub(super) fn record_character(&mut self, character: Key, recipe: RecipeBinding) {
+        self.characters.insert(character, recipe);
+    }
+
     pub(super) fn record_position(&mut self, character: Key, position: PositionBinding) {
         self.version = self.version.max(if position.spatial.is_some() {SPATIAL_VERSION} else {PLACEMENT_VERSION});
         self.aside.remove(&character);

@@ -4,10 +4,10 @@ mod tokens;
 mod watchtower;
 
 pub use kinds::tile_kind_colour;
-pub(crate) use kinds::{BASE_TILE_KINDS, WATCHTOWER_TILE_KINDS, tile_kind_css};
+pub(crate) use kinds::{BASE_TILE_KINDS, WATCHTOWER_TILE_KINDS, material_colour, tile_kind_css};
 #[cfg(test)]
 pub(crate) use overlays::SHROUD;
-pub(crate) use overlays::{PANE_GROUND, TILE_TINTS, hex_rgb, shrouded};
+pub(crate) use overlays::{MARK_CHOSEN, MARK_TURN, PANE_GROUND, TILE_TINTS, hex_rgb, shrouded};
 pub use tokens::class_css;
 pub(crate) use tokens::{BOARD_BAKE, SPRITE_FIT};
 

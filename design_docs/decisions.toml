@@ -7703,6 +7703,14 @@ summary = "A traveller holds excess on the part until settlement supplies a real
 draws_on = ["1375", "1379", "bodies.5"]
 plans = ["biological-continuity"]
 
+[cases."1387"]
+title = "Mid-journey births count without an exchange"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "A child born in transit inherits home and advances descent without resetting any pair."
+draws_on = ["821", "1362", "1374", "ecology.2"]
+plans = ["biological-continuity"]
+
 [cases."1388"]
 title = "Debris fidelity follows possible consequences"
 source = "design_docs/2026-09-18_wing_design_plan.md"
@@ -8349,6 +8357,13 @@ area = "Bodies and anatomy"
 summary = "A traveller holds excess on the part until settlement supplies a real destination."
 draws_on = ["1386"]
 
+[decisions."biological-continuity D34"]
+title = "Mid-journey births count without an exchange (2026-12-13), promoted to case 1387"
+source = "design_docs/2026-12-13_biological_continuity_plan.md"
+area = "Ecology"
+summary = "A child born in transit inherits home and advances descent without resetting any pair."
+draws_on = ["1387"]
+
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
 source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
@@ -8495,6 +8510,21 @@ source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"
 area = "Processes and rules"
 summary = "Schedule by actual work. Keep the last complete world visible until the next moment is settled."
 draws_on = ["1432"]
+
+[decisions."daily-settlement D1"]
+title = "finish the solver by the day (2026-12-24), applies processes.6 and processes.18"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "Unfollowed places step once a day on the world's own cohorts; followed lives keep the minute scheduler."
+draws_on = ["1165", "1430", "1432", "cosmograph-simplification D1", "cosmograph-simplification D4"]
+governs = ["cosmograph::population::dynamics"]
+
+[decisions."daily-settlement D2"]
+title = "a population is a cellular automaton of places (2026-12-24), applies processes.6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Processes and rules"
+summary = "A place is a cell; its rule comes from the world and from the bodies there."
+draws_on = ["cosmograph-simplification D6", "cosmograph-simplification D11"]
 
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
@@ -9497,6 +9527,13 @@ source = "design_docs/2026-12-20_mordial_plan.md"
 area = "Directing and play"
 summary = "A tied swim leaves both contenders in place before checking other traits."
 draws_on = ["1415"]
+
+[decisions."mordial D6"]
+title = "a lineage's movement rule comes from play (2026-12-24), refines directing.8"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Directing and play"
+summary = "A played life's steps teach its lineage where to go next. The rule runs without the player. Unplayed lineages keep founded rules and evolve them."
+draws_on = ["1056", "1262", "1340", "1341", "1391", "cosmograph-simplification D8"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"
@@ -10695,8 +10732,8 @@ draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "vtt.4
 title = "Imitating a rhythm"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits."
-draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "processes.14"]
+summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play."
+draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "mordial D6", "processes.14"]
 
 [statements."ecology.1"]
 title = "Two doors change a lineage"
@@ -10710,7 +10747,7 @@ title = "Regions follow biomass"
 source = "design_docs/doctrine.md"
 area = "Ecology"
 summary = "Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation."
-draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378", "1430"]
+draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1362", "1363", "1373", "1374", "1378", "1387", "1430"]
 
 [statements."ecology.3"]
 title = "The web's health"

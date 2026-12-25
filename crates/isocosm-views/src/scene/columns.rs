@@ -7,6 +7,7 @@ use isometer::BrickSource;
 use isometer::core::ground::{BRICK, MAX_MATERIAL, Terrain};
 use isocosm_core::MapDocument;
 
+use super::SiteColumns;
 use super::overlay::Overlays;
 use super::terrain::{MapTerrain, VOID_SURFACE, VOXELS_PER_TILE};
 
@@ -123,16 +124,30 @@ impl TileColumns {
     }
 }
 
+#[derive(Clone, Copy)]
+enum From<'a> {
+    Tiles(&'a TileColumns),
+    Site(&'a SiteColumns),
+}
+
 pub struct BoardBricks<'a> {
-    columns: &'a TileColumns,
+    from: From<'a>,
     ceiling: Option<i32>,
     made: Cell<Duration>,
 }
 
 impl<'a> BoardBricks<'a> {
     pub fn new(columns: &'a TileColumns, ceiling: Option<i32>) -> Self {
+        Self::made(From::Tiles(columns), ceiling)
+    }
+
+    pub fn of_site(columns: &'a SiteColumns, ceiling: Option<i32>) -> Self {
+        Self::made(From::Site(columns), ceiling)
+    }
+
+    fn made(from: From<'a>, ceiling: Option<i32>) -> Self {
         Self {
-            columns,
+            from,
             ceiling,
             made: Cell::new(Duration::ZERO),
         }
@@ -147,31 +162,31 @@ impl<'a> BoardBricks<'a> {
     }
 }
 
-impl BrickSource for BoardBricks<'_> {
-    fn bounds(&self) -> Option<[[i16; 3]; 2]> {
-        let top = self.top(self.columns.tallest);
+impl BoardBricks<'_> {
+    fn tile_bounds(&self, columns: &TileColumns) -> Option<[[i16; 3]; 2]> {
+        let top = self.top(columns.tallest);
         if top < 0 {
             return None;
         }
         let key = |voxel: i32| voxel.div_euclid(BRICK) as i16;
-        let low = self.columns.corner(0, 0);
-        let high = self.columns.corner(self.columns.width, self.columns.height);
+        let low = columns.corner(0, 0);
+        let high = columns.corner(columns.width, columns.height);
         Some([
             [key(low.0), 0, key(low.1)],
             [key(high.0 - 1), key(top), key(high.1 - 1)],
         ])
     }
 
-    fn layers(&self, column: [i16; 2]) -> Range<i16> {
+    fn tile_layers(&self, columns: &TileColumns, column: [i16; 2]) -> Range<i16> {
         let [x, z] = column.map(|key| i32::from(key) * BRICK);
         let cells = |from: i32, origin: i32| {
             from.div_euclid(VOXELS_PER_TILE) + origin
                 ..=(from + BRICK - 1).div_euclid(VOXELS_PER_TILE) + origin
         };
         let mut top = -1;
-        for row in cells(z, self.columns.origin.1) {
-            for col in cells(x, self.columns.origin.0) {
-                if let Some(cell) = self.columns.cell(col, row) {
+        for row in cells(z, columns.origin.1) {
+            for col in cells(x, columns.origin.0) {
+                if let Some(cell) = columns.cell(col, row) {
                     top = top.max(self.top(cell.surface));
                 }
             }
@@ -183,13 +198,11 @@ impl BrickSource for BoardBricks<'_> {
         }
     }
 
-    fn fill(&self, key: [i16; 3], out: &mut [u8]) {
-        let started = Instant::now();
-        out.fill(0);
+    fn fill_tiles(&self, columns: &TileColumns, key: [i16; 3], out: &mut [u8]) {
         let [x0, y0, z0] = key.map(|k| i32::from(k) * BRICK);
         for z in 0..BRICK {
             for x in 0..BRICK {
-                let Some(column) = self.columns.at(x0 + x, z0 + z) else {
+                let Some(column) = columns.at(x0 + x, z0 + z) else {
                     continue;
                 };
                 let top = self.top(column.surface);
@@ -202,6 +215,31 @@ impl BrickSource for BoardBricks<'_> {
                     out[(((y - y0) * BRICK + z) * BRICK + x) as usize] = material;
                 }
             }
+        }
+    }
+}
+
+impl BrickSource for BoardBricks<'_> {
+    fn bounds(&self) -> Option<[[i16; 3]; 2]> {
+        match self.from {
+            From::Tiles(columns) => self.tile_bounds(columns),
+            From::Site(columns) => columns.bounds(self.ceiling),
+        }
+    }
+
+    fn layers(&self, column: [i16; 2]) -> Range<i16> {
+        match self.from {
+            From::Tiles(columns) => self.tile_layers(columns, column),
+            From::Site(columns) => columns.layers(column, self.ceiling),
+        }
+    }
+
+    fn fill(&self, key: [i16; 3], out: &mut [u8]) {
+        let started = Instant::now();
+        out.fill(0);
+        match self.from {
+            From::Tiles(columns) => self.fill_tiles(columns, key, out),
+            From::Site(columns) => columns.fill(key, self.ceiling, out),
         }
         self.made.set(self.made.get() + started.elapsed());
     }

@@ -307,6 +307,7 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         _ => vec![line("map-title", campaign), line("map-place", place)],
     };
     top.extend(crate::vtt_page::tabs(ui));
+    top.extend(crate::vtt_page::board_button(ui));
     if ui.net_mode == crate::NetMode::Remote && !ui.invited_table {
         top.push(button("Campaigns", false, |ui| ui.leave_requested = true));
     }

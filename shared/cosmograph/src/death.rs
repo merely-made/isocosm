@@ -30,6 +30,7 @@ impl Drawn {
             && p.causation == Causation::Transition
             && p.goal_directives.is_empty()
             && genesis.rules.banding.is_none()
+            && genesis.rules.daily.is_none()
             && !sets_trait(p, &genesis.rules);
         ok.then(|| Self {
             process: p.id.clone(),

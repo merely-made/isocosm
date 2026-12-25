@@ -7,6 +7,9 @@ pub(crate) const TILE_TINTS: &[(&str, &str)] = &[
     ("tile-encounter", "#b38b49"),
 ];
 
+pub(crate) const MARK_TURN: &str = "#ffd766";
+pub(crate) const MARK_CHOSEN: &str = "#7fd8a3";
+
 pub(crate) const SHROUD: ([f32; 3], f32) = ([8.0 / 255.0, 10.0 / 255.0, 16.0 / 255.0], 0.6);
 
 pub(crate) const PANE_GROUND: &str = "#101218";

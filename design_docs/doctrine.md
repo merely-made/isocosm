@@ -674,7 +674,8 @@ requirements constrain success. A rich patch can overshoot and crash.
 Descent, not region, determines subclade membership. Local conditions
 shape expression and select among inherited variants. Within one descent,
 founders keep their starting site as home, newborns the parent’s breeding
-site before scatter. Only a migrant breeding elsewhere resets separation
+site before scatter. A birth in transit advances one generation and keeps
+the parent’s home. Only a migrant breeding elsewhere resets separation
 between its home and that site. A pair separates after a living local
 majority on each side reaches the world’s depth (default three generations).
 Join unseparated pairs. When this graph splits, found one subclade per
@@ -685,7 +686,7 @@ is a separate act. A region has collapsed when a level it once held is gone ther
 collapse is the world's own authored predicate; a world that declares
 none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1430 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1387, 1430 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
 
 *Refined 2026-12-22 from case 1430. Mark: "A rich patch can overshoot and crash."*
 
@@ -1810,11 +1811,14 @@ on that pulse for the played life. Resolve everyone's movement before
 checking reach from the resulting positions. A counter must fire on its
 beat. Upkeep remains.
 Sound travels past sight; Sense sharpens what a listener can learn. The
-meter becomes the trait's pace when the founder enters Mesocosm.
+meter becomes the trait's pace when the founder enters Mesocosm. A played
+life's steps also teach its lineage where to go next, as a movement rule
+that runs without the player. Unplayed lineages keep founded rules and
+evolve them. *Not yet built:* the movement rule.
 
-Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits.
+Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, mordial D6, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play.
 
-*Refined 2026-12-20 from case 1406. Mark: "After everyone moves. I can lunge into range and an opponent can dodge out on the same beat."*
+*Refined 2026-12-24 from mordial D6. Mark: "derive rules from how the player behaves, to describe and define cellular automata that can run without the player."*
 
 ## Presentation
 

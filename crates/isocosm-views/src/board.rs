@@ -157,6 +157,9 @@ fn board_elements(ui: &UiState) -> (Vec<UiChild>, BoardCensus) {
 }
 
 fn marker_elements(ui: &UiState) -> Vec<UiChild> {
+    if ui.scene_board && ui.site_cells().is_some() {
+        return Vec::new();
+    }
     let shown = |id: isocosm_core::TokenId| {
         ui.map.token(id).is_some_and(|token| {
             ui.token_visible(token)
@@ -206,7 +209,7 @@ const SCENE_FALLBACK: (f32, f32) = (1180.0, 820.0);
 pub fn board_root(ui: &UiState) -> UiChild {
     if let Some(page) = crate::start::root(ui)
         .or_else(|| crate::table_map::page::join_screen(ui))
-        .or_else(|| crate::table_map::page::root(ui))
+        .or_else(|| (!ui.shows_table_board()).then(|| crate::table_map::page::root(ui)).flatten())
     {
         return page;
     }
@@ -274,7 +277,8 @@ pub fn board_root(ui: &UiState) -> UiChild {
     if let Some(overlay) = crate::governance::governance_overlay(ui) {
         pane_children.push(overlay);
     }
-    let mut screen: Vec<UiChild> = vec![side_panel(ui), board_pane(pane_children)];
+    let panel = crate::vtt_page::table_panel(ui).unwrap_or_else(|| side_panel(ui));
+    let mut screen: Vec<UiChild> = vec![panel, board_pane(pane_children)];
     if let Some(menu) = context_menu_overlay(ui) {
         screen.push(menu);
     }

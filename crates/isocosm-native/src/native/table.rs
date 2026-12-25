@@ -12,6 +12,13 @@ impl Replay {
     }
     pub(crate) fn table_session(&self) -> &Session { &self.session }
 
+    pub(crate) fn with_table_commands<T>(&self, act: impl FnOnce(&mut Session) -> Result<T, String>)
+        -> Result<(Self, T), String> {
+        let mut session = self.session.clone();
+        let value = act(&mut session)?;
+        Ok((Self { session }, value))
+    }
+
     pub(crate) fn with_table_input(&self, game: Vec<u8>, access: OrdinaryAccess, bytes: &[u8])
         -> Result<(Self, Vec<u8>, String), String> {
         let mut session = self.session.clone();

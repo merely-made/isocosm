@@ -86,6 +86,8 @@ impl App {
                         },
                     }
                 });
+            } else if let Some((id, to)) = table_board::asked_move(ctx.runner.state(), &legacy_events) {
+                self.move_on_table_board(ctx, id, to);
             } else if !legacy_events.is_empty() {
                 ctx.runner.update(|ui| {
                     ui.status = "legacy table events are disabled; use an action shown by the VTT projection".into();
@@ -106,6 +108,7 @@ impl App {
                     ui.status = format!("{table_status}{load_status}");
                 });
             }
+            self.follow_table_board(ctx);
             return;
         }
         if let Some(board) = &mut self.scene_board {
@@ -164,7 +167,7 @@ impl App {
                 if std::mem::take(&mut ui.save_requested) {
                     match serde_json::to_string_pretty(&ui.map) {
                         Ok(json) => {
-                            let name = ui.map.name.clone();
+                            let name = ui.save_name();
                             save = Some((
                                 map_path(&name),
                                 json,
@@ -194,7 +197,8 @@ impl App {
                     }
                 }
                 if std::mem::take(&mut ui.load_requested) {
-                    load = Some((map_path(&ui.map.name), ui.map.name.clone()));
+                    let name = ui.save_name();
+                    load = Some((map_path(&name), name));
                 }
             });
         }

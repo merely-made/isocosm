@@ -6,7 +6,7 @@ use isometer::{
     SceneProducer, SceneSignature, SceneSource, SceneVolumes, SlabCamera, SubjectKey,
     TerrainSource,
 };
-use isocosm_core::{MapDocument, TileCoord, Token, TokenId};
+use isocosm_core::{TileCoord, Token, TokenId};
 
 use super::ground::{BoardGround, GroundCost};
 use super::overlay::terrain_palette;
@@ -73,7 +73,7 @@ pub struct BoardSource {
     ground: Option<BoardGround>,
     residency: ResidencySettings,
     atlas_budget: u64,
-    palette_revision: Option<usize>,
+    palette_of: Option<(Vec<String>, Option<std::rc::Rc<super::site::SiteCells>>)>,
     world: Option<BoardWorld>,
     palettes: BTreeMap<SubjectKey, Option<u64>>,
     placeholders: usize,
@@ -93,7 +93,7 @@ impl BoardSource {
             scene: None,
             scene_size: [0; 2],
             ground: None,
-            palette_revision: None,
+            palette_of: None,
             world: None,
             palettes: BTreeMap::new(),
             placeholders: 0,
@@ -184,17 +184,29 @@ impl BoardSource {
         let scene = self.scene.as_ref()?;
         let world = self.world?;
         let view = self.view.borrow();
-        match scene.pick(ndc).ok().flatten()? {
+        let through = |id: TokenId| view.props.iter().any(|prop| prop.id == id);
+        let hit = match scene.pick(ndc).ok().flatten()? {
+            Pick::Body(body) if through(TokenId(body.address.subject.0 as u32)) => scene.pick_ground(ndc).ok().flatten()?,
+            hit => hit,
+        };
+        match hit {
             Pick::Body(body) => Some(BoardPick::Token(TokenId(body.address.subject.0 as u32))),
             Pick::Terrain(hit) => {
-                let (col, row) = world.tile_of_voxel(hit.voxel);
+                let voxel = match self.ground.as_ref().and_then(BoardGround::site) {
+                    Some(site) => {
+                        let (_, along) = scene.presented_camera()?.trace()?.ray_at(ndc)?;
+                        site.ground_under(hit.point, along, hit.voxel)?
+                    },
+                    None => hit.voxel,
+                };
+                let (col, row) = world.tile_of_voxel(voxel);
                 view.map
                     .ground
                     .in_bounds(col, row)
                     .then_some(BoardPick::Tile {
                         at: (col, row),
-                        elevation: world.elevation_of_voxel(hit.voxel),
-                        top: hit.normal[1] > 0.5,
+                        elevation: world.elevation_of_voxel(voxel),
+                        top: voxel != hit.voxel || hit.normal[1] > 0.5,
                     })
             },
         }
@@ -202,7 +214,7 @@ impl BoardSource {
 
     fn framing(&mut self, request: &FrameRequest<'_>) -> Option<(SlabCamera, BoardWorld)> {
         let view = self.view.borrow();
-        let world = BoardWorld::with_tallest(&view.map, view.tallest());
+        let world = view.world();
         let pane = if view.pane.0 > 0.0 && view.pane.1 > 0.0 {
             view.pane
         } else {
@@ -224,7 +236,7 @@ impl BoardSource {
                     size[1],
                 )?);
                 self.ground = None;
-                self.palette_revision = None;
+                self.palette_of = None;
                 self.palettes.clear();
             },
             Some(scene) if self.scene_size != size => scene.resize(size[0], size[1]),
@@ -247,21 +259,31 @@ impl BoardSource {
         match &mut self.ground {
             Some(ground) => {
                 ground.set_limits(limits);
-                ground.sync(&view.map, &view.overlays, revision);
+                ground.sync(&view.map, &view.overlays, view.site.as_ref(), revision);
             },
             None => {
-                self.ground = Some(BoardGround::new(
+                self.ground = Some(BoardGround::on(
                     &view.map,
                     &view.overlays,
+                    view.site.as_ref(),
                     revision,
                     self.residency,
                     limits,
                 ))
             },
         }
-        if self.palette_revision != Some(view.map.tile_kinds.len()) {
-            self.palette_revision = Some(view.map.tile_kinds.len());
-            let palette = terrain_palette(&view.map);
+        let held = self.palette_of.as_ref().is_some_and(|(kinds, site)| {
+            *kinds == view.map.tile_kinds
+                && match (site, &view.site) {
+                    (Some(held), Some(now)) => std::rc::Rc::ptr_eq(held, now),
+                    (None, None) => true,
+                    _ => false,
+                }
+        });
+        if !held {
+            self.palette_of = Some((view.map.tile_kinds.clone(), view.site.clone()));
+            let site = self.ground.as_ref().and_then(BoardGround::site);
+            let palette = site.map_or_else(|| terrain_palette(&view.map), |site| site.palette().terrain());
             self.scene
                 .as_mut()
                 .ok_or("the scene was not built")?
@@ -318,12 +340,10 @@ impl SceneSource for BoardSource {
             .ok_or("the board cannot frame this pane")?;
         let view = self.view.borrow();
         let bodies = view
-            .map
-            .tokens
-            .iter()
+            .drawn()
             .filter(|token| !view.overlays.cuts(&view.map, token))
             .map(|token| {
-                let (pose, scale) = pose_of(&self.tokens, &view.map, &world, token);
+                let (pose, scale) = pose_of(&self.tokens, &view, &world, token);
                 BodySignature {
                     subject: SubjectKey(u64::from(token.id.0)),
                     revision: self.tokens.key(token.id).unwrap_or(0),
@@ -337,7 +357,7 @@ impl SceneSource for BoardSource {
             .collect();
         let mut host = vec![u64::from(self.residency.headroom), self.atlas_budget];
         BoardHost::new(self.body_quality, token_subject(view.selected_token))
-            .styled(&view.library, view.map.tokens.iter().map(token_class))
+            .styled(&view.library, view.drawn().map(token_class))
             .append_inputs(&mut host);
         Ok(SceneSignature {
             size: request.size,
@@ -371,7 +391,7 @@ impl SceneSource for BoardSource {
         self.ensure_terrain(revision)?;
 
         self.sync_looks();
-        let drawn: Vec<Token> = self.view.borrow().map.tokens.clone();
+        let drawn: Vec<Token> = self.view.borrow().drawn().cloned().collect();
         for token in &drawn {
             let subject = SubjectKey(u64::from(token.id.0));
             let key = self.tokens.key(token.id);
@@ -397,7 +417,7 @@ impl SceneSource for BoardSource {
             }
             let (body, placeholder) = self.tokens.body(token.id);
             missing += usize::from(placeholder);
-            let (pose, scale) = pose_of(&self.tokens, &held.map, &world, token);
+            let (pose, scale) = pose_of(&self.tokens, &held, &world, token);
             bodies.push(SceneBody {
                 subject: SubjectKey(u64::from(token.id.0)),
                 document: &body.document,
@@ -471,7 +491,7 @@ impl SceneSource for BoardSource {
         self.scene = None;
         self.scene_size = [0; 2];
         self.ground = None;
-        self.palette_revision = None;
+        self.palette_of = None;
         self.palettes.clear();
     }
 }

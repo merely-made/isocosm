@@ -6,7 +6,7 @@ use isocosm_core::{TemplateKind, TileKindId, TokenId};
 
 use crate::board::UiChild;
 use crate::state::UiState;
-mod terrain;
+pub(crate) mod terrain;
 
 fn next_template_kind(k: TemplateKind) -> TemplateKind {
     let i = TemplateKind::ALL.iter().position(|&x| x == k).unwrap_or(0);

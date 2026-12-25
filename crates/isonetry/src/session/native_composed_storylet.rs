@@ -77,7 +77,7 @@ fn readmit(state: &GameSnapshot, input: &ComposedStoryletInput, public: &Compose
     }
     let next_world = NativeWorld::from_session(&candidate, campaign.content().clone(), campaign.origin().cloned())?;
     next_world.validate_successor(world)?;
-    let publication = NativePublication { expected: Some(world.cursor()?), world: next_world,
+    let publication = NativePublication { table: None, expected: Some(world.cursor()?), world: next_world,
         boards, inventories, activate: None };
     let mut next_table = table.clone(); next_table.game = game;
     Ok(NativeComposedStoryletResolved { expected_table: table_digest(Some(table)), publication,

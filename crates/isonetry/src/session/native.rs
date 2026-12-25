@@ -12,6 +12,8 @@ pub struct NativePublication {
     pub boards: Vec<isocosm_campaign::CampaignMap>,
     pub inventories: BTreeMap<TokenId, Inventory>,
     pub activate: Option<String>,
+    #[serde(default)]
+    pub table: Option<crate::native_table::NativeTable>,
 }
 
 impl NativePublication {
@@ -20,7 +22,7 @@ impl NativePublication {
         world.validate_successor(previous)?;
         Ok(Self {
             expected: Some(previous.cursor()?), world,
-            boards: Vec::new(), inventories: BTreeMap::new(), activate: None,
+            boards: Vec::new(), inventories: BTreeMap::new(), activate: None, table: None,
         })
     }
 }
@@ -34,7 +36,7 @@ pub(crate) fn apply_publication(
     if actual != publication.expected {
         return Err(GameError::Native("native publication has a stale parent".into()));
     }
-    publication.world.load(Execution::Grouped).map_err(GameError::Native)?;
+    let campaign = publication.world.load(Execution::Grouped).map_err(GameError::Native)?;
     if let Some(previous) = &state.native {
         publication.world.validate_successor(previous).map_err(GameError::Native)?;
     }
@@ -52,6 +54,13 @@ pub(crate) fn apply_publication(
     }
     next.native = Some(publication.world.clone());
     next.world = Default::default();
+    if let Some(table) = &publication.table {
+        if publication.expected.is_some() || next.native_table.is_some() {
+            return Err(GameError::Native("only a founding publication seats its own table".into()));
+        }
+        table.validate(&next, campaign.table_session()).map_err(GameError::Native)?;
+        next.native_table = Some(table.clone());
+    }
     *state = next;
     Ok(())
 }

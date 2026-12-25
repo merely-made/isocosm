@@ -10,6 +10,11 @@ use crate::{
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+mod ground;
+#[cfg(test)]
+mod tests;
+pub use ground::{Door, GroundEdit, PackGround, Plot, SiteGround, Trees};
+
 pub const PACKS: [(&str, &str); 1] = [(
     "mill-ford",
     include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/datasheets/quickstart/mill-ford.toml")),
@@ -22,6 +27,8 @@ pub struct Pack {
     pub key: Key,
     pub name: String,
     pub status: String,
+    #[serde(default)]
+    pub ground: Option<PackGround>,
     pub sites: Vec<PackSite>,
     #[serde(default)]
     pub routes: Vec<PackRoute>,
@@ -32,11 +39,20 @@ pub struct Pack {
     pub founders: Vec<Founder>,
     #[serde(default)]
     pub dwellings: Vec<Dwelling>,
+    #[serde(default)]
+    pub edits: Vec<GroundEdit>,
+    #[serde(default)]
+    pub trees: Vec<Trees>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct PackSite { pub key: Key, pub name: String }
+pub struct PackSite {
+    pub key: Key,
+    pub name: String,
+    #[serde(default)]
+    pub ground: Option<SiteGround>,
+}
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -44,7 +60,16 @@ pub struct PackRoute { pub key: Key, pub from: Key, pub to: Key, pub weight: u32
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct PackLineage { pub key: Key, pub kingdom: Key }
+pub struct PackLineage {
+    pub key: Key,
+    pub kingdom: Key,
+    #[serde(default)]
+    pub body: Option<PackBody>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PackBody { pub palette: String, pub recipe: String }
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -69,7 +94,16 @@ pub struct Founder {
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Dwelling { pub key: Key, pub name: String, pub tenant: Key, pub with: Key, pub work: Work, pub terms: Terms }
+pub struct Dwelling {
+    pub key: Key,
+    pub name: String,
+    pub tenant: Key,
+    pub with: Key,
+    pub work: Work,
+    pub terms: Terms,
+    #[serde(default)]
+    pub plot: Option<Plot>,
+}
 
 pub fn parse(text: &str) -> Result<Pack> {
     let pack: Pack = toml::from_str(text).map_err(|e| format!("quick-start pack: {e}"))?;
@@ -138,7 +172,7 @@ impl Pack {
             population.insert(crate::schema::Entity { place: id, ..ground.clone() }, 1)?;
         }
         genesis.population = population;
-        genesis.world.footprint = None;
+        self.lay_ground(&mut genesis)?;
         Ok((genesis, ids))
     }
 
@@ -146,8 +180,9 @@ impl Pack {
         if genesis.lineages.contains_key(&self.lineage.key) {
             return Err("the pack's lineage is already the world's".into());
         }
+        let development = self.body(genesis)?;
         genesis.lineages.insert(self.lineage.key.clone(), Lineage { registry: None, form: None, policy: None, parent: None, revision: 1,
-            traits: BTreeSet::new(), kingdom: self.lineage.kingdom.clone(), development: None, decides: None, meals: Default::default(), regard: Default::default(), ate: Default::default(), held: Default::default(), });
+            traits: BTreeSet::new(), kingdom: self.lineage.kingdom.clone(), development, decides: None, meals: Default::default(), regard: Default::default(), ate: Default::default(), held: Default::default(), });
         let r = &mut genesis.rules;
         r.relations.insert(TENANT.to_string());
         r.processes.extend(crate::social::processes(&self.vocabulary));
@@ -158,11 +193,15 @@ impl Pack {
 
     pub fn found(&self, run: &mut dyn FnMut(Command) -> Result<String>, sites: &BTreeMap<Key, Id>) -> Result<()> {
         let site = *sites.get(&self.settle.site).ok_or("the pack settles at no site of its own")?;
+        self.shape_ground(run, sites)?;
+        let mut next = sites.values().max().copied().unwrap_or(0) + 1;
         let mut claims = BTreeSet::new();
         if let Some(f) = &self.faction {
             let authored = Authored { key: f.key.clone(), name: f.name.clone(), ..Default::default() };
             let faction = Faction { authored, governance: f.governance.clone(), focus: f.focus.clone() };
-            claims.insert(id(&run(Command::Assert(Assertion::Faction(faction)))?, "polity")?);
+            let polity = id(&run(Command::Assert(Assertion::Faction(faction)))?, "polity")?;
+            next = next.max(polity + 1);
+            claims.insert(polity);
         }
         let mut people = BTreeMap::new();
         for f in &self.founders {
@@ -174,14 +213,20 @@ impl Pack {
             let arrival = Arrival { lineage: self.lineage.key.clone(), site, method: Method::Normative,
                 accounts: Default::default(), traits: Default::default(), skills: f.crafts.clone(),
                 disposition, character: Some(f.key.clone()) };
-            people.insert(f.key.clone(), id(&run(Command::Arrive(arrival))?, "entity")?);
+            let entity = id(&run(Command::Arrive(arrival))?, "entity")?;
+            if self.lineage.body.is_some() {
+                run(Command::Develop { entity, seed: entity })?;
+            }
+            next = next.max(entity + 1);
+            people.insert(f.key.clone(), entity);
         }
         let who = |key: &str| people.get(key).copied().ok_or_else(|| format!("no founder {key}"));
         let mut held = BTreeSet::from([site]);
         let mut homes = Vec::new();
         for d in &self.dwellings {
             let place = Place { key: d.key.clone(), name: d.name.clone(), ..Default::default() };
-            let dwelling = id(&run(Command::Assert(Assertion::Place(place)))?, "site")?;
+            let dwelling = self.place_dwelling(run, place, d.plot.as_ref(), next)?;
+            next = next.max(dwelling + 1);
             held.insert(dwelling);
             homes.push((Offer::new(who(&d.with)?, who(&d.tenant)?, d.work.clone(), d.terms), dwelling));
         }

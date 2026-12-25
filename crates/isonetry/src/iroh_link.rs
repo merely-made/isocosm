@@ -20,7 +20,7 @@ use crate::session::{ClientSession, HostSession};
 use isocosm_campaign::CampaignStore;
 use muniment::Journal;
 
-pub const ALPN: &[u8] = b"isocosm/session/v26";
+pub const ALPN: &[u8] = b"isocosm/session/v27";
 
 const FRAME_RESERVE: usize = 64 * 1024;
 

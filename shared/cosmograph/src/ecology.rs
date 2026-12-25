@@ -14,6 +14,7 @@ mod mutualism;
 pub mod soil;
 pub mod pocket;
 mod nutrients;
+mod real_time;
 mod rot;
 mod spoilage;
 mod validate;
@@ -407,6 +408,7 @@ pub(crate) fn finish(founding: &Founding, g: &mut Genesis) -> Result<()> {
     nutrients::apply(founding, g)?;
     pocket::apply(founding, g)?;
     crate::repertoire::apply(founding, g)?;
+    real_time::apply(founding, g)?;
     if founding.bodies.as_ref().is_some_and(|b| b.fixing_budget > 0) {
         for p in g.rules.processes.values_mut() {
             for q in &mut p.requires {

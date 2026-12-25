@@ -53,7 +53,7 @@ pub struct ControlBinding {
 
 pub(crate) struct PlacementGeometry {
     pub volume: isometer_space::volume::Volume,
-    pub places: Places,
+    pub places: std::rc::Rc<Places>,
 }
 
 #[derive(PartialEq, Eq)]
@@ -70,38 +70,53 @@ const KEPT_GEOMETRY: usize = 8;
 std::thread_local! {
     static GEOMETRY: std::cell::RefCell<std::collections::VecDeque<(GeometryKey, std::rc::Rc<PlacementGeometry>)>> =
         const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
+    static MATTER: std::cell::RefCell<Vec<(isometer_space::store::SiteStore<u8>, u64)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+const KEPT_MATTER: usize = 16;
+
+fn deviated(session: &Session, site: Id) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let Some(store) = session.sim.state().stores.get(&site) else { return 0 };
+    let root = store.root();
+    if let Some(known) = MATTER.with_borrow(|held| held.iter().find(|(read, _)| read.root() == root).map(|(_, m)| *m)) {
+        return known;
+    }
+    let mut hasher = DefaultHasher::new();
+    for (chunk, cells) in store.deviations() { (chunk, cells).hash(&mut hasher); }
+    let matter = hasher.finish();
+    MATTER.with_borrow_mut(|held| { held.insert(0, (store.clone(), matter)); held.truncate(KEPT_MATTER); });
+    matter
 }
 
-fn matter(session: &Session) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let state = session.sim.state();
-    let mut hasher = std::hash::DefaultHasher::new();
-    for (site, store) in &state.stores {
-        site.hash(&mut hasher);
-        for deviation in store.deviations() { deviation.hash(&mut hasher); }
-    }
-    for (site, table) in &state.hunks {
-        site.hash(&mut hasher);
+pub(crate) fn matter(session: &Session, site: Id) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    deviated(session, site).hash(&mut hasher);
+    if let Some(table) = session.sim.state().hunks.get(&site).filter(|table| **table != Default::default()) {
         cosmograph::digest(table).hash(&mut hasher);
     }
     hasher.finish()
 }
 
+pub(crate) fn geometry(session: &Session, site: Id, window: &PlacementWindow, places: Rules)
+    -> Result<std::rc::Rc<PlacementGeometry>, String> {
+    let key = GeometryKey { site, window: window.clone(), places,
+        terrain: session.sim.terrain_revision(), matter: matter(session, site) };
+    let hit = GEOMETRY.with_borrow(|kept| kept.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
+    if let Some(hit) = hit { return Ok(hit); }
+    let volume = session.sim.volume(site, window.min, window.max, window.depth)?;
+    let places = std::rc::Rc::new(Places::derive(&volume, places)?);
+    let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
+    GEOMETRY.with_borrow_mut(|kept| {
+        kept.truncate(KEPT_GEOMETRY - 1);
+        kept.push_front((key, ground.clone()));
+    });
+    Ok(ground)
+}
+
 impl CharacterPlacement {
     pub(crate) fn geometry(&self, session: &Session) -> Result<std::rc::Rc<PlacementGeometry>, String> {
-        let key = GeometryKey { site: self.site, window: self.window.clone(), places: self.places,
-            terrain: session.sim.terrain_revision(), matter: matter(session) };
-        let hit = GEOMETRY.with(|kept| kept.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
-        if let Some(hit) = hit { return Ok(hit); }
-        let volume = session.sim.volume(self.site, self.window.min, self.window.max, self.window.depth)?;
-        let places = Places::derive(&volume, self.places)?;
-        let ground = std::rc::Rc::new(PlacementGeometry { volume, places });
-        GEOMETRY.with(|kept| {
-            let mut kept = kept.borrow_mut();
-            kept.truncate(KEPT_GEOMETRY - 1);
-            kept.push_front((key, ground.clone()));
-        });
-        Ok(ground)
+        geometry(session, self.site, &self.window, self.places)
     }
     pub(crate) fn check(&self, session: &Session, entity: Id, placed: bool) -> Result<(), String> {
         if self.window.depth < 0 || matches!(self.places.cap, Cap::Own(sides) if sides.contains(&0)) {

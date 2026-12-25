@@ -289,6 +289,8 @@ pub struct Rules {
     pub detritus: Option<crate::ecology::Detritus>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nutrients: Option<crate::ecology::Nutrients>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily: Option<crate::population::dynamics::Daily>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -354,6 +356,7 @@ impl Rules {
             if self.categories.is_none() { return Err("detritus needs the categories rule".into()); }
         }
         if let Some(n) = &self.nutrients { n.validate()?; }
+        if let Some(daily) = &self.daily { daily.validate()?; }
         if let Some(repertoire) = &self.repertoire { repertoire.validate(self)?; }
         Ok(())
     }

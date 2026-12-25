@@ -641,6 +641,13 @@ rule or evidence that arbitrary processes can share one grouping.
 
 ## Progress
 
+- **2026-12-24.** The coarse resolution of [one world at several
+  resolutions](#one-world-at-several-resolutions) is built by the place:
+  [places settle by the day](2026-12-24_daily_settlement_plan.md) on the
+  same cohorts and stocks the minute scheduler reads. A followed life takes
+  its whole place to the minute scheduler; one member followed inside a
+  settled place is open there.
+
 - **2026-12-22 · D20–D21.** Recorded the founding and pacing rules, with
   checks that the host's speed cannot choose a different opening.
 

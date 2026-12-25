@@ -61,9 +61,13 @@ pub fn islands<A: Atlas + ?Sized>(
             for d in &steps {
                 let n = [0, 1, 2].map(|k| at[k] + d[k]);
                 if !here.contains(&n) && solid(read(n)) {
+                    held |= seen.contains(&n);
                     here.insert(n);
                     queue.push_back(n);
                 }
+            }
+            if held {
+                break;
             }
         }
         seen.extend(here);

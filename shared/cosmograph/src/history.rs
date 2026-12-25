@@ -274,9 +274,9 @@ impl Session {
             return Err("save version or genesis digest mismatch".into());
         }
         let session = Self::replay(
-            saved.genesis,
-            saved.branch,
-            saved.entries,
+            saved.genesis.clone(),
+            saved.branch.clone(),
+            saved.entries.clone(),
             saved.tick,
             mode,
             movement,
@@ -284,8 +284,41 @@ impl Session {
             &[],
             |_, _| Ok(()),
         )?;
+        session.verify(&saved)?;
+        Ok(Self { life_history, ..session })
+    }
+
+    pub fn load_after(mut self, saved: &Saved) -> Result<Self> {
+        let held = self.entries.len();
+        if !matches!(saved.version, SAVE_VERSION | CONTINUITY_SAVE_VERSION)
+            || (saved.version == CONTINUITY_SAVE_VERSION) != saved.genesis.rules.continuity.is_some()
+            || saved.movement != Some(self.sim.state.movement) || saved.life_history != Some(self.life_history)
+            || saved.branch != self.branch || saved.genesis != *self.sim.genesis
+            || crate::digest(&saved.genesis) != saved.genesis_digest
+            || saved.tick < self.sim.state.tick || !saved.entries.starts_with(&self.entries)
+        {
+            return Err("save does not follow the world already loaded".into());
+        }
+        for entry in &saved.entries[held..] {
+            if self.entries.iter().any(|known| known.id == entry.id)
+                || entry.tick < self.sim.state.tick || entry.tick > saved.tick
+            {
+                return Err("invalid intent order or identity".into());
+            }
+            self.replay_until(entry.tick)?;
+            if self.recorded(&entry.command)? != entry.outcome {
+                return Err(format!("replay outcome mismatch for {}", entry.id));
+            }
+            self.entries.push(entry.clone());
+        }
+        self.replay_until(saved.tick)?;
+        self.verify(saved)?;
+        Ok(self)
+    }
+
+    fn verify(&self, saved: &Saved) -> Result<()> {
         let ticks = |c: &[Checkpoint]| c.iter().map(|c| c.tick).collect::<Vec<_>>();
-        if ticks(&session.checkpoints) != ticks(&saved.checkpoints) {
+        if ticks(&self.checkpoints) != ticks(&saved.checkpoints) {
             return Err("checkpoint history mismatch".into());
         }
         let read = |w: &Witness| match saved.version < 6 {
@@ -294,7 +327,7 @@ impl Session {
                 .fold(w.clone(), |w, label| crate::simulation::witness::without(&w, label)),
             false => w.clone(),
         };
-        for (ours, theirs) in session.checkpoints.iter().zip(&saved.checkpoints) {
+        for (ours, theirs) in self.checkpoints.iter().zip(&saved.checkpoints) {
             if let Some(d) = first_divergence(&theirs.witness, &read(&ours.witness)) {
                 return Err(format!(
                     "checkpoint at tick {} diverges first at {}",
@@ -305,10 +338,10 @@ impl Session {
         if saved.state_hash != saved.witness.digest() {
             return Err("save state hash mismatch".into());
         }
-        if let Some(d) = first_divergence(&saved.witness, &read(&session.sim.witness())) {
+        if let Some(d) = first_divergence(&saved.witness, &read(&self.sim.witness())) {
             return Err(format!("save state diverges first at {}", d.label));
         }
-        Ok(Self { life_history, ..session })
+        Ok(())
     }
     fn replay(
         genesis: Genesis,

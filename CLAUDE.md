@@ -23,7 +23,8 @@ not prohibit shared libraries or atomic changes across products.
 
 | Record | Holds |
 | --- | --- |
-| `design_docs/doctrine.md` | What the wing holds and why, by area; read first |
+| `design_docs/vision.md` | What the whole project is; read first, and it outranks the cases when choosing work |
+| `design_docs/doctrine.md` | What the wing holds and why, by area; read next |
 | `design_docs/2026-09-18_wing_design_plan.md` | Every case (§0), Mark's words; `responsa lookup <n>` finds one |
 | `design_docs/2026-07-30_games_wing_founding.md` | Vessels, care granularity (§1), the pipeline laws (§3), vocabulary (§7) |
 | `design_docs/DOC_README.md` and each product's | Indexes, working principles |

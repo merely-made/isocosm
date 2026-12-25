@@ -11,6 +11,12 @@ impl Campaign {
     }
     pub fn table_session(&self) -> &Session { self.replay.table_session() }
 
+    pub fn with_table_commands<T>(&self, act: impl FnOnce(&mut Session) -> Result<T, String>)
+        -> Result<(Self, T), String> {
+        let (replay, value) = self.replay.with_table_commands(act)?;
+        Ok((Self { replay, ..self.clone() }, value))
+    }
+
     pub fn with_table_input(&self, game: Vec<u8>, access: OrdinaryAccess, bytes: &[u8])
         -> Result<(Self, Vec<u8>, String), String> {
         let (replay, game, accepted) = self.replay.with_table_input(game, access, bytes)?;

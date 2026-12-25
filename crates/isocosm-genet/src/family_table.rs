@@ -45,6 +45,9 @@ struct TableAccess {
 
 #[path = "family_friends.rs"]
 pub(crate) mod friends;
+#[path = "family_ground.rs"]
+mod ground;
+pub(crate) use ground::TableGround;
 #[path = "family_host_net.rs"]
 pub(crate) mod host_net;
 #[path = "family_invite.rs"]
