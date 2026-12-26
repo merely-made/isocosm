@@ -174,9 +174,10 @@ impl Crowd<'_> {
                     _ => {},
                 }
                 for born in acted.born {
-                    let aggregate::Pending::Fragment { child } = born else {
+                    let aggregate::Pending::Fragment { mut child } = born else {
                         return Err("the harm pass made a different birth".into());
                     };
+                    self.record_child(&mut child, target.resident_site())?;
                     self.insert_bin(child, 1);
                 }
                 self.work.evaluations += 1;

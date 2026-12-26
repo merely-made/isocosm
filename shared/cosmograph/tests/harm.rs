@@ -152,6 +152,29 @@ fn reconciles(mut before: Holdings, flows: &[Flow], after: Holdings) {
 }
 
 #[test]
+fn only_a_living_fragment_advances_descent() {
+    for living in [false, true] {
+        let mut g = fixture(living);
+        g.rules.continuity = Some(Continuity::natural());
+        let mut s = Session::new(g, Execution::Grouped).unwrap();
+        s.advance(3).unwrap();
+        let cut = s.command(Command::Wound {
+            entity: 1, part: Some(PartId(1)), cells: 8,
+        }).unwrap();
+        let id = serde_json::from_str::<harm::Wounded>(&cut).unwrap().fragment.unwrap();
+        let child = s.sim.state().population.get(id).unwrap();
+        let a = child.ancestry.as_ref().unwrap();
+        assert_eq!(a.home, 0);
+        assert_eq!(a.births.len(), usize::from(living));
+        if living {
+            assert_eq!(a.births, vec![BirthEvent { tick: 3, order: id }]);
+        }
+        let replay = Session::load(s.save(), Execution::Individuals).unwrap();
+        assert_eq!(s.sim.state_hash(), replay.sim.state_hash());
+    }
+}
+
+#[test]
 fn severing_keeps_matter_in_site_fragment_and_empty_tombstones() {
     for fragment in [false, true] {
         for mode in [Execution::Individuals, Execution::Grouped] {

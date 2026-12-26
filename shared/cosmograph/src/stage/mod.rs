@@ -10,6 +10,7 @@ use crate::{
 use std::{collections::BTreeMap, sync::Arc};
 
 mod staged;
+mod continuity;
 mod publication;
 mod goals;
 mod graft;
@@ -50,6 +51,8 @@ pub(crate) struct Stage {
     bodies: BTreeMap<Id, Arc<Entity>>,
     site: Option<Site>,
     births: Vec<Entity>,
+    family: Vec<continuity::Birth>,
+    paid_base: Option<Arc<Entity>>,
     lessons: Vec<(Key, Key, Key)>,
     relations: Vec<(Relation, bool)>,
     notes: Vec<Note>,
@@ -80,7 +83,12 @@ impl Simulation {
         debug_assert!(count == 1 || target.is_none());
         let mut bodies = BTreeMap::new();
         let body = self.body_shared_at_start(actor).ok_or("unknown entity")?;
-        bodies.insert(actor, Arc::clone(body));
+        let paid_base = self.genesis.rules.continuity.as_ref().filter(|r| r.work)
+            .map(|_| {
+                let live = self.state.population.get_shared(actor).expect("the actor is live");
+                Arc::clone(if live.work != body.work { live } else { body })
+            });
+        bodies.insert(actor, Arc::clone(paid_base.as_ref().unwrap_or(body)));
         if let Some(target) = target {
             let body = self.body_shared_at_start(target).ok_or("unknown entity")?;
             bodies.entry(target).or_insert_with(|| Arc::clone(body));
@@ -115,6 +123,8 @@ impl Simulation {
             bodies,
             site: None,
             births: vec![],
+            family: vec![],
+            paid_base,
             lessons: vec![],
             relations: vec![],
             notes: vec![],
@@ -141,6 +151,8 @@ impl Simulation {
             self.project_decision_ready(stamp.decision.actor,Some(stamp.decision.worker)).is_err()) { return false; }
         if stage.institution_decision.as_ref().is_some_and(|stamp|
             self.institution_decision_ready(stamp.decision.actor,stamp.decision.target).is_err()) { return false; }
+        if self.genesis.rules.continuity.as_ref().is_some_and(|r| r.work)
+            && !self.work_fits(stage) { return false; }
         let Some(frame) = &self.frame else {
             return true;
         };
@@ -148,7 +160,8 @@ impl Simulation {
             if !frame.changed(Holder::Entity(*id)) {
                 return true;
             }
-            let base = frame.body(*id).expect("a changed body was kept");
+            let base = stage.paid_before(*id).map(Arc::as_ref)
+                .unwrap_or_else(|| frame.body(*id).expect("a changed body was kept"));
             let live = self.state.population.get(*id).expect("staged bodies exist");
             let part = |id: &PartId| {
                 if base.parts.contains_key(id) && !live.parts.contains_key(id) {
@@ -215,7 +228,8 @@ impl Simulation {
         let (mut before, mut after) = (0u128, 0u128);
         for (id, body) in &stage.bodies {
             let weight = u128::from(if *id == stage.actor { stage.count } else { 1 });
-            let was = self.body_at_start(*id).expect("staged bodies exist");
+            let was = stage.paid_before(*id).map(Arc::as_ref)
+                .or_else(|| self.body_at_start(*id)).expect("staged bodies exist");
             before += weigh(was) * weight;
             after += weigh(body) * weight;
         }
@@ -268,6 +282,7 @@ impl Simulation {
     }
 
     pub(crate) fn commit(&mut self, mut stage: Stage, next_action: u64, process: &str) {
+        self.publish_births(&mut stage);
         let legs = std::mem::take(&mut stage.legs);
         let legs = crate::flows::split(legs, std::mem::take(&mut stage.routed));
         let count = stage.count;
@@ -303,6 +318,9 @@ impl Simulation {
         if let Some(j) = &mut self.journal {
             let s = &self.state;
             j.groups(&s.population, &reached);
+            for (lineage, _, _) in &stage.lessons {
+                if let Some(line) = s.lineages.get(lineage) { j.lineage(lineage, line); }
+            }
             if stage.site.is_some() {
                 j.site(stage.place, &s.sites[&stage.place]);
             }
@@ -349,7 +367,7 @@ impl Simulation {
                     .bodies
                     .keys()
                     .map(|id| {
-                        self.body_shared_at_start(*id)
+                        stage.paid_before(*id).or_else(|| self.body_shared_at_start(*id))
                             .expect("staged bodies exist")
                             .clone()
                     })

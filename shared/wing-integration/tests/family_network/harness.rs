@@ -18,13 +18,12 @@ use isonetry::family::{
 };
 use isonetry::family_network::{
     FamilyCheckpointDescriptor, FamilyCheckpointResource, FamilyRecordLane,
-    verify_checkpoint_resource,
+    verify_checkpoint_resource, writer_key,
 };
 use muniment::MemoryBackend;
 use murm_replication::MunimentStore;
 use murm_sync::{IrohOverlay, sync_overlay_topic};
-use p2panda_core::SigningKey;
-use personae::{IdentityProvider, InMemoryProvider};
+use personae::{Ed25519Keypair, IdentityProvider, InMemoryProvider};
 use std::cell::RefCell;
 use transport::{IrohTransport, Transport};
 
@@ -52,7 +51,7 @@ pub struct Harness {
     guest_rx: tokio::sync::mpsc::Receiver<AcceptedRecord>,
     owner: Arc<IrohOverlay>,
     guest: Arc<IrohOverlay>,
-    host_key: SigningKey,
+    host_key: Ed25519Keypair,
     seed: u8,
     players: std::collections::BTreeMap<u8, Arc<IrohOverlay>>,
     player: Option<u8>,
@@ -79,7 +78,7 @@ impl Harness {
         Self::from_host(
             host,
             seed,
-            SigningKey::from_bytes(&[seed.wrapping_add(2); 32]),
+            Ed25519Keypair::from_seed([seed.wrapping_add(2); 32]),
         )
         .await
     }
@@ -88,7 +87,7 @@ impl Harness {
         world: World,
         seed: u8,
         path: impl AsRef<Path>,
-        host_key: SigningKey,
+        host_key: Ed25519Keypair,
     ) -> Self {
         let (session, mut sections) = world.into_parts().expect("fixture world is unshared");
         sections.insert(OPAQUE.into(), SENTINEL.to_vec());
@@ -104,7 +103,7 @@ impl Harness {
         Self::from_host(host, seed, host_key).await
     }
 
-    pub async fn from_host(host: FamilyHost, seed: u8, host_key: SigningKey) -> Self {
+    pub async fn from_host(host: FamilyHost, seed: u8, host_key: Ed25519Keypair) -> Self {
         let session_id = SessionId([seed; 16]);
         let topic = [seed.wrapping_add(1); 32];
         let host = Rc::new(RefCell::new(host));
@@ -137,7 +136,7 @@ impl Harness {
             MunimentStore::new(MemoryBackend::new()),
             session_id,
             topic,
-            host_key.verifying_key(),
+            writer_key(&host_key).unwrap(),
             isonetry::family_network::FamilyRecordAccess::until(guest_id.to_bytes(), u64::MAX),
             WireLimits::default(),
             owner_tx,
@@ -149,7 +148,7 @@ impl Harness {
             MunimentStore::new(MemoryBackend::new()),
             session_id,
             topic,
-            host_key.verifying_key(),
+            writer_key(&host_key).unwrap(),
             isonetry::family_network::FamilyRecordAccess::until(owner_id.to_bytes(), u64::MAX),
             WireLimits::default(),
             guest_tx,
@@ -334,7 +333,7 @@ impl Harness {
                 "serve only the endpoint bound to this admitted persona"
             );
             let authority = lifecycle::SessionAuthority::retain_admitted(&admitted);
-            let mut resume = |_: &mut E, _| Err("resume not used by this test".into());
+            let mut resume = |_: &mut E, _| Err("resume not used by this test".to_string());
             let summary = session_loop::serve_admitted_session(
                 &mut admitted,
                 &authority,
@@ -354,7 +353,7 @@ impl Harness {
         let guest_side = Arc::clone(guest);
         let runtime = tokio::runtime::Handle::current();
         let dial_peer = host_side.local_peer_id();
-        let host_key = self.host_key.verifying_key();
+        let host_key = writer_key(&self.host_key).unwrap();
         let expected_descriptor = descriptor.clone();
         let driven = tokio::task::spawn_blocking(move || {
             let stream = runtime

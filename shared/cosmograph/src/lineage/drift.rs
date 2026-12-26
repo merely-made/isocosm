@@ -107,7 +107,9 @@ pub(crate) mod pool;
 pub use pool::policy;
 
 pub fn commands(sim: &Simulation, lineage: &str, since: Tick) -> Vec<Command> {
-    if !sim.genesis().rules.directing().drift {
+    if !sim.genesis().rules.directing().drift
+        || sim.state().lineages.get(lineage).is_some_and(|l| l.registry.is_some())
+    {
         return vec![];
     }
     let lineage_key = || lineage.to_string();
@@ -119,6 +121,11 @@ pub fn commands(sim: &Simulation, lineage: &str, since: Tick) -> Vec<Command> {
 }
 
 pub fn commit(session: &mut Session, lineage: &str, since: Tick) -> Result<bool> {
+    if session.sim.genesis().rules.directing().drift
+        && session.sim.state().lineages.get(lineage).is_some_and(|l| l.registry.is_some())
+    {
+        return Err("scoped drift requires one atomic lineage turn".into());
+    }
     let sent = commands(&session.sim, lineage, since);
     for command in &sent {
         session.command(command.clone())?;

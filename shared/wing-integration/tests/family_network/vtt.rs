@@ -11,7 +11,7 @@ use isonetry::{
     family::{FamilyHost, FamilyLedgerLimits, FamilyLimits, WireLimits},
     family_network::FamilyCheckpointResource,
 };
-use p2panda_core::SigningKey;
+use personae::Ed25519Keypair;
 use std::{
     fs,
     path::PathBuf,
@@ -220,7 +220,7 @@ async fn vtt_host_restart_reconnects_with_signed_checkpoint_and_republished_ledg
                 world, dm, bodies, ..
             } = table::table();
             let mut family =
-                Harness::new_file(world, seed, &path, SigningKey::from_bytes(&key_bytes)).await;
+                Harness::new_file(world, seed, &path, Ed25519Keypair::from_seed(key_bytes)).await;
 
             let invitation_checkpoint = family
                 .host
@@ -238,7 +238,7 @@ async fn vtt_host_restart_reconnects_with_signed_checkpoint_and_republished_ledg
                 .request;
             let invitation_checkpoint = FamilyCheckpointResource::new(
                 &invitation_checkpoint,
-                &SigningKey::from_bytes(&key_bytes),
+                &Ed25519Keypair::from_seed(key_bytes),
                 projection.session.clone(),
                 WireLimits::default(),
             )
@@ -280,7 +280,7 @@ async fn vtt_host_restart_reconnects_with_signed_checkpoint_and_republished_ledg
             let endpoint = VttEndpoint::open(recovered_host.world(), dm, Seat::Dm)
                 .expect("reopen actual VTT endpoint before reconnect checkpoint");
             let mut family =
-                Harness::from_host(recovered_host, seed, SigningKey::from_bytes(&key_bytes)).await;
+                Harness::from_host(recovered_host, seed, Ed25519Keypair::from_seed(key_bytes)).await;
             let projection = endpoint
                 .describe()
                 .projections
