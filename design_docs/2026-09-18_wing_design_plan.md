@@ -16123,6 +16123,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The sim's schema and saves · draws on 1352, 1454, 1455, 1456, 1460, 1461, processes.11, schema.7 · plans everyday-life, sim, functional-generation, isometer-landscape · summary Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work.
 
+1463. **Realized individuals live in shipyard.**
+      2026-12-26. Shown the results of the entity-store benchmark and asked which store should hold realized individuals, shipyard or a store written here in the shape of the benchmark's `paged`, Mark: "shipyard (Recommended)".
+      Outcome: decides what 1459 left to the benchmark and replaces 481's hecs for the ambient. shipyard is used as storage only (482), behind 484's boundary crate; the index from draw keys, the site and carrier indexes and the registration of pack-declared kinds are written here. Sim-execution D42 still governs the record of note and the populations. The benchmark does not show shipyard's change tracking on a kind declared at run time, timings at 1,000,000 on a quiet machine, threads or snapshots. Which of its two packs is nearer the game stays open. [The keeping brief](2026-12-25_keeping_and_entity_storage_brief.md), §7.2, has the results.
+
+      Links: area Stack and engine · draws on 481, 482, 484, 1458, 1459, sim-execution D42, sim-execution D85 · plans sim-execution · summary Realized individuals live in shipyard, as storage only, behind the boundary crate; D42 still governs the record.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

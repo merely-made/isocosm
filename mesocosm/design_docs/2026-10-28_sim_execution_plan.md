@@ -1,5 +1,7 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
+**Status · 2026-12-26:** D86: realized individuals live in shipyard (case 1463). E9 still waits on whether the record of note wants hand-written stores.
+
 **Status · 2026-12-25:** D85 reopens D42 (case 1459). E9 waits on the benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md).
 
 **Status · 2026-12-22:** E4–E6 specify population execution independently of visibility. E6a includes incidental transport and pursuit (1420–1421). [E6c](#pacing-and-runaway-protection) specifies how to finish a busy moment across callbacks (1432). These are targets, not measured results.
@@ -668,6 +670,10 @@ agree with single ticks in Individuals as well as Grouped. See the
 
   Links: area Stack and engine · draws on 481, 482, 484, 1458, 1459, sim-execution D42 · amends sim-execution D42 · plans sim-execution · summary D42 covers the record of note and the populations; E9 waits on the benchmark that chooses the store for realized individuals.
 
+- **D86, realized individuals live in shipyard (2026-12-26), applies 1463:** Mark, shown the benchmark's results and asked which store should hold realized individuals, shipyard or a store written here: "shipyard (Recommended)". The benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md), §7.2, left those two: hecs and edict cannot declare kinds at run time, flecs fails the web type check, and bevy_ecs holds only where the sets of kinds are few. shipyard is storage only, behind the boundary crate of 484; the index from draw keys, the site and carrier indexes and the registration of kinds are written here. E9 no longer waits on what holds realized individuals. It still waits on whether the record of note wants four hand-written stores (D85). Still to try: shipyard's change tracking on a kind declared at run time.
+
+  Links: area Stack and engine · draws on 482, 484, 1459, 1463, sim-execution D42, sim-execution D85 · plans sim-execution · summary Realized individuals live in shipyard as storage only; E9 still waits on whether the record wants hand-written stores.
+
 ## Constraints
 
 - **Three tiers, and which ones the view may move (D23).** Mark: "I think the near tier is necessarily dependent on the viewing dimension, but the far tier, well, there's like a far tier, like in the way that people use billboarding, where like if something is really, really, really far away, then they'll just billboard it, you know? And then there's the far tier of like, it's not in this area. You could not possibly see it. Then that's like aggregate tier, right?" So: *near* is inside the rendered area and runs as individuals; it depends on the view, and the viewing dimension may change it. *Far within the rendered area* is presentation, the billboard end of `orthographic-voxel-presentation` L10, and reads the same individuals more coarsely. *Aggregate* is everything outside the rendered area, cohorts and crowds grouped to save calculation; it never depends on the view, so E4 and E5's seeded lift and the tier line's crossings key on site, lineage and tick, never on a view event. From: the 2026-10-27 discussion and Mark's answer.
@@ -1088,6 +1094,9 @@ After the narrowed prey scan, shared-ground passes (`produce-3`, `feed-1`) evalu
 the benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md),
 §7, says what holds realized individuals and whether the record still wants
 these stores.
+
+**2026-12-26 (D86):** realized individuals live in shipyard. Whether the
+record still wants these stores is not decided, so this still waits.
 
 **Boundary, 2026-11-04:** the [scene composition experiment](2026-11-04_scene_composition_plan.md)
 adds native-identity `ReadStore`, `SparseStore` and ordered joins in

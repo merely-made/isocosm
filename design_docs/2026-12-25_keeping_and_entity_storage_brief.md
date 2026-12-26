@@ -1,7 +1,9 @@
 # What the sim keeps, and where its entities are stored
 
-**Status:** 2026-12-25. Cases 1458 and 1459. Sim-execution D42 is reopened
-(its D85) and E9 waits. No storage is chosen here; §7's benchmark chooses.
+**Status:** 2026-12-26. Cases 1458, 1459 and 1463. Sim-execution D42 is
+reopened (its D85). §7's benchmark was played (§7.2) and Mark chose shipyard
+for realized individuals (1463, sim-execution D86). E9 still waits on
+whether the record of note wants hand-written stores.
 
 **For:** Mark's 2026-12-25 objections to an answer that argued for one
 id-keyed record of every entity from sim-execution D42 and a profile of fewer
@@ -540,17 +542,18 @@ native runs, 2.1 to 2.2 in the runs that track a kind few hold (5.1 in one
 busy run) and 0.9 to 1.3 in the scripted runs. The runs at 1,000,000 are
 single runs at unequal loads and do not rank the two. 481 chose hecs for the
 near tier from a bench that asked for neither R1 nor R2; for the ambient
-these results do not confirm it. The choice between the two that remain is
-Mark's (§9).
+these results do not confirm it. Between the two that remain Mark chose
+shipyard on 2026-12-26 (case 1463).
 
 ## 8. Records that change
 
 - **Sim execution plan:** D85 reopens D42; E9 carries a note that it waits.
+  D86 records shipyard for realized individuals.
 - **Sim plan S4:** unchanged in what it asks. K2 is its test; this brief
   makes it the condition for not saving the ambient.
-- **Doctrine:** no statement changes. If the benchmark's choice is adopted,
-  Stack gains what holds realized individuals, and Record 4 may gain what a
-  reunion compares. Neither is drafted here.
+- **Doctrine:** no statement changes yet. With shipyard chosen (1463), Stack
+  is to gain what holds realized individuals, and Record 4 may gain what a
+  reunion compares. Neither is drafted.
 - **Tabletop plans:** the session network plan and the tabletop application
   plan assume every change is an accepted record. A campaign with ambient
   state changes that for what is not of note. Not planned here.
@@ -568,7 +571,8 @@ Mark's (§9).
    today.
 5. What a reunion of two branches may ask a player about: only contradictions
    in played outcomes (Record 4), or also things of note one side collected.
-6. Which store holds realized individuals: shipyard, or a store written here
+6. Decided 2026-12-26, case 1463: shipyard. The question was which store
+   holds realized individuals: shipyard, or a store written here
    in `paged`'s shape (§7.2). shipyard brings its sparse sets, views and
    tracking, and the key index, the site and carrier indexes and the
    registration of kinds are written here either way. Its tracking was

@@ -935,6 +935,7 @@ three design docs that cite it. The record holds the words.
 | 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md) |
 | 1388 | Solve hazards in detail; shortcuts require bounded physical consequences. | [one product](2026-11-28_one_product_plan.md), [hunks](2026-12-07_hunks_plan.md) |
 | 1459 | D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1463 | Realized individuals live in shipyard, as storage only, behind the boundary crate; D42 still governs the record. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Host and network
 

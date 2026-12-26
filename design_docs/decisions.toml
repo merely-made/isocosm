@@ -8319,6 +8319,14 @@ summary = "Track the maker's basis for the analogy. Function, appearance and lea
 draws_on = ["1352", "1454", "1455", "1456", "1460", "1461", "processes.11", "schema.7"]
 plans = ["everyday-life", "functional-generation", "isometer-landscape", "sim"]
 
+[cases."1463"]
+title = "Realized individuals live in shipyard"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Realized individuals live in shipyard, as storage only, behind the boundary crate; D42 still governs the record."
+draws_on = ["481", "482", "484", "1458", "1459", "sim-execution D42", "sim-execution D85"]
+plans = ["sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10786,6 +10794,14 @@ area = "Stack and engine"
 summary = "D42 covers the record of note and the populations; E9 waits on the benchmark that chooses the store for realized individuals."
 draws_on = ["481", "482", "484", "1458", "1459", "sim-execution D42"]
 amends = ["sim-execution D42"]
+plans = ["sim-execution"]
+
+[decisions."sim-execution D86"]
+title = "realized individuals live in shipyard (2026-12-26), applies 1463"
+source = "mesocosm/design_docs/2026-10-28_sim_execution_plan.md"
+area = "Stack and engine"
+summary = "Realized individuals live in shipyard as storage only; E9 still waits on whether the record wants hand-written stores."
+draws_on = ["482", "484", "1459", "1463", "sim-execution D42", "sim-execution D85"]
 plans = ["sim-execution"]
 
 [decisions."sim-host D1"]
