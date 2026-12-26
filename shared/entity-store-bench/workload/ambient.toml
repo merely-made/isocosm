@@ -1,0 +1,596 @@
+seed = 9
+groups = 64
+groups_a_site = 8
+site_size = 500
+least_kinds = 6
+most_kinds = 12
+member_mass = 1000
+kind_sets = "individual"
+palette = 0
+tracked = "pose"
+
+[rates]
+kind_change = 0.05
+relocate = 0.005
+carry = 0.005
+fold = 0.005
+turnover = 0.005
+note = 0.001
+attended_sites = 0.1
+
+[[kind]]
+name = "mass"
+words = 1
+share = 1.0
+
+[[kind]]
+name = "pose"
+words = 3
+share = 1.0
+
+[[kind]]
+name = "vigor"
+words = 1
+share = 1.0
+
+[[kind]]
+name = "form"
+words = 2
+share = 1.0
+
+[[kind]]
+name = "common_00"
+words = 1
+share = 0.35
+
+[[kind]]
+name = "common_01"
+words = 2
+share = 0.35
+
+[[kind]]
+name = "common_02"
+words = 3
+share = 0.35
+
+[[kind]]
+name = "common_03"
+words = 4
+share = 0.35
+
+[[kind]]
+name = "common_04"
+words = 1
+share = 0.35
+
+[[kind]]
+name = "common_05"
+words = 2
+share = 0.35
+
+[[kind]]
+name = "common_06"
+words = 3
+share = 0.35
+
+[[kind]]
+name = "common_07"
+words = 4
+share = 0.35
+
+[[kind]]
+name = "common_08"
+words = 1
+share = 0.35
+
+[[kind]]
+name = "common_09"
+words = 2
+share = 0.35
+
+[[kind]]
+name = "rare_00"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_01"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_02"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_03"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_04"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_05"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_06"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_07"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_08"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_09"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_10"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_11"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_12"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_13"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_14"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_15"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_16"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_17"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_18"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_19"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_20"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_21"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_22"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_23"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_24"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_25"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_26"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_27"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_28"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_29"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_30"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_31"
+words = 2
+share = 0.05
+
+[[kind]]
+name = "rare_32"
+words = 1
+share = 0.05
+
+[[kind]]
+name = "rare_33"
+words = 4
+share = 0.05
+
+[[kind]]
+name = "rare_34"
+words = 3
+share = 0.05
+
+[[kind]]
+name = "rare_35"
+words = 2
+share = 0.05
+
+[[process]]
+name = "native_00"
+via = "each"
+write = "pose"
+read = ["vigor", "common_02"]
+mul = 7
+add = 66
+
+[[process]]
+name = "native_01"
+via = "each"
+write = "common_03"
+read = ["pose"]
+mul = 9
+add = 24
+
+[[process]]
+name = "native_02"
+via = "each"
+write = "common_00"
+read = ["vigor", "rare_22", "common_02"]
+mul = 3
+add = 12
+
+[[process]]
+name = "native_03"
+via = "each"
+write = "form"
+read = ["common_08", "rare_04", "common_02"]
+mul = 3
+add = 79
+
+[[process]]
+name = "native_04"
+via = "each"
+write = "rare_10"
+read = ["pose", "common_09", "common_00"]
+mul = 9
+add = 75
+
+[[process]]
+name = "native_05"
+via = "each"
+write = "vigor"
+read = ["form"]
+mul = 3
+add = 40
+
+[[process]]
+name = "native_06"
+via = "each"
+write = "common_04"
+read = ["pose", "common_06", "common_02"]
+mul = 7
+add = 51
+
+[[process]]
+name = "native_07"
+via = "each"
+write = "common_08"
+read = ["form", "rare_11"]
+mul = 9
+add = 54
+
+[[process]]
+name = "native_08"
+via = "each"
+write = "form"
+read = ["common_08", "rare_19"]
+mul = 3
+add = 36
+
+[[process]]
+name = "native_09"
+via = "each"
+write = "rare_18"
+read = ["form"]
+mul = 5
+add = 20
+
+[[process]]
+name = "scripted_00"
+via = "each"
+write = "form"
+read = ["pose", "common_02"]
+mul = 7
+add = 71
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 7 + sum + 71 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_01"
+via = "each"
+write = "common_00"
+read = ["pose"]
+mul = 9
+add = 15
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 9 + sum + 15 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_02"
+via = "each"
+write = "common_02"
+read = ["vigor", "rare_14"]
+mul = 5
+add = 9
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 5 + sum + 9 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_03"
+via = "each"
+write = "vigor"
+read = ["common_08", "rare_31"]
+mul = 5
+add = 13
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 5 + sum + 13 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_04"
+via = "each"
+write = "rare_16"
+read = ["form", "common_00", "common_09"]
+mul = 5
+add = 16
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 5 + sum + 16 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_05"
+via = "each"
+write = "pose"
+read = ["vigor"]
+mul = 3
+add = 35
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 3 + sum + 35 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_06"
+via = "each"
+write = "common_08"
+read = ["form"]
+mul = 5
+add = 49
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 5 + sum + 49 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_07"
+via = "each"
+write = "common_02"
+read = ["vigor", "rare_32", "common_09"]
+mul = 3
+add = 90
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 3 + sum + 90 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_08"
+via = "each"
+write = "vigor"
+read = ["common_07", "rare_35"]
+mul = 3
+add = 43
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 3 + sum + 43 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "scripted_09"
+via = "each"
+write = "rare_18"
+read = ["pose"]
+mul = 3
+add = 70
+script = """
+return function(rows, n, stride, width, tick)
+  for i = 0, n - 1 do
+    local base, sum = i * stride, tick
+    for j = width + 1, stride do sum = sum + rows[base + j] end
+    for j = 1, width do rows[base + j] = (rows[base + j] * 3 + sum + 70 + j) & 1048575 end
+  end
+end
+"""
+
+[[process]]
+name = "site_00"
+via = "site"
+write = "vigor"
+read = ["pose"]
+mul = 7
+add = 81
+
+[[process]]
+name = "site_01"
+via = "site"
+write = "common_07"
+read = ["pose", "common_06", "common_05"]
+mul = 5
+add = 8
+
+[[process]]
+name = "site_02"
+via = "site"
+write = "common_00"
+read = ["pose", "rare_33"]
+mul = 5
+add = 26
+
+[[process]]
+name = "carried_00"
+via = "carried"
+write = "form"
+read = ["common_00"]
+mul = 5
+add = 11
+
+[[process]]
+name = "carried_01"
+via = "carried"
+write = "rare_34"
+read = ["form"]
+mul = 3
+add = 69
+
+[[process]]
+name = "carried_02"
+via = "carried"
+write = "form"
+read = ["form"]
+mul = 9
+add = 88
+
+[[process]]
+name = "carried_03"
+via = "carried"
+write = "common_01"
+read = ["pose"]
+mul = 3
+add = 74
+
+[[process]]
+name = "members_00"
+via = "members"
+write = "common_06"
+mul = 3
+add = 29
+
+[[process]]
+name = "members_01"
+via = "members"
+write = "vigor"
+mul = 7
+add = 96
+
+[[process]]
+name = "members_02"
+via = "members"
+write = "rare_12"
+mul = 7
+add = 53

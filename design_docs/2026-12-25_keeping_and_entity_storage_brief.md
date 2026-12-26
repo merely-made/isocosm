@@ -212,6 +212,9 @@ test runtime-declared components, relations, scripts or the scales below, so
 
 ## 7. The benchmark that chooses
 
+This section is what was asked for. §7.2 says what was built and played on
+2026-12-25 and 26, where that differs, and what it showed.
+
 **What is chosen:** the store for realized individuals and the objects and
 effects around them.
 
@@ -262,15 +265,17 @@ measured rather than argued.
 measurements go to Mark with the speed bar they are held to (sim-execution
 D73 and D74, stated by tier).
 
-**Where it lives:** the sim's bench (Stack 4). The store that is chosen sits
+**Where it lives:** `shared/entity-store-bench`, a workspace of its own,
+because it plays stores without the sim. The store that is chosen sits
 behind 484's boundary crate.
 
 ### 7.1 Candidates
 
 Read on 2026-12-25 from each project's published documentation, source and
-release archive. None was built here. "Not found" means the pages read did
-not show it. Confirming each requirement in code is the benchmark's first
-step.
+release archive, before anything was built. "Not found" means the pages read
+did not show it. §7.2 has what each needed in code, which corrects this
+table in places: shipyard's run-time kinds use its own sparse set and no
+storage written here, and edict's use an interface it does not publish.
 
 | Candidate | Release | R1 components at run time | R2 relations | R3 tracking | R5 create at a chosen key | R7 web and toolchain |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -303,6 +308,241 @@ What the reading says before anything is timed:
 - Only evenio states that its iteration order is deterministic. K4 is met by
   draw keys and merge order, not by a store's order.
 
+### 7.2 What was played and what it showed
+
+Played by `shared/entity-store-bench` on a 10-core Mac with 16 GB. Its README
+says what each clock covers, what each check shows and how to run it. The
+reports are in `Code/output/isocosm-vtt/entity-store-bench-20261225/`, and
+`runs.py summary` prints every table from them. There are 462 runs: ten
+stores, two packs, three sizes.
+
+**Where it differs from §7:**
+
+- **Two packs.** `many-sets` draws each individual's kinds separately, as
+  §7's workload reads: 8,834 distinct sets of kinds among 10,000
+  individuals, 70,284 among 100,000 and 485,021 among 1,000,000. `few-sets`
+  draws the kinds once for each of 64 groups and has under 1,000 sets at
+  every size. It differs in two more ways: a kind declared for 35% of
+  individuals is held by about 24% and one declared for 5% by about 8%, and
+  four of the twenty whole-population processes, one of them Lua, find no
+  rows. Which pack is nearer the game is not ruled (§9).
+- **Folding and drawing.** Half is single individuals and half is whole
+  sites of 500 leaving and entering attention.
+- **Scripts.** Ten of the thirty processes are Lua, run through Didgeridoo
+  in batches of 4,096 rows.
+- **K2 is not tested.** It needs the sim's roots (S4).
+- **K4 is not shown.** No process here has two rows writing one target, so
+  equal outcomes say nothing about order.
+- **The web build is a type check** for `wasm32-unknown-unknown`. Nothing was
+  linked or run in a browser.
+- **Regenerating a site** is timed as its spawns and carrier links, without
+  drawing the parts.
+- **The processes are arithmetic on words, not sim rules.** A tick here is
+  not a sim tick.
+
+**Each candidate as built:**
+
+| Store names | Library | R1 kinds at run time | R2 relations | R3 tracking | R7 web type check | Unsafe blocks in the adapter |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hecs` | hecs 0.11.4 | No. A bank of 64 by 4 compile-time types stands in | None; the adapter's ordered maps | Its `ChangeTracker`, exact, and a list of removals kept by the adapter | Passes | 5 |
+| `shipyard` | shipyard 0.11.5 | Yes: its own sparse set under a storage id made at run time. The tracked kind is a typed component | None; the adapter's ordered maps | Its insertion, modification and deletion tracking, exact, played on the typed component only | Passes | 0 |
+| `bevy`, `bevy-sparse` | bevy_ecs 0.20.1 | Yes, through its untyped interface | Relationship components for site and carrier | Change ticks the adapter stamps as it writes, and an `on_remove` hook that lists removals; exact | Passes | 49 and 6 unsafe functions |
+| `edict` | edict 1.0.0-rc10 | No. The same bank of types, reached through an interface edict marks as not public | Its relations | Epochs through a `Modified` query, and a list of removals kept by the adapter; exact | Passes | 2 and one unsafe impl |
+| `flecs`, `flecs-sparse`, `flecs-no-sweep` | flecs_ecs 0.2.2 | Yes | Pairs for site and carrier | By table column: it names more keys than changed when the tracked kind is quiet | Fails: the C source needs headers the target lacks | 37 and 4 unsafe functions |
+| `paged`, `maps` | Written here | Yes | Fields with ordered indexes | A list of keys written at each change, exact | Passes | 0 |
+
+Every adapter keeps its own index from a draw key to the library's handle
+(R5), uses the library as storage only (R4) and serves Lua through the same
+batch calls (R6). `paged` is a column of 4,096-slot pages for each kind, one
+of the shapes D42 names. `maps` is one ordered map of whole individuals.
+`bevy-sparse` and `flecs-sparse` keep the kinds not everyone has outside
+the tables. `flecs-no-sweep` is `flecs` without its sweep of empty tables.
+"Exact" under R3 means no changed key is missed and at most one key a tick
+is named beyond those whose value differs.
+
+**The stores did the same work**, as far as the checks reach. In each of
+the 30 groups of runs (a series, a pack and a size) every finished run of
+every store gave the same outcome digest, the checked runs ended with the
+same state digest, and no run failed a conservation or tracking check. The
+outcome digest covers about one written row in 1,024 and the group sums.
+End state was compared only in the checked runs, which play 20, 10 and 3
+ticks.
+
+**Store time a tick**, native rules, mean of 400 measured ticks, in
+milliseconds. A cell is the median of the runs used, one to three; every
+cell at 1,000,000 is one run. An arrow gives the median of the first and of
+the last quarter of the run where the last is a tenth or more above the
+first; the table for 1,000,000 gives none. A number in brackets is the machine's load where it was above 3;
+those runs have not been replayed on a quiet machine.
+
+| Store | 10,000 many-sets | 10,000 few-sets | 100,000 many-sets | 100,000 few-sets |
+| --- | --- | --- | --- | --- |
+| `paged` | 0.41 | 0.38 | 6.4 | 5.8 [3.1] |
+| `shipyard` | 0.51 | 0.47 | 11.3, 10.2 → 11.5 | 11.0 [3.3], 9.65 → 11.4 |
+| `bevy-sparse` | 5.9, 2.9 → 8.7 | 0.51 | 118 [6.6], 54 → 173 | 8.8 [15] |
+| `bevy` | 13, 7.3 → 16 | 0.84 | out of time after 327 ticks [13], 178 → 1,368 | 11.5 [20] |
+| `hecs` | 32 [3.6], 17 → 47 | 1.66 | out of memory after 92 ticks [6.6], 610 → 2,419 | 25 [16] |
+| `edict` | out of time after 185 ticks [3.2], 375 → 1,130 | 4.5 | out of time after 11 ticks [6.8], 12,093 → 22,108 | 18 [13] |
+| `flecs-sparse` | 3.7 | 3.4, 3.1 → 3.4 | 71 [4.4] | 139 [8.2] |
+| `flecs` | 17.5, 15.4 → 17.5 | 4.0, 3.0 → 4.0 | 319 [4.5] | 157 [8.2], 123 → 137 |
+| `flecs-no-sweep` | 72, 26 → 115 | 8.4, 4.4 → 10.9 | out of memory after 80 ticks [7.2], 270 → 2,040 | 567 [20], 296 → 851 |
+| `maps` | 5.0 | 3.6 | 132 | 128 [7.3] |
+
+A run stops at 8 GiB of heap or at its time budget (150 s at 10,000, 300 s
+at 100,000, 600 s at 1,000,000).
+
+At 1,000,000 every timed run had the load between 4 and 51. The times do
+not rank the stores. A stop on the heap limit does not depend on load; a
+stop on the time budget does.
+
+| Store | 1,000,000 many-sets | 1,000,000 few-sets |
+| --- | --- | --- |
+| `paged` | 400 ticks, 123 ms [4.1] | 400 ticks, 245 ms [23] |
+| `shipyard` | 400 ticks, 342 ms [7.2] | 400 ticks, 342 ms [32] |
+| `hecs` | out of memory in warm-up [6.7] | 400 ticks, 186 ms [14] |
+| `bevy` | out of time after 25 ticks [5.0] | 400 ticks, 296 ms [28] |
+| `bevy-sparse` | out of memory after 97 ticks [17] | 400 ticks, 402 ms [31] |
+| `edict` | not populated in 600 s [15] | 400 ticks, 433 ms [38] |
+| `maps` | out of time after 247 ticks, 2.2 s a tick [7.6] | out of time after 312 ticks, 1.8 s a tick [4.6] |
+| `flecs-sparse` | out of time after 65 ticks [27] | out of time after 62 ticks [37] |
+| `flecs` | out of time in warm-up [19] | out of time after 19 ticks [29] |
+| `flecs-no-sweep` | out of memory in warm-up [30] | out of memory after 8 ticks [49] |
+
+**Folding, drawing and sites**, native rules on many-sets; few-sets is
+within a tenth of these for the three stores named:
+
+| Store | Individuals | Spawns a second | Folds a second | Collect a site of 500, ms | Realize it, ms |
+| --- | --- | --- | --- | --- | --- |
+| `paged` | 10,000 | 5.5 million | 3.5 million | 0.13 | 0.09 |
+| `shipyard` | 10,000 | 3.5 million | 1.5 million | 0.30 | 0.14 |
+| `maps` | 10,000 | 4.5 million | 2.6 million | 0.15 | 0.10 |
+| `paged` | 100,000 | 3.0 million | 2.0 million | 0.22 | 0.16 |
+| `shipyard` | 100,000 | 1.8 million | 0.58 million | 0.76 | 0.26 |
+| `maps` | 100,000 | 3.0 million | 1.4 million | 0.28 | 0.13 |
+
+On many-sets at 10,000 `hecs`, `bevy`, `bevy-sparse`, `flecs` and
+`flecs-no-sweep` spawn 200,000 to 600,000 a second and realize a site in 0.9
+to 2.8 ms; `flecs-sparse` spawns 1.6 million and takes 0.46 ms; `edict`
+spawns 1,164 and takes 481 ms. On few-sets at 10,000 every store spawns 1.2
+to 5.5 million a second and realizes a site in under 0.7 ms.
+
+Of `shipyard`'s 11.3 ms a tick at 100,000 on many-sets, 6.2 ms is the
+whole-population walks, against 2.0 ms of `paged`'s 6.4. Its carried walks
+take 0.69 ms against `paged`'s 1.00.
+
+**Memory an individual**, heap, over runs of at most 400 ticks:
+
+- `maps` 0.66 to 0.75 KB, `shipyard` 0.83 to 1.05 KB and `paged` 1.09 to
+  1.34 KB after the first 25 ticks, on both packs at every size.
+- On many-sets at 10,000 the table stores grow at every mark. After 400
+  ticks: `hecs` 330 KB, `flecs-no-sweep` 346 KB, `bevy` 104 KB,
+  `bevy-sparse` 50 KB; `edict` 96 KB when it stopped. `flecs` levels near
+  8.5 KB (8.3 at 100,000). `flecs-sparse` is 3.9 KB after 400 ticks and
+  still rising.
+- On few-sets `hecs`, `edict` and `bevy` cost a fixed amount for each set,
+  so they are large at 10,000 (6.5, 4.0 and 3.4 KB) and the three smallest
+  at 1,000,000 (`bevy` 0.51 KB, `edict` 0.60, `hecs` 0.66; `maps` is 0.74
+  and `bevy-sparse` 0.82). Their heap still rises slowly at every mark.
+
+**Scripts.** With ten processes in Lua the time inside the Lua machine is
+the same for every store: 5.7 to 6.3 ms a tick at 10,000, 58 to 64 ms at
+100,000 in the runs on a quiet machine, and 0.57 to 1.2 s at 1,000,000 on a
+busy one. At 10,000 and 100,000 that is seven to ten times `paged`'s whole
+store time in the same runs. On many-sets, filling and taking back the
+batches costs `paged` 0.21 ms a tick and `shipyard` 0.25 ms at 10,000, and
+2.4 and 4.0 ms at 100,000; few-sets gives 0.19 and 0.23, then 2.2 and 3.9.
+In the scripted runs `shipyard`'s store time is the lower of the two at
+10,000 (0.58 against 0.64 ms on many-sets) and `paged`'s at 100,000 (8.4
+against 10.8 ms).
+
+**Tracking.** Every store names exactly the keys whose value changed when
+the tracked kind is rewritten each tick. On a kind no process writes, the
+other stores stay within one key a tick of what changed and the flecs stores
+name more: at 100,000 on many-sets 431 keys a tick (`flecs`)
+and 2,700 (`flecs-sparse`) where 173 changed, and on few-sets 4,256 and
+8,573 where 392 changed. When every individual's tracked value changes,
+reading the changes is `paged`'s second largest cost: 1.4 ms a tick at
+100,000 on many-sets against `shipyard`'s 0.28 ms, and 1.2 against 0.29 on
+few-sets. In the 100,000 runs that track a kind few hold, `paged` does not
+pay that and its tick is 4.4 to 5.2 ms against `shipyard`'s 9.9 to 10.6 (and
+22 in one run at load 4.9).
+
+**What this shows:**
+
+1. **A table for each set of kinds does not carry many-sets.** `hecs`,
+   `bevy`, `edict` and `flecs-no-sweep` get slower and larger for as long
+   as a run plays, and at 100,000 each stops on a limit. The number of
+   distinct sets held stays level while their heap climbs, and hecs,
+   bevy_ecs and edict have no call that frees a table nobody is in. No
+   report counts tables, so the cause is read from the libraries' source.
+   `bevy-sparse` grows too, more slowly: bevy_ecs makes an archetype for
+   each set of components whatever their storage.
+2. **On few-sets at 10,000 `hecs`, `bevy` and `edict` hold a steady tick.**
+   `bevy` is 2.2 times `paged`, `hecs` 4.4, `edict` 12 and `bevy-sparse`
+   1.3. At 100,000 and 1,000,000 every native-rule few-sets run was on a
+   busy machine;
+   `bevy` and `edict` stayed level there and `hecs` did not (31 → 13 ms at
+   100,000, 135 → 220 at 1,000,000). `flecs-no-sweep` grows on both packs;
+   read from the adapter, its tables are also divided by site and carrier.
+3. **`paged` and `shipyard` are the fastest at 10,000 on both packs and at
+   100,000 on many-sets**, with `shipyard` 1.2 to 1.8 times `paged`. At
+   100,000 on few-sets the order is `paged` 5.8, `bevy-sparse` 8.8,
+   `shipyard` 11.0 and `bevy` 11.5, all on a busy machine and at unequal
+   loads. At these two sizes, from the first quarter of a run to the last
+   `paged`'s tick rises 3 to 10% and `shipyard`'s 2 to 18%.
+4. **flecs costs about 9 times `paged` or more under native rules and 5.6
+   times or more in the scripted runs**, holds 3.8 to 9.2 KB an individual
+   after 400 ticks with the sweep, and fails the web type check. The tick of `flecs` rises 6
+   to 33% over a run.
+5. **`maps` is steady and small** and costs 9 to 22 times `paged` under
+   native rules at 10,000 and 100,000.
+6. **Beside `paged` or `shipyard` at 10,000 and 100,000 the Lua machine
+   costs more than the store**, and the two stores differ by 1 to 3% of a
+   scripted tick. Beside some of the slower stores the store costs more
+   than Lua: `hecs` 397 ms against 64 at 100,000 on many-sets.
+
+Against sim-execution D73's bar (0.5 s guard, 0.1 s aim), which D74 states
+for the near tier and no ruling applies to the ambient: at 100,000 the
+store time of `paged` or `shipyard` and the Lua machine together are about
+70 ms a tick; at 1,000,000 the Lua machine alone read 0.57 s or more on a
+busy machine.
+
+**What it does not show:**
+
+- **Times at 1,000,000 and most at 100,000 on a quiet machine.** Those
+  runs were not replayed.
+- **Other ways to use each library.** Each adapter is one way. Not measured:
+  hecs or edict with the kinds few hold kept outside the archetypes; hecs
+  with changes listed by hand in place of its `ChangeTracker`, which is
+  about 40% of its many-sets tick at 10,000 and adds an archetype for each
+  set an individual with the tracked kind is spawned in; flecs with site and
+  carrier as plain fields, with another sweep period, or with observers to
+  name each changed entity; shipyard tracking a kind declared at run time.
+  The README lists these.
+- **A harness that suits a library better.** The `Store` trait hands one
+  row at a time to a closure and spawns one individual a call, so a store
+  that could lend whole columns or spawn in batches does not get to.
+- **A harness that suits `paged` less.** `paged` was written for this trait
+  and this pack: at most 64 kinds, fixed widths, one tracked kind. Sites are
+  filled in one go and changes arrive in key order, which may favour pages
+  and ordered maps; no run plays another order.
+- **Threads, snapshots, queries by position, two seats on one site, and
+  scripts that follow a relation or add and remove kinds.**
+- **K2 and K4**, as above.
+
+**By §7's rule** a candidate that fails a requirement is out. hecs and
+edict fail R1. flecs fails R7 as checked; the cost of meeting it is a C
+toolchain with headers for the web target, which was not tried. shipyard,
+bevy_ecs and a hand-written store remain. Of those, bevy_ecs holds only
+where the sets of kinds are few. Between shipyard and `paged`, at 10,000
+and 100,000, shipyard's store time is 1.2 to 1.9 times `paged`'s in the
+native runs, 2.1 to 2.2 in the runs that track a kind few hold (5.1 in one
+busy run) and 0.9 to 1.3 in the scripted runs. The runs at 1,000,000 are
+single runs at unequal loads and do not rank the two. 481 chose hecs for the
+near tier from a bench that asked for neither R1 nor R2; for the ambient
+these results do not confirm it. The choice between the two that remain is
+Mark's (§9).
+
 ## 8. Records that change
 
 - **Sim execution plan:** D85 reopens D42; E9 carries a note that it waits.
@@ -328,3 +568,15 @@ What the reading says before anything is timed:
    today.
 5. What a reunion of two branches may ask a player about: only contradictions
    in played outcomes (Record 4), or also things of note one side collected.
+6. Which store holds realized individuals: shipyard, or a store written here
+   in `paged`'s shape (§7.2). shipyard brings its sparse sets, views and
+   tracking, and the key index, the site and carrier indexes and the
+   registration of kinds are written here either way. Its tracking was
+   played only on a compiled type standing for the one tracked kind;
+   tracking a kind declared at run time was not tried. A store written here
+   adds no dependency, could share its design with D42's record stores if
+   those are wanted (§6), and `paged` as benchmarked is not that store: it
+   has the limits §7.2 names.
+7. Which pack is nearer the game: whether an individual's components are
+   drawn one by one, so that most sets of kinds are held by one individual,
+   or come with its group. bevy_ecs is a candidate only under the second.

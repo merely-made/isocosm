@@ -1,0 +1,43 @@
+[package]
+rust-version = "1.97.1"
+name = "entity-store-bench"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+description = "Plays one workload of realized individuals on several entity stores and measures each"
+repository = "https://github.com/merely-made/isocosm"
+publish = false
+
+[workspace]
+
+[features]
+default = ["script"]
+script = ["dep:didgeridoo"]
+hecs = ["dep:hecs"]
+shipyard = ["dep:shipyard"]
+bevy = ["dep:bevy_ecs"]
+edict = ["dep:edict"]
+flecs = ["dep:flecs_ecs"]
+every-store = ["hecs", "shipyard", "bevy", "edict", "flecs"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+toml = "1"
+didgeridoo = { git = "https://github.com/merely-made/didgeridoo", branch = "main", optional = true }
+hecs = { version = "0.11", optional = true }
+shipyard = { version = "0.11", optional = true, default-features = false, features = ["std"] }
+bevy_ecs = { version = "0.20", optional = true, default-features = false, features = ["std"] }
+edict = { version = "1.0.0-rc10", optional = true }
+flecs_ecs = { version = "0.2", optional = true, default-features = false, features = ["std", "flecs_alerts", "flecs_os_api_impl"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+debug = 1
+
+[workspace.lints.clippy]
+too_many_lines = "warn"
+
+[lints]
+workspace = true

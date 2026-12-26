@@ -591,7 +591,7 @@ three design docs that cite it. The record holds the words.
 | 1392 | The cap shifts the epoch. Deeds constrain affordable development; a small lineage continues small. | none |
 | 1410 | Learn each route from evidence. Keep provenance and age independently of current conditions and other routes between the same places. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1411 | Both independent successors of one shared mind retain its remembered experience at separation, then learn and forget independently. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
-| 1458 | Only what is of note, the populations and the asserted facts keep identity and are compared at a reunion; the ambient is regenerated. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1458 | Only what is of note, the populations and the asserted facts keep identity and are compared at a reunion; the ambient is regenerated. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## World generation
 
@@ -934,7 +934,7 @@ three design docs that cite it. The record holds the words.
 | 1313 | The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
 | 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md) |
 | 1388 | Solve hazards in detail; shortcuts require bounded physical consequences. | [one product](2026-11-28_one_product_plan.md), [hunks](2026-12-07_hunks_plan.md) |
-| 1459 | D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1459 | D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Host and network
 

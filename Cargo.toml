@@ -11,7 +11,7 @@ members = [
     "crates/isocosm-system",
     "crates/isocosm-native",
 ]
-exclude = ["crates/campaign-records/authority-guest", "cosmograph-host", "mesocosm", "eponym", "shared/cosmograph", "shared/cosmograph-overlay", "shared/wing-functions", "shared/wing-formats", "shared/wing-integration", "shared/wing-glyphs", "shared/isometer", "shared/isomere"]
+exclude = ["crates/campaign-records/authority-guest", "cosmograph-host", "mesocosm", "eponym", "shared/cosmograph", "shared/cosmograph-overlay", "shared/wing-functions", "shared/wing-formats", "shared/wing-integration", "shared/wing-glyphs", "shared/isometer", "shared/isomere", "shared/entity-store-bench"]
 
 [profile.dev.package.isocosm-genet]
 opt-level = 2
