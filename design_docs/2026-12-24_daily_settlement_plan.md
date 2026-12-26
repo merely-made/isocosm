@@ -12,6 +12,8 @@ back, is tried and waits for him to see the rule with its numbers. Still
 to ask: what counts as acceptance, whether the starter world should carry
 these rates, and how a plant's body is carried through its day; see
 [Open](#open).
+The work that turns it on is in the
+[living world plan](2026-12-26_living_world_plan.md) (2026-12-26).
 Paths are relative to the Isocosm repository.
 
 **For:** the population work of [E4 to E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
