@@ -129,15 +129,25 @@ impl Game {
         self.advance_clock_with_geometry(session, &mut super::refresh::GeometryCache::default(), handbacks)
     }
 
-    pub(crate) fn advance_clock_with_geometry(&mut self, session: &mut Session,
+    fn advance_clock_with_geometry(&mut self, session: &mut Session,
+        geometry: &mut super::refresh::GeometryCache, handbacks: &[native::Handback])
+        -> Result<cosmograph::flows::FlowResult<cosmograph::simulation::Work>, String> {
+        let mut candidate = session.clone();
+        let mut game = self.clone();
+        let result = game.advance_isolated(&mut candidate, geometry, handbacks)?;
+        *session = candidate;
+        *self = game;
+        Ok(result)
+    }
+
+    pub(crate) fn advance_isolated(&mut self, native_session: &mut Session,
         geometry: &mut super::refresh::GeometryCache, handbacks: &[native::Handback])
         -> Result<cosmograph::flows::FlowResult<cosmograph::simulation::Work>, String> {
         let _span = crate::profile::Span::new("clock.total");
         self.version()?;
-        let mut native_session = crate::profile::measure("clock.clone_session", || session.clone());
-        let mut source = crate::profile::measure("clock.clone_game", || self.clone());
-        source.refresh_with(&mut native_session, geometry)?;
-        let arrivals = source.arrival_inputs(&native_session)?;
+        let mut source = std::mem::take(self);
+        source.refresh_with(native_session, geometry)?;
+        let arrivals = source.arrival_inputs(native_session)?;
         let fallback = source.generated_driver().then(|| native::BirthFallback {
             known_parents: source.members.keys().copied().collect(),
             refusal: super::generated_body::UNPLACED_PARENT.into(),
@@ -203,8 +213,8 @@ impl Game {
                             command_outcome: None });
                     }
                     game.version = game.current_version();
-                    game.refresh_with(&mut native_session, geometry)?;
-                    crate::profile::measure("clock.assign", || { *session = native_session; *self = game; });
+                    game.refresh_with(native_session, geometry)?;
+                    *self = game;
                     return Ok(out);
                 },
             }

@@ -440,7 +440,7 @@ fn lines(d: &Development) -> BTreeMap<String, Lineage> {
         kingdom: "kingdom:flora".into(),
         development: Some(d.clone()),
         decides: None,
-        policy: None,
+        policy: None, movement: None,
         meals: BTreeMap::new(),
         regard: BTreeMap::new(),
         ate: BTreeSet::new(),

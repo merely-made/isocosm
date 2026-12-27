@@ -1,6 +1,18 @@
 use super::*;
 
 impl Simulation {
+    pub fn detects_body(&self, actor: Id, target: Id) -> bool {
+        let Some(body) = self.body_at_start(actor) else { return false };
+        let Some(site) = body.resident_site() else { return false };
+        let rules = &self.genesis.rules;
+        let Some(t) = rules.spatial_templates.as_ref() else { return false };
+        actor != target && self.body_at_start(target).is_some_and(|e| e.alive && e.resident_site() == Some(site))
+            && t.foraging.iter().any(|(walk, f)| {
+                let p = &rules.processes[&f.feed];
+                p.feeding_part(body).is_ok() && self.food_detection(actor, target, walk).is_some()
+            })
+    }
+
     pub fn placement_food(&self, actor: Id, site: Id) -> BTreeMap<Id, u64> {
         if embodiment::whole_site(self) {
             self.placement_food_among(actor, site, self.state.spatial_poses.keys().copied())

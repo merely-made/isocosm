@@ -26,8 +26,10 @@ mod pointing;
 pub use pointing::PointOffers;
 mod loop_state;
 mod background;
+mod passing;
+pub use passing::{Need, Passing, Stops};
 pub(crate) mod foreground;
-mod frame;
+pub(crate) mod frame;
 pub use translate::Refusal;
 
 pub const DEFAULT_MAX_STEPS_PER_ADVANCE: u64 = cosmograph_host::drive::DEFAULT_MAX_STEPS;
@@ -129,8 +131,7 @@ impl Founded {
             map: Some(cosmograph::map::Layout::Grid(grid)),
             ecology: true,
             bodies: Some(cosmograph::bodied::Bodies {
-                hazard: cosmograph::harm::hazard::RATE,
-                wound: cosmograph::harm::hazard::CELLS,
+                rest: true,
                 ..Default::default()
             }),
             place_memory: Some(Default::default()),
@@ -180,6 +181,8 @@ pub(crate) struct Mesocosm {
     verified_question: Option<crate::continuation::VerifiedQuestion>,
     geometry: crate::spatial::GeometryCache,
     foreground: foreground::Foreground,
+    physical_revision: u64,
+    passage: passing::Passage,
     background: bool,
     pending: Option<background::Pending>,
 }
@@ -304,6 +307,8 @@ impl Runtime {
             verified_question: None,
             geometry: crate::spatial::GeometryCache::default(),
             foreground: foreground::Foreground::default(),
+            physical_revision: 0,
+            passage: Default::default(),
             background: false,
             pending: None,
         };
@@ -320,7 +325,9 @@ impl Runtime {
     pub(crate) fn with_product<T>(&mut self, change: impl FnOnce(&mut Mesocosm, &World) -> T) -> T {
         self.refresh();
         let world = self.driver.world().share();
-        let out = change(self.driver.product_mut(), &world);
+        let product = self.driver.product_mut();
+        product.physical_revision = product.physical_revision.wrapping_add(1);
+        let out = change(product, &world);
         self.publish();
         out
     }
@@ -348,6 +355,15 @@ impl Runtime {
         let Ok(Some(bytes)) = world.section(MODE) else { return };
         let Ok(game) = serde_json::from_slice::<crate::spatial::Game>(&bytes) else { return };
         let product = self.driver.product_mut();
+        if product.pending.is_some() {
+            let mut current = product.spatial.clone();
+            if let (Some(local), Some(published)) = (&mut current.continuation, &game.continuation) {
+                local.queued.clone_from(&published.queued);
+            }
+            if current != game {
+                product.physical_revision = product.physical_revision.wrapping_add(1);
+            }
+        }
         product.spatial = game;
         if let Err(why) = product.restore_loop(&world) {
             product.fault = Some(why.clone());
@@ -381,12 +397,13 @@ impl Runtime {
 
     pub fn spatial(&self) -> &crate::spatial::Game { &self.product().spatial }
 
-    pub fn queue(&mut self, envelope: Envelope) { self.driver.queue(envelope); }
+    pub fn queue(&mut self, envelope: Envelope) { self.input_now(); self.driver.queue(envelope); }
 
     pub fn queued_len(&self) -> usize { self.driver.queued_len() }
 
     pub fn press(&mut self, press: &Press, context: &Context) -> Result<bool, InputRefusal> {
         self.refresh();
+        self.input_now();
         self.driver.press(press, context)
     }
     pub fn keyed(&self, press: &Press, context: &Context) -> Option<MesocosmIntent> {
@@ -395,6 +412,7 @@ impl Runtime {
     pub fn current(&self, pointed: &Pointed) -> Result<Pick, InputRefusal> { self.driver.current(pointed) }
     pub fn offer(&mut self, intent: MesocosmIntent) -> Result<(), InputRefusal> {
         self.refresh();
+        self.input_now();
         let envelope = self.envelope(intent);
         self.driver.offer(envelope)
     }
@@ -408,6 +426,8 @@ impl Runtime {
 
     pub fn advance(&mut self, elapsed_us: u64) -> u64 {
         let _span = crate::profile::Span::new("advance.total");
+        let product = self.driver.product_mut();
+        product.passage.recent_us = product.passage.recent_us.saturating_sub(elapsed_us);
         if let Some(taken) = self.advance_pending(elapsed_us) { return taken; }
         let elapsed_us = elapsed_us.saturating_add(std::mem::take(&mut self.banked_us));
         if self.driver.product().held()
@@ -417,14 +437,18 @@ impl Runtime {
             return 0;
         }
         self.refresh();
+        let queued = self.driver.queued_len();
         let taken = self.driver.advance(elapsed_us);
-        self.publish();
+        if (self.product().pending.is_none() && taken > 0) || queued != self.driver.queued_len() || self.fault().is_some() {
+            self.publish();
+        }
         if self.driver.product().pending.is_some() { taken.saturating_sub(1) } else { taken }
     }
 
     pub fn step(&mut self, steps: u64) -> u64 {
         self.refresh();
         let product = self.driver.product_mut();
+        product.interrupt_span();
         product.pending = None;
         let background = std::mem::replace(&mut product.background, false);
         let taken = self.driver.step(steps);

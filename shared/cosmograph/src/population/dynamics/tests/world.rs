@@ -334,7 +334,7 @@ fn the_day_reports_all_unknowns_and_accepts_only_a_walk_without_other_effects() 
 
 #[test]
 fn real_time_hazards_obey_the_ground_period_across_settlement_cuts() {
-    let f = Founding::starter(1);
+    let f = crate::harm::hazard::fixture(1);
     assert!(f.real_time && f.daily.is_some());
     let g = f.generate().unwrap();
     let p = &g.rules.processes[crate::harm::hazard::ID];
@@ -358,7 +358,7 @@ fn real_time_hazards_obey_the_ground_period_across_settlement_cuts() {
 
 #[test]
 fn action_keyed_hazards_in_an_old_save_still_require_the_minute_scheduler() {
-    let mut f = Founding::starter(7);
+    let mut f = crate::harm::hazard::fixture(7);
     f.site_hazards = false;
     f.daily = Some(Default::default());
     let g = f.generate().unwrap();

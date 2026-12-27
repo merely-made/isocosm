@@ -305,8 +305,30 @@ fn main() {
                 .filter(|hour: &u32| *hour < 24).unwrap_or_else(|| fail("--hour wants 0 to 23")),
             "--soil" => config.play_soil = args.next().and_then(|v| v.parse().ok())
                 .filter(|percent: &u64| *percent > 0).unwrap_or_else(|| fail("--soil wants a percent above zero")),
-            "--epoch" => config.play_epoch = args.next().and_then(|v| v.parse().ok())
-                .filter(|ticks: &u64| *ticks > 0).unwrap_or_else(|| fail("--epoch wants a tick count above zero")),
+            "--epoch" => config.play_epoch = Some(args.next().and_then(|v| v.parse().ok())
+                .filter(|ticks: &u64| *ticks > 0).unwrap_or_else(|| fail("--epoch wants a tick count above zero"))),
+            "--passing" => config.passing.enabled = true,
+            "--no-passing" => config.passing.enabled = false,
+            "--pass-ticks" => config.passing.max_ticks = args.next().and_then(|v| v.parse().ok())
+                .filter(|ticks: &u64| *ticks > 0).unwrap_or_else(|| fail("--pass-ticks needs a positive tick limit")),
+            "--input-hold-ms" => config.passing.hold_ms = args.next().and_then(|v| v.parse().ok())
+                .unwrap_or_else(|| fail("--input-hold-ms needs milliseconds")),
+            "--pass-through" => {
+                let skip = args.next().unwrap_or_else(|| fail("--pass-through needs comma-separated reasons"));
+                let stops = &mut config.passing.stop;
+                for case in skip.split(',') {
+                    match case {
+                        "threat" => stops.threat = false,
+                        "fight" => stops.fight = false,
+                        "meal" => stops.meal = false,
+                        "birth" => stops.birth = false,
+                        "request" => stops.request = false,
+                        "wound" => stops.wound = false,
+                        "hunger" => stops.hunger = false,
+                        _ => fail("unknown reason for --pass-through"),
+                    }
+                }
+            },
             "--help" | "-h" => {
                 println!("{HELP}");
                 return;

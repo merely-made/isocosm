@@ -83,6 +83,8 @@ pub struct Entity {
     pub arrived: Tick,
     pub visits: Vec<Visit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<Box<crate::directing::movement::Inherited>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub journey: Option<Journey>,
     pub born: Tick,
     pub alive: bool,
@@ -211,6 +213,8 @@ pub struct Lineage {
     pub decides: Option<Tick>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub policy: Option<crate::directing::policy::LineagePolicy>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<crate::directing::movement::MovementRule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub form: Option<crate::lineage::form::FormGenome>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

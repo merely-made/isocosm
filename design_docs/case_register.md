@@ -21,7 +21,7 @@ three design docs that cite it. The record holds the words.
 | 51 | Factions align with multiple tenets by weighting each sophont's alignments by faction influence; polities align constitutionally in addition to their factions. (amended by 79) | none |
 | 56 | Standing is three things: alignment derived from acts, reputation as reach of deeds, and rank asserted by a polity. | none |
 | 62 | Significant dead go to the planes after life, and summoning them back is a possible, costly act. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
-| 64 | A polity's state needs efficacious, not necessarily violent, enforcement; a polity has a focus, not a size, and may be contingent on other polities. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
+| 64 | A polity's state needs efficacious, not necessarily violent, enforcement; a polity has a focus, not a size, and may be contingent on other polities. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [mordial](2026-12-20_mordial_plan.md) |
 | 67 | Polities under no host are a faction among themselves; a treaty is Paredros's standing agreement at scale. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 68 | A polity's goals derive from its own alignment, as an individual's do; it has no will to continue beyond a new use; inactive polities revive. | none |
 | 79 | A polity has its own alignment from its acts, as factions and individuals do. | none |
@@ -98,7 +98,7 @@ three design docs that cite it. The record holds the words.
 | 10 | Processes are choices under scarcity, plus agentless field processes and rung transitions as two further shapes; games add handles and verbs on the sim's verbs. | [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 | 14 | A graph derived from the bricks, at the rung above them, drives processes; derived candidate locations are asserted when persisted. | [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 28 | Water is salva; nondeterministic water is legitimate when a field directs it, since outcomes read the field, not particles. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [sim prior art](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md) |
-| 32 | The sim's process definition is founded from Paredros's world-conditions schema with its stop rule lifted and Law A record fields added. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md) |
+| 32 | The sim's process definition is founded from Paredros's world-conditions schema with its stop rule lifted and Law A record fields added. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [mordial](2026-12-20_mordial_plan.md), [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md) |
 | 53 | Critters gather and hold by biology with limited capacity; sophonts carry gear; mechs are borgs holding pilots; any sophont, faction or polity can have possessions. | none |
 | 54 | A critter has habitats, habits and memories but no home it owns; being named lets a sapient assert a home one-sidedly. | none |
 | 63 | A faction acts by consent, peer to peer; a polity adds a constitution; all governance forms are considered and ranked by alignment. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
@@ -532,6 +532,7 @@ three design docs that cite it. The record holds the words.
 | 1394 | Import the record with its provenance and read its playstyle from the grammar. | [mordial](2026-11-15_mordial_brief.md) |
 | 1418 | Habitat requirements are generated, editable and inherited, independent of changes to the map. | [biological continuity](2026-12-13_biological_continuity_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1419 | Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
+| 1465 | Wounds in generated worlds come from events. Keep agentless random wounds for tests. | [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md) |
 
 ## Record and history
 

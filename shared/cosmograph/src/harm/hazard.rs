@@ -38,9 +38,30 @@ impl Exposure {
     }
 }
 
+#[cfg(test)]
+pub(crate) fn fixture(seed: u64) -> crate::Founding {
+    let mut f = crate::Founding::starter(seed);
+    let bodies = f.bodies.as_mut().unwrap();
+    bodies.hazard = RATE;
+    bodies.wound = CELLS;
+    bodies.rest = false;
+    f.site_hazards = true;
+    f
+}
+
+#[test]
+fn starters_keep_rest_without_rolling_for_wounds() {
+    for seed in (0..24).chain([42, 99, 1403, 2026]) {
+        let g = crate::Founding::starter(seed).generate().unwrap();
+        assert!(!g.rules.processes.contains_key(ID));
+        assert!(g.rules.site_hazards.is_none());
+        assert_eq!(g.rules.processes[super::rest::ID], super::rest::process("world:soil"));
+    }
+}
+
 #[test]
 fn exposure_uses_the_exact_founding_ratio_and_saturates_at_a_full_site() {
-    let mut draft = crate::Founding::starter(0);
+    let mut draft = fixture(0);
     draft.daily = Some(Default::default());
     let g = draft.generate().unwrap();
     let exposure = g.rules.site_hazards.unwrap();

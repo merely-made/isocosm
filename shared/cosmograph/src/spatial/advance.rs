@@ -191,7 +191,7 @@ impl Session {
         if !handbacks.is_empty() {
             candidate.sim.hand_back(handbacks)?;
         }
-        let work = match { let _c = crate::profile::Span::new("spatial.command.advance"); candidate.advance(ticks) } {
+        let work = match { let _c = crate::profile::Span::new("spatial.command.advance"); candidate.advance_recorded(ticks) } {
             Ok(work) => work,
             Err(why) => {
                 self.sim.geometry_resolutions.pending = candidate.sim.geometry_resolutions.pending.take();
@@ -226,6 +226,7 @@ impl Session {
         } else { format!("spatial advanced {ticks}; answers {}", crate::digest(&(reports, accepted))) };
         if !handed.is_empty() {
             outcome.push_str(&format!("; handbacks {}", crate::digest(&handed)));
+            self.record_driven(handbacks, &handed, &mut outcome)?;
         }
         { let _c = crate::profile::Span::new("spatial.command.assign"); *self = candidate; }
         Ok(outcome)

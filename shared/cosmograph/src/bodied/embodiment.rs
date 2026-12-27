@@ -184,8 +184,12 @@ pub(crate) fn embody_within(
             }
         }
     }
-    if let Some(hazard) = b.drawn_hazard(g.seed, bodied) {
+    let hazard = b.drawn_hazard(g.seed, bodied);
+    let rest = b.rest || hazard.is_some();
+    if let Some(hazard) = hazard {
         g.rules.processes.insert(hazard.id.clone(), hazard);
+    }
+    if rest {
         let rest = crate::harm::rest::process("world:soil");
         g.rules.processes.insert(rest.id.clone(), rest);
     }

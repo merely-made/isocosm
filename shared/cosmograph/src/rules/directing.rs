@@ -50,6 +50,8 @@ pub struct Directing {
     pub variants: u32,
     #[serde(default, skip_serializing_if = "is_identity_movement_ties")]
     pub movement_ties: MovementTies,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<crate::directing::movement::Settings>,
     #[serde(default, skip_serializing_if = "PolicyVariation::is_none")]
     pub policy: PolicyVariation,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -117,6 +119,7 @@ impl Default for Directing {
     fn default() -> Self {
         Self {
             movement_ties: MovementTies::Identity,
+            movement: None,
             inheritance: Inheritance::Seeded,
             fresh: 250,
             seed: 500,
@@ -168,6 +171,7 @@ impl Directing {
         if self.regard.is_some_and(|r| r.per == 0 || r.heritable > 1000 || r.gain < 0 || r.loss < 0) {
             return Err("regard needs a per above nought, a heritable of at most 1000 and no negative gain or loss".into());
         }
+        if let Some(movement) = &self.movement { movement.validate()?; }
         if let Some(learning) = &self.learning {
             learning.validate()?;
             if self.policy.is_none() {

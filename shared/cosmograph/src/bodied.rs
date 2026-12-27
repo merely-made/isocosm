@@ -61,6 +61,8 @@ pub struct Bodies {
     #[serde(default, skip_serializing_if = "unset")]
     pub wound: [u32; 2],
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rest: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sensing: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub canopy_growth: bool,
@@ -87,6 +89,7 @@ impl Default for Bodies {
             grazing: true,
             hazard: [0, 0],
             wound: [0, 0],
+            rest: false,
             sensing: true,
             canopy_growth: false,
             fixing_budget: 0,

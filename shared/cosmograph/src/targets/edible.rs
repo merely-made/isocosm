@@ -47,6 +47,11 @@ impl Simulation {
     pub fn edible_matter(&self, actor: Id, feed: &str) -> crate::Result<u64> {
         let body = self.body_at_start(actor).ok_or("food actor is missing")?;
         let Some(site) = body.resident_site().filter(|_| body.alive) else { return Ok(0) };
+        self.edible_at(actor, feed, site)
+    }
+
+    pub(crate) fn edible_at(&self, actor: Id, feed: &str, site: Id) -> crate::Result<u64> {
+        let body = self.body_at_start(actor).ok_or("food actor is missing")?;
         let p = self.genesis.rules.processes.get(feed).ok_or("food contract is missing")?;
         if p.requires.iter().any(|q| matches!(q, Query::Trait { who: Binding::Actor, key } if !body.traits.contains(key))) {
             return Err("food actor does not carry the feed's inherited identity".into());
@@ -72,7 +77,7 @@ impl Simulation {
             None => whole(),
         };
         let own = self.target_span(actor)
-            .filter(|_| !self.genesis.rules.dormant(body))
+            .filter(|_| body.resident_site() == Some(site) && !self.genesis.rules.dormant(body))
             .map_or(0, |(first, _)| weigh(first, body));
         Ok(u64::try_from(total.saturating_sub(own)).unwrap_or(u64::MAX))
     }

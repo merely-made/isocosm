@@ -7,6 +7,7 @@ impl Genesis {
             return Err("unsupported world version".into());
         }
         self.rules.validate()?;
+        crate::directing::movement::validate(self)?;
         if self.lineages.values().any(|l| l.registry.is_some())
             || self.population.groups.values().any(|g| g.entity.work.is_some() || g.entity.ancestry.is_some())
         {

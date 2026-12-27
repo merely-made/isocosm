@@ -267,3 +267,50 @@ fn conflicting_attempts_cannot_drain_shared_reserves_by_name_or_seat_order() {
         assert_eq!(g.session.save(), before);
     }
 }
+
+#[test]
+fn only_paid_movement_beats_teach_and_replay_reads_the_credited_rule() {
+    use cosmograph::directing::movement::{MovementRule, To};
+    let mut g = recorded_game(3,100,false,false,true);
+    g.open();
+    let [actor, silent] = g.actors;
+    let report = g.session.perform(g.tap(0,[Some(1),None])).unwrap();
+    assert_eq!(report.movement[&actor].chosen,To::Cell([1,0,0]));
+    assert!(!report.movement.contains_key(&silent));
+    for n in 1..3 { g.session.perform(g.tap(n,[None,None])).unwrap(); }
+    let Action::Pulse(mut pulse) = g.tap(3,[Some(1),None]) else { unreachable!() };
+    pulse.inputs.get_mut(&g.seats[0]).unwrap().direction=None;
+    let report=g.session.perform(Action::Pulse(pulse)).unwrap();
+    assert_eq!(report.movement[&actor].chosen,To::Stay);
+    let record=g.session.movement_record(actor).unwrap();
+    assert_eq!(record.plays.len(),2);
+    let rule=g.session.fit_movement(actor).unwrap().unwrap();
+    let settings=Default::default();
+    assert!(record.verify(&rule,&MovementRule::founded(&settings),&settings));
+    assert!(g.session.fit_movement(actor).unwrap().is_none());
+    let copy=Session::load(g.session.save(),Execution::Grouped).unwrap();
+    assert_eq!(copy.sim.state_hash(),g.session.sim.state_hash());
+    assert_eq!(copy.sim.movement_rule(actor),Some(rule));
+}
+
+#[test]
+fn a_teachers_last_demonstration_is_recorded_before_succession() {
+    let mut game = recorded_game(3, 100, false, false, true);
+    game.open();
+    let actor = game.actors[0];
+    game.session.perform(game.tap(0, [Some(1), None])).unwrap();
+    let session = &mut game.session;
+    let plays = session.movement_record(actor).unwrap();
+    assert_eq!(plays.plays.len(), 1);
+    let before = session.entries.len();
+    session.command(Command::Kill { entity: actor }).unwrap();
+    assert_eq!(session.entries.len(), before + 2);
+    let Command::Movement { member, record, .. } = &session.entries[before].command else {
+        panic!("succession skipped a lesson");
+    };
+    assert_eq!(*member, Some(actor));
+    assert_eq!(record.as_ref(), Some(&plays.digest()));
+    assert!(session.movement_record(actor).unwrap().plays.is_empty());
+    let restored = Session::load(session.save(), Execution::Grouped).unwrap();
+    assert_eq!(restored.sim.state_hash(), session.sim.state_hash());
+}

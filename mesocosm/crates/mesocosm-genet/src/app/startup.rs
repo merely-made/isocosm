@@ -230,7 +230,7 @@ pub(super) fn play_founding(config: &HostConfig, seed: u64) -> Result<Founded, S
     let mut founded = Founded::configured(draft, rules, config.habitat_site, config.play_hour, config.play_soil)?;
     if let Some(start) = config.start { founded.start = start; }
     if let Some(mode) = config.mode { founded.mode = mode; }
-    founded.genesis.rules.epoch_ticks = config.play_epoch;
+    if let Some(epoch) = config.play_epoch { founded.genesis.rules.epoch_ticks = epoch; }
     Ok(founded)
 }
 
@@ -253,7 +253,7 @@ fn play(config: &HostConfig, affinity: Option<cosmograph::rules::Affinity>) -> R
             check_play(runtime)
         }).map_err(entry_message)?;
     eprintln!("play: seed {}, epoch {} ticks, {} ticks a second, starting at {}:00, soil {}%.",
-        selected.seed, config.play_epoch, config.ticks_per_second, config.play_hour, config.play_soil);
+        selected.seed, selected.setup.sim().genesis().rules.epoch_ticks, config.ticks_per_second, config.play_hour, config.play_soil);
     Ok(selected.setup.with_max_steps(1).with_background())
 }
 
@@ -361,6 +361,9 @@ pub(super) fn configured(config: &HostConfig, authored: &mesocosm_runtime::Autho
             },
             (None, None) => generated(config, authored.affinity().cloned()),
         }?;
+    if config.play || config.watch.is_some() {
+        runtime.configure_passing(config.passing);
+    }
     if config.rounds != Rounds::Capped || config.condition { runtime.set_rounds(config.rounds, config.condition); }
     Ok(runtime)
 }

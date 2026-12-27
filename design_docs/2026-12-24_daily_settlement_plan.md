@@ -10,10 +10,10 @@ sixteen days ([Findings](#findings)). Mark answered the four questions of
 2026-12-24 the same day (D3, D5, D6, D7). S6, what a hosted stock gives
 back, passed the stock comparison under D8 (living-world W3). The new
 W2 forms admitted all 48 placed starters. The direct wound comparison passed after D6.
-Living-world D2, D4 and D6 settle the site draw, the ground clock and
-the chance of missing in proportion to unoccupied space. The numbers
-came from the bodies probe, not a measured environmental event.
-Three-year survival still fails on five starters with microbial return.
+Case 1465 (living-world D7) retires random wounds from new worlds.
+D2, D4 and D6 still apply to the wound probe and saved rules.
+With microbial return, 27 of 28 starters remain occupied after three
+years and 16 retain half the founding population.
 Still to ask: what counts as acceptance, and how a
 plant's body is carried through its day;
 see [Open](#open).
@@ -350,10 +350,10 @@ written.
 
 To rule:
 
-- **Hazard draws (answered, living-world D2 and D4).** A daily site
-  has no global action counter. New daily worlds use seed, site, tick
-  and slot on both clocks. Real-time worlds stretch the hazard period
-  with the ground processes. Existing saves keep their draws and periods.
+- **Hazard draws (answered, living-world D2, D4 and D7).** New
+  starters can rest and heal but do not roll for wounds. The test
+  still uses seed, site, tick and slot on both clocks. Existing saves
+  keep their draws and periods.
 - **A followed life inside a settled place** (answered, D3): its whole
   site stays on the minute scheduler. Off-screen parts of that site are
   individuals too; Mark mentioned culling there and nothing is built.
@@ -448,6 +448,15 @@ Known differences from the minute scheduler, none ruled:
   clock, light costs and body-development ages.
 
 ## Findings
+
+- **2026-12-27 · W4 after case 1465.** With S6 on, one world emptied
+  and twelve fell below half their starting counts, including the
+  empty one. With S6 off, four and eighteen. Matter held through
+  61,320 daily checks. Both conditions gave 21 worlds keeping at least
+  half the lines of a nonempty first year. There were no random hits,
+  wound deaths or payments for healing. S6 changes both stock death
+  and decomposer access to soil. It does not toggle host feeding.
+
 
 - **2026-12-27 · Three years after living-world D6.** With the
   approved S6 rule 23 of 28 worlds were occupied, against 19 with

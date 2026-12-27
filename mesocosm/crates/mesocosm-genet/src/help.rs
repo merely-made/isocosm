@@ -12,7 +12,12 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --habitat site|patch  new-play territory (default: the whole native site)
   Camera: +/- zoom; O whole-site overview/return; Z/V turn; C section view;
           Y cycles overview, over the shoulder and first person
-  --epoch N       play epoch ticks (default 60)
+  --epoch N       play epoch ticks (default: the world year)
+  --passing / --no-passing  let quiet time pass automatically (default on)
+  --pass-ticks N  maximum quiet ticks per pass (default 1440)
+  --input-hold-ms N  stay at play speed after input (default 2000)
+  --pass-through LIST  ignore selected stops: threat,fight,meal,birth,request,wound,hunger
+  ;               hold play speed until pressed again
   --hour H        play world's starting hour, 0 to 23 (default 7)
   --soil P        play world's founding soil, percent (default 100)
   --candidate-attempts N  cap unchosen A1 structural candidates (default 128, max 128)

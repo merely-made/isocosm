@@ -316,6 +316,9 @@ impl Simulation {
             standing.extend(part(self, r.count, r.matter, Arc::clone(&was.entity)));
             for &(to, members, matter) in &r.left {
                 let mut e = (*was.entity).clone();
+                if r.movement.is_some() {
+                    e.visits.push(crate::schema::Visit { place: e.place, from: e.arrived, until: now });
+                }
                 e.place = to;
                 e.patch = None;
                 e.arrived = now;
@@ -378,6 +381,7 @@ impl Simulation {
         child.visits.clear();
         child.skills.clear();
         child.inherit_birth();
+        self.inherit_movement(&mut child, id);
         child.authored = None;
         child.learned = crate::directing::inherited(&child.learned, rules, now);
         if let (true, Some(d)) = (b.seed, &rules.dormancy) {

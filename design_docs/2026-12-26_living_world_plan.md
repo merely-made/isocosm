@@ -5,10 +5,16 @@ census. W8 passed the daily save and replay check. With compressed
 places the non-daily 24-seed entry and replay sweep also passed.
 W2 admitted every placed starter tested. The five-seed direct wound
 count met the sampling comparison after D6. It does not establish
-agreement on survival. W3 passed the paired stock checks. W4 fails
-on five of 28 starters with D6. W5 defaults are on; the ten-day
+agreement on survival. W3 passed the paired stock checks. D7 removes generated
+wounding. W4 now loses one starter and misses the population floor. W5 defaults are on; the ten-day
 crossing check is open. Standalone Play presented intermittently.
-W6 has native map captures, disclosure, address and wake checks. W9, W10 and W7 remain in the [order](#order).
+W6 has native map captures, disclosure, address and wake checks.
+W9 passed the runtime cut and interruption tests. The three timing
+seeds failed Play's food check. On seed 3 a 120-minute trip request
+replayed but the animal stayed put. W7's movement and paid pulse tests
+passed. D10 leaves the ecology as measured. W10 is local: the campaign
+host refused the generated candidate. See Findings.
+See the [order](#order).
 [Run evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md).
 
 **For:** whoever implements the next stretch, written for a Codex handoff.
@@ -55,6 +61,22 @@ Code samples are illustrative, not compile-ready.
 
   Links: area Processes and rules · draws on living-world D2, living-world D4 · governs cosmograph::harm::hazard · summary Below the founding mean, the fraction of a site's hits that land is its occupancy relative to that mean.
 
+- **D7, wounds come from events (2026-12-27), refines bodies.12; promoted to case 1465.** Mark: "yeah, take the random hazard out of generated worlds. leave it in the tests. wounds should come from things that actually happen in the world. rerun the 28 seeds and keep going down the table." Keep the earlier draws, clocks and exposure in the wound fixtures and in worlds which already declare them. A new world can rest without a wound generator.
+
+  Links: area Bodies and anatomy · draws on 1465, living-world D2, living-world D4, living-world D6 · governs cosmograph::generate::starter · summary Remove random wounding from new worlds, retaining healing and the wound probe.
+
+- **D8, a detected attacker (2026-12-27), applies processes.7.** Asked which threat slows time, Mark chose "Only slow down when a detected creature is actively targeting the played one. A nearby potential predator is not enough." Read the actual approach and the observer's detection. A compatible diet or a shared site does not establish pursuit.
+
+  Links: area Processes and rules · draws on processes.7, 1249 · governs mesocosm_runtime::runtime::passing · summary Threat slows passage only when the player detects a creature targeting the played life.
+
+- **D9, pace and input (2026-12-27), applies processes.7.** Mark chose "After 2 seconds without input, allow up to a day per background pass, stopping at the first need or new input." Both limits are settings. A player can hold time at play speed.
+
+  Links: area Processes and rules · draws on processes.7, 1249 · governs mesocosm_runtime::runtime::background · summary Allow a day per pass after two quiet seconds, interrupted by input or the first need.
+
+- **D10, report losses without gating campaigns (2026-12-27), refines W4 and W10.** After the D7 runs gave 27 occupied worlds and 16 holding half their members with return, Mark chose "Treat these as measurements, leave the ecology alone and build the opt-in campaign switch. Keep reporting losses." An ordinary campaign still founds empty ground.
+
+  Links: area World generation · draws on living-world D1, living-world D7, 1433 · governs isocosm_native::founding::blank · summary Keep reporting survival counts without making an opt-in living campaign wait for a target count.
+
 ## Before starting
 
 - Read `CLAUDE.md`, `vision.md`, then the owning plan of each phase: the
@@ -95,7 +117,7 @@ Work down the table. W1, W2, W3 and W4 may be built alongside W8.
 | 5 | W3 | Microbes die back into the soil | |
 | 5 | W4 | Births keep pace with real lifespans | its final check needs W3 |
 | 6 | W6 | Addresses and the middle tier on the map | Mesocosm's half needs W5; Isocosm's half nothing |
-| 7 | W10 | A living world as a choice for an Isocosm campaign | W4, W5, W6 |
+| 7 | W10 | A living world as a choice for an Isocosm campaign | W4 measurements (D10), W5, W6 |
 | 8 | W7 | A lineage's movement rule | |
 
 The biological continuity plan's rows 2 to 4 pause until its rules have a
@@ -154,8 +176,8 @@ or mutualism.
 
 **Build.**
 
-- *One recipe.* `Founding::starter` (`cg/generate/starter.rs`) also sets
-  hazard and wound on its bodies, at `harm::hazard::RATE` and `CELLS`.
+- *One recipe.* `Founding::starter` (`cg/generate/starter.rs`) sets
+  rest on its bodies. Random wounds are for tests only (D7).
   `Founded::starter(seed)` and `Founded::of(founding)` in
   `mesocosm/crates/mesocosm-runtime/src/runtime.rs` turn a founding into a
   playable one in a single function: generate, apply
@@ -166,7 +188,7 @@ or mutualism.
   founds the starter at the starter's own density. Its rule flags start from
   the starter's rules and change them, in place of adding to a smaller set; a
   flag that only added a rule the starter has becomes its `--no-` form. The
-  epoch stays a setting at 60 ticks for `--play` until W9.
+  epoch was 60 ticks for `--play` until W9; both now default to a year.
 - *Play from the page.* "Play this world" sits beside "Watch this world",
   which is today's entry under a plain name. Play joins the recipe's played
   lineage through `Interim::found_session`, with the checks `--play` makes:
@@ -205,7 +227,7 @@ not meet them (Findings).
 
 **Build**, in `cg/population/dynamics/`:
 
-- *Hazard* (`compile.rs` `plan` and `shape`, a new `day/harm.rs`). Read the
+- *Hazard, test and old-save compatibility only (D7)* (`compile.rs` `plan` and `shape`, a new `day/harm.rs`). Read the
   rate, the cells and the kingdoms from the process as `cg/harm/hazard.rs`
   lays it. For a window, count the hits by the existing keyed draw at the
   rule's rate over its ticks, and land each on a member by the weights the
@@ -233,7 +255,7 @@ not meet them (Findings).
 to 47 with its bodies placed; a test in `mesocosm-runtime` holds that, so a
 new rule without a daily form fails it by name; matter is held at every
 boundary; one seed gives one hash however the clock is cut and in both
-execution modes; deaths by wounds over sixteen days by the day stand within
+execution modes; in the explicit hazard fixture, deaths by wounds over sixteen days by the day stand within
 sampling error of the minute scheduler's across seeds 1, 3, 5, 7 and 1403.
 
 ### W5. Daily populations and real lifespans on for new worlds
@@ -275,14 +297,14 @@ own loop does not: it hashes and copies the world on every step.
 
 - *What needs you.* One reading in `mesocosm-runtime`,
   `Runtime::needs_you() -> Option<Need>`, true while any of these holds: a
-  review, checkpoint or question is open; the played creature senses a threat
-  or is in a fight; it is eating, being born, giving birth or carrying out
+  review, checkpoint or question is open; the played creature detects another
+  targeting it (D8) or is in a fight; it is eating, being born, giving birth or carrying out
   something the player asked for; it is wounded, or low enough to look for
-  food; the player gave input within a short settable time. Each is a case of
+  food; the player gave input within a settable time (two seconds, D9). Each is a case of
   `Need` with a plain sentence for the screen. A watcher has only the open
   questions and the input.
-- *Passing.* With no need, a round advances many ticks as one transaction on
-  the background worker and stops at the first tick where a need appears.
+- *Passing.* With no need, advance up to one day by default (D9) on
+  the background worker and stop at the first tick where a need appears.
   The span ends early and never overshoots: test the need after each tick at
   the followed site. Keep a span inside the world's operation budget, which a
   single day of 1,440 ticks exceeded on four worlds (Findings). The log records the ticks passed and not the clock on
@@ -335,7 +357,8 @@ paid, and one chance bears one young.
 and 2026, three world years by the day with nobody followed, W1 and W3 in.
 Run it both with and without the microbe rule and record both.
 
-**Done when**, with the microbe rule on, matter is held in all 28 worlds,
+**Measurements (D10).** Matter must hold. Keep reporting the original
+three comparisons with the microbe rule on: across all 28 worlds,
 none is empty, at least 21 hold half or more of their founding members at
 the end of year three, and at least 21 still hold half or more of the lines
 they had at the end of year one. These thresholds are this plan's proposal
@@ -520,6 +543,23 @@ Paying for an offer needs Mordial's section D, so the habit and its offer
 are produced here and the price is not.
 
 ## Findings
+
+- **2026-12-27 · W10, host admission.** All three sizes settled and
+  replayed as simulation candidates. A generated head requires a joint
+  witness. The existing default offer checks capture, return, birth and
+  counterplay in 60 ticks. That is one hour at the starter's clock.
+  D10 concerned the three-year counts, not a change to Method 9.
+
+- **2026-12-27 · W4, event wounds only (D7).** With return 27 of 28
+  worlds stayed occupied, 16 held half their founding population and
+  21 held half their year-one lines. Without return the figures were
+  24, 10 and 21. The one empty starter with return, seed 7, lost
+  344 of 367 members to tissue shortfalls. Its earlier controls for
+  feeding by hosted microbes and single births remain relevant.
+  Changing random hits again would not explain these losses. The
+  [accounts](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--d7)
+  give both censuses. The period-derived brood is a reading, not ruled.
+
 
 - **2026-12-27 · W4, all 28 pairs with D6.** The ground clock and
   vacancy rule removed the universal loss but did not meet the three
@@ -801,3 +841,21 @@ are produced here and the price is not.
   retention change. Matter held, survival failed. Checked the first
   day's rolls against the generated processes and recorded native
   Play's mixed results. W5 and W6 still need a played crossing.
+- **2026-12-27.** W4 ran all 28 pairs under D7. The earlier test
+  hazard remains opt-in. The lineage count reached the proposal,
+  occupancy and headcount did not. Reported before W10.
+
+- **2026-12-27, W9.** The background loop reads the first need after
+  each minute. New input cancels the unpublished pass. The ordinary and
+  passing loops share attention and placement between minutes. A save
+  reads the published cut. The date, reason, hold key and pace controls
+  use the runtime's clock.
+- **2026-12-27, W10.** The local start page keeps ordinary campaigns off by
+  default. A living campaign retains daily settlement and real time on
+  the selected grid. The table host already attaches a native window
+  through `VttEndpoint::for_table`. Reuse that attachment and change its
+  region without making a command for a pan. The map shares downtime
+  offers with the table, and gives wildlife a figure rather than a sheet.
+- **2026-12-27, W7.** Implemented F's recorder, fitted and written rules,
+  movement ties on both clocks and standard boards for verification.
+  Human identification and paying for a growth offer stay open as above.

@@ -8334,6 +8334,14 @@ area = "The VTT"
 summary = "Preserve player choices over appearance suggestions. The picture does not change reach or stats."
 plans = ["isometer-landscape"]
 
+[cases."1465"]
+title = "Generated worlds wound through events"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Wounds in generated worlds come from events. Keep agentless random wounds for tests."
+draws_on = ["704", "716", "bodies.12"]
+plans = ["daily-settlement", "living-world"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9810,6 +9818,38 @@ summary = "Below the founding mean, the fraction of a site's hits that land is i
 draws_on = ["living-world D2", "living-world D4"]
 governs = ["cosmograph::harm::hazard"]
 
+[decisions."living-world D7"]
+title = "wounds come from events (2026-12-27), refines bodies.12; promoted to case 1465"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Bodies and anatomy"
+summary = "Remove random wounding from new worlds, retaining healing and the wound probe."
+draws_on = ["1465", "living-world D2", "living-world D4", "living-world D6"]
+governs = ["cosmograph::generate::starter"]
+
+[decisions."living-world D8"]
+title = "a detected attacker (2026-12-27), applies processes.7"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Processes and rules"
+summary = "Threat slows passage only when the player detects a creature targeting the played life."
+draws_on = ["1249", "processes.7"]
+governs = ["mesocosm_runtime::runtime::passing"]
+
+[decisions."living-world D9"]
+title = "pace and input (2026-12-27), applies processes.7"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Processes and rules"
+summary = "Allow a day per pass after two quiet seconds, interrupted by input or the first need."
+draws_on = ["1249", "processes.7"]
+governs = ["mesocosm_runtime::runtime::background"]
+
+[decisions."living-world D10"]
+title = "report losses without gating campaigns (2026-12-27), refines W4 and W10"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "World generation"
+summary = "Keep reporting survival counts without making an opt-in living campaign wait for a target count."
+draws_on = ["1433", "living-world D1", "living-world D7"]
+governs = ["isocosm_native::founding::blank"]
+
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
 source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
@@ -11097,7 +11137,7 @@ title = "Wounds and severing"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "Harm drains vigour then wounds; a wound takes cells in proportion and spills; losing every cell severs (or kills at the root)."
-draws_on = ["123", "469", "496", "704", "705", "707", "708", "709", "710", "711", "716", "717"]
+draws_on = ["123", "469", "496", "704", "705", "707", "708", "709", "710", "711", "716", "717", "1465"]
 
 [statements."bodies.13"]
 title = "Healing and fragments"

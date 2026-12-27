@@ -13,8 +13,16 @@ fn main() {
     founding.daily = (arg(7, 1) == 1).then_some(daily);
     founding.real_time = arg(6, 1) == 1;
     if arg(15, 1) == 0 { founding.stock_death = None; }
-    if arg(16, 1) == 0 { founding.bodies.as_mut().unwrap().hazard = [0; 2]; }
+    let probe = arg(16, 0) == 1;
+    if probe {
+        let b = founding.bodies.as_mut().unwrap();
+        b.hazard = cosmograph::harm::hazard::RATE;
+        b.wound = cosmograph::harm::hazard::CELLS;
+        founding.site_hazards = true;
+    }
     let mut genesis = founding.generate().unwrap();
+    assert_eq!(genesis.rules.processes.contains_key(cosmograph::harm::hazard::ID), probe);
+    assert!(genesis.rules.processes.contains_key(cosmograph::harm::rest::ID));
     if arg(17, 1) == 0 {
         for p in genesis.rules.processes.values_mut() {
             for effect in &mut p.effects {
@@ -23,10 +31,11 @@ fn main() {
         }
     }
     if arg(18, 0) == 1 {
-        assert!(genesis.rules.site_hazards.is_some() && genesis.rules.daily.is_some());
+        assert_eq!(genesis.rules.site_hazards.is_some(), probe);
+        assert!(genesis.rules.daily.is_some());
         genesis.rules.daily = None;
     }
-    println!("stock death {:?}, hazards {}, real-time broods {}", founding.stock_death, arg(16, 1), arg(17, 1));
+    println!("stock death {:?}, hazards {}, real-time broods {}", founding.stock_death, u8::from(probe), arg(17, 1));
     let mode = if arg(9, 0) == 1 { Execution::Individuals } else { Execution::Grouped };
     let mut sim = Simulation::new(genesis, mode).unwrap();
     println!("refusal {:?}", sim.daily_refusal());

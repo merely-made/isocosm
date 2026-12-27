@@ -531,3 +531,149 @@ do not identify which individual would have survived without a hit.
 | 10 | 8 producers, 7 decomposers, 2 predators, 1 omnivore | 21,234 | 5,817 | 8,015 | 2,027 | 0 | 307 |
 | 19 | 4 producers, 2 decomposers | 23,354 | 17,386 | 8,959 | 395 | 133 | 1,285 |
 | 99 | 2 producers, 1 predator | 372 | 393 | 377 | 30 | 11 | 87 |
+
+## 2026-12-27 · D7
+
+Release `daily_days SEED 1440 1095 365 48 1 1 1440 0 0 0 0 0 0 STOCK 0 1 0`.
+Generated rules, grouped, none followed. Both settings: 28 clean exits,
+28 terminal hashes, 30,660 daily matter checks. The workers' first
+summary checked the starvation column instead of hits and printed
+"failure". Re-read the original outputs by field name, verified all
+censuses against the sum of lines and founders plus births less deaths.
+Every hit, miss, direct wound death, healing payment and refusal count
+was zero. Local `living-world-2026-12-27/events-{verified,accounts}.txt`
+holds the hashes and the seed, line tissue account and three censuses.
+
+| Seed | Founders | Return: alive | Lines Y1 / Y3 | Off: alive | Lines Y1 / Y3 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 588 | 143 | 9 / 3 | 3 | 4 / 1 |
+| 1 | 384 | 122 | 1 / 1 | 0 | 2 / 0 |
+| 2 | 288 | 34 | 4 / 2 | 7 | 3 / 2 |
+| 3 | 396 | 350 | 9 / 7 | 350 | 9 / 7 |
+| 4 | 120 | 174 | 4 / 4 | 113 | 4 / 4 |
+| 5 | 450 | 602 | 7 / 7 | 602 | 7 / 7 |
+| 6 | 330 | 257 | 1 / 1 | 257 | 1 / 1 |
+| 7 | 240 | 0 | 0 / 0 | 0 | 0 / 0 |
+| 8 | 324 | 487 | 5 / 4 | 363 | 6 / 3 |
+| 9 | 480 | 151 | 6 / 3 | 151 | 6 / 3 |
+| 10 | 240 | 200 | 5 / 1 | 4 | 3 / 1 |
+| 11 | 900 | 455 | 7 / 5 | 416 | 7 / 5 |
+| 12 | 108 | 167 | 3 / 2 | 15 | 3 / 3 |
+| 13 | 660 | 283 | 7 / 2 | 71 | 5 / 5 |
+| 14 | 1080 | 1633 | 4 / 2 | 1633 | 4 / 2 |
+| 15 | 672 | 90 | 1 / 1 | 10 | 2 / 1 |
+| 16 | 720 | 427 | 14 / 3 | 29 | 13 / 7 |
+| 17 | 756 | 96 | 1 / 1 | 0 | 0 / 0 |
+| 18 | 120 | 61 | 3 / 3 | 61 | 3 / 3 |
+| 19 | 672 | 822 | 4 / 3 | 898 | 4 / 4 |
+| 20 | 480 | 301 | 3 / 2 | 301 | 3 / 2 |
+| 21 | 168 | 288 | 6 / 5 | 40 | 4 / 3 |
+| 22 | 768 | 294 | 4 / 2 | 38 | 5 / 1 |
+| 23 | 360 | 571 | 10 / 5 | 38 | 5 / 3 |
+| 42 | 726 | 260 | 3 / 1 | 353 | 4 / 4 |
+| 99 | 57 | 72 | 3 / 3 | 72 | 3 / 3 |
+| 1403 | 810 | 108 | 6 / 1 | 33 | 12 / 6 |
+| 2026 | 588 | 188 | 2 / 2 | 0 | 0 / 0 |
+
+| Role | Start: members / lines | Return Y3 | Off Y3 |
+| --- | ---: | ---: | ---: |
+| Producer | 9,612 / 204 | 6,524 / 34 | 4,589 / 43 |
+| Decomposer | 2,053 / 107 | 1,281 / 11 | 644 / 4 |
+| Grazer | 1,170 / 42 | 577 / 12 | 414 / 13 |
+| Omnivore | 285 / 35 | 142 / 10 | 102 / 11 |
+| Predator | 365 / 45 | 112 / 9 | 109 / 10 |
+
+The three W4 counts are 27 / 16 / 21 with return and 24 / 10 / 21
+without. Year one must be nonempty for the last count. Return:
+194,827 births, 199,676 deaths, 121,969 starved. Off: 119,434 births,
+127,061 deaths, 85,466 starved. Seeds 1, 7, 17 and 2026 emptied
+without return; seed 7 emptied in both. On 7 with return, eight
+producer, five decomposer and seven predator tissue accounts emptied:
+240 founders plus 127 births, 344 starvation losses in 367 deaths.
+20,171 fixed, 5,956 upkeep, 1,046 provisioned. These are gross flows.
+A world fixing more than it pays in upkeep can still lose the tissue
+of every body. The earlier seed 7 controls separated live host feeding
+from stock death. They did not identify a replacement rule.
+
+## 2026-12-27 · W9 automatic passage
+
+The first four-tick comparison diverged in native state. The worker
+omitted the placement and attention changes made between ordinary
+minutes. Both paths now do that work. The runtime test binary ran
+six focused tests: ordinary and passing cuts, reopen in flight, replay,
+altered physical digest rejection, new input, foreground holds, the
+pursuit predicate, and injected first-tick meal, fight and birth
+boundaries. All six passed (7.95 s). This was a direct test build of
+the runtime with the dependencies from Cargo's debug build. The combined
+Genet test build stopped in the separately changing founding diagram
+(`scenery::fit::centred_units`).
+
+An earlier optimized runtime build, before the between-minute change,
+ran the Play preflight without the renderer. Seed 3, member 35, site 4:
+four ticks took 2.771 s; save, reopen and replay agreed at
+`a6cc406d7c32b132`. This is not a comparison against ordinary ticks
+or a timed day. Seeds 1, 42 and 1403 had stands but failed the food
+check. The diagnostic did not substitute other starts. The one-second
+reading and year timings are unverified.
+
+With the corrected runtime (debug dependencies, unoptimized runtime),
+seed 3 followed the same member at the same site, passing up to 12 minutes
+at a time. The native world admitted a nudge to neighbouring site 18,
+shown as 19 bands with 20 members. After 120 ticks (86.658 s), the
+creature was still in site 4. Reopen and replay matched
+`c94a3d25e71d0dd8`. An admitted nudge does not establish that a life
+crossed. This is not the W5 ten-day crossing.
+
+## 2026-12-27 · W10 generated candidates and the host
+
+The ordinary three-edition and Mill Ford cases passed. The living Blank
+case reached the generated-head refusal in `cosmograph-host::founding`:
+the head needs an admitted joint witness (875, 885). No campaign was
+offered by that run. The following test was of the simulation candidate
+alone, not an exception to the host's admission rule.
+
+On seed 3 the diagnostic took `Blank::genesis`, joined a participant
+with a VTT window on region zero, enabled daily running, advanced one
+minute and saved and replayed it. Each returned no `daily_refusal`,
+no unread regions and the same state hash on reopen. Debug build, other
+compilation running. Times in milliseconds for the minute and replay.
+
+| Land | Regions | Settled | Poses | Minute | Replay |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flat | 4 | 3 | 23 | 27 | 357 |
+| Rolling | 16 | 15 | 19 | 140 | 1125 |
+| Hills | 64 | 63 | 24 | 91 | 1168 |
+
+## 2026-12-27 · W7 movement
+
+A debug-assertion test build of the current Cosmograph sources with
+Cargo's release-test dependencies ran 32 tests under
+`directing::movement` and `population::dynamics::tests::day`. All
+passed. These cover the written rule, the turn record with a changed
+demonstration as a negative control, unseen rivals, a changed menu
+order, a sample against 10,000 individual choices, new and legacy
+movement ties and daily settlement. These are not recorded human
+sessions, a second machine, or the full cross-tier comparison.
+
+The release `rhythm_paid` suite passed all nine tests, including the
+paid step and deliberate stay, silent control, refit check and save
+replay. That build preceded automatic lesson boundaries.
+
+A later debug library with the automatic lesson boundary passed all
+ten `rhythm_paid` tests (test built with rustc against Cargo's Isocosm
+dependencies). The added control ended a life with one pending paid
+demonstration. Exactly one lesson preceded the death command, nothing
+remained to be credited and replay gave the same hash.
+
+## 2026-12-27 · Product checks
+
+`cargo check --workspace --all-targets --all-features` in Isocosm passed
+after correcting the label borrow on the local map. Mesocosm's
+`cargo check --all-targets -p mesocosm-runtime -p mesocosm-genet`
+passed with Scenograph 3d74c329. This resolves the earlier compile
+block above; it was a check, not a rerun of the combined test suite.
+The local W10 switch, windows, map and pause work are not in the
+published changes. The generated admission test still prevents starting
+a table through that path. Open decisions: what witnesses a living
+campaign under Method 9, and whether age and breeding count the time
+the GM kept the wild world stopped.

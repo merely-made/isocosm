@@ -340,3 +340,20 @@ fn cohort_movement_matches_execution_modes_and_native_session_replay() {
     let grouped = run(Execution::Grouped);
     assert_eq!(individuals, grouped);
 }
+
+#[test]
+fn a_written_rule_can_hold_against_two_due_roads_and_survive_replay() {
+    use super::movement::{Clause, Input, MovementRule, Settings};
+    let (mut genesis, actor, _) = movement_fixture(19);
+    let settings = Settings::default();
+    genesis.rules.directing.as_mut().unwrap().movement = Some(settings.clone());
+    let lineage = genesis.population.get(actor).unwrap().lineage.clone();
+    let mut session = Session::new(genesis, Execution::Grouped).unwrap();
+    let clause = Clause { when: None, prefer: Input::Stay, weight: 120 };
+    let rule = MovementRule::written(&settings, &[clause]).unwrap();
+    session.command(crate::Command::Movement { lineage, member: None, rule, record: None }).unwrap();
+    let mut restored = Session::load(session.save(), Execution::Grouped).unwrap();
+    assert_eq!(restored.sim.state_hash(), session.sim.state_hash());
+    restored.sim.state.tick = 1;
+    assert_eq!(restored.sim.choose(actor).process, None);
+}

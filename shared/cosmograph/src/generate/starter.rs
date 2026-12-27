@@ -31,7 +31,6 @@ impl Founding {
             population: 90,
             cohort_size: 2,
             stock_death: Some(crate::rules::Hosting::DIE),
-            site_hazards: true,
             daily: Some(Default::default()),
             real_time: true,
             stock_min: 8,
@@ -39,8 +38,7 @@ impl Founding {
             ecology: true,
             ecology_rates: ecology::Rates::A1,
             bodies: Some(crate::bodied::Bodies {
-                hazard: crate::harm::hazard::RATE,
-                wound: crate::harm::hazard::CELLS,
+                rest: true,
                 canopy_growth: true,
                 fixing_budget: 4,
                 ..Default::default()

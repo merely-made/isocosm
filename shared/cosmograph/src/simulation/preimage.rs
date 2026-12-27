@@ -51,6 +51,8 @@ pub(super) struct Entity<'a> {
     arrived: Tick,
     visits: &'a Vec<Visit>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    movement: Option<&'a crate::directing::movement::Inherited>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     journey: Option<&'a Journey>,
     born: Tick,
     alive: bool,
@@ -106,6 +108,7 @@ impl<'a> From<&'a crate::schema::Entity> for Entity<'a> {
             place,
             arrived,
             visits,
+            movement,
             journey,
             born,
             alive,
@@ -142,6 +145,7 @@ impl<'a> From<&'a crate::schema::Entity> for Entity<'a> {
             place: *place,
             arrived: *arrived,
             visits,
+            movement: movement.as_deref(),
             journey: journey.as_ref(),
             born: *born,
             alive: *alive,

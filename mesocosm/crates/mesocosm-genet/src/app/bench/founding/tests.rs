@@ -219,13 +219,13 @@ fn the_page_and_play_use_the_same_starter() {
         page.seed = field(seed);
         page.project().unwrap();
         let config = HostConfig { seed, play: true, ..Default::default() };
-        let mut play = startup::play_founding(&config, seed).unwrap();
-        assert_eq!(play.genesis.rules.epoch_ticks, 60);
+        let play = startup::play_founding(&config, seed).unwrap();
+        assert_eq!(play.genesis.rules.epoch_ticks, cosmograph::rules::year_ticks(play.genesis.rules.tick_microseconds()));
         let g = page.session.sim.genesis();
-        play.genesis.rules.epoch_ticks = g.rules.epoch_ticks;
         assert_eq!(cosmograph::digest(&play.genesis), cosmograph::digest(g), "seed {seed}");
         assert!(g.rules.directing.as_ref().unwrap().regard.is_some());
-        assert!(g.rules.processes.contains_key(cosmograph::harm::hazard::ID));
+        assert!(!g.rules.processes.contains_key(cosmograph::harm::hazard::ID));
+        assert!(g.rules.site_hazards.is_none());
         assert!(g.rules.processes.contains_key(cosmograph::harm::rest::ID));
     }
 }

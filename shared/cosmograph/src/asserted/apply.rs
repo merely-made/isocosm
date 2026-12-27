@@ -211,7 +211,7 @@ fn authored_entity(c: &Character, tick: Tick) -> Entity {
         method: Method::Inert,
         place: crate::directing::PLACELESS,
         arrived: tick,
-        visits: vec![],
+        visits: vec![], movement: None,
         journey: None,
         born: tick,
         alive: true,

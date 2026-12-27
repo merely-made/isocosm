@@ -282,7 +282,7 @@ impl State {
     }
 
     fn press(&mut self, key: &Key) {
-        if self.host.try_continuation_key(key) || self.host.try_directing_key(key) {
+        if self.host.time_key(key) || self.host.try_continuation_key(key) || self.host.try_directing_key(key) {
             self.refresh();
             return;
         }
@@ -347,6 +347,7 @@ impl State {
         {
             return;
         }
+        self.host.runtime.input_now();
         let button = match event.button {
             cambium::PointerButton::Primary => Button::Primary,
             cambium::PointerButton::Secondary => Button::Secondary,

@@ -416,3 +416,21 @@ fn a_group_takes_the_due_road_its_line_has_learned_to_favour() {
     assert_eq!(went(&[("move:side-0", 5), ("move:side-2", 5)]), BTreeSet::from([4, 9]), "even weights fall to the tie");
     assert_eq!(went(&[("ecology:feed-1", 5)]), BTreeSet::from([4, 6, 9]));
 }
+
+#[test]
+fn a_settled_place_uses_the_same_rule_after_narrowing_its_roads() {
+    use crate::directing::movement::{Clause, Input, MovementRule, Roads, Step, To};
+    let moving = Plan { motive: Some(0), ..plan(vec![walker()], &[]) };
+    let routes = [route(4), route(6)];
+    let options = vec![Step::new(To::Stay),
+        Step::new(To::Road { process:"move:side-0".into(), site:4 }).read(Input::Food,0),
+        Step::new(To::Road { process:"move:side-1".into(), site:6 }).read(Input::Food,1)];
+    for prefer in [Input::Food,Input::Stay] {
+        let rule = MovementRule::written(&Default::default(), &[Clause{prefer,when:None,weight:120}]).unwrap();
+        let mut rows = [moody(row(1,0,Life::Active,300,1500))];
+        rows[0].movement=Some(Roads{rule,choices:options.clone()});
+        settle(&moving,1,&routes,&mut rows);
+        if prefer==Input::Stay {assert_eq!(rows[0].count,300);}
+        else {assert_eq!(rows[0].left,vec![(6,300,1500)]);}
+    }
+}

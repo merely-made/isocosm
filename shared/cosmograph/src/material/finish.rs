@@ -44,7 +44,7 @@ impl Recipe {
             method: Method::Inert,
             place: site,
             arrived: state.tick,
-            visits: vec![],
+            visits: vec![], movement: None,
             journey: None,
             born: state.tick,
             alive: true,

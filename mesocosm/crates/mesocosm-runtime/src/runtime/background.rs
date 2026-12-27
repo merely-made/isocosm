@@ -1,25 +1,43 @@
-use std::sync::Arc;
+use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use cosmograph::Session;
 use cosmograph_host::world::{Cut, NativeRevision, World};
-use super::{Mesocosm, Runtime, foreground::MinuteWalks};
+use super::{Mesocosm, Runtime, Need, foreground::MinuteWalks};
 use crate::{continuation::VerifiedQuestion, spatial::{Game, GeometryCache}};
 
 type Out = Result<(String, Vec<cosmograph::flows::Flow>, Option<VerifiedQuestion>), String>;
 
-pub(crate) struct Pending { native: NativeRevision, cut: Cut, minute: Option<Arc<MinuteWalks>>, done: Receiver<Done> }
+pub(crate) struct Pending {
+    native: NativeRevision, physical: u64, cut: Cut, minute: Option<Arc<MinuteWalks>>,
+    cancel: Option<Arc<AtomicBool>>, done: Receiver<Done>,
+}
 
 impl Pending {
+    pub(super) fn passing(&self) -> bool {
+        self.cancel.as_ref().is_some_and(|flag| !flag.load(Ordering::Acquire))
+    }
+
     pub(super) fn plans(&self, minute: &Arc<MinuteWalks>) -> bool {
         self.minute.as_ref().is_some_and(|held| Arc::ptr_eq(held, minute))
     }
 }
 
-struct Done { session: Session, game: Game, geometry: GeometryCache, out: Out }
+struct Done { session: Session, game: Game, geometry: GeometryCache, stop: Option<Need>, out: Out }
 
 impl Mesocosm {
+    pub(super) fn interrupt_span(&self) {
+        if let Some(flag) = self.pending.as_ref().and_then(|p| p.cancel.as_ref()) {
+            flag.store(true, Ordering::Release);
+        }
+    }
+
     pub(super) fn begin_round(&mut self, world: &World) -> Result<(), String> {
         if self.pending.is_some() { return Ok(()); }
+        let settings = self.passage.settings.unwrap_or_default();
+        let passing = self.fault.is_none() && self.passage.settings.is_some() && settings.enabled && !self.passage.held
+            && self.lp.pace.round == 1 && settings.max_ticks > 1 && self.need(world).is_none();
+        let cancel = passing.then(|| Arc::new(AtomicBool::new(false)));
+        let signal = cancel.clone();
         self.sync_loop(world);
         let native = world.native_revision()?;
         let cut = world.cut()?;
@@ -33,11 +51,26 @@ impl Mesocosm {
         std::thread::Builder::new().name("mesocosm-round".into()).spawn(move || {
             let mut session = snapshot.as_ref().clone();
             let first = worker_minute.as_deref().map(|minute| (minute, cut));
-            let out = crate::continuation::round::advance_with_flows_cached(
-                &mut session, &mut game, participant, &mut geometry, first).map_err(|why| format!("{why:?}"));
-            let _ = send.send(Done { session, game, geometry, out });
+            let started = session.sim.state().tick;
+            let mut stop = None;
+            let out = if let Some(signal) = signal {
+                crate::continuation::round::advance_span(&mut session, &mut game, &mut geometry, first,
+                    |s, game, flows| {
+                        stop = settings.stop.read(s, game, flows);
+                        stop.is_some() || signal.load(Ordering::Acquire)
+                            || s.sim.state().tick - started >= settings.max_ticks
+                    })
+            } else {
+                let result = crate::continuation::round::advance_with_flows_cached(
+                    &mut session, &mut game, participant, &mut geometry, first);
+                if let Ok((_, flows, _)) = &result {
+                    stop = settings.stop.read(&session, &game, flows);
+                }
+                result
+            }.map_err(|why| format!("{why:?}"));
+            let _ = send.send(Done { session, game, geometry, stop, out });
         }).map_err(|why| why.to_string())?;
-        self.pending = Some(Pending { native, cut, minute, done });
+        self.pending = Some(Pending { native, physical: self.physical_revision, cut, minute, cancel, done });
         Ok(())
     }
 
@@ -47,6 +80,8 @@ impl Mesocosm {
             *session = done.session;
             Ok(())
         })?;
+        self.passage.stopped = done.stop.filter(|n| *n != Need::Question)
+            .map(|n| (super::session(world).sim.state().tick, n));
         self.geometry = done.geometry;
         self.finish_round(world, done.game, flows, verified)
     }
@@ -60,12 +95,17 @@ impl Runtime {
 
     pub(super) fn advance_pending(&mut self, elapsed_us: u64) -> Option<u64> {
         let pending = self.driver.product().pending.as_ref()?;
-        self.banked_us = self.banked_us.saturating_add(elapsed_us);
+        if pending.cancel.is_none() {
+            self.banked_us = self.banked_us.saturating_add(elapsed_us);
+        }
         let result = match pending.done.try_recv() {
             Ok(done) => Ok(done),
             Err(TryRecvError::Empty) => return Some(0),
             Err(TryRecvError::Disconnected) => Err("the round's worker stopped".to_owned()),
         };
+        if self.world().native_revision().is_ok_and(|r| r == pending.native) {
+            self.refresh();
+        }
         let pending = self.driver.product_mut().pending.take().expect("the completed round");
         let world = self.driver.world().share();
         let native = match world.native_revision() {
@@ -75,7 +115,12 @@ impl Runtime {
                 return Some(0);
             },
         };
-        if native != pending.native {
+        if pending.cancel.as_ref().is_some_and(|flag| flag.load(Ordering::Acquire)) {
+            if let Ok(done) = result { self.driver.product_mut().geometry = done.geometry; }
+            self.banked_us = 0;
+            return Some(0);
+        }
+        if native != pending.native || self.product().physical_revision != pending.physical {
             let fault = self.product().spatial.continuation.as_ref().and_then(|s| s.fault.clone());
             self.driver.product_mut().fault = fault.clone();
             self.driver.restore_fault(fault);
@@ -83,14 +128,17 @@ impl Runtime {
             self.publish();
             return Some(if self.driver.product().pending.is_some() { 0 } else { taken });
         }
+        let before = self.tick();
         let product = self.driver.product_mut();
         let outcome = result.and_then(|done| product.finish_computation(&world, pending.cut, done));
         if let Err(why) = outcome {
             let _ = product.refused(&world, why.clone());
             self.driver.restore_fault(Some(why));
+            self.publish();
+            return Some(0);
         }
         self.publish();
-        Some(1)
+        Some(self.tick().saturating_sub(before).max(1))
     }
 }
 

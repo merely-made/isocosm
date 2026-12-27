@@ -1053,12 +1053,12 @@ its lowered bound spills. A part that loses every cell is severed under
 isometer's semantics (its subtree tombstoned, ids kept, never the root), and a
 root that loses every cell dies. Severing comes only that way, a game's
 strikes reaching it by wounding hard enough, and only severing bumps the
-body's revision. In Mesocosm's generated worlds a hazard wounds at a drawn
-rate, zero its control.
+body's revision. Generated worlds wound through events in the world.
+The agentless random wound belongs to tests.
 
 *Not yet built:* the vigour pool.
 
-Links: draws on 123, 469, 496, 704, 705, 707, 708, 709, 710, 711, 716, 717 · summary Harm drains vigour then wounds; a wound takes cells in proportion and spills; losing every cell severs (or kills at the root).
+Links: draws on 123, 469, 496, 704, 705, 707, 708, 709, 710, 711, 716, 717, 1465 · summary Harm drains vigour then wounds; a wound takes cells in proportion and spills; losing every cell severs (or kills at the root).
 
 *Reviewed 2026-10-22, new; checked built but for vigour. Mark: "Two
 statements".*

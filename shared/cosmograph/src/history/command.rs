@@ -183,6 +183,12 @@ pub enum Command {
     /// Founding geometry, like a developer edit. Keep the deterministic
     /// brush recipe, not an editor undo receipt for every cell of each crown.
     PlantTreeV1 { site: Id, tree: crate::quickstart::PlantTreeV1 },
+    Movement {
+        lineage: Key,
+        member: Option<Id>,
+        rule: crate::directing::movement::MovementRule,
+        record: Option<Key>,
+    },
 }
 
 pub(crate) fn carver(to: &isometer_space::hunks::MatterTo) -> bool {

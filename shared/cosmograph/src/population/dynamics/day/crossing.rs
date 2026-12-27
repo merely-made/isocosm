@@ -91,7 +91,17 @@ impl Place<'_> {
                             Some(slot) => slot.1 += n,
                             None => out.push((to, n)),
                         };
-                        if ways == 1 || !seeded {
+                        let mut left = go;
+                        if seeded && let Some(roads) = &r.movement {
+                            let steps = roads.open(due.iter().map(|w| w.name.as_str()));
+                            let settings = self.rules.directing_ref().movement.clone().unwrap_or_default();
+                            for (to, n) in roads.sample(&steps, &settings, self.seed, id + gone * pace, pace, go, t, key) {
+                                match to {
+                                    crate::directing::movement::To::Road { site, .. } => send(site, n),
+                                    _ => left -= n,
+                                }
+                            }
+                        } else if ways == 1 || !seeded {
                             send(due[0].to, go);
                         } else if go <= SINGLY {
                             let set = tie(&due);
@@ -104,7 +114,7 @@ impl Place<'_> {
                                 send(way.to, tied(go, ways, k as u64, key));
                             }
                         }
-                        (members, gone) = (members - go, gone + go);
+                        (members, gone) = (members - left, gone + left);
                     }
                     t += pace;
                 }

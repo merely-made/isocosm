@@ -37,7 +37,7 @@ pub fn declare(genesis: &mut Genesis) -> Result<(), String> {
     genesis.lineages.insert(KEY.into(), Lineage { registry: None,
         form: None,
         parent: None, revision: 1, traits: GENES.map(String::from).into(), kingdom: "kingdom:micro".into(),
-        development: None, decides: None, policy: None, meals: Default::default(), regard: Default::default(),
+        development: None, decides: None, policy: None, movement: None, meals: Default::default(), regard: Default::default(),
         ate: Default::default(), held: Default::default() });
     let ledger = &mut genesis.sites.get_mut(&site).ok_or("the first site is absent")?.accounts;
     let soil = ledger.get_mut(SOIL).filter(|soil| **soil >= SEED_AMOUNT)

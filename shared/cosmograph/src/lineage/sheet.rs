@@ -63,7 +63,7 @@ pub fn of(
         method: Method::Reactive,
         place: 0,
         arrived: 0,
-        visits: vec![],
+        visits: vec![], movement: None,
         journey: None,
         born: 0,
         alive: true,

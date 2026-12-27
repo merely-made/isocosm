@@ -18,7 +18,7 @@ Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over
 ### A1. Start, open and leave a campaign
 The start screen makes a campaign from a name, an edition, a kind of land and a size, opens, renames or puts away a saved one, or joins a friend's table. `founding/blank.rs` makes the empty world.
 - Done when: a new player reaches a map they can build on without a command line, and leaves and reopens it.
-- Open: a campaign put away is kept in a side folder; the app never deletes one. A living world as a choice on this screen is W10 of the [living world plan](2026-12-26_living_world_plan.md#w10-a-living-world-as-a-choice-for-an-isocosm-campaign), planned 2026-12-26.
+- Open: a campaign put away is kept in a side folder; the app never deletes one. A living world as a choice on this screen is W10 of the [living world plan](2026-12-26_living_world_plan.md#w10-a-living-world-as-a-choice-for-an-isocosm-campaign), in progress under D10. The switch defaults off. Counts of surviving worlds are measurements, not a reason to tune the founding.
 
 ### A2. The world editor
 `vtt:map` and the map screen: blocks, floors, walls and rooms by size, painting, land shaping, water, ready-made pieces with chosen sizes and materials, copies saved and placed again, catalog items as loose objects, undo and redo by whoever made the change, and building rights by player and region.

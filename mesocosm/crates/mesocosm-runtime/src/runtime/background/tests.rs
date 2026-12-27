@@ -63,3 +63,72 @@ fn an_unrelated_section_and_a_local_queue_publication_keep_the_running_round() {
     assert!(runtime.trace().is_empty());
     assert_eq!(runtime.world().section("another-mode").unwrap(), Some(vec![7]));
 }
+
+fn automatic(ticks: u64) -> Runtime {
+    let mut runtime = Runtime::bench(Founded::generated(9, 256).unwrap(), 1).unwrap();
+    runtime.configure_passing(crate::Passing {
+        max_ticks: ticks,
+        stop: crate::Stops {
+            fight: false, meal: false, hunger: false, wound: false, request: false,
+            threat: false, birth: false,
+        },
+        ..Default::default()
+    });
+    runtime
+}
+
+fn complete(runtime: &mut Runtime) {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+    while runtime.product().pending.is_some() {
+        assert!(std::time::Instant::now() < deadline, "a background pass never returned");
+        runtime.advance(0);
+        assert!(runtime.fault().is_none(), "{:?}", runtime.fault());
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+}
+
+#[test]
+fn a_pass_replays_like_individual_rounds_and_only_publishes_its_final_cut() {
+    let mut runtime = automatic(4);
+    let mut ordinary = Runtime::bench(Founded::generated(9, 256).unwrap(), 1).unwrap();
+    let start = runtime.tick();
+    assert_eq!(runtime.advance(1_000_000), 0);
+    assert!(runtime.passing());
+    let before = Runtime::resume_world(runtime.save_world().unwrap(), 1, None).unwrap();
+    assert_eq!(before.tick(), start);
+    assert_eq!(before.sim().state_hash(), ordinary.sim().state_hash());
+    complete(&mut runtime);
+    let count = runtime.tick() - start;
+    assert_eq!(count, 4);
+    assert_eq!(ordinary.step(count), count);
+    assert_eq!(runtime.sim().state_hash(), ordinary.sim().state_hash());
+    assert_eq!(cosmograph::digest(&runtime.save_game()), cosmograph::digest(&ordinary.save_game()));
+    let saved = runtime.save_game();
+    let mut altered = saved.clone();
+    altered.spatial.continuation.as_mut().unwrap().physical.push('x');
+    assert!(Runtime::replayed_game(altered).is_err());
+    assert_eq!(Runtime::replayed_game(saved).unwrap().state_hash, runtime.sim().state_hash());
+}
+
+#[test]
+fn input_interrupts_a_pass_at_the_last_published_tick() {
+    let mut runtime = automatic(5);
+    let before = runtime.tick();
+    runtime.advance(1_000_000);
+    assert!(runtime.passing());
+    queue_nudge(&mut runtime);
+    assert_eq!(runtime.needs_you(), Some(Need::Input));
+    complete(&mut runtime);
+    assert_eq!(runtime.tick(), before);
+    assert_eq!(runtime.queued_len(), 1);
+    runtime.advance(1_000_000);
+    assert!(!runtime.passing());
+    complete(&mut runtime);
+    assert_eq!(runtime.tick(), before + 1);
+    assert_eq!(runtime.trace()[0].1, Ok("nudged".into()));
+    runtime.hold_play_speed(true);
+    runtime.advance(1_000_000);
+    assert!(!runtime.passing());
+    complete(&mut runtime);
+    assert_eq!(runtime.tick(), before + 2);
+}

@@ -1,10 +1,10 @@
 # Mordial: rhythm, territory and descendants
 
-**Status · 2026-12-26:** in progress. Mordial is a working title, not an approved
+**Status · 2026-12-27:** in progress. Mordial is a working title, not an approved
 shipping name. Cosmograph now records paid play on the native board.
 Host controls, audible output, succession, epochs and the founder handoff
 remain open. D6 adds a [movement rule](#f-a-lineages-movement-rule) derived
-from play, shared with the population solver; D7 approves building it, last in
+from play, shared with the population solver. It is in verification under D7, last in
 the [living world plan](2026-12-26_living_world_plan.md) (W7). This plan
 activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
@@ -577,3 +577,11 @@ offer; and whether a player may read or edit their own rule during a run.
 - 2026-12-20: D3 settles player input for coinciding traits. The phrase
   tests exercise simultaneous requests, not live timing or payment.
 - 2026-12-20: D4 fixes when to measure reach.
+
+- **2026-12-27, F (living-world W7).** Added a versioned rule and settings,
+  integer fitting, a paid-beat recorder, driven handback readings, an
+  accepted lesson with a record digest, per-member inheritance and the
+  culture gate. Road choices and daily groups read the same weights.
+  Five fixed boards report a habit against the growth grammar. The prior
+  (32), sampling limit (64) and board thresholds are readings, not rulings.
+  Human attribution and repeat play need recordings. D owns prices.

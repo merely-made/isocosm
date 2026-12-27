@@ -346,6 +346,7 @@ SPDX-License-Identifier: MPL-2.0
 - `mesocosm/crates/mesocosm-runtime/src/runtime/held_advance_tests.rs`
 - `mesocosm/crates/mesocosm-runtime/src/runtime/keymap.rs`
 - `mesocosm/crates/mesocosm-runtime/src/runtime/loop_state.rs`
+- `mesocosm/crates/mesocosm-runtime/src/runtime/passing.rs`
 - `mesocosm/crates/mesocosm-runtime/src/runtime/placing.rs`
 - `mesocosm/crates/mesocosm-runtime/src/runtime/replay.rs`
 - `mesocosm/crates/mesocosm-runtime/src/runtime/translate/direct.rs`
@@ -597,6 +598,15 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/directing/learning_tests.rs`
 - `shared/cosmograph/src/directing/learning_tests/culture.rs`
 - `shared/cosmograph/src/directing/mod.rs`
+- `shared/cosmograph/src/directing/movement/boards.rs`
+- `shared/cosmograph/src/directing/movement/fit.rs`
+- `shared/cosmograph/src/directing/movement/lessons.rs`
+- `shared/cosmograph/src/directing/movement/mod.rs`
+- `shared/cosmograph/src/directing/movement/pulse.rs`
+- `shared/cosmograph/src/directing/movement/roads.rs`
+- `shared/cosmograph/src/directing/movement/session.rs`
+- `shared/cosmograph/src/directing/movement/tests.rs`
+- `shared/cosmograph/src/directing/movement/written.rs`
 - `shared/cosmograph/src/directing/movement_tie_tests.rs`
 - `shared/cosmograph/src/directing/offers.rs`
 - `shared/cosmograph/src/directing/pass_start_tests.rs`

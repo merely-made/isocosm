@@ -69,7 +69,7 @@ impl LegacyEntity {
         }).collect::<Result<_>>()?;
         Ok(Entity { died: None, places: None, switched: Vec::new(), ancestry: None, work: None, drawn: None, lineage:self.lineage.clone(), kingdom:self.kingdom.clone(), scale:self.scale.clone(),
             provenance:self.provenance.clone(), method:self.method, place:self.place, arrived:self.arrived,
-            visits:self.visits.clone(), journey:None, born:self.born, alive:self.alive,
+            visits:self.visits.clone(), movement:None, journey:None, born:self.born, alive:self.alive,
             body_revision:self.body_revision, body:None, parts, traits:self.traits.clone(),
             accounts:self.accounts.clone(), skills:self.skills.clone(), tenets:self.tenets.clone(),
             disposition:self.disposition, soma:self.soma.clone(), absent:vec![], systems:Default::default(),

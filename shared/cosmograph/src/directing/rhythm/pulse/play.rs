@@ -70,7 +70,11 @@ pub(super) fn resolve(
             }
             match &voice.play {
                 Play::Move { cells } => {
-                    if let Some(direction) = input.and_then(|tap| tap.direction) {
+                    let direction = input.and_then(|tap| tap.direction);
+                    if sim.genesis().rules.directing.as_ref().is_some_and(|d|d.movement.is_some()) {
+                        report.movement.insert(id, sim.movement_beat(id,direction,report.headings.get(&id).copied())?);
+                    }
+                    if let Some(direction) = direction {
                         motions.insert(
                             id,
                             motion::Move {
@@ -110,6 +114,12 @@ pub(super) fn resolve(
         }
     }
     motion::apply(sim, motions, report)?;
+    for (&id, beat) in &report.movement {
+        if let crate::directing::movement::To::Cell(direction) = beat.chosen
+            && report.sounds[&id].values().any(|s| matches!(s.result,Some(ResultOfPlay::Moved{..}))) {
+            report.headings.insert(id,direction);
+        }
+    }
     let mut ready = Vec::new();
     for act in acts {
         if let Some((target, reach, _)) = act.contact {

@@ -79,6 +79,7 @@ fn row(first: Id, form: usize, life: Life, count: u64, matter: u64) -> Row {
         lit: None,
         mood: Mood::default(),
         knows: Vec::new(),
+        movement: None,
         turns: 0,
         meal: 0,
         matter,

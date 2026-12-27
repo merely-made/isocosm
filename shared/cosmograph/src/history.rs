@@ -80,6 +80,13 @@ impl Session {
         })
     }
     pub fn advance(&mut self, ticks: Tick) -> Result<Work> {
+        if let Some(work) = self.advance_teachers(ticks)? {
+            return Ok(work);
+        }
+        self.advance_recorded(ticks)
+    }
+
+    pub(crate) fn advance_recorded(&mut self, ticks: Tick) -> Result<Work> {
         let end = self
             .sim
             .state
@@ -144,7 +151,7 @@ impl Session {
             let budget = self.sim.genesis.rules.epoch_budget();
             let mut step = (tick - self.sim.state.tick).min(budget.unwrap_or(Tick::MAX));
             loop {
-                match self.advance(step) {
+                match self.advance_recorded(step) {
                     Ok(_) => break,
                     Err(why) if step > 1 && why.contains("operation budget") => {
                         step = step.div_ceil(2)
@@ -156,10 +163,28 @@ impl Session {
         Ok(())
     }
     pub fn command(&mut self, command: Command) -> Result<String> {
+        let teachers = self.movement_boundary(&command)?;
+        if teachers.is_empty() {
+            return self.command_inner(command);
+        }
+        let mut next = self.clone();
+        for actor in teachers {
+            next.fit_movement(actor)?;
+        }
+        let answer = next.command_inner(command)?;
+        *self = next;
+        Ok(answer)
+    }
+
+    fn command_inner(&mut self, command: Command) -> Result<String> {
         if self.entries.len() >= self.sim.genesis.rules.limits.history {
             return Err("command log limit".into());
         }
         let tick = self.sim.state.tick;
+        if let Command::Movement { member: Some(actor), rule, .. } = &command
+            && self.lesson(*actor)?.as_ref() != Some(rule) {
+            return Err("weights do not follow from play; submit them as an edit".into());
+        }
         let outcome = self.recorded(&command)?;
         let order = self.entries.len() as u64;
         let id = format!(
@@ -177,6 +202,8 @@ impl Session {
     }
     fn recorded(&mut self, command: &Command) -> Result<String> {
         match command {
+            Command::Movement { lineage, member, rule, record } =>
+                crate::directing::movement::admit(self, lineage, *member, rule, record.as_deref()),
             Command::Rhythm(action) => crate::directing::rhythm::record(self, action),
             Command::Party(crate::party::Change::SelectRoute { participant, party, member, record }) =>
                 self.select_route(*participant, party, *member, record.as_deref()),

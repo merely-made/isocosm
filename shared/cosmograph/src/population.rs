@@ -80,7 +80,7 @@ impl Population {
             method: Method::Inert,
             place: id,
             arrived: started,
-            visits: vec![],
+            visits: vec![], movement: None,
             journey: None,
             born: started,
             alive: true,

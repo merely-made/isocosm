@@ -16135,6 +16135,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The VTT · plans isometer-landscape · summary Preserve player choices over appearance suggestions. The picture does not change reach or stats.
 
+1465. **Generated worlds wound through events.**
+
+      Mark, 2026-12-27: "yeah, take the random hazard out of generated worlds. leave it in the tests. wounds should come from things that actually happen in the world. rerun the 28 seeds and keep going down the table."
+
+      Links: area Bodies and anatomy · draws on 704, 716, bodies.12 · plans living-world, daily-settlement · summary Wounds in generated worlds come from events. Keep agentless random wounds for tests.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

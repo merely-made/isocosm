@@ -95,6 +95,10 @@ pub struct Sound {
 pub struct Report {
     opening: usize,
     cursors: BTreeMap<Id, Cursor>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub movement: BTreeMap<Id, crate::directing::movement::Demonstration>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    headings: BTreeMap<Id,[i8;3]>,
     pub beats: BTreeMap<Id, Beat>,
     pub sounds: BTreeMap<Id, BTreeMap<Key, Sound>>,
 }
@@ -236,6 +240,8 @@ pub(crate) fn record(session: &mut Session, action: &Action) -> Result<String> {
                 opening: session.entries.len(),
                 cursors,
                 beats: BTreeMap::new(),
+                headings: BTreeMap::new(),
+                movement: BTreeMap::new(),
                 sounds: BTreeMap::new(),
             }
         },
@@ -260,6 +266,7 @@ pub(crate) fn record(session: &mut Session, action: &Action) -> Result<String> {
         players.insert(seat, Performance::resume(&line.phrase, cursor));
     }
     let sim = &mut session.sim;
+    report.movement.clear();
     report.beats.clear();
     report.sounds.clear();
     match action {

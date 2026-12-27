@@ -111,6 +111,7 @@ impl Runtime {
                 current: self.revision().map_err(InputRefusal::World)?,
             });
         }
+        self.input_now();
         self.driver.point(shown, pointed, context)
     }
 }

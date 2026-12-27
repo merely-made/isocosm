@@ -12,7 +12,18 @@ pub enum Pump {
 }
 
 impl Host {
+    pub(super) fn time_key(&mut self, key: &Key) -> bool {
+        self.runtime.input_now();
+        if self.runtime.passing_settings().is_some()
+            && matches!(key, Key::Character(s) if s.as_str() == ";") {
+            self.runtime.hold_play_speed(!self.runtime.play_speed_held());
+            return true;
+        }
+        false
+    }
+
     pub(super) fn press_key(&mut self, key: &Key) {
+        if self.time_key(key) { return; }
         if self.try_continuation_key(key) { return; }
         if self.try_directing_key(key) { return; }
         if self.try_camera_key(key) || self.try_dev_key(key) {
@@ -142,7 +153,7 @@ pub(super) fn key_named(name: &str) -> Option<Key> {
         "right" => Some(Key::Named(NamedKey::ArrowRight)),
         "pageup" => Some(Key::Named(NamedKey::PageUp)),
         "pagedown" => Some(Key::Named(NamedKey::PageDown)),
-        "e" | "q" | "s" | "t" | "r" | "z" | "v" | "y" | "c" | "p" | "." | "," | "[" | "]" | "n" | "b" | "m"
+        ";" | "e" | "q" | "s" | "t" | "r" | "z" | "v" | "y" | "c" | "p" | "." | "," | "[" | "]" | "n" | "b" | "m"
         | "x" | "f" | "k" | "g" | "i" | "j" | "l" | "u" | "w" | "o" | "+" | "-" | "=" | "a" | "d" | "h"
         | "1" | "2" | "3" | "4" | "9" | "0" => Some(Key::Character(name.into())),
         _ => None,

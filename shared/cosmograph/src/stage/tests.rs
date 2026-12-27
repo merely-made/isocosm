@@ -39,7 +39,7 @@ fn an_act_that_would_make_matter_is_refused_and_changes_nothing() {
 #[test]
 fn hazard_hit_and_location_use_the_same_site_slots_regardless_of_action_order() {
     use crate::harm::hazard;
-    let mut g = Founding::starter(7);
+    let mut g = hazard::fixture(7);
     g.daily = Some(Default::default());
     g.real_time = true;
     let mut genesis = g.generate().unwrap();

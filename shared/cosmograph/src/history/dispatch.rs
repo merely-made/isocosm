@@ -150,6 +150,7 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
             sim.revise(lineage, development)?;
             Ok("revised".into())
         },
+        Command::Movement { .. } => Err("movement needs the recorded session".into()),
         Command::Policy { lineage, policy } => {
             sim.adopt_policy(lineage, policy)?;
             Ok("adopted".into())

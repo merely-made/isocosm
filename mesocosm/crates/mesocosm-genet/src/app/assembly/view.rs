@@ -233,7 +233,26 @@ pub(super) fn root(state: &State) -> Child {
                 Box::new(
                     el(
                         "div",
-                        text(if state.watching {
+                        text(if let Some(passing) = state.host.runtime.passing_settings() {
+                            let runtime = &state.host.runtime;
+                            let sim = runtime.sim();
+                            let elapsed = sim.state().tick.saturating_sub(sim.genesis().started);
+                            let unit = sim.genesis().rules.tick_microseconds();
+                            let year = cosmograph::rules::year_ticks(unit);
+                            let day = cosmograph::rules::minutes_ticks(1440, unit);
+                            let offset = sim.genesis().rules.sun.as_ref()
+                                .map_or(0, |sun| u64::from(sun.start_hour % 24) * day / 24);
+                            let calendar = elapsed + (sim.genesis().started % day + offset) % day;
+                            let since = calendar % year;
+                            let minute = (since % day) * 1440 / day;
+                            let speed = if runtime.play_speed_held() || !passing.enabled { "Play speed held" }
+                                else if runtime.passing() { "Time is passing" }
+                                else { runtime.needs_you().map(|n| n.sentence()).unwrap_or("Play speed") };
+                            let keys = if state.watching { "Watching · arrows pan · O overview" }
+                                else { "E attend · S speciate · Z / V turn · Y view" };
+                            format!("Year {} Day {} {:02}:{:02} · {speed} · ; hold speed · {keys}",
+                                1 + calendar / year, 1 + since / day, minute / 60, minute % 60)
+                        } else if state.watching {
                             format!("Watching · tick {} · ← → / Shift ↑ ↓ pan · + / − zoom · O overview · Z / V turn", state.tick_reading)
                         } else {
                             format!("tick {} · E / Space attend · S speciate · Z / V turn · Y view",

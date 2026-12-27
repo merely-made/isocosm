@@ -94,7 +94,9 @@ impl Simulation {
     pub(in crate::population::dynamics) fn day_harm(
         &mut self, plan: &Plan, site: Id, firsts: &mut Vec<Id>, from: Tick, room: &mut u64, tally: &mut Tally,
     ) -> Result<()> {
-        if plan.hazard.is_none() && !plan.rest { return Ok(()); }
+        if plan.hazard.is_none() && (!plan.rest || !firsts.iter().any(|id| {
+            self.state.population.groups[id].entity.parts.values().any(|part| !part.losses.is_empty())
+        })) { return Ok(()); }
         let genesis = Arc::clone(&self.genesis);
         let rules = &genesis.rules;
         let seed = genesis.dynamics_seed();

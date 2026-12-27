@@ -98,6 +98,7 @@ impl Staged<'_> {
         child.visits.clear();
         child.skills.clear();
         child.inherit_birth();
+        self.sim.inherit_movement(&mut child, id);
         child.authored = None;
         child.learned = crate::directing::inherited(&child.learned, rules, tick);
         let seed = rules.dormancy.as_ref().filter(|d| d.seeds.contains_key(&self.stage.process));

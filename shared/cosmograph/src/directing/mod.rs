@@ -11,6 +11,7 @@ mod holding;
 mod infeasible;
 mod learn;
 mod offers;
+pub mod movement;
 pub mod found;
 pub mod interim;
 pub mod policy;
@@ -141,7 +142,7 @@ impl Simulation {
             method: Method::Inert,
             place: PLACELESS,
             arrived: self.state.tick,
-            visits: vec![],
+            visits: vec![], movement: None,
             journey: None,
             born: self.state.tick,
             alive: true,

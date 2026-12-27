@@ -198,7 +198,7 @@ pub(crate) fn destinations(p: &Process, site: &Site) -> Vec<Id> {
     p.commitments.iter().chain(&p.effects).filter_map(|e| e.passage(site).map(|r| r.0)).collect()
 }
 
-fn movement_only(p: &Process) -> bool {
+pub(super) fn movement_only(p: &Process) -> bool {
     fn movement(effect: &Effect) -> bool {
         match effect {
             effect if effect.travels() => true,
@@ -281,6 +281,18 @@ impl Simulation {
             target: c.target,
             answers: c.answers.clone(),
         }
+    }
+
+    pub fn seeks_food(&self, actor: Id) -> bool {
+        self.minded(actor).1.iter().any(|n| n.weight < 0 && crate::needs::hunger(&self.genesis.rules, &n.query))
+    }
+
+    pub fn following_request(&self, participant: Id, actor: Id) -> bool {
+        self.genesis.rules.directing.is_some()
+            && self.live_nudges(actor, self.state.tick).into_iter().any(|i| {
+                let n = &self.state.nudges[i];
+                n.participant == participant && n.answer.as_ref().is_none_or(|a| a.served)
+            })
     }
 
     pub fn mood(&self, actor: Id) -> Option<i64> {
@@ -455,7 +467,7 @@ impl Simulation {
         let ties: Vec<_> = candidates.iter().filter(|(score, _, _, _, _)| *score == top).collect();
         if due_only
             && directing.movement_ties == MovementTies::Seeded
-            && ties.len() >= 2
+            && !ties.is_empty() && (ties.len() >= 2 || self.movement_rule(actor).is_some())
             && ties.iter().all(|(_, id, _, _, _)| {
                 rules.processes.get(id).is_some_and(movement_only)
             })
@@ -465,7 +477,20 @@ impl Simulation {
             let set_key = u64::from_str_radix(&set_fingerprint[..16], 16)
                 .expect("digest begins with hexadecimal digits");
             let draw = crate::draw(self.genesis.dynamics_seed(), "directing:movement-tie", &[actor, tick, set_key]);
-            let (_, process, target, explicit_target, answers) = ties[(draw % ties.len() as u64) as usize];
+            let mut index = (draw % ties.len() as u64) as usize;
+            if let Some(roads) = self.movement_roads(actor) {
+                let open = roads.open(tied_ids.iter().map(String::as_str));
+                let step = roads.rule.choose(self.genesis.dynamics_seed(), actor, tick, &open);
+                let Some(super::movement::To::Road { process, .. }) = step.map(|s| &s.to) else {
+                    best.process = None;
+                    best.target = None;
+                    best.explicit_target = false;
+                    best.answers.clear();
+                    return best;
+                };
+                index = tied_ids.iter().position(|p| p == process).expect("an open road");
+            }
+            let (_, process, target, explicit_target, answers) = ties[index];
             if best.process.as_ref() != Some(process) {
                 best_served = rules.processes.get(process).map(|p| served(p, &pressing, &elsewhere, standing)).unwrap_or_default();
             }
