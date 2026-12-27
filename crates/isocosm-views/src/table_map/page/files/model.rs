@@ -8,7 +8,7 @@ use isometer::render::skinned::{Skeleton, SkinSettings, SkinnedMesh, glb_coloure
 fn model_of(ui: &UiState, person: &MapPerson) -> Option<Vec<u8>> {
     let mut bodies = LookBodies::with_library(ui.appearance.clone());
     let id = TokenId(0);
-    bodies.wear(id, &person.tags, person.appearance.as_ref());
+    bodies.wear_person(id, person);
     let body = bodies.body(id).0;
     let (mesh, _) = LiveBodyProjector::new()
         .project_body(&body.document, &bodies.volumes)
@@ -65,7 +65,7 @@ mod tests {
         assert_eq!(document["meshes"][0]["primitives"][0]["material"], 0);
         let dressed = ui.appearance.clone();
         let mut bodies = LookBodies::with_library(dressed);
-        bodies.wear(TokenId(0), &person.tags, None);
+        bodies.wear_person(TokenId(0), &person);
         let own = bodies.colours(TokenId(0));
         let accessor = document["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"].as_u64().unwrap() as usize;
         let view = document["accessors"][accessor]["bufferView"].as_u64().unwrap() as usize;

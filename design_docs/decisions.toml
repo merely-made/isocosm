@@ -8327,6 +8327,13 @@ summary = "Realized individuals live in shipyard, as storage only, behind the bo
 draws_on = ["481", "482", "484", "1458", "1459", "sim-execution D42", "sim-execution D85"]
 plans = ["sim-execution"]
 
+[cases."1464"]
+title = "A grown body and an edition suggest a look"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Preserve player choices over appearance suggestions. The picture does not change reach or stats."
+plans = ["isometer-landscape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9240,6 +9247,13 @@ area = "World generation"
 summary = "Passage can wear a recoverable trail. Deliberate road improvements take work."
 draws_on = ["1450", "world.7", "world.12"]
 plans = ["isometer-landscape", "sim"]
+
+[decisions."isometer-landscape D15"]
+title = "suggested looks (2026-12-26), refines vtt.5; promoted to case 1464"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "The VTT"
+summary = "A body and edition suggest an editable appearance."
+draws_on = ["1464"]
 
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
@@ -11881,7 +11895,7 @@ title = "The table plays editions faithfully"
 source = "design_docs/doctrine.md"
 area = "The VTT"
 summary = "Edition coverage follows the loaded ruleset, not stored sheets. Save enabled options and reconciliations. Other modules can address ongoing effects and request operations under the originating rules."
-draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290", "1367", "1368", "1369", "1395"]
+draws_on = ["189", "250", "538", "539", "540", "542", "543", "1013", "1020", "1021", "1026", "1031", "1281", "1282", "1290", "1367", "1368", "1369", "1395", "1464"]
 
 [statements."vtt.6"]
 title = "Each edition declares its campaign's shape"

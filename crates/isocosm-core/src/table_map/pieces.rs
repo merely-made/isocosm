@@ -201,6 +201,37 @@ impl Piece {
         Self { size, ..self }
     }
 
+    /// A tree grows at the map's actual resolution. Enlarging foot-sized
+    /// foliage blocks loses the gaps between branches and the tips of fronds.
+    pub fn map_blocks(self, named: &dyn Fn(&str) -> u8, feet: i64) -> Vec<Block> {
+        let fitted = self.fitted();
+        if let Some(blocks) = fitted.tree(feet.clamp(1, 16) as i32) {
+            return settled(&blocks).0;
+        }
+        super::swelled(fitted.blocks(named).0, feet)
+    }
+
+    fn tree(self, scale: i32) -> Option<Vec<Block>> {
+        use isometer_core::tree::{self, Crown, Tissue};
+        let height = i32::from(self.size[1]) * scale;
+        // The shared brush uses byte-sized dimensions. On exceptionally
+        // fine maps coarsen its grain, not the tree's physical height.
+        let grain = (height + 254) / 255;
+        let h = (height + grain / 2) / grain;
+        let (kind, leader, reach) = match self.kind {
+            PieceKind::Oak => (Crown::Broad, h * 4 / 5, h / 3),
+            PieceKind::Pine => (Crown::Pine, h - 1, h / 4),
+            PieceKind::Palm => (Crown::Palm, h * 9 / 10, h / 3),
+            _ => return None,
+        };
+        let plan = tree::grow(kind, scatter(0, h, 0), leader as u8, reach as u8, 0);
+        let blocks = plan.into_iter().filter_map(|(at, tissue)| {
+            let material = if tissue == Tissue::Wood { self.main } else { self.trim };
+            (material != 0).then_some((at, material))
+        }).collect();
+        Some(super::swelled(blocks, i64::from(grain)))
+    }
+
     pub fn blocks(self, named: &dyn Fn(&str) -> u8) -> (Vec<Block>, [u32; 3]) {
         let piece = self.fitted();
         let [w, h, d] = piece.size.map(i32::from);
@@ -325,51 +356,8 @@ impl Piece {
                     }
                 }
             },
-            PieceKind::Oak => {
-                let crown = (h / 3).max(3);
-                let middle = h - crown;
-                for x in -crown..=crown {
-                    for y in -crown..=crown {
-                        for z in -crown..=crown {
-                            let away = x * x + y * y * 2 + z * z;
-                            let ragged = (scatter(x, y, z) % 5) as i32 - 2;
-                            if away <= crown * crown + ragged {
-                                draft.set([x, middle + y, z], trim);
-                            }
-                        }
-                    }
-                }
-                draft.fill(0..if h > 20 { 2 } else { 1 }, 0..middle + 1, 0..if h > 20 { 2 } else { 1 }, main);
-            },
-            PieceKind::Pine => {
-                let base = (h / 5).max(2);
-                for y in base..h {
-                    let reach = ((h - y) * (h / 4) / (h - base).max(1)).max(0) + i32::from((y - base) % 3 == 0);
-                    for x in -reach..=reach {
-                        for z in -reach..=reach {
-                            if x * x + z * z <= reach * reach {
-                                draft.set([x, y, z], trim);
-                            }
-                        }
-                    }
-                }
-                draft.fill(0..1, 0..h - 1, 0..1, main);
-                draft.set([0, h, 0], trim);
-            },
-            PieceKind::Palm => {
-                let lean = |y: i32| y * y / (h * 4);
-                for y in 0..h {
-                    draft.set([lean(y), y, 0], main);
-                }
-                let top = lean(h - 1);
-                draft.set([top, h, 0], trim);
-                for out in 1..=(h / 3).max(3) {
-                    let droop = h - out * out / 8;
-                    for [x, z] in [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]] {
-                        let reach = if x != 0 && z != 0 { out * 2 / 3 } else { out };
-                        draft.set([top + x * reach, droop, z * reach], trim);
-                    }
-                }
+            PieceKind::Oak | PieceKind::Pine | PieceKind::Palm => {
+                return settled(&piece.tree(1).unwrap());
             },
             PieceKind::Rock => {
                 let r = w;
@@ -458,6 +446,19 @@ mod tests {
             "build:glass" => 20,
             "build:plank" => 21,
             _ => 22,
+        }
+    }
+
+    #[test]
+    fn a_tree_uses_the_maps_grain_not_foot_cubes() {
+        for kind in [PieceKind::Oak, PieceKind::Pine, PieceKind::Palm] {
+            let piece = Piece { kind, size: kind.usual(), main: 4, trim: 5 };
+            let blocks = piece.map_blocks(&named, 3);
+            assert_ne!(blocks, super::super::swelled(piece.blocks(&named).0, 3));
+            for material in [4, 5] {
+                assert!(blocks.iter().any(|(_, m)| *m == material));
+            }
+            assert!(blocks.iter().any(|(p, m)| p[1] == 0 && *m == 4));
         }
     }
 

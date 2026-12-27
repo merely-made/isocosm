@@ -142,6 +142,57 @@ fn player_name(session: &Session, game: &GameBindings, participant: Id) -> Strin
         .unwrap_or_else(|| format!("Player {participant}"))
 }
 
+/// Compare the developed trunk to standing height. Branch span includes
+/// arms and accessories and is a poor measure of someone's build.
+fn physique(doc: &isometer_core::BodyDocument) -> Option<&'static str> {
+    let root = doc.part(doc.root)?;
+    let height = i64::from(doc.aabb().extent()[1]);
+    let breadth = 2 * i64::from(root.half_extent[0]);
+    if root.severed || breadth <= 0 || height <= breadth { return None; }
+    Some(if breadth * 5 < height {
+        "frame:slight"
+    } else if breadth * 4 > height {
+        "frame:stocky"
+    } else {
+        "frame:regular"
+    })
+}
+
+#[cfg(test)]
+mod looks {
+    use super::*;
+    use isocosm_core::SheetData;
+    use isocosm_system::pf2e::{self, draft::Draft};
+
+    #[test]
+    fn only_a_finished_character_adds_an_edition_suggestion() {
+        let id = crate::ruleset::token(7).unwrap();
+        let mut state = State::new(5);
+        let mut draft = Draft::default();
+        draft.choose(pf2e::records::builtin(), "ancestry", "dwarf").unwrap();
+        state.drafts.insert(id, draft);
+        assert_eq!(state.suggested_frame(7), None);
+        state.sheets.insert(id, SheetData::new(pf2e::SYSTEM));
+        assert_eq!(state.suggested_frame(7), Some("frame:stocky"));
+        let mut sheet = SheetData::new("5e-srd");
+        sheet.set_text("creature", "wolf");
+        state.sheets.insert(id, sheet);
+        assert_eq!(state.suggested_frame(7), Some("frame:wolf"));
+        assert_eq!(state.suggested_frame(8), None);
+    }
+
+    #[test]
+    fn trunk_proportions_not_class_or_ability_scores_suggest_a_build() {
+        let session = cosmograph::quickstart::session("mill-ford", 7, cosmograph::Execution::Individuals).unwrap();
+        let mut doc = session.sim.authored_entity("ada").unwrap().1.body.clone().unwrap();
+        assert_eq!(physique(&doc), Some("frame:regular"));
+        doc.parts[doc.root.0 as usize].half_extent[0] = 1;
+        assert_eq!(physique(&doc), Some("frame:slight"));
+        doc.parts[doc.root.0 as usize].half_extent[0] = 3;
+        assert_eq!(physique(&doc), Some("frame:stocky"));
+    }
+}
+
 pub(super) fn people(view: &View, volume: &Volume, cx: &super::super::Cx, state: Option<&State>)
     -> Result<Vec<MapPerson>, String> {
     let handoffs = native::handoff::Handoffs::read(view.session)?;
@@ -198,6 +249,8 @@ pub(super) fn people(view: &View, volume: &Volume, cx: &super::super::Cx, state:
             copy_of: handoffs.copy(recipe.entity).map(|held| held.of),
             players,
             tags: authored.map(|a| a.tags.iter().cloned().collect()).unwrap_or_default(),
+            suggested_frame: state.and_then(|s| s.suggested_frame(recipe.entity))
+                .or_else(|| body.body.as_ref().and_then(physique)).map(str::to_owned),
             appearance: appearances.of(recipe.entity).cloned(),
             movable: gm || mine && at.is_some(),
             fighting: fight::holds(state, recipe.entity),

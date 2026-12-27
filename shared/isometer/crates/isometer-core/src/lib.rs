@@ -11,6 +11,7 @@ pub mod plan;
 pub mod skin;
 pub mod snapshot;
 pub mod style;
+pub mod tree;
 pub mod wire;
 
 pub use body::{Aabb, AttachError, Attachment, BodyDocument, Part, PartId, VolumeRef, Yaw};

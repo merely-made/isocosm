@@ -44,6 +44,8 @@ pub struct GroundEdit {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Trees {
+    #[serde(default)]
+    pub weeping: bool,
     pub site: Key,
     pub trunk: Key,
     pub leaf: Key,
@@ -295,17 +297,6 @@ impl Pack {
                 }
             }
         }
-        for stand in &self.trees {
-            let ground = self.ground_of(&stand.site)?;
-            let (trunk, leaf) = (self.material(&stand.trunk)?, self.material(&stand.leaf)?);
-            let top = ground.elevation + ground.relief + i64::from(stand.height);
-            for &[x, z] in &stand.at {
-                out.push((&stand.site, Edit { op: leaf,
-                    shape: Shape::Sphere { centre: [x, top, z], radius: stand.crown.into() } }));
-                out.push((&stand.site, Edit { op: trunk, shape: Shape::Box {
-                    min: [x - 1, ground.elevation - ground.relief, z - 1], max: [x + 2, top, z + 2] } }));
-            }
-        }
         Ok(out)
     }
 
@@ -315,6 +306,27 @@ impl Pack {
         for (key, edit) in self.shapes()? {
             let site = *sites.get(key).ok_or_else(|| format!("ground shaped on unknown site {key}"))?;
             run(Command::Edit { site, edit, by: EditBy::Dev, to: MatterTo::Carver })?;
+        }
+        self.plant(run, sites)
+    }
+
+    fn plant(&self, run: &mut dyn FnMut(Command) -> Result<String>, sites: &BTreeMap<Key, Id>) -> Result<()> {
+        for stand in &self.trees {
+            let ground = self.ground_of(&stand.site)?;
+            let site = *sites.get(&stand.site).ok_or("unknown stand site")?;
+            let (Op::Fill(wood), Op::Fill(leaf)) =
+                (self.material(&stand.trunk)?, self.material(&stand.leaf)?)
+            else { return Err("a tree needs solid materials".into()) };
+            let height = u8::try_from(stand.height).map_err(|_| "tree too high")?;
+            let reach = u8::try_from(stand.crown).map_err(|_| "tree too wide")?;
+            let root = u8::try_from(ground.relief).map_err(|_| "tree root out of range")?;
+            for &[x, z] in &stand.at {
+                let tree = PlantTreeV1 {
+                    base: [x, ground.elevation, z], height, reach, root, wood, leaf,
+                    weeping: stand.weeping,
+                };
+                run(Command::PlantTreeV1 { site, tree })?;
+            }
         }
         Ok(())
     }
@@ -334,5 +346,51 @@ impl Pack {
             conditions: BTreeMap::from([(skeleton.elevation, floor), (skeleton.relief, 0),
                 (skeleton.water, floor - WATER_TABLE)]) };
         id(&run(Command::AttachSite { place, attachment: Attachment::New { site: next, geometry } })?, "site")
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, Deserialize)]
+pub struct PlantTreeV1 {
+    base: [i64; 3],
+    height: u8,
+    reach: u8,
+    root: u8,
+    wood: u8,
+    leaf: u8,
+    weeping: bool,
+}
+
+impl PlantTreeV1 {
+    pub(crate) fn brush(&self, site: Id, materials: usize) -> Result<isometer_space::table::TableAct> {
+        use isometer_core::{hunk::{CubeRotation, HunkContent}, tree::{self, Crown, Tissue}};
+        use isometer_space::table::TableAct;
+
+        if self.height < 6 || !(3..=40).contains(&self.reach) {
+            return Err("tree height or crown outside planting bounds".into());
+        }
+        if [self.wood, self.leaf].iter().any(|&m| m == isometer_core::AIR || usize::from(m) >= materials) {
+            return Err("unknown tree material or air".into());
+        }
+        let [x, _, z] = self.base;
+        let seed = (x as u32).wrapping_mul(0x9e3779b9) ^ (z as u32).rotate_left(16) ^ site as u32;
+        let kind = if self.weeping { Crown::Weeping } else { Crown::Broad };
+        let cells = tree::grow(kind, seed, self.height, self.reach, self.root);
+        let low = [0, 1, 2].map(|k| cells.keys().map(|p| p[k]).min().unwrap());
+        let size = [0, 1, 2].map(|k| (cells.keys().map(|p| p[k]).max().unwrap() - low[k] + 1) as u32);
+        let mut at = self.base;
+        for k in 0..3 {
+            at[k] = at[k].checked_add(i64::from(low[k])).ok_or("tree position overflow")?;
+        }
+        let content = HunkContent::from_fn(size, |p| {
+            match cells.get(&[0, 1, 2].map(|k| low[k] + p[k] as i32)) {
+                Some(Tissue::Wood) => self.wood,
+                Some(Tissue::Leaf) => self.leaf,
+                None => isometer_core::AIR,
+            }
+        });
+        let shape = Shape::Content { content: content.volume_ref(), at,
+            rotation: CubeRotation::IDENTITY, flipped: false };
+        Ok(TableAct::Brush { edit: Edit { op: Op::Stamp, shape },
+            content: Some(content), to: MatterTo::Carver })
     }
 }

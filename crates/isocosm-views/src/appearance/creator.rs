@@ -19,7 +19,10 @@ impl Library {
         let mut draft = LookDraft::new(super::LOOKS[0]);
         for slot in ["body", "hair"] {
             let choices: Vec<_> = self.choices(slot).iter()
-                .filter(|layer| slot == "hair" || matches!(layer.as_str(), "body:base" | "body:robe"))
+                .filter(|layer| match slot {
+                    "hair" => !matches!(layer.as_str(), "hair:helm" | "hair:hood"),
+                    _ => matches!(layer.as_str(), "body:base" | "body:robe" | "body:coat"),
+                })
                 .collect();
             if !choices.is_empty() {
                 draft.set_layer(self, slot, choices[pick(choices.len())]);
@@ -39,6 +42,7 @@ impl Library {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LookDraft {
+    suggested_frame: Option<String>,
     pub(crate) sprite: String,
     pub(crate) appearance: Look,
     pub(crate) facing: u8,
@@ -51,16 +55,33 @@ impl LookDraft {
 
     pub(crate) fn worn(sprite: &str, appearance: Option<&Look>) -> Self {
         Self {
+            suggested_frame: None,
             sprite: sprite.to_owned(),
             appearance: appearance.cloned().unwrap_or_default(),
             facing: FRONT,
         }
     }
 
+    pub(crate) fn person(library: &Library, person: &isocosm_core::table_map::MapPerson) -> Self {
+        let look = library.person(&person.tags, person.appearance.as_ref());
+        let mut draft = Self::worn(&look.sprite, look.appearance.as_ref());
+        // A selected creature's own frame wins over a suggestion on a generic body.
+        if library.slot_layer(&look.sprite, None, "frame").is_none() {
+            draft.suggested_frame = person.suggested_frame.clone()
+                .filter(|name| library.slots().iter().any(|s| s == "frame") && library.layer(name).is_ok());
+        }
+        draft
+    }
+
     pub(crate) fn input(&self) -> LookInput {
+        let mut appearance = self.chosen();
+        if let Some(frame) = &self.suggested_frame {
+            appearance.get_or_insert_with(Look::default).layers.entry("frame".into())
+                .or_insert_with(|| frame.clone());
+        }
         LookInput {
             sprite: self.sprite.clone(),
-            appearance: self.chosen(),
+            appearance,
             items: Vec::new(),
         }
     }
@@ -70,7 +91,9 @@ impl LookDraft {
     }
 
     pub(crate) fn set_layer(&mut self, library: &Library, slot: &str, layer: &str) {
-        if library.slot_layer(&self.sprite, None, slot) == Some(layer) {
+        if library.slot_layer(&self.sprite, None, slot) == Some(layer)
+            || slot == "frame" && layer.is_empty()
+        {
             self.appearance.layers.remove(slot);
         } else {
             self.appearance.layers.insert(slot.to_owned(), layer.to_owned());

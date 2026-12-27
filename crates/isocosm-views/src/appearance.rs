@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 
 use isometer_mesh::bake::Palette;
+use isometer_mesh::figure::{self, Sculpt};
 use isometer_mesh::voxel::{Rgb, Voxels};
 use isocosm_core::Look;
 #[cfg(test)]
@@ -56,6 +57,7 @@ pub(crate) struct LookInput {
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct LayerSource {
+    sculpt: Option<Sculpt>,
     fills: Vec<[i32; 7]>,
     points: Vec<[i32; 4]>,
     loaded: Option<Voxels>,
@@ -84,6 +86,7 @@ struct ClassEntry {
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LayerEntry {
+    sculpt: Option<Sculpt>,
     #[serde(default)]
     fills: Vec<[i32; 7]>,
     #[serde(default)]
@@ -201,6 +204,7 @@ impl Library {
             layers.insert(
                 name,
                 LayerSource {
+                    sculpt: entry.sculpt,
                     fills: entry.fills,
                     points: entry.points,
                     loaded,
@@ -350,12 +354,21 @@ impl Library {
             }
         }
         let [dx, dy, dz] = self.size;
-        let mut voxels = Voxels::new(dx, dy, dz);
-        for name in &names {
-            let layer = self.layer(name)?;
-            draw(&mut voxels, layer, |x, y, z, index| Some((x, y, z, index)));
+        let layers = names.iter().map(|name| self.layer(name)).collect::<Result<Vec<_>, _>>()?;
+        let cuts: Vec<_> = layers.iter().filter_map(|layer| layer.sculpt).collect();
+        let mut figure = (self.size == [10, 24, 8])
+            .then(|| figure::dress(&cuts, &mut colours)).flatten();
+        let mut frame = Voxels::new(dx, dy, dz);
+        for layer in layers {
+            if figure.is_none() || layer.sculpt.is_none() {
+                draw(&mut frame, layer, |x, y, z, index| Some((x, y, z, index)));
+            }
         }
-        let drawn = self.draw_items(&mut voxels, &mut colours, items)?;
+        let drawn = self.draw_items(&mut frame, &mut colours, items)?;
+        if let Some(fine) = &mut figure {
+            figure::over(fine, &frame);
+        }
+        let voxels = figure.unwrap_or(frame);
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         (self.fingerprint, &names, &drawn, &colours).hash(&mut hasher);
         Ok(Resolved {

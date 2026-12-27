@@ -51,7 +51,8 @@ fn parts(ui: &UiState, look: &LookDraft, which: Draft) -> Vec<UiChild> {
         let worn = library.slot_layer(&look.sprite, Some(&look.appearance), slot).unwrap_or("");
         let choices = library.choices(slot).iter().map(|layer| {
             let (slot, layer) = (slot.clone(), layer.clone());
-            let (words, kind) = (part(&layer), palette::label(&slot));
+            let words = if slot == "frame" && layer.is_empty() { "Automatic".into() } else { part(&layer) };
+            let kind = palette::label(&slot);
             named(words.clone(), format!("{kind}: {words}"), layer == worn, move |ui| {
                 let library = ui.appearance.clone();
                 if let Some(look) = draft(ui, which) {
@@ -114,10 +115,9 @@ pub(super) fn chosen(ui: &UiState) -> Vec<UiChild> {
 pub(super) fn worn(ui: &UiState, person: &MapPerson) -> Vec<UiChild> {
     let body = person.body;
     let Some((_, look)) = ui.table_map.dressing.as_ref().filter(|(held, _)| *held == body) else {
-        let now = ui.appearance.person(&person.tags, person.appearance.as_ref());
+        let now = LookDraft::person(&ui.appearance, person);
         return vec![row(vec![button("Change how they look", false, move |ui| {
-            let look = LookDraft::worn(&now.sprite, now.appearance.as_ref());
-            ui.table_map.dressing = Some((body, look));
+            ui.table_map.dressing = Some((body, now.clone()));
         })])];
     };
     let mut out = vec![row(vec![picture(ui, look), turn(Draft::Worn)])];

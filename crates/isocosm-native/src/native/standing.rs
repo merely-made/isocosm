@@ -57,8 +57,13 @@ std::thread_local! {
     static BOARDS: std::cell::RefCell<Vec<(BoardKey, Rc<SiteBoard>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-pub fn covers(material: &str) -> bool { matches!(material, "world:leaf") }
+pub fn covers(material: &str) -> bool {
+    matches!(material, "world:leaf" | "world:willow" | "build:leaves")
+}
 pub fn trunk(material: &str) -> bool { matches!(material, "world:timber") }
+fn roofing(material: &str) -> bool {
+    matches!(material, "world:terracotta" | "world:reed" | "build:tile" | "build:thatch")
+}
 
 fn square(volume: &Volume, places: &Places, names: &[Key], [x, z]: [i64; 2], reach: i64) -> Square {
     let name = |x, y| volume.material([x, y, z]).and_then(|m| names.get(usize::from(m))).cloned().unwrap_or_default();
@@ -66,6 +71,18 @@ fn square(volume: &Volume, places: &Places, names: &[Key], [x, z]: [i64; 2], rea
     let mut y = (volume.datum..volume.ceiling()).rev().find(|y| solid(x, *y)).unwrap_or(volume.datum);
     let mut under = x;
     let top = name(x, y);
+    // A pitched roof and its loft are above the board's walking level.
+    // Read the floor below both. Where the wall fills the column, keep
+    // the wall instead of giving the square the roof's material.
+    if roofing(&top) {
+        let roof = y;
+        let below = (volume.datum..roof).rev().find(|h| solid(x, *h) && !roofing(&name(x, *h)));
+        if let Some(deck) = below {
+            y = (volume.datum..deck).find(|h| {
+                solid(x, *h) && !solid(x, *h + 1) && places.place_at([x, *h + 1, z]).is_some()
+            }).unwrap_or(deck);
+        }
+    }
     let cover = covers(&top).then_some(top);
     if cover.is_some() {
         let ground = |x: i64| (volume.datum..=y).rev().find(|y| solid(x, *y) && !covers(&name(x, *y)));

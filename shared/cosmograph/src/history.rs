@@ -218,6 +218,7 @@ impl Session {
                 Command::PlaceMatter { .. }
                     | Command::Edit { by: crate::schema::EditBy::Dev | crate::schema::EditBy::Seat(_), .. }
                     | Command::Table { .. }
+                    | Command::PlantTreeV1 { .. }
                     | Command::Undo { .. }
                     | Command::ForceBirth { .. }
                     | Command::Kill { .. }

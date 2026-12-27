@@ -81,6 +81,9 @@ pub struct MapPerson {
     pub players: Vec<u64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
+    /// A visual default only. Never saved back with the player's overrides.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suggested_frame: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub appearance: Option<crate::Look>,
     pub movable: bool,

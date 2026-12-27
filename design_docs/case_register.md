@@ -1190,6 +1190,7 @@ three design docs that cite it. The record holds the words.
 | 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md) |
 | 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 | 1439 | A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1464 | Preserve player choices over appearance suggestions. The picture does not change reach or stats. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 
 ## Naming
 

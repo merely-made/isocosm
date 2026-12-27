@@ -86,7 +86,8 @@ fn a_layer_can_come_from_a_toml_file_or_a_vox() {
     library.overlay(pack, &read).unwrap();
     let bare = library.resolve("hero", Some(&look("hair", "", 0, [9, 9, 9])), &[]).unwrap();
     let filed = library.resolve("hero", Some(&look("hair", "hair:short", 0, [9, 9, 9])), &[]).unwrap();
-    assert_eq!(filed.voxels.filled(), bare.voxels.filled() + 1, "one voxel the head does not cover");
+    assert_eq!(filed.voxels.filled(), bare.voxels.filled() + 8, "one pack cell at double resolution");
+    assert_eq!(filed.voxels.get(4, 0, 4), Some(4));
 
     let not_vox = r#"
         [layers."hair:short"]
@@ -208,6 +209,49 @@ fn a_designed_person_is_drawn_in_what_they_chose_and_parts_no_pack_has_are_left_
     assert_eq!(library.person(&["look:nobody".to_owned()], None).sprite, LOOKS[0]);
     assert_eq!(library.looks()[..LOOKS.len()], LOOKS);
     assert!(library.looks().iter().all(|look| !look.starts_with(PROP_CLASS)));
+}
+
+#[test]
+fn all_core_cuts_reach_the_floor_and_use_real_dyes() {
+    let library = Library::core();
+    for sprite in LOOKS {
+        for name in library.choices("hair") {
+            let own = look("hair", name, 1, [13, 41, 22]);
+            let made = library.resolve(sprite, Some(&own), &[]).unwrap();
+            assert!(made.voxels.iter().any(|(_, y, _, _)| y == 0));
+            assert!(made.voxels.iter().all(|(_, _, _, p)| usize::from(p) < made.palette.0.len()), "{sprite}, {name}");
+        }
+    }
+    let person = library.resolve("hero", None, &[]).unwrap();
+    let wolf = library.resolve("wolf", None, &[]).unwrap();
+    assert_ne!(person.voxels.dz, wolf.voxels.dz);
+    let feet = |v: &Voxels| v.iter().filter(|&(_,y,_,_)| y==0).map(|(_,_,z,_)| z).collect::<std::collections::BTreeSet<_>>();
+    assert!(feet(&wolf.voxels).len()>feet(&person.voxels).len());
+}
+
+#[test]
+fn a_suggestion_is_not_a_saved_choice() {
+    let library = Library::core();
+    let mut person = isocosm_core::table_map::MapPerson {
+        suggested_frame: Some("frame:stocky".into()),
+        ..Default::default()
+    };
+    let mut draft = LookDraft::person(&library, &person);
+    assert_eq!(draft.input().appearance.unwrap().layers["frame"], "frame:stocky");
+    draft.set_layer(&library, "hair", "hair:cap");
+    assert!(!draft.chosen().unwrap().layers.contains_key("frame"));
+    draft.set_layer(&library, "frame", "frame:slight");
+    person.appearance = draft.chosen();
+    let mut edited = LookDraft::person(&library, &person);
+    assert_eq!(edited.input().appearance.unwrap().layers["frame"], "frame:slight");
+    edited.set_layer(&library, "frame", "");
+    assert_eq!(edited.input().appearance.unwrap().layers["frame"], "frame:stocky");
+    assert_eq!(edited.chosen().unwrap().layers["hair"], "hair:cap");
+    person.tags.push("look:wolf".into());
+    person.appearance = None;
+    let picked = LookDraft::person(&library, &person).input();
+    assert_eq!(picked.sprite, "wolf");
+    assert_eq!(picked.appearance, None);
 }
 
 #[test]

@@ -215,7 +215,7 @@ impl Tools {
         Some(match &self.making {
             Making::Nothing => return None,
             Making::Piece(kind) => {
-                swelled(self.piece_of(shown, *kind).blocks(&named).0, shown.feet())
+                self.piece_of(shown, *kind).map_blocks(&named, shown.feet())
             },
             Making::Saved(saved) => saved.blocks(),
             Making::Item(_) => {

@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-25:** §A implements material surfaces and daylight on the table map. The wider contract for carrying forms and marks across crafts (1452 to 1457, 1460 to 1462) is proposed.
+**Status · 2026-12-26:** §A implements material surfaces, daylight, branching trees and dressed figures on the table map. The wider contract for carrying forms and marks across crafts (1452 to 1457, 1460 to 1462) is proposed.
 
 **Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448. The regional contract adds proposed path wear (1450).
 
@@ -67,6 +67,10 @@ The replacements below are engineering recommendations.
 - **D14, worn paths (2026-12-24), refines world.12; promoted to case 1450.** Mark: "Let repeated traffic wear paths where the ground permits, and let them fade. Deliberately improved roads still require work."
 
   Links: area World generation · draws on 1450, world.7, world.12 · plans isometer-landscape, sim · summary Passage can wear a recoverable trail. Deliberate road improvements take work.
+
+- **D15, suggested looks (2026-12-26), refines vtt.5; promoted to case 1464.** Mark: "Use the grown body and ruleset ancestry for a suggested look. Keep explicit player choices, and leave the character’s stats and physical reach alone."
+
+  Links: area The VTT · draws on 1464 · summary A body and edition suggest an editable appearance.
 
 ## Which architecture to build
 
@@ -151,6 +155,22 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-26.** The [site board](../crates/isocosm-native/src/native/standing.rs)
+  used the top solid cell for its walking level. A pitched roof hid the
+  entrance and walls. Read the accessible floor below the roof and loft,
+  retaining solid walls and distinguishing foliage from walking surfaces.
+
+- **2026-12-26.** A [table brush](../shared/cosmograph/src/history/dispatch.rs)
+  records the cells it must restore on undo. Retaining that outcome for
+  each *founding* tree duplicated the forest in the command history.
+  The founding entry now remembers the versioned planting inputs. Replay
+  expands the same stamp; a later player stroke retains its undo record.
+
+- **2026-12-26.** [Mill Ford](../shared/cosmograph/datasheets/quickstart/mill-ford.toml)
+  grows the [people recipe](../shared/cosmograph/datasheets/foundings/people.toml)
+  with zero variance. The table was dressing an independent set of boxes,
+  even giving the wolf a human body. A different dye cannot change that outline.
 
 - **2026-12-25.** A map edit could cast a shadow while the visible ground
   still showed the previous image. Each [table projection](../crates/isocosm-views/src/table_map/shown.rs)
@@ -620,6 +640,34 @@ same light. Catch a stale sprite after a palette edit, a double transfer
 curve and a surface pattern that swims during a one-pixel pan.
 
 #### Procedural appearance
+
+**Tree and character silhouettes.** Done when planted trees fork and break
+into irregular crowns in the editable terrain, the riverside stands trail
+leaves, the table's core figures have distinct anatomy and layered dress,
+and the same figure reaches preview, map and follow. Check replay, appearance
+overrides, equipment and a native walk through the ford. A visual choice
+does not grant a character gear.
+
+The [tree mask](../shared/isometer/crates/isometer-core/src/tree.rs)
+branches in local integer cells. The [builder](../crates/isocosm-core/src/table_map/pieces.rs)
+and [founding brush](../shared/cosmograph/src/quickstart/ground.rs) resolve
+wood and foliage to the map's materials. The mask is ground, not a living
+plant or a second render-only forest. Keep the V1 expansion stable for
+recorded trees; earlier sphere edits still replay as spheres.
+
+The [seat's view](../crates/isocosm-native/src/map/view.rs) compares the
+grown trunk's breadth with standing height. The [edition](../crates/isocosm-native/src/ruleset.rs)
+can suggest a more specific frame: Pathfinder's dwarf uses the stocky
+frame, human keeps the grown proportions, and matching 5e creature records
+can suggest goblin, orc, skeleton or wolf. Only the suggested appearance
+travels here, not a draft or sheet. The [editor](../crates/isocosm-views/src/appearance/creator.rs)
+applies it to the picture separately from saved choices. The
+[core pack](../crates/isocosm-system/examples/packs/core/appearance.toml)
+selects [sculpted layers](../shared/isometer/crates/isometer-mesh/src/figure.rs).
+They use the shared form solid for rounded masses and fitted cross sections
+for clothing. The older layer frame still locates imported voxels and gear.
+These are static figures, not a translation of arbitrary anatomy, movement,
+wounds or a full monster catalog.
 
 **Table map implementation, 2026-12-25.** The [table palette](../crates/isocosm-views/src/table_map/palette.rs)
 chooses a surface for each material. The [brick tracer](../shared/isometer/crates/isometer-lens/src/surface.wgsl)
@@ -1397,6 +1445,12 @@ retiring pages including the mesh alternative's worst-case geometry.
    can be **changing at once**. Publish both limits per hardware profile.
 
 ## Progress
+
+- **2026-12-26.** The table grows editable crowns and limbs. Newly founded
+  Mill Ford has weeping stands along the water. The figures use shaped bodies,
+  fitted clothing and the appearance suggestions in D15. Checked the ford
+  from four directions and on foot in the native application. The people
+  still share a stiff standing pose, most evident in the follow camera.
 
 - **2026-12-25.** Landed world-anchored material detail, shared daylight,
   contact shading and cast shadows on the campaign map. New Mill Ford

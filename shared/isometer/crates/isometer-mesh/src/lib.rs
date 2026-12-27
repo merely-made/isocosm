@@ -1,5 +1,6 @@
 pub mod bake;
 pub mod content;
+pub mod figure;
 pub mod flatten;
 pub mod form;
 pub mod greedy;

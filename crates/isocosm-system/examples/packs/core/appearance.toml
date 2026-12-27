@@ -1,6 +1,6 @@
 format = 1
 size = [10, 24, 8]
-slots = ["body", "hair"]
+slots = ["frame", "body", "hair"]
 
 [palettes.default]
 colours = ["#f0c39b", "#cd413c", "#3c4882", "#282834", "#6e482a", "#342a28", "#1e1c22", "#aab0bc", "#604028", "#4a5a3a"]
@@ -43,7 +43,7 @@ layers = { body = "body:base", hair = "hair:short" }
 [classes.knight]
 palette = "default"
 style = "baseline"
-layers = { body = "body:mail", hair = "hair:crop" }
+layers = { body = "body:mail", hair = "hair:helm" }
 
 [classes.scavenger]
 palette = "scavenger"
@@ -58,22 +58,22 @@ layers = { body = "body:robe", hair = "hair:short" }
 [classes.goblin]
 palette = "goblin"
 style = "baseline"
-layers = { body = "body:base", hair = "" }
+layers = { frame = "frame:goblin", body = "body:base", hair = "" }
 
 [classes.orc]
 palette = "orc"
 style = "baseline"
-layers = { body = "body:mail", hair = "hair:crop" }
+layers = { frame = "frame:orc", body = "body:mail", hair = "hair:crop" }
 
 [classes.skeleton]
 palette = "skeleton"
 style = "baseline"
-layers = { body = "body:base", hair = "" }
+layers = { frame = "frame:bones", body = "body:base", hair = "" }
 
 [classes.wolf]
 palette = "wolf"
 style = "baseline"
-layers = { body = "body:base", hair = "hair:long" }
+layers = { frame = "frame:wolf", body = "body:base", hair = "" }
 
 [classes.prop-tree]
 palette = "tree"
@@ -81,8 +81,9 @@ style = "baseline"
 layers = { body = "prop:tree", hair = "" }
 
 [choices]
-body = ["body:base", "body:robe", "body:mail"]
-hair = ["hair:short", "hair:long", "hair:crop", "hair:hood", ""]
+frame = ["", "frame:regular", "frame:slight", "frame:stocky"]
+body = ["body:base", "body:robe", "body:coat", "body:mail"]
+hair = ["hair:short", "hair:long", "hair:crop", "hair:brim", "hair:cap", "hair:cowl", "hair:helm", "hair:hood", ""]
 
 [[swatches]]
 index = 0
@@ -352,7 +353,33 @@ fills = [
     [4, 6, 19, 23, 3, 5, 3],
 ]
 
+[layers."frame:regular"]
+sculpt = "regular"
+[layers."frame:slight"]
+sculpt = "slight"
+[layers."frame:stocky"]
+sculpt = "stocky"
+[layers."frame:goblin"]
+sculpt = "goblin"
+[layers."frame:orc"]
+sculpt = "orc"
+[layers."frame:bones"]
+sculpt = "bones"
+[layers."frame:wolf"]
+sculpt = "wolf"
+[layers."body:coat"]
+sculpt = "coat"
+[layers."hair:brim"]
+sculpt = "brim"
+[layers."hair:cap"]
+sculpt = "cap"
+[layers."hair:cowl"]
+sculpt = "cowl"
+[layers."hair:helm"]
+sculpt = "helm"
+
 [layers."body:base"]
+sculpt = "tunic"
 fills = [
     [2, 4, 2, 9, 2, 6, 2], [6, 8, 2, 9, 2, 6, 2],
     [2, 4, 0, 2, 2, 6, 5], [6, 8, 0, 2, 2, 6, 5],
@@ -365,6 +392,7 @@ fills = [
 points = [[4, 19, 2, 6], [6, 19, 2, 6]]
 
 [layers."body:robe"]
+sculpt = "robe"
 fills = [
     [2, 4, 0, 2, 2, 6, 5], [6, 8, 0, 2, 2, 6, 5],
     [2, 8, 2, 17, 2, 6, 1],
@@ -377,6 +405,7 @@ fills = [
 points = [[4, 19, 2, 6], [6, 19, 2, 6]]
 
 [layers."body:mail"]
+sculpt = "mail"
 fills = [
     [2, 4, 2, 9, 2, 6, 2], [6, 8, 2, 9, 2, 6, 2],
     [2, 4, 0, 3, 2, 6, 5], [6, 8, 0, 3, 2, 6, 5],
@@ -391,9 +420,11 @@ fills = [
 points = [[4, 19, 2, 6], [6, 19, 2, 6]]
 
 [layers."hair:short"]
+sculpt = "short"
 fills = [[3, 7, 21, 24, 2, 6, 4]]
 
 [layers."hair:long"]
+sculpt = "long"
 fills = [
     [3, 7, 21, 24, 2, 6, 4],
     [3, 7, 13, 21, 5, 6, 4],
@@ -401,6 +432,7 @@ fills = [
 ]
 
 [layers."hair:crop"]
+sculpt = "crop"
 fills = [[3, 7, 21, 23, 3, 6, 4]]
 
 [layers."hair:hood"]

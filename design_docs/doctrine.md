@@ -2631,9 +2631,8 @@ People share and trade GM, player and host authority. Any number may GM or
 none. A GM may play alongside unclaimed bodies. A seat can play several
 bodies and drafts those it controls. Founding fixes edition, configuration
 and persistent module rules. Eligible seats change views, not those rules.
-Seated GMs consent to another; absent GMs, the table consents. Without a GM
-a declared policy chooses (default any bound player, hooks as proposals)
-with recognition by consent behind it.
+Seated GMs consent to another; absent GMs, the table consents. GM-free play
+uses a consented policy (default any bound player, hooks as proposals).
 A character changes hands with their player's yes, given then or beforehand.
 The table plays an absent player's as a copy, kept or dropped on their return.
 Downtime needs every bound player's consent, disconnected players included.
@@ -2669,7 +2668,9 @@ this half drew no change. Case 323 joined it in the second VTT round (Mark:
 
 An edition applies on loading its world. Every eligible resident has a
 profile, even where no sheet is stored or shown. The edition defines the
-relation of world facts, native state and display. HP, slots and other
+relation of world facts, native state and display. The grown body and
+edition ancestry suggest a look. Explicit player choices take precedence.
+Appearance does not change stats or physical reach. HP, slots and other
 independent edition facts persist beside the body. Preserve GM decisions
 and rulings. Unattended ruleset-led worlds use declared decision policies.
 Mix content and subsystems through named hybrid profiles documenting each
@@ -2684,9 +2685,9 @@ Fire Bolt targets a creature or object. Eligible creatures make ordinary
 Shatter saves unless the GM marks them inorganic. Opening a sheet cannot
 add a saving throw or change the affected set.
 
-Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290, 1367, 1368, 1369, 1395 · summary Edition coverage follows the loaded ruleset, not stored sheets. Save enabled options and reconciliations. Other modules can address ongoing effects and request operations under the originating rules.
+Links: draws on 189, 250, 538, 539, 540, 542, 543, 1013, 1020, 1021, 1026, 1031, 1281, 1282, 1290, 1367, 1368, 1369, 1395, 1464 · summary Edition coverage follows the loaded ruleset, not stored sheets. Save enabled options and reconciliations. Other modules can address ongoing effects and request operations under the originating rules.
 
-*Refined 2026-12-20 from case 1395. Mark: “the "edition profile" is inherent to the played game world”.*
+*Refined 2026-12-26 from case 1464. Mark: “Keep explicit player choices, and leave the character’s stats and physical reach alone.”*
 
 ### VTT 6. Each edition declares its campaign's shape
 

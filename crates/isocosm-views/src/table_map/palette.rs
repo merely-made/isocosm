@@ -20,7 +20,8 @@ pub(super) fn colour(key: &str) -> [u8; 3] {
         "world:rock" => [158, 147, 126],
         "world:soil" => [125, 87, 60],
         "world:timber" => [167, 109, 66],
-        "world:leaf" => [74, 135, 77],
+        "world:leaf" => [103, 144, 72],
+        "world:willow" => [157, 169, 70],
         "world:terracotta" => [185, 83, 53],
         "world:reed" => [203, 157, 81],
         "build:grass" => [142, 172, 83],
@@ -32,7 +33,7 @@ fn surface(key: &str) -> Surface {
     match key {
         "world:water" => Surface::Water,
         "world:rock" | "build:stone-block" | "build:cobble" => Surface::Stone,
-        "world:leaf" | "build:leaves" => Surface::Foliage,
+        "world:leaf" | "world:willow" | "build:leaves" => Surface::Foliage,
         "world:timber" | "world:wood" | "build:log" | "build:plank" => Surface::Timber,
         "build:grass" => Surface::Meadow,
         "build:tile" | "world:terracotta" => Surface::Tile,

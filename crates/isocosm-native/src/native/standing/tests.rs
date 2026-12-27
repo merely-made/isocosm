@@ -34,6 +34,8 @@ fn a_board_reads_water_walls_doors_and_trees() {
     assert!(at(127, 157).surface == "world:timber" && at(127, 157).stand.is_none());
     assert_eq!(at(157, 157).stand, Some([157, 49, 157]));
     assert_eq!(at(22, 22).cover.as_deref(), Some("world:leaf"));
+    assert!(board.squares.iter().any(|s| s.cover.as_deref() == Some("world:willow")));
+    assert!(board.squares.iter().filter(|s| s.cover.is_some()).all(|s| s.stand.is_none()));
     assert!(at(22, 22).stand.is_none() && at(22, 22).surface == "world:soil");
     assert!(at(255, 240).stand.is_some(), "the crossing joins both banks");
 }

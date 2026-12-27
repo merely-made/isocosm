@@ -180,6 +180,9 @@ pub enum Command {
         genome: crate::lineage::form::FormGenome,
     },
     Relocate { entity: Id, to: Id },
+    /// Founding geometry, like a developer edit. Keep the deterministic
+    /// brush recipe, not an editor undo receipt for every cell of each crown.
+    PlantTreeV1 { site: Id, tree: crate::quickstart::PlantTreeV1 },
 }
 
 pub(crate) fn carver(to: &isometer_space::hunks::MatterTo) -> bool {

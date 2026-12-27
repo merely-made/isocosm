@@ -16129,6 +16129,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · draws on 481, 482, 484, 1458, 1459, sim-execution D42, sim-execution D85 · plans sim-execution · summary Realized individuals live in shipyard, as storage only, behind the boundary crate; D42 still governs the record.
 
+1464. **A grown body and an edition suggest a look.**
+
+      Mark, 2026-12-26: "Use the grown body and ruleset ancestry for a suggested look. Keep explicit player choices, and leave the character’s stats and physical reach alone."
+
+      Links: area The VTT · plans isometer-landscape · summary Preserve player choices over appearance suggestions. The picture does not change reach or stats.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

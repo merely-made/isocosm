@@ -58,14 +58,9 @@ impl LookBodies {
         }
     }
 
-    pub fn wear(
-        &mut self,
-        id: TokenId,
-        tags: &[String],
-        appearance: Option<&isocosm_core::Look>,
-    ) -> Option<u64> {
-        let look = self.library.person(tags, appearance);
-        self.sync(id, &look)
+    pub(crate) fn wear_person(&mut self, id: TokenId, person: &isocosm_core::table_map::MapPerson) -> Option<u64> {
+        let draft = crate::appearance::LookDraft::person(&self.library, person);
+        self.sync(id, &draft.input())
     }
 
     pub fn sync(&mut self, id: TokenId, look: &LookInput) -> Option<u64> {

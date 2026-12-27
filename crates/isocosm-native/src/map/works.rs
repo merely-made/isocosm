@@ -223,7 +223,7 @@ fn blocks_of(
             if [piece.main, piece.trim].iter().any(|m| *m == 0 || usize::from(*m) >= materials) {
                 return Err("choose a material for it".into());
             }
-            swelled(piece.blocks(&|key| material_id(session, key)).0, native::cells_per_foot(session))
+            piece.map_blocks(&|key| material_id(session, key), native::cells_per_foot(session))
         },
         Placing::Structure(name) => shelf.usable(name, access)?.blocks(),
         Placing::Item(name) => {

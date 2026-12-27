@@ -35,7 +35,11 @@ fn surface_colour(kind: u32, world: vec3<f32>, normal: vec3<f32>, base: vec3<f32
         let tone = mix(vec3(0.62,0.78,0.97), vec3(1.47,1.19,0.79), value);
         var colour = base * mix(vec3(1.0), tone, select(1.0, 0.52, kind == 7u));
         if (kind == 5u) {
-            colour *= mix(vec3(0.78,0.85,0.92), vec3(1.30,1.21,0.91), cell);
+            // Cool inside the crown, sunlit tips on its upward faces.
+            let tip = max(normal.y, 0.0);
+            let light = clamp(0.30 * clump + 0.49 * cell + 0.34 * tip, 0.0, 1.0);
+            colour *= mix(vec3(0.36,0.55,0.75), vec3(1.65,1.37,0.82), light);
+            colour += vec3(0.28,0.21,0.045) * fine * step(0.77,grain) * light;
         }
         if (kind == 1u && horizontal && clump > 0.53 && grain > 0.952) {
             colour += vec3(0.20,0.14,0.028) * fine;

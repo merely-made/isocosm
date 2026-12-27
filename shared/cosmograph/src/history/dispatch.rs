@@ -55,6 +55,11 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
             sim.edit_as(*site, edit.clone(), *by, *to)?;
             Ok("edited".into())
         },
+        Command::PlantTreeV1 { site, tree } => {
+            let act = tree.brush(*site, sim.genesis().world.materials.len())?;
+            sim.table(*site, &act, crate::schema::EditBy::Dev, None)?;
+            Ok("planted".into())
+        },
         Command::Effect { site, effect, by } => {
             sim.world_effect(*site, effect, *by)?;
             Ok("effected".into())

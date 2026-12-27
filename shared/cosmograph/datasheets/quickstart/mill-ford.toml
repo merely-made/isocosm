@@ -6,7 +6,7 @@ status = "example"
 [ground]
 base_unit_micrometres = 101_600
 side = 480
-materials = ["world:timber", "world:leaf", "world:terracotta", "world:reed"]
+materials = ["world:timber", "world:leaf", "world:terracotta", "world:reed", "world:willow"]
 
 [[sites]]
 key = "the-ford"
@@ -180,13 +180,14 @@ shape = { Wall = { points = [[300, 49, 240], [490, 49, 240]], thickness = 30, he
 [[trees]]
 site = "the-ford"
 trunk = "world:timber"
-leaf = "world:leaf"
-height = 25
-crown = 12
+leaf = "world:willow"
+weeping = true
+height = 28
+crown = 14
 at = [
-    [100, 198], [113, 208], [197, 109], [204, 128], [203, 175],
+    [100, 198], [113, 208], [190, 102], [198, 118], [211, 175],
     [182, 273], [194, 291], [208, 299], [219, 346], [162, 373],
-    [288, 143], [301, 168], [315, 178], [393, 132], [408, 149],
+    [288, 143], [301, 168], [312, 178], [393, 132], [408, 149],
     [311, 337], [332, 364], [315, 375], [305, 350], [407, 207],
 ]
 

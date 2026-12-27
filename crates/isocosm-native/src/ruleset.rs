@@ -300,6 +300,31 @@ pub struct State {
 }
 
 impl State {
+    /// Only the visible frame. Do not project an entire build, an unfinished
+    /// draft, numerical abilities or the person's ancestry record to a seat.
+    pub(crate) fn suggested_frame(&self, entity: u64) -> Option<&'static str> {
+        let id = token(entity).ok()?;
+        let sheet = self.sheets.get(&id)?;
+        match sheet.system.as_str() {
+            pf2e::SYSTEM => {
+                // The completed draft has already been validated at admission.
+                let ancestry = self.drafts.get(&id)?.choices.iter().find(|c| c.slot=="ancestry")?;
+                match ancestry.value.as_str() {
+                    "dwarf" => Some("frame:stocky"),
+                    _ => None,
+                }
+            },
+            "5e-srd" => match sheet.text("creature")? {
+                "wolf" | "dire-wolf" => Some("frame:wolf"),
+                "goblin" => Some("frame:goblin"),
+                "orc" => Some("frame:orc"),
+                "skeleton" => Some("frame:bones"),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     pub fn new(seed: u64) -> Self {
         Self {
             version: 1,

@@ -50,6 +50,14 @@ fn mill_ford_founds_people_with_bodies_on_shaped_ground() {
 #[test]
 fn a_grounded_pack_replays_and_survives_a_day() {
     let mut session = session("mill-ford", 7, Execution::Individuals).unwrap();
+    let planted: Vec<_> = session.entries.iter().filter(|entry| {
+        matches!(entry.command, crate::Command::PlantTreeV1 { .. })
+    }).collect();
+    let count: usize = pack("mill-ford").unwrap().trees.iter().map(|stand| stand.at.len()).sum();
+    assert_eq!(planted.len(), count);
+    assert!(planted.iter().all(|entry| entry.outcome == "planted"));
+    assert!(serde_json::to_vec(&planted).unwrap().len() < count * 512, "store recipes, not undo patches");
+    assert!(session.table_receipt(&planted[0].id).is_err());
     session.advance(1_440).unwrap();
     let saved = session.save();
     let loaded = Session::load(saved.clone(), Execution::Grouped).unwrap();
