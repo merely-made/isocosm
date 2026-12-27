@@ -4,7 +4,9 @@
 [implementation briefs](#implementation-plan-and-agent-briefs) for
 cases 1353–1365 and 1372–1387. I0 and row 1 implement evidence, scoped
 practice and shared transport in opt-in worlds. See [Progress](#progress)
-for what runs and what still requires integration.
+for what runs and what still requires integration. Rows 2 to 4 are paused
+(living-world D1, 2026-12-26) until these rules have a daily form: the day
+step refuses a world that sets `continuity`.
 The campaign orders time. Cosmograph owns the organism, descent, nutrient
 flows and learning. A played rhythm is a demonstration evaluated against
 that world, not another clock advancing it.

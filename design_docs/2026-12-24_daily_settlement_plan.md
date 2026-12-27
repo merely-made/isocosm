@@ -9,11 +9,11 @@ rates. Compared with the minute scheduler on five starter worlds for
 sixteen days ([Findings](#findings)). Mark answered the four questions of
 2026-12-24 the same day (D3, D5, D6, D7). S6, what a hosted stock gives
 back, is tried and waits for him to see the rule with its numbers. Still
-to ask: what counts as acceptance, whether the starter world should carry
-these rates, and how a plant's body is carried through its day; see
-[Open](#open).
+to ask: what counts as acceptance, and how a plant's body is carried through its
+day; see [Open](#open).
 The work that turns it on is in the
-[living world plan](2026-12-26_living_world_plan.md) (2026-12-26).
+[living world plan](2026-12-26_living_world_plan.md); its D1 (2026-12-26)
+puts the switch before the tuning of births and microbes.
 Paths are relative to the Isocosm repository.
 
 **For:** the population work of [E4 to E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
@@ -345,8 +345,8 @@ To rule:
   Under these rates a starter world loses lines in both engines, and by
   the day, with hosted stocks stepped, three of five fall to five
   members or fewer in three years and a fourth to 63 (Findings, years, births against upkeep);
-  whether `Founding::starter` and Mesocosm should turn `daily` and
-  `real_time` on moves their pins and waits on that.
+  `Founding::starter` and Mesocosm turn `daily` and `real_time` on
+  before that is mended (living-world D1), which moves their pins.
 - **What a hosted stock gives back.** In a world without reserves a
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,

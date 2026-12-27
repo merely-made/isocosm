@@ -9753,6 +9753,14 @@ summary = "A switch's resorption records each part taken back and where its matt
 draws_on = ["lineage-rounds D43"]
 plans = ["lineage-rounds"]
 
+[decisions."living-world D1"]
+title = "one new world first (2026-12-26), new"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "World generation"
+summary = "Every way into Mesocosm founds the same living world, switched on before it is tuned; an Isocosm campaign may choose one and never needs it."
+draws_on = ["1249", "1433", "daily-settlement D1", "daily-settlement D3"]
+plans = ["daily-settlement", "mesocosm-game", "tabletop-application"]
+
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
 source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"

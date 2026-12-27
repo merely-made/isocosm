@@ -1,16 +1,22 @@
 # New worlds that live on their own
 
-**Status:** 2026-12-26, plan, nothing built. W1, W2, W4 and W6 can start
-now. W3, W5 and W7 wait for Mark ([Waiting](#waiting-for-mark)). Checked
-against main at `968e266`.
+**Status:** 2026-12-26, plan, reordered the same day (D1), nothing built. W1,
+W2, W4, W8 and W6's Isocosm half can start now. W5, W9, W6's Mesocosm half
+and W10 follow in the [order](#order). W3 and W7 wait for Mark
+([Waiting](#waiting-for-mark)). Checked against main at `968e266`; the
+parts new in the reorder at `2034ef9`.
 
 **For:** whoever implements the next stretch, written for a Codex handoff.
 The population day step, the tiers and the addresses are built and off by
-default. This plan makes them hold a world, turns them on for new worlds
-and shows them on the map, then builds the movement rule that Mordial and
-the populations share. **Not here:** the store for realized individuals
-(case 1463, sim-execution D86), saved state in place of replay, the
-tabletop's generated pieces, and Mordial's epoch conversion (its section D).
+default. This plan gives every way into Mesocosm the same new world, turns
+the day step on in it, lets time pass quickly when nothing needs the player,
+makes the world hold its life for years, shows it on the map, and offers it
+to an Isocosm campaign as a choice. It ends with the movement rule that
+Mordial and the populations share. **Not here:** the store for realized
+individuals (case 1463, sim-execution D86), saved state in place of replay,
+the tabletop's generated pieces, Mordial's epoch conversion (its section D),
+and Eponym, whose first job when it resumes is to start from this same new
+world.
 
 It serves the [vision](vision.md): populations act in their own right, and
 the world goes on without the player.
@@ -18,11 +24,19 @@ the world goes on without the player.
 Paths are relative to the repository. `cg/` is `shared/cosmograph/src/`.
 Code samples are illustrative, not compile-ready.
 
+## Decisions
+
+- **D1, one new world first (2026-12-26), new.** Asked "Reorder the Codex brief so every game starts from one living world?", Mark chose "Reorder, and include Isocosm", over the new order for Mesocosm alone and the brief as first written. The option read: "I rewrite the brief: one new world first, the living world on third, and a living-world choice for new Isocosm campaigns. Ordinary VTT play never needs it." W5 therefore no longer waits for W4's three-year check. W8 to W10 are new; W1 to W7 keep their names.
+
+  Links: area World generation · draws on 1249, 1433, daily-settlement D1, daily-settlement D3 · plans daily-settlement, mesocosm-game, tabletop-application · summary Every way into Mesocosm founds the same living world, switched on before it is tuned; an Isocosm campaign may choose one and never needs it.
+
 ## Before starting
 
 - Read `CLAUDE.md`, `vision.md`, then the owning plan of each phase: the
   [daily settlement plan](2026-12-24_daily_settlement_plan.md) for W2 to
-  W6 and [Mordial's section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule)
+  W6, the [tabletop application plan](2026-12-24_tabletop_application_plan.md)
+  for W10, and
+  [Mordial's section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule)
   for W7. They hold the model. This plan says what to change.
 - Commit to `main`, with no pull request and no attribution lines. Fetch
   first: other sessions push here. Leave the checkout's `git stash` alone.
@@ -44,15 +58,24 @@ Code samples are illustrative, not compile-ready.
 
 ## Order
 
-| Phase | What | Needs | Can start |
+Work down the table. W1, W2 and W4 may be built alongside W8.
+
+| Step | Phase | What | Needs |
 | --- | --- | --- | --- |
-| W1 | Every starter world has life in it | | now |
-| W2 | The day step can read the world Mesocosm plays | | now |
-| W3 | Microbes die back into the soil | Mark | waiting |
-| W4 | Births keep pace with real lifespans | | now; its final check needs W3 |
-| W5 | Daily populations and real lifespans on for new worlds | W1 to W4, Mark | waiting |
-| W6 | Addresses and the middle tier on the map | | now; live check after W5 |
-| W7 | A lineage's movement rule | Mark | waiting; last |
+| 1 | W1 | Every starter world has life in it | |
+| 1 | W8 | One new world for every way into Mesocosm | |
+| 2 | W2 | The day step can read a world that is played | |
+| 3 | W5 | Daily populations and real lifespans on for new worlds | W1, W2, W8 |
+| 4 | W9 | Time passes quickly when nothing needs you | W5 |
+| 5 | W4 | Births keep pace with real lifespans | its final check needs W3 |
+| 5 | W3 | Microbes die back into the soil | Mark |
+| 6 | W6 | Addresses and the middle tier on the map | Mesocosm's half needs W5; Isocosm's half nothing |
+| 7 | W10 | A living world as a choice for an Isocosm campaign | W4, W5, W6 |
+| 8 | W7 | A lineage's movement rule | Mark |
+
+The biological continuity plan's rows 2 to 4 pause until its rules have a
+daily form: any world with `continuity` set makes the day step refuse
+(`compile.rs`, `plan`). What is on main stays.
 
 ## Phases
 
@@ -66,7 +89,8 @@ larger map that `drawn` laid out, then cuts the map to six sites. Seeds 1, 6,
 founds with, suggests the height after the size is set and drowns none of
 48 (Findings). Do not change the suggested height, force dry land or redraw
 a seed: cases 1403, 1413 and 1417 leave flooding to the seed and terrain,
-and let a lineage without habitat be absent.
+and let a lineage without habitat be absent. About 45 test files carry the
+fixture. Leave them; correct one when a change here already touches it.
 
 What is wrong in the worlds players can found is that about one starter in
 28 has no plant, animal or fungus at all. The kingdom draw takes two to five
@@ -74,12 +98,6 @@ of five kingdoms, and sometimes takes only microbes and world-class life.
 
 **Build.**
 
-- *Fixtures.* Replace every `..Grid::drawn(seed)` that also sets `width` or
-  `height` and does not set `sea` with `Grid::drawn_region(seed, w, h)`,
-  in `shared/cosmograph`, `mesocosm` and `cosmograph-host`. About 45
-  files hold the pattern; leave the few that set `sea` themselves. The outline is the same and only the sea differs. Where a test's
-  expected values move, check that it still tests what its name says before
-  updating them.
 - *Kingdom draw* (`cg/generate/kingdom_draw.rs`). Add `living: bool` to
   `KingdomDraw`, false by default and left out of the save when false. When
   it is set and the first `count` kingdoms of the shuffled pool hold none
@@ -96,16 +114,69 @@ of five kingdoms, and sometimes takes only microbes and world-class life.
 
 **Done when** starter seeds 0 to 255 all found at least one bodied lineage
 with members, and each one's played lineage has members; seeds whose roster
-already held a bodied kingdom keep their roster; `drawn_region(seed, 3, 2)`
-leaves dry ground on seeds 0 to 47; no fixture resizes a drawn grid and
-keeps its sea; and the suite passes.
+already held a bodied kingdom keep their roster; and the suite passes.
 
-### W2. The day step can read the world Mesocosm plays
+### W8. One new world for every way into Mesocosm
 
-Setting `daily` on the world Mesocosm founds for ordinary play settles
-nothing. `daily_refusal` returns `body:hazard has no daily form`, and with
-that process removed, `body:rest`. The starter world has neither, so the
-earlier runs did not meet them (Findings).
+Mesocosm founds two worlds. With no arguments it opens the New World page,
+which founds `Founding::starter`: six to 180 sites, the full food rules, an
+epoch of a year. `--play` founds `Founded::generated_with_affinity`: six sites
+and 60 members, fewer food rules, an epoch of 60 ticks. Only `--play` lets a
+person play. "Enter this world" on the page joins as a watcher
+(`enter_founding_at`, `LoopPhase::Watching`). The page's world has no wounds
+or lineage regard, and `--play`'s has no guard, spoilage, detritus, nutrients
+or mutualism.
+
+**Build.**
+
+- *One recipe.* `Founding::starter` (`cg/generate/starter.rs`) also sets
+  hazard and wound on its bodies, at `harm::hazard::RATE` and `CELLS`.
+  `Founded::starter(seed)` and `Founded::of(founding)` in
+  `mesocosm/crates/mesocosm-runtime/src/runtime.rs` turn a founding into a
+  playable one in a single function: generate, apply
+  `WorldRules::generated()`, declare the body templates, set the sun's hour
+  and the soil. The page's `project` and `--play` both call it, so a rule
+  cannot be on in one and off in the other.
+- *`--play`* (`mesocosm/crates/mesocosm-genet/src/app/startup.rs`, `play`)
+  founds the starter at the starter's own density. Its rule flags start from
+  the starter's rules and change them, in place of adding to a smaller set; a
+  flag that only added a rule the starter has becomes its `--no-` form. The
+  epoch stays a setting at 60 ticks for `--play` until W9.
+- *Play from the page.* "Play this world" sits beside "Watch this world",
+  which is today's entry under a plain name. Play joins the recipe's played
+  lineage through `Interim::found_session`, with the checks `--play` makes:
+  a stand for the played creature and food in its reach
+  (`preflight_site_starter`, `placed_food_near_starter`). The page runs them
+  when it projects and says which one failed; `--play` with no seed chosen
+  searches on as it does now.
+- *Placing.* `embodiment::declare_site` gives every founder a stand, and
+  `founding_poses` (`cg/spatial/foraging.rs`) turns all of them into poses as
+  the world starts. A pose keeps its site by the minute (`followed`,
+  `cg/population/dynamics/mod.rs`), so nothing settles until a window opens
+  and `unplace_far` clears them, and a world with no window never settles.
+  Founders take their stands as poses only at a site that is followed for
+  another reason; elsewhere the stand waits in the templates, and
+  `draw_into_frames` uses it when somebody looks. Worlds without `daily`
+  keep today's behaviour and hash. *Reading, not ruled.*
+- *The small recipe* leaves ordinary play. `Founded::generated` stays for the
+  bench and the tests that use it, named as a fixture, and moves out of the
+  product path. The files that call it need no rewrite.
+
+**Done when** `--play` and the page, given one seed, found the same genesis
+apart from the epoch and the player's own settings, held by a test; a
+person can play a world made on the page, save it, close it and go on; on
+starter seeds 1 to 24 each world either opens for play or says in a
+sentence why not (6, 7, 22 and 23 give the played creature no stand today);
+and with `daily` set, a placed world with nobody watching settles every
+site and one with a played life keeps one by the minute.
+
+### W2. The day step can read a world that is played
+
+Setting `daily` on a world that is played settles nothing. `daily_refusal`
+returns `body:hazard has no daily form`, then `body:rest`, and in most worlds
+`body:walk:`, the choice to step toward food, which is declared when bodies
+are placed. The bare starter has none of the three, so the earlier runs did
+not meet them (Findings).
 
 **Build**, in `cg/population/dynamics/`:
 
@@ -124,49 +195,94 @@ earlier runs did not meet them (Findings).
   a difference to add to the plan's list of known ones. A body that arrives
   wounded keeps its wounds until its first window heals what it can afford.
   *Reading, not ruled.*
-- *The mutualism processes* `mutualism:sugar-`, `digest-`, `grow-` and
-  `nutrient-`, which appear when that rule is on for this founding. Give
-  each its daily form beside the exchange already in `day/growth.rs`.
+- *Walking to food* (`body:walk:`, declared in
+  `cg/spatial/embodiment/founding.rs`). It moves a placed body within its site
+  and changes no account, so the day step accepts it and does nothing for it:
+  meals at a settled site are already shared by what stands there. Accept it
+  by what it does, a lone `Step` effect, and not by its name.
+- *Not needed:* `mutualism:sugar-`, `digest-`, `grow-` and `nutrient-`. They
+  appear only in the small recipe with that rule added, which W8 retires.
 - Collect every refusal in one pass, so `daily_refusal` lists all of them.
 
-**Done when** the default ordinary-play founding, built through
-`Founded::generated_with_affinity` and `WorldRules::generated()` as
-`mesocosm-genet` builds it, returns no refusal, and neither does the same
-world with `mutualism` on; a test in `mesocosm-runtime` holds that, so a new
-rule without a daily form fails it by name; matter is held at every
+**Done when** `Founded::starter` from W8 returns no refusal on starter seeds 0
+to 47 with its bodies placed; a test in `mesocosm-runtime` holds that, so a
+new rule without a daily form fails it by name; matter is held at every
 boundary; one seed gives one hash however the clock is cut and in both
 execution modes; deaths by wounds over sixteen days by the day stand within
 sampling error of the minute scheduler's across seeds 1, 3, 5, 7 and 1403.
 
-### W3. Microbes die back into the soil
+### W5. Daily populations and real lifespans on for new worlds
 
-**Waiting for Mark.** D6 of the daily settlement plan says microbes give
-matter back. He asked to see the rule first. It is S6 there, with its
-numbers. Recommended: add it as proposed.
+Settled by D1. It does not wait for W3 or W4. These worlds thin over a year,
+and without the switch some of them are empty within a day (Findings).
 
 **Build.**
 
-- `cg/rules/hosting.rs`: `die: Option<[u32; 2]>`, none by default and left
-  out of the save. New foundings with hosted stocks set `[1, 20]`. The
-  editor shows it.
-- One rule for both engines: `Turn` in `cg/spread/hosting.rs` and its copy
-  in `cg/population/dynamics/hosting.rs`. At each of its turns a twentieth
-  of a stock dies, in the ground and inside each living body. What is left
-  over a whole unit is settled by a draw from the tick, the place and the
-  stock, and for a stock in a body from the member too, so that dividing a
-  group changes nothing. What dies goes to `world:soil` at the site. While
-  `die` is set, `rot` takes detritus and leaves soil alone. Record the flow
-  under `hosting:die`.
-- The day step's half was tried and its patch is on Mark's machine:
-  `Code/testing/isocosm/daily-settlement-2026-12-24/instruments/stock_death_trial.patch`,
-  `ZZ_STOCK` 23. Take its order within a turn and use the same order in
-  both. The minute scheduler's half has not been written.
+- `Founding::starter` sets `daily: Some(Daily::default())` and `real_time:
+  true`. W8 has already put both ways into Mesocosm on it.
+- *Settings.* The founding page and the host's configuration each get
+  switches for daily populations, real lifespans and, once W3 lands,
+  microbes dying back, and a list of rings with reach and step. Defaults as
+  above.
+- A followed life that dies hands the following to the next played one. The
+  place it leaves settles at the next step of its ring.
+- Isocosm's blank campaigns and Eponym's worlds found no ecology and do not
+  change here.
 
-**Done when** S6's own condition holds: the same stock in the same bodies in
-both engines over a stock's turns (`tests/hosted.rs`), matter held, and the
-worlds whose hashes move listed; a world saved without `die` replays to its
-old hash; and the four three-year runs of S6 are repeated on the landed code
-and recorded beside the trial's.
+**Done when** a new Mesocosm world shows all three tiers in `site_tier`, in
+play and while watching; the settings page turns each rule off and the world
+founds without it; a world saved before this phase keeps its rules and its
+hash; ordinary play saves, reopens and replays to one hash after ten world
+days with a followed life that crosses between sites; and the receipts give
+the time of a world day with one life followed, beside the 0.2 to 0.4 s
+measured on seed 1.
+
+### W9. Time passes quickly when nothing needs you
+
+Case 1249: time runs at play speed only while something needs the player,
+and passes quickly otherwise, aiming at a round of an hour or two. With real
+lifespans it stops being optional. At ten ticks a second a world year is
+about 15 hours, and hours can go by with no meal due. With the day step on,
+the simulator does a year with one life followed in a few minutes. Mesocosm's
+own loop does not: it hashes and copies the world on every step.
+
+**Build.**
+
+- *What needs you.* One reading in `mesocosm-runtime`,
+  `Runtime::needs_you() -> Option<Need>`, true while any of these holds: a
+  review, checkpoint or question is open; the played creature senses a threat
+  or is in a fight; it is eating, being born, giving birth or carrying out
+  something the player asked for; it is wounded, or low enough to look for
+  food; the player gave input within a short settable time. Each is a case of
+  `Need` with a plain sentence for the screen. A watcher has only the open
+  questions and the input.
+- *Passing.* With no need, a round advances many ticks as one transaction on
+  the background worker and stops at the first tick where a need appears.
+  The span ends early and never overshoots: test the need after each tick at
+  the followed site. Keep a span inside the world's operation budget, which a
+  single day of 1,440 ticks exceeded on four worlds (Findings). The log records the ticks passed and not the clock on
+  the wall, so replay does not depend on the machine.
+- *The hashing.* `sync_loop` and `loop_game` seal the continuation each time
+  they run, and a seal serializes and digests the whole physical game and
+  the whole log (`continuation.rs`, `seal`, `physical_digest`). Seal when a
+  save, a cut or a question is asked for. Between those, compare the native
+  revision and a counter on the physical game. Loading still checks both
+  digests in full.
+- *On the screen.* The date runs, a line says that time is passing, and when
+  it stops, what stopped it. One key holds time at play speed. Settings: on
+  or off, the fastest pace, how long input holds it, and a switch for each
+  need.
+- *The round.* `--play`'s epoch becomes the starter's year. Epoch length stays
+  a setting.
+
+**Done when** a quiet world day with one life followed takes at most a second
+of the whole runtime on seeds 1, 42 and 1403, drawing included, from the
+active profile; a fight, a meal and a birth each stop a passing span on the
+tick they begin; the same inputs at the same ticks give one hash whether or
+not time passed quickly; a save made during a passing span reopens to the
+same world; and the receipts give the real time of one played round of a
+year on three seeds, beside 1249's hour or two. *The one-second bar is a
+reading, not ruled.*
 
 ### W4. Births keep pace with real lifespans
 
@@ -202,42 +318,45 @@ they had at the end of year one. These thresholds are this plan's proposal
 in place of case 1165's comparison, which one seed cannot meet. The tried
 microbe rule alone does not reach them: 281 of 811, 38 of 240, 269 of 726
 and 109 of 584. If this phase does not reach them either, record which roles
-fail and by which account, and stop before W5.
+fail and by which account, and report before W10.
 
-### W5. Daily populations and real lifespans on for new worlds
+### W3. Microbes die back into the soil
 
-**Waiting for Mark**, and for W4's check. Recommended: on, once that check
-passes.
+**Waiting for Mark.** D6 of the daily settlement plan says microbes give
+matter back. He asked to see the rule first. It is S6 there, with its
+numbers. Recommended: add it as proposed.
 
 **Build.**
 
-- `Founding::starter` sets `daily: Some(Daily::default())` and `real_time:
-  true`.
-- *Mesocosm's ordinary play.* `Founded::generated_with_affinity`
-  (`mesocosm/crates/mesocosm-runtime/src/runtime.rs`) founds six sites, all
-  within two roads of the followed one, so no site there would ever settle
-  by the day. Found on `Founding::starter_grid(seed)` at the starter's
-  density, and keep what play adds: hazard and wounds, place memory, the
-  played region and the config's soil and hour. Start the player where the
-  existing checks find a stand and food in reach (`startup.rs`,
-  `placed_food_near_starter`).
-- *Settings.* The founding page and the host's configuration each get
-  switches for daily populations, real lifespans and microbes dying back,
-  and a list of rings with reach and step. Defaults as above.
-- Isocosm's campaigns and Eponym's worlds found no ecology and do not change.
+- `cg/rules/hosting.rs`: `die: Option<[u32; 2]>`, none by default and left
+  out of the save. New foundings with hosted stocks set `[1, 20]`. The
+  editor shows it.
+- One rule for both engines: `Turn` in `cg/spread/hosting.rs` and its copy
+  in `cg/population/dynamics/hosting.rs`. At each of its turns a twentieth
+  of a stock dies, in the ground and inside each living body. What is left
+  over a whole unit is settled by a draw from the tick, the place and the
+  stock, and for a stock in a body from the member too, so that dividing a
+  group changes nothing. What dies goes to `world:soil` at the site. While
+  `die` is set, `rot` takes detritus and leaves soil alone. Record the flow
+  under `hosting:die`.
+- The day step's half was tried and its patch is on Mark's machine:
+  `Code/testing/isocosm/daily-settlement-2026-12-24/instruments/stock_death_trial.patch`,
+  `ZZ_STOCK` 23. Take its order within a turn and use the same order in
+  both. The minute scheduler's half has not been written.
 
-**Done when** a new Mesocosm world shows all three tiers in `site_tier`; the
-setting page turns each rule off and the world founds without it; a world
-saved before this phase keeps its rules and its hash; ordinary play saves,
-reopens and replays to one hash after ten world days with a followed life
-that crosses between sites; and the receipts give the time of a world day
-with one life followed, beside the 1.3 s measured on seed 1403.
+**Done when** S6's own condition holds: the same stock in the same bodies in
+both engines over a stock's turns (`tests/hosted.rs`), matter held, and the
+worlds whose hashes move listed; a world saved without `die` replays to its
+old hash; and the four three-year runs of S6 are repeated on the landed code
+and recorded beside the trial's.
 
 ### W6. Addresses and the middle tier on the map
 
 The flat board this was first meant for is gone. Isocosm now has one map, and
-its campaigns hold no ecology (1433), so they have addresses to show and no
-populations. The tiers show in Mesocosm.
+its campaigns hold no ecology until W10, so for now they have addresses to
+show and no populations. The tiers show in Mesocosm first. W10 draws bands on
+the tabletop with the same figure, so keep the band's drawing in the shared
+layer.
 
 **Build, Isocosm.**
 
@@ -276,6 +395,62 @@ site sees the group that was drawn there standing where it was drawn, in
 its numbers; reading and drawing bands leaves the world's hash unchanged; and
 screenshots of both maps are in the receipts. Until W5 lands, test the
 Mesocosm half on a starter founding with `daily` set.
+
+### W10. A living world as a choice for an Isocosm campaign
+
+A new campaign founds empty ground, `ecology: false` and a population of one
+(`crates/isocosm-native/src/founding/blank.rs`). Ordinary play never needs
+more (1433). A host who wants a living world has no way to ask for one.
+
+**Build.**
+
+- *The choice.* `Blank` gains `living: bool`, false by default. The start
+  screen (`crates/isocosm-views/src/start.rs`, `StartRequest::Create`) shows
+  it as a switch, "Living world", with one line on what it adds. It goes with
+  the Flat, Rolling and Hills lands. Mill Ford keeps its own founding.
+- *The founding.* With `living` set, `genesis_sized` starts from
+  `Founding::starter` with the campaign's grid, cell size and building
+  materials and no played lineage. It keeps `daily`, `real_time` and the
+  `process:cycle-` processes that a blank campaign strips. Members come from
+  the starter's density over the regions chosen. Everything the table adds
+  (`table_genesis`, seats, materials) is the same either way.
+- *Who is by the minute.* A region is followed while a seat's character
+  stands in it or the GM is looking at it. Each seat holds one attention
+  window (`Session::attach_window`), replaced when its region changes and
+  not when it pans. No Isocosm code opens one today. Windows are accepted
+  records, so every seat settles the same places. This rests on W8's placing
+  rule: without it every wild creature holds its region by the minute.
+- *Seeing them.* The map's projection
+  (`crates/isocosm-native/src/map/view.rs`) lists only the campaign's
+  characters. Add the wild lives of the region in view, from their poses, and
+  the bands of the neighbouring regions, drawn by W6's band figure. A player
+  is sent what their character can see by the test `people` uses; a GM is
+  sent all of it. A wild life has a name or its lineage's name, and no sheet.
+- *Time.* World time moves by six seconds a combat round and by agreed
+  downtime (`native/time.rs`; the proposals for a day, week, month and year
+  are in `crates/isocosm-native/src/table.rs`). Put "Let time pass" on the
+  map page over those proposals. Nothing else moves the clock, and the world
+  does not run while people talk.
+- *Turning it off.* A GM can stop the wild world for a campaign: the regions
+  settle and stay settled, unstepped, and nothing is deleted. Starting it
+  again resumes from there. This is one accepted command.
+
+**Not here.** Edition statistics for wild creatures (case 1276 covers them),
+hunting and harvesting by the rules of an edition, and item custody. The day
+step refuses `item_custody`. Only a campaign built from an authored `Setup`
+sets it, and no screen makes one, so the start screen's campaigns never meet
+that refusal. It needs its daily form when that road is connected.
+
+**Done when** a campaign founded without the switch has the same genesis and
+hash as before this phase; one founded with it, in each size, returns no
+`daily_refusal`, keeps one region by the minute for each region a seat is in,
+and settles the rest; a GM and a guest in different regions see the wild
+lives of their own, and the guest is sent none they cannot see; a month of
+downtime agreed at the table reaches the same hash on host and guest, with
+its time on each in the receipts; the campaign saves, reopens and is exported
+and imported with its living world; and a fight in the presence of wild
+lives runs its rounds without a pause a player would notice, with the time
+per round recorded.
 
 ### W7. A lineage's movement rule
 
@@ -324,15 +499,12 @@ are produced here and the price is not.
 ## Waiting for Mark
 
 1. **W3.** Should microbes die back into the soil by the rule in S6?
-   Recommended: yes.
-2. **W5.** Once W4's check passes, should new worlds start with daily
-   populations and real lifespans, with Mesocosm's ordinary play founded on
-   the larger starter map? Recommended: yes.
-3. **W7.** Should the movement rule be built as section F proposes?
+   Recommended: yes. Nothing before step 5 needs it.
+2. **W7.** Should the movement rule be built as section F proposes?
    Recommended: yes, last.
 
-An answer goes in the owning plan's Decisions in his words, then in this
-plan's Status.
+W5 was the third and is answered by D1. An answer goes in the owning plan's
+Decisions in his words, then in this plan's Status.
 
 ## Findings
 
@@ -362,8 +534,36 @@ plan's Status.
   (`compile.rs`, `plan`). None is on in ordinary play today. The
   [continuity plan](2026-12-13_biological_continuity_plan.md) is under way,
   so W2's test should be kept when it lands.
+- **2026-12-26 · two new worlds in one game.** On seeds 1, 3 and 1403 the page
+  founds 64, 28 and 135 sites with 384, 396 and 810 members; `--play` founds
+  six sites with 60. Alone, at today's fast rates, 6 of 8 `--play` seeds lost
+  one of their two bodied lines within 24 world hours, and the page's seed 7
+  was empty in 8. With real lifespans and no day step, 5 of 6 `--play` seeds
+  were empty in ten days. With both on, the page's seeds 1, 2, 3, 7, 42 and
+  1403 held 5 of 384, 67 of 288, 91 of 396, 8 of 240, 307 of 726 and 383 of
+  810 after a year, in 0.3 to 2.8 s.
+- **2026-12-26 · placed bodies and the day step.** The starter with hazard
+  and wounds, `declare_site`, real lifespans, `daily`, and a window on the
+  played creature, on seeds 1 to 24 with `body:hazard` and `body:rest`
+  removed: 14 still refuse on `body:walk:`, 4 give the played creature no
+  stand (6, 7, 22, 23) and 6 run (1, 14, 17, 19, 20, 24), one site by the
+  minute and the rest by the hour and the day. Seed 1 enters play
+  with 252 poses; the first window clears them to one, and world days then
+  take 0.2 to 0.4 s. On 11, 13, 15 and 16, all refused and so wholly by the
+  minute, one call for 1,440 ticks ran out of operations. With no window the poses stay and nothing settles: on
+  the campaign map below, 384 poses took about 17 s a tick on seed 1.
+- **2026-12-26 · a campaign's map with a starter's life.** Four by four
+  regions of 2,048 one-foot cells: 384 and 240 members on seeds 1 and 7, no
+  refusal without placed bodies, every region by the day, 30 days in 0.1 s,
+  3 and 69 left. Bodies are 41 to 208 cells, so at a one-foot cell the
+  smallest is about four feet on a side. Smaller animals wait on the
+  [body geometry brief](2026-11-15_body_geometry_brief.md).
 
 ## Progress
 
 - **2026-12-26.** Written from the two plans above, the code at `968e266` and
   the measurements in Findings. Nothing built.
+- **2026-12-26.** Reordered under D1. W8, W9 and W10 added; W1's fixture
+  sweep and W2's mutualism forms dropped; W5 no longer waits for W4;
+  `body:walk:` added to W2 and the placing rule to W8 from the runs in
+  Findings. Nothing built.
