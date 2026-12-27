@@ -52,6 +52,13 @@ impl Simulation {
             plan.forget();
             cache.seen.clear();
         }
+        let limit = self.state.population.groups.len().max(256).saturating_mul(2);
+        if cache.seen.len() > limit || plan.canopies.len() > limit {
+            let live: std::collections::HashSet<_> = self.state.population.groups.values()
+                .map(|g| Arc::as_ptr(&g.entity) as usize).collect();
+            cache.seen.retain(|at, _| live.contains(at));
+            plan.canopies.retain(|_, canopy| Arc::strong_count(canopy) > 1);
+        }
         let roots = self.kept();
         match &mut self.journal {
             Some(j) => self.state.population.restrict_logged(&roots, &mut |first, was| j.group(first, was)),
@@ -101,7 +108,7 @@ impl Simulation {
             if !self.state.settled.contains(&site) {
                 continue;
             }
-            let firsts = at.remove(&site).unwrap_or_default();
+            let mut firsts = at.remove(&site).unwrap_or_default();
             if !last && !self.stirred(site, &firsts, guests) {
                 continue;
             }
@@ -119,6 +126,7 @@ impl Simulation {
                     credit
                 },
             };
+            self.day_harm(plan, site, &mut firsts, from, room, tally)?;
             let mut rows = match self.read_place(plan, seen, &firsts, pinned, from) {
                 Ok(rows) => rows,
                 Err(why) => {
@@ -419,7 +427,7 @@ impl Simulation {
         Ok(())
     }
 
-    fn realise(&mut self, first: Id) -> Result<()> {
+    pub(super) fn realise(&mut self, first: Id) -> Result<()> {
         let genesis = Arc::clone(&self.genesis);
         let rules = &genesis.rules;
         let was = self.state.population.groups[&first].clone();

@@ -76,6 +76,10 @@ pub struct Founding {
     pub unstocked_lineages: BTreeSet<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub daily: Option<crate::population::dynamics::Daily>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stock_death: Option<[u32; 2]>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub site_hazards: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub real_time: bool,
 }
@@ -100,7 +104,7 @@ impl Founding {
             let mut g = prepared.generate_inner(&roster)?;
             let mut declared = self.clone();
             declared.lineages=roster.iter().map(|(_,n)|n).sum();
-            declared.played=prepared.played;
+            declared.played = g.founding.as_ref().and_then(|f| f.played);
             g.founding = Some(declared);
             return Ok(g);
         }
@@ -226,6 +230,7 @@ impl Founding {
             detritus: None,
             nutrients: None,
             daily: self.daily.clone(),
+            site_hazards: None,
             body: None,
             kinds: BTreeMap::new(),
             affinity: self.affinity.clone(),
@@ -495,6 +500,9 @@ impl Founding {
         }
         let finish=crate::profile::Span::new("founding:finish");
         crate::ecology::finish(self, &mut genesis)?;
+        if self.site_hazards && self.daily.is_some() {
+            genesis.rules.site_hazards = crate::harm::hazard::Exposure::of(&genesis);
+        }
         drop(finish);
         let poses=crate::profile::Span::new("founding:templates");
         crate::spatial::Templates::declare(&mut genesis)?;

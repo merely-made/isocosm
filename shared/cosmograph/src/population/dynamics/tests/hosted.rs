@@ -29,11 +29,16 @@ fn hosted(sim: &Simulation) -> BTreeMap<(Id, Key), (u64, u64, u64)> {
 }
 
 fn worlds(seed: u64) -> (Simulation, Simulation) {
-    let day = starter(seed, Daily { day: TURN, rings: Vec::new(), ..Daily::default() });
     let mut founding = Founding::starter(seed);
     founding.real_time = true;
+    founding.bodies.as_mut().unwrap().hazard = [0; 2];
+    founding.daily = None;
     let minute = Simulation::new(founding.generate().unwrap(), Execution::Grouped).unwrap();
-    assert_eq!(day.genesis.rules.hosting.as_ref().map(|h| h.period), Some(TURN));
+    assert!(minute.genesis.rules.daily.is_none());
+    founding.daily = Some(Daily { day: TURN, rings: Vec::new(), ..Daily::default() });
+    let day = Simulation::new(founding.generate().unwrap(), Execution::Grouped).unwrap();
+    let rule = day.genesis.rules.hosting.as_ref().unwrap();
+    assert_eq!((rule.period, rule.die), (TURN, Some([1, 20])));
     (day, minute)
 }
 
@@ -41,10 +46,12 @@ fn worlds(seed: u64) -> (Simulation, Simulation) {
 fn a_stock_enters_the_same_bodies_by_the_day_as_by_the_minute() {
     let (mut day, mut minute) = worlds(7);
     assert!(hosted(&day).values().any(|(ground, ..)| *ground > 0), "the world founds stocks in its ground");
+    let total = day.matter();
     for turn in 1..=2 {
         day.advance(TURN).unwrap();
         minute.advance(TURN).unwrap();
         assert_eq!(day.daily_refusal(), None);
+        assert_eq!((day.matter(), minute.matter()), (total, total));
         assert_eq!(hosted(&day), hosted(&minute), "turn {turn}");
     }
     let tally = day.daily_tally();
@@ -52,8 +59,47 @@ fn a_stock_enters_the_same_bodies_by_the_day_as_by_the_minute() {
 }
 
 #[test]
+fn the_same_host_pays_the_same_stock_death_by_either_clock() {
+    let (mut day, mut minute) = worlds(7);
+    let held = day.matter();
+    let mut plan = compile::plan(&day.genesis).unwrap();
+    let mut seen = HashMap::new();
+    let guests = day.guests();
+    let mut tally = Tally::default();
+    let carriers = |sim: &Simulation| {
+        let mut realised = sim.clone();
+        let places: Vec<Id> = realised.state.sites.keys().copied().collect();
+        realised.unsettle(&places).unwrap();
+        let mut stocks = BTreeMap::new();
+        for identity in &realised.state.spreads.identities {
+            let Identity::Surface(key) = identity else { continue };
+            for (first, group) in &realised.state.population.groups {
+                if let Some(&amount) = group.entity.accounts.get(key).filter(|n| **n > 0) {
+                    for id in *first..*first + group.count {
+                        stocks.insert((id, key.clone()), amount);
+                    }
+                }
+            }
+        }
+        stocks
+    };
+    for turn in 1..=6 {
+        let tick = day.state.tick + TURN;
+        day.state.tick = tick;
+        for (site, firsts) in rows::residents(&day) {
+            day.host_turn(&mut plan, &mut seen, &guests, site, &firsts, &mut tally).unwrap();
+        }
+        minute.take_turn(tick).unwrap();
+        assert_eq!((day.matter(), minute.matter()), (held, held));
+        assert_eq!(hosted(&day), hosted(&minute), "turn {turn}");
+        assert_eq!(carriers(&day), carriers(&minute), "turn {turn}");
+    }
+    assert!(tally.entered > 0 && tally.drained > 0);
+}
+
+#[test]
 fn a_stock_entering_some_of_a_group_leaves_the_rest_clean() {
-    let mut sim = starter(7, Daily { day: TURN, rings: Vec::new(), ..Daily::default() });
+    let (mut sim, _) = worlds(7);
     let rule = sim.genesis.rules.hosting.clone().unwrap();
     let has = |sim: &Simulation, key: &Key, gene: &Key| sim.state.lineages[key].traits.contains(gene);
     let key = sim.state.spreads.identities.iter().map(Identity::key).find(|k| has(&sim, k, &rule.enter)).expect("a stock that enters bodies");
@@ -69,8 +115,10 @@ fn a_stock_entering_some_of_a_group_leaves_the_rest_clean() {
             before += if host(&g.entity) { g.count } else { 0 };
         }
     }
-    let reached = |stock: u64| {
-        let mut left = stock + if has(&sim, &key, &rule.rot) { hosting::share(stock, rule.take) } else { 0 };
+    let reached = |site: Id, stock: u64| {
+        let detritus = sim.state.sites[&site].accounts.get(crate::ecology::world_time::DETRITUS).copied().unwrap_or(0);
+        let mut left = stock + if has(&sim, &key, &rule.rot) { hosting::share(stock, rule.take).min(detritus) } else { 0 };
+        left -= rule.dying(left, sim.state.tick + TURN, site, &key, None);
         let mut bodies = 0;
         while hosting::share(left, rule.send) > 0 {
             left -= hosting::share(left, rule.send);
@@ -78,12 +126,12 @@ fn a_stock_entering_some_of_a_group_leaves_the_rest_clean() {
         }
         bodies
     };
-    let inside = |before: u64, count: u64| (1..2_000).find(|s| reached(*s) > before && reached(*s) < before + count);
+    let inside = |site, before: u64, count: u64| (1..2_000).find(|s| reached(site, *s) > before && reached(site, *s) < before + count);
     let (site, first, count, before, stock) = groups
         .iter()
-        .find_map(|&(site, first, count, before)| inside(before, count).map(|stock| (site, first, count, before, stock)))
+        .find_map(|&(site, first, count, before)| inside(site, before, count).map(|stock| (site, first, count, before, stock)))
         .expect("a stock that ends inside a group");
-    let entered = reached(stock) - before;
+    let entered = reached(site, stock) - before;
     let accounts = &mut sim.state.sites.get_mut(&site).unwrap().accounts;
     let was = accounts.insert(key.clone(), stock).unwrap_or(0);
     let soil = accounts.get_mut("world:soil").unwrap();

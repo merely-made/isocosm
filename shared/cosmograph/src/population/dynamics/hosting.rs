@@ -36,6 +36,23 @@ impl Piece {
         self.to - self.from
     }
 
+    fn carriers(self, g: usize) -> Vec<Self> {
+        let count = self.count();
+        if !self.alive || self.stock[g] == 0 || count == 1 {
+            return vec![self];
+        }
+        let per_member = |total: u64, i: u64| total / count + u64::from(i < total % count);
+        (0..count).map(|i| Self {
+            origin: self.origin,
+            from: self.from + i,
+            to: self.from + i + 1,
+            alive: true,
+            stock: self.stock.iter().map(|&total| per_member(total, i)).collect(),
+            body: self.body.map(|(form, tissue, own)| (form, per_member(tissue, i), own)),
+            changed: true,
+        }).collect()
+    }
+
     fn cut(&mut self, members: u64) -> Self {
         let all = self.count();
         let first = |total: u64| wide(span(i128::from(total), 0, members, all));
@@ -117,10 +134,11 @@ impl Simulation {
 
     pub(super) fn stirred(&self, site: Id, firsts: &[Id], guests: &[Guest]) -> bool {
         let lies = |g: &Guest| self.state.sites.get(&site).is_some_and(|s| s.accounts.get(&g.key).copied().unwrap_or(0) > 0);
-        guests.iter().any(|g| (g.rot || g.enter) && lies(g))
+        let dies = self.genesis.rules.hosting.as_ref().is_some_and(|h| h.die.is_some());
+        guests.iter().any(|g| (dies || g.rot || g.enter) && lies(g))
             || firsts.iter().any(|first| {
                 let group = &self.state.population.groups[first];
-                guests.iter().any(|g| (g.feed || g.leak || !group.entity.alive) && held(group, &g.key).is_ok_and(|n| n > 0))
+                guests.iter().any(|g| (dies || g.feed || g.leak || !group.entity.alive) && held(group, &g.key).is_ok_and(|n| n > 0))
             })
     }
 
@@ -147,14 +165,27 @@ impl Simulation {
             let stock = guests.iter().map(|guest| held(g, &guest.key)).collect::<Result<Vec<u64>>>()?;
             pieces.push(Piece { origin: first, from: 0, to: g.count, alive: g.entity.alive, stock, body: None, changed: false });
         }
+        let mut deaths = Vec::new();
         let (mut entered, mut drained) = (0u64, 0u64);
         for (g, guest) in guests.iter().enumerate() {
             let mut listed: Vec<bool> = pieces.iter().map(|p| p.stock[g] > 0).collect();
             if ground[g] > 0 && guest.rot {
                 let mut want = hosted_share(ground[g], rule.take);
-                for have in &mut dead {
+                for have in dead.iter_mut().take(if rule.die.is_some() { 1 } else { 2 }) {
                     let n = want.min(*have);
                     (*have, ground[g], want) = (*have - n, ground[g] + n, want - n);
+                }
+            }
+            if rule.die.is_some() {
+                let back = rule.dying(ground[g], self.state.tick, site, &guest.key, None);
+                ground[g] -= back;
+                dead[1] = dead[1].checked_add(back).ok_or("soil overflow")?;
+                if back > 0 && self.flowing() {
+                    deaths.push(crate::spread::death_flow(&self.state, site, None, &guest.key, back));
+                }
+                if pieces.iter().any(|p| p.alive && p.count() > 1 && p.stock[g] > 0) {
+                    pieces = pieces.into_iter().flat_map(|p| p.carriers(g)).collect();
+                    listed = pieces.iter().map(|p| p.stock[g] > 0).collect();
                 }
             }
             if ground[g] > 0 && guest.enter {
@@ -170,7 +201,18 @@ impl Simulation {
                     (pieces[i].stock[g], pieces[i].changed) = (0, true);
                     continue;
                 }
-                if !guest.feed && !guest.leak {
+                let host = pieces[i].origin + pieces[i].from;
+                let back = rule.dying(stock, self.state.tick, site, &guest.key, Some(host));
+                if back > 0 {
+                    pieces[i].stock[g] -= back;
+                    pieces[i].changed = true;
+                    dead[1] = dead[1].checked_add(back).ok_or("soil overflow")?;
+                    if self.flowing() {
+                        deaths.push(crate::spread::death_flow(&self.state, site, Some(host), &guest.key, back));
+                    }
+                }
+                let stock = stock - back;
+                if stock == 0 || (!guest.feed && !guest.leak) {
                     continue;
                 }
                 let Some((form, tissue, own)) = self.hosted_body(plan, seen, &mut pieces[i])? else { continue };
@@ -199,6 +241,7 @@ impl Simulation {
                 set(accounts, key, before, now);
             }
         }
+        self.flowed_kinds(deaths);
         Ok(())
     }
 
@@ -211,6 +254,9 @@ impl Simulation {
             while host && members < pieces[i].count() {
                 let n = hosted_share(*ground, rule.send);
                 if n == 0 {
+                    break;
+                }
+                if rule.die.is_some() && members > 0 && n != given / members {
                     break;
                 }
                 (*ground, given, members) = (*ground - n, given + n, members + 1);

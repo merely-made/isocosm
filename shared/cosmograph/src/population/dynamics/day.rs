@@ -3,6 +3,8 @@ use super::{rows::{Row, holding}, *};
 mod crossing;
 mod fates;
 mod growth;
+mod harm;
+pub(super) use harm::Hazard;
 mod meals;
 
 pub(super) struct Place<'a> {

@@ -37,6 +37,8 @@ pub fn mark_strength(amount: u64, peak: u64) -> f32 {
     0.3 + 0.7 * (amount.min(peak) as f32 / peak as f32)
 }
 
+pub const TIER_KEY: &str = "Triangle: minute · square: nearby bands · dot: day";
+
 pub fn hold_legend_words(surfaces: &[Key], kingdom: &dyn Fn(&str) -> String) -> Option<String> {
     let names: Vec<String> = surfaces.iter()
         .map(|key| format!("{} {}", crate::held::kingdom_word(&kingdom(key)), crate::held::short_key(key))).collect();

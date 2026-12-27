@@ -24,7 +24,7 @@ impl Game {
                 let _span = crate::profile::Span::new("arrival.search");
                 let pose = match j.border.filter(|_| t.version >= body::ENTERING) {
                     Some(border) => body::place_entering(sim,t,id,site,border,&placed).ok().flatten(),
-                    None => body::place_in_site(sim,t,id,site,&placed).ok(),
+                    None => body::place_in_site(sim,t,id,site,&placed,None).ok(),
                 };
                 let Some(pose) = pose else { continue };
                 let geometry = native::ArrivalGeometry { window:body::site_window(t,pose.at),

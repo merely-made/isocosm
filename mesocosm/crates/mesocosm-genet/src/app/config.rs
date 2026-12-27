@@ -17,12 +17,17 @@ pub struct HostConfig {
     pub play_epoch: u64,
     pub play_hour: u32,
     pub play_soil: u64,
+    pub daily: Option<bool>,
+    pub real_time: Option<bool>,
+    pub rings: Option<Vec<cosmograph::population::dynamics::Ring>>,
+    pub stock_death: Option<[u32; 2]>,
     pub seed: u64,
     pub unchosen_seed: bool,
     pub candidate_attempts: u32,
     pub start: Option<cosmograph::directing::interim::Start>,
     pub mode: Option<cosmograph::directing::readings::Mode>,
     pub population: u64,
+    pub explicit_population: bool,
     pub ticks_per_second: u32,
     pub round_speed: cosmograph_host::drive::Speed,
     pub render_scale: u32,
@@ -66,11 +71,25 @@ pub use mesocosm_runtime::world_rules::WorldRules;
 
 impl HostConfig {
     pub fn round_flags_refused(&self, replay: bool, bench: bool) -> Option<&'static str> {
-        let set = self.rounds != Rounds::Capped || self.condition || self.world_rules != WorldRules::generated();
+        let set = self.rounds != Rounds::Capped || self.condition || self.world_rules != WorldRules::generated()
+            || self.daily.is_some() || self.real_time.is_some() || self.rings.is_some()
+            || self.stock_death != Some(cosmograph::rules::Hosting::DIE);
         (set && (self.watch.is_some() || self.spread.is_some() || self.ecology_candidate.is_some()
             || self.ecology_witness.is_some() || replay || bench)).then_some(
-            "--rounds, --condition, --drift, --no-drift, --draft, --no-draft, --sheet, --no-sheet, --climate, --regard, --no-regard, --exertion, --hosting, --learning, --no-learning, --mass-law, --dormancy, --no-dormancy, --limits, --no-limits, --rot, --no-rot, --inherit, --no-inherit, --inherited-variation, --cohort-births, --foreground-walks, --route-refusal-limit, --population-band, --spoilage, --repertoire, --categories, --guard, --mutualism, --detritus, --nutrients and --turn require an ordinary new generated world; \
+            "--rounds, --condition, --drift, --no-drift, --draft, --no-draft, --sheet, --no-sheet, --climate, --regard, --no-regard, --exertion, --hosting, --daily, --no-daily, --rings, --real-time, --no-real-time, --stock-death, --no-stock-death, --learning, --no-learning, --mass-law, --dormancy, --no-dormancy, --limits, --no-limits, --rot, --no-rot, --inherit, --no-inherit, --inherited-variation, --cohort-births, --foreground-walks, --route-refusal-limit, --population-band, --no-spoilage, --no-repertoire, --no-categories, --no-guard, --no-mutualism, --no-detritus, --no-nutrients and --turn require an ordinary new generated world; \
 a resumed save, authored spread, candidate, witness, replay or bench declares its own")
+    }
+
+    pub fn parse_rings(value: &str) -> Result<Vec<cosmograph::population::dynamics::Ring>, String> {
+        use cosmograph::population::dynamics::Ring;
+        if value.trim().is_empty() || value.trim() == "none" {
+            return Ok(Vec::new());
+        }
+        value.split(',').map(|pair| {
+            pair.trim().split_once(':').and_then(|(reach, step)| {
+                Some(Ring { hops: reach.trim().parse().ok()?, step: step.trim().parse().ok()? })
+            }).ok_or_else(|| "Use reach:minutes for each ring, such as 1:15, 3:60, or none.".to_string())
+        }).collect()
     }
 
     pub fn parse_rounds(value: &str) -> Option<Rounds> {
@@ -115,12 +134,17 @@ impl Default for HostConfig {
             play_epoch: 60,
             play_hour: 7,
             play_soil: 100,
+            daily: None,
+            real_time: None,
+            rings: None,
+            stock_death: Some(cosmograph::rules::Hosting::DIE),
             seed: 0x00A7_7AC4,
             unchosen_seed: false,
             candidate_attempts: 128,
             start: None,
             mode: None,
             population: cosmograph::Founding::default().population,
+            explicit_population: false,
             ticks_per_second: 10,
             round_speed: cosmograph_host::drive::Speed::X1,
             render_scale: 1,
@@ -202,6 +226,16 @@ mod tests {
             Some(cosmograph::ecology::Rates::A1)
         );
         assert_eq!(HostConfig::parse_ecology_rates("A1"), None);
+    }
+
+    #[test]
+    fn rings_are_ordered_pairs_and_belong_to_new_worlds_only() {
+        let rings = HostConfig::parse_rings("1:15, 3:60").unwrap();
+        assert_eq!((rings[0].hops, rings[1].step), (1, 60));
+        assert!(HostConfig::parse_rings("none").unwrap().is_empty());
+        assert!(HostConfig::parse_rings("1:15,3").is_err());
+        let config = HostConfig { rings: Some(rings), ..Default::default() };
+        assert!(config.round_flags_refused(true, false).is_some());
     }
 
     #[test]

@@ -9,6 +9,7 @@ impl Places {
         if volume.site != self.site {
             return Err("a volume of another site".into());
         }
+        if dirty.is_empty() { return Ok(()); }
         let cells = Cells::new(volume, self.rules);
         let mut columns = BTreeSet::new();
         for [lo, hi] in dirty {
@@ -17,6 +18,15 @@ impl Places {
                     columns.insert([x, z]);
                 }
             }
+        }
+        if columns.iter().any(|&[x, z]| {
+            volume.holds(x, z) && (!volume.water_spans(x, z).is_empty()
+                || self.labels.range([x, z, i64::MIN]..=[x, z, i64::MAX]).any(|(_, (_, id))| {
+                    self.places[id].kind != Kind::Patch
+                }))
+        }) {
+            *self = Self::derive(volume, self.rules)?;
+            return Ok(());
         }
         let region = cells.columns(columns.iter().copied());
         let mut affected: BTreeSet<PlaceId> =
@@ -38,8 +48,8 @@ impl Places {
             seeds.extend(
                 self.labels
                     .iter()
-                    .filter(|(_, id)| affected.contains(id))
-                    .map(|(k, _)| [k[0], k[2], k[1]]),
+                    .filter(|(_, (_, id))| affected.contains(id))
+                    .flat_map(|(k, (end, _))| (k[2]..=*end).map(move |y| [k[0], y, k[1]])),
             );
             let found = flood::components(&cells, seeds);
             let before = affected.len();
@@ -50,7 +60,7 @@ impl Places {
                 break found;
             }
         };
-        self.labels.retain(|_, id| !affected.contains(id));
+        self.labels.retain(|_, (_, id)| !affected.contains(id));
         self.places.retain(|id, _| !affected.contains(id));
         self.passages
             .retain(|between, _| !between.iter().any(|id| affected.contains(id)));

@@ -100,3 +100,42 @@ fn a_room_walled_in_by_fills_is_found_and_a_control_without_seeds_beside_them_mi
         assert_ne!(control, ours);
     }
 }
+
+#[test]
+fn water_runs_preserve_exact_cells_nearest_below_edits_and_saved_labels() {
+    let mut grid = Grid::drawn(1, 1, 1, 64, false);
+    grid.skeleton = vec![[8, 0, 40]];
+    let mut v = Volume::lift(&grid, 0, [0, 0], [16, 16], 10, &[]).unwrap();
+    let rules = Rules::default();
+    let mut places = Places::derive(&v, rules).unwrap();
+    let mut count = 0;
+    let mut legacy = BTreeMap::new();
+    let cells = Cells::new(&v, rules);
+    for f in flood::components(&cells, cells.everywhere()) {
+        for [x, y, z] in f.cells {
+            count += 1;
+            legacy.insert([x, z, y], f.place.id);
+        }
+    }
+    assert!(count > 16 * places.label_runs());
+    for x in 0..16 {
+        for z in 0..16 {
+            for y in v.datum - 1..=v.ceiling() + 1 {
+                let below = legacy.range([x, z, i64::MIN]..=[x, z, y]).next_back().map(|(_, id)| *id);
+                assert_eq!(places.label([x, y, z]), legacy.get(&[x, z, y]).copied());
+                assert_eq!(places.place_at([x, y, z]), below);
+            }
+        }
+    }
+    let saved = postcard::to_allocvec(&(places.site, rules, &places.places, &places.passages, legacy)).unwrap();
+    assert_eq!(postcard::to_allocvec(&places).unwrap(), saved);
+    assert_eq!(postcard::from_bytes::<Places>(&saved).unwrap(), places);
+    let edit = Edit { op: Op::Fill(3), shape: Shape::Box { min: [3, 19, 3], max: [7, 21, 7] } };
+    v.apply(&grid, 0, &edit).unwrap();
+    places.rederive(&v, &[[[3, 19, 3], [7, 21, 7]]]).unwrap();
+    assert_eq!(places, Places::by_cells(&v, rules).unwrap());
+    let paged = Volume::paged(&grid, 0, [0, 0], [16, 16], 10, &[(0, edit)]).unwrap();
+    assert_eq!(places, Places::derive(&paged, rules).unwrap());
+    assert_eq!(places.label([4, 19, 4]), None);
+    assert!(places.place_at([4, 19, 4]).is_some());
+}

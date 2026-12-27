@@ -57,7 +57,7 @@ pub(super) fn declare_in(genesis: &mut Genesis, full_site: bool, initial_site: O
     templates.body_spacing = 2;
     templates.stands.clear();
     if full_site {
-        templates.version = habitat::ENTERING;
+        templates.version = if genesis.rules.daily.is_some() { habitat::BANDS } else { habitat::ENTERING };
         templates.window.min = [0;2];
         templates.window.max = [side;2];
         templates.stands = habitat::stands(genesis, &templates, initial_site)?;

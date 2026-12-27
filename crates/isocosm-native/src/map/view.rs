@@ -106,12 +106,13 @@ pub(super) fn regions(session: &Session, cx: &super::super::Cx) -> Vec<MapRegion
     let sites = session.sim.state().sites.iter();
     sites
         .filter(|(id, _)| cx.cut.access.seat == Seat::Dm || cx.cut.visible.sites.contains(*id))
-        .map(|(id, site)| MapRegion {
-            site: *id,
-            name: site
-                .authored
-                .as_ref()
-                .map_or_else(|| format!("Region {}", id + 1), |authored| authored.name.clone()),
+        .map(|(id, site)| {
+            let address = session.sim.genesis().address(*id).map(|a| a.to_string());
+            let name = site.authored.as_ref().map(|a| a.name.clone())
+                .filter(|name| !name.trim().is_empty())
+                .or_else(|| address.clone())
+                .unwrap_or_else(|| format!("Region {}", id + 1));
+            MapRegion { site: *id, name, address }
         })
         .collect()
 }

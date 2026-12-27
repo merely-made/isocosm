@@ -32,7 +32,39 @@ struct Turn<'a> {
     moves: Vec<Kinded>,
 }
 
+pub(crate) fn death_flow(state: &State, site: Id, host: Option<Id>, key: &str, amount: u64) -> Kinded {
+    Kinded {
+        made_by: MadeBy::Process("hosting:die".into()),
+        leg: Leg {
+            from: (host.map_or(Holder::Site(site), Holder::Entity), key.into()),
+            to: (Holder::Site(site), SOIL.into()),
+            amount,
+        },
+        kinds: [kind_of(state, key), None],
+    }
+}
+
 impl Turn<'_> {
+    fn die(&mut self, state: &mut State, key: &str, at: Substrate) -> Result<u64> {
+        let stock = held_at(state, at, key);
+        if self.hosting.die.is_none() || stock == 0 { return Ok(stock); }
+        let (site, host, source) = match at {
+            Substrate::Site(site) => (site, None, StockSource::Site(site)),
+            Substrate::Host(id) => {
+                let Some(site) = state.population.get(id).and_then(crate::schema::Entity::resident_site)
+                    .filter(|site| state.sites.contains_key(site)) else { return Ok(stock) };
+                (site, Some(id), StockSource::Entity(id))
+            }
+            Substrate::Place(_) => return Ok(stock),
+        };
+        let n = self.hosting.dying(stock, state.tick, site, key, host);
+        if n == 0 || guard_debit(state, source, key, n).is_err() { return Ok(stock); }
+        meaning::debit(stock::ledger_mut(state, at)?, key, n)?;
+        meaning::credit(stock::ledger_mut(state, Substrate::Site(site))?, SOIL, n)?;
+        self.moves.push(death_flow(state, site, host, key, n));
+        Ok(stock - n)
+    }
+
     fn record(&mut self, by: &str, from: (Holder, &str), to: (Holder, &str), amount: u64, kinds: [Option<Kind>; 2]) {
         let leg = Leg { from: (from.0, from.1.into()), to: (to.0, to.1.into()), amount };
         self.moves.push(Kinded { made_by: MadeBy::Process(format!("hosting:{by}")), leg, kinds });
@@ -42,6 +74,7 @@ impl Turn<'_> {
         let mut want = share(m, self.hosting.take);
         let surface = kind_of(state, key);
         for dead in [DETRITUS, SOIL] {
+            if self.hosting.die.is_some() && dead == SOIL { continue; }
             let have = held_at(state, Substrate::Site(site), dead);
             let n = want.min(have);
             if n == 0 || !meaning::matter(self.rules, dead)
@@ -205,12 +238,14 @@ pub(crate) fn turn(state: &mut State, rules: &Rules, hosting: &Hosting) -> Resul
                 if traits.contains(&hosting.rot) {
                     turn.rot(state, &key, site, m)?;
                 }
+                turn.die(state, &key, at)?;
                 if traits.contains(&hosting.enter) {
                     turn.enter(state, &key, site)?;
                 }
             },
             Substrate::Host(host) => match state.population.get(host).map(|e| e.alive) {
                 Some(true) => {
+                    let m = turn.die(state, &key, at)?;
                     if traits.contains(&hosting.feed) {
                         turn.feed(state, &key, host, m)?;
                     }

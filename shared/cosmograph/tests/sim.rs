@@ -79,6 +79,7 @@ fn a_failed_act_keeps_none_of_its_notes_children_or_relations() {
             lifetime: None,
         },
         Effect::Birth {
+            brood: 1,
             provision: BTreeMap::from([("world:soil".into(), 1)]),
             scatter: None,
         },

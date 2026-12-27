@@ -27,6 +27,8 @@ pub(crate) struct Stage {
     pub(crate) action: Key,
     pub(crate) scheduled: bool,
     pub(crate) cohort_birth: bool,
+    hazard_hit: bool,
+    hazard_death: bool,
     ecology_credits: Vec<crate::ecology::Credit>,
     ecology_debits: BTreeMap<(Holder, Key), u128>,
     pub(crate) birth_places: Vec<crate::spatial::BirthMark>,
@@ -99,6 +101,8 @@ impl Simulation {
             action: String::new(),
             scheduled: false,
             cohort_birth: false,
+            hazard_hit: false,
+            hazard_death: false,
             ecology_credits: Vec::new(),
             ecology_debits: BTreeMap::new(),
             birth_places: Vec::new(),
@@ -282,6 +286,10 @@ impl Simulation {
     }
 
     pub(crate) fn commit(&mut self, mut stage: Stage, next_action: u64, process: &str) {
+        if stage.hazard_hit && process == crate::harm::hazard::ID {
+            self.watch.hazard_hits += 1;
+            self.watch.hazard_deaths += u64::from(stage.hazard_death);
+        }
         self.publish_births(&mut stage);
         let legs = std::mem::take(&mut stage.legs);
         let legs = crate::flows::split(legs, std::mem::take(&mut stage.routed));

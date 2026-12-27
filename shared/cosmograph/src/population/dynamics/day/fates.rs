@@ -28,6 +28,7 @@ impl Place<'_> {
             let mut alive = r.count.min(m);
             let due = alive.saturating_mul(self.clock(r, b.upkeep_period)).saturating_mul(b.upkeep).min(m);
             m -= due;
+            tally.upkeep += due;
             ground.soil[0] += due;
             alive = alive.min(m);
             tally.starved += r.count - alive;
@@ -51,24 +52,38 @@ impl Place<'_> {
             standing.insert(b.lineage.clone(), here);
             if b.child > 0 && age >= b.maturity && alive > 0 {
                 let parents = holding(alive, m, b.gate);
-                let open = Self::headroom(&b.breeds_below, standing).div_ceil(parents.max(1));
-                let firings = self.clock(r, b.birth_period).min(open);
+                let open = Self::headroom(&b.breeds_below, standing);
+                let firings = self.clock(r, b.birth_period).min(open.div_ceil(parents.max(1)));
                 let again = parents.saturating_add(m.saturating_sub(alive.saturating_mul(b.gate.max(1))) / b.child);
                 let mut young = parents.saturating_mul(firings).min(again).min((m - alive) / b.child).min(*room);
-                if b.semelparous {
+                if b.brood > 1 {
+                    let ceiling = firings.saturating_mul(u64::from(b.brood));
+                    let births = |held: u64| if held < b.gate { 0 } else { (1 + (held - b.gate) / b.child).min(ceiling) };
+                    let (each, odd) = (m / alive, m % alive);
+                    young = (births(each) * (alive - odd) + births(each.saturating_add(1)) * odd).min(open).min(*room);
+                }
+                let lost = if !b.semelparous {
+                    0
+                } else if b.brood > 1 {
+                    parents.min(young)
+                } else {
                     young = young.min(alive);
-                    let spent = share(m, young, alive).max(young * b.child);
+                    young
+                };
+                if lost > 0 {
+                    let spent = share(m, lost, alive).max(young * b.child);
                     left_behind += spent - young * b.child;
                     m -= spent - young * b.child;
-                    alive -= young;
+                    alive -= lost;
                 }
+                tally.provisioned += young * b.child;
                 m -= young * b.child;
                 r.young = young;
                 *room -= young;
                 tally.births += young;
                 let sown = self.scatter(b, r, key ^ 3);
                 tally.sown += sown;
-                here = here.saturating_sub(if b.semelparous { young } else { 0 });
+                here = here.saturating_sub(lost);
                 if !b.seed {
                     here += young - sown;
                 }
@@ -84,6 +99,7 @@ impl Place<'_> {
             let key = self.draw(b, 42, r.first);
             let due = r.count.saturating_mul(self.clock(r, b.resting_period)).saturating_mul(b.upkeep).min(r.matter);
             let mut m = r.matter - due;
+            tally.upkeep += due;
             ground.soil[0] += due;
             let mut alive = r.count.min(m);
             let open = Self::headroom(&b.wakes_below, standing);

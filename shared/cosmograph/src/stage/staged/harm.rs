@@ -9,6 +9,16 @@ impl Staged<'_> {
         if total == 0 {
             return Err("a body with no cells to wound".into());
         }
+        if self.stage.process == harm::hazard::ID
+            && let Some(exposure) = sim.genesis.rules.site_hazards
+            && let Some(target) = sim.genesis.rules.processes[harm::hazard::ID].target.as_ref()
+        {
+            let site = self.stage.place;
+            let present = sim.members_at(site, &target.among);
+            if !exposure.lands(present, sim.genesis.dynamics_seed(), site, sim.state.tick) {
+                return Ok(());
+            }
+        }
         let at = self.compute(|_, draw, _| draw(total, slot))?;
         let wounded = sim.bound(self.stage.actor, self.stage.target, who)?;
         let e = self.body(who)?;
@@ -22,6 +32,8 @@ impl Staged<'_> {
         let before = crate::anatomy::books(e);
         let laid = sim.laid(wounded, e, part);
         let hit = harm::hurt(&sim.genesis.rules, e, part, cells, sim.state.tick, regrows)?;
+        self.stage.hazard_hit = true;
+        self.stage.hazard_death |= hit.wounded.died;
         self.guard_owned_body_change(who,&before)?;
         let parent = sim.bound(self.stage.actor, self.stage.target, who)?;
         for (key, n) in &hit.wounded.spilled {

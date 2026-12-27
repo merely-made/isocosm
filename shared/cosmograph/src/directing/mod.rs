@@ -225,6 +225,13 @@ impl Simulation {
         let plays = Relation::new(participant, PLAYS, critter);
         hold(&mut self.state.relations, plays, true);
         self.state.population.lift(critter)?;
+        if let Some(site) = self.state.population.get(critter).and_then(|e| e.resident_site()) {
+            if self.places_bands() && self.state.settled.contains(&site) {
+                self.release_watched()?;
+            } else {
+                self.seat_founders(site);
+            }
+        }
         Ok(())
     }
     pub(crate) fn set_bond(&mut self, participant: Id, critter: Id, weight: i64) {

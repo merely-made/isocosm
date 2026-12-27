@@ -55,6 +55,7 @@ fn generated(seed: u64) -> Founding {
                 .collect(),
                 kingdoms: [4, 4],
                 per_kingdom: [1, 2],
+                living: false,
             }),
             ..Default::default()
         }),

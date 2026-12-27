@@ -84,6 +84,8 @@ impl Staged<'_> {
         f: impl FnOnce(&mut Read, &mut Draw, &mut PartsOf) -> Result<T>,
     ) -> Result<T> {
         let (seed, act) = (self.sim.genesis.seed, self.stage.act);
+        let site = (self.sim.genesis.rules.site_hazards.is_some() && self.stage.process == crate::harm::hazard::ID)
+            .then_some(self.stage.place);
         let sim = self.sim;
         let b = sim.genesis.rules.body();
         let living = |e: &Entity| e.sized();
@@ -162,7 +164,11 @@ impl Staged<'_> {
             }
         };
         let mut draw = |below: u64, slot: u8| -> Result<u64> {
-            Ok(crate::draw(seed, "amount", &[act, u64::from(slot)]) % below)
+            let roll = match site {
+                Some(place) => crate::harm::hazard::draw(sim.genesis.dynamics_seed(), place, sim.state.tick, slot),
+                None => crate::draw(seed, "amount", &[act, u64::from(slot)]),
+            };
+            Ok(roll % below)
         };
         f(&mut read, &mut draw, &mut parts)
     }
@@ -486,8 +492,11 @@ impl Staged<'_> {
                     self.effect(&Effect::Death, cause)?;
                 }
             },
-            Effect::Birth { provision, scatter } => {
-                self.provisioned_birth(provision, scatter.as_ref())?;
+            Effect::Birth { provision, scatter, brood } => {
+                let count = self.brood(provision, *brood);
+                for _ in 0..count {
+                    self.provisioned_birth(provision, scatter.as_ref())?;
+                }
             },
             Effect::Tell { event } => {
                 let teller = &self.stage.bodies[&actor];

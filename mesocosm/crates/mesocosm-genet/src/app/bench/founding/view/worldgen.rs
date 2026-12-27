@@ -1,6 +1,27 @@
 use super::*;
 
 pub(super) fn settings(p: &Panel, out: &mut Vec<Child>) {
+    out.push(row(vec![
+        action(if p.draft.real_time { "Real lifespans ✓" } else { "Real lifespans" }, |p| {
+            p.draft.real_time = !p.draft.real_time;
+            Ok(())
+        }),
+        action(if p.draft.daily.is_some() { "Daily populations ✓" } else { "Daily populations" }, |p| {
+            p.draft.daily = p.draft.daily.is_none().then(Default::default);
+            Ok(())
+        }),
+        input("Rings (reach:minutes)", |b| &mut b.founding.as_mut().unwrap().rings),
+    ]));
+    out.push(row(vec![
+        action(
+            if p.draft.stock_death.is_some() { "Microbes die back into soil ✓" } else { "Microbes die back into soil" },
+            |p| {
+                p.draft.stock_death = p.draft.stock_death.is_none().then_some(cosmograph::rules::Hosting::DIE);
+                Ok(())
+            },
+        ),
+        input("Share per stock turn", |b| &mut b.founding.as_mut().unwrap().stock_death),
+    ]));
     if let Some(dist) = p
         .draft
         .repertoire
@@ -21,6 +42,15 @@ pub(super) fn settings(p: &Panel, out: &mut Vec<Child>) {
                 &mut b.founding.as_mut().unwrap().richness_max
             }),
         ]));
+        out.push(row(vec![action(
+            if dist.living { "Require plant, animal or fungus ✓" } else { "Require plant, animal or fungus" },
+            |p| {
+                let draw = p.draft.repertoire.as_mut().and_then(|r| r.kingdom_draw.as_mut())
+                    .ok_or("No kingdom draw")?;
+                draw.living = !draw.living;
+                Ok(())
+            },
+        )]));
         let mut pool = Vec::new();
         for k in cosmograph::generate::FoundingForm::ALL {
             let enabled = dist.pool.contains(k.key());
@@ -221,11 +251,19 @@ pub(super) fn atlas(p: &Panel, out: &mut Vec<Child>) {
     if !p.show_atlas {
         return;
     }
+    let unit = (840.0 / f64::from(grid.width.max(1))).min(340.0 / f64::from(grid.height.max(1))).min(96.0);
+    let width = (unit * f64::from(grid.width)).ceil().max(1.0);
+    let height = (unit * f64::from(grid.height)).ceil().max(1.0);
+    out.push(Box::new(cambium::custom_leaf::<Bench, ()>(super::super::ATLAS, width as _, height as _)
+        .attr("role", "img").attr("aria-label", "Site populations")));
+    if g.rules.daily.is_some() {
+        out.push(words(mesocosm_views::held_map::TIER_KEY));
+    }
     let count = u64::from(grid.width)*u64::from(grid.height);
     out.push(row(vec![
-        input("Site number", |b| &mut b.founding.as_mut().unwrap().site_number),
+        input("Site number or address", |b| &mut b.founding.as_mut().unwrap().site_number),
         action("Go to site", Panel::go_to_site),
-        words(format!("0 to {} · select a site to centre its neighbourhood",count-1)),
+        words(format!("0 to {} or three words",count-1)),
     ]));
     let Some([cx,cy]) = grid.at(p.site) else {return};
     let window = |at:u32, extent:u32| {

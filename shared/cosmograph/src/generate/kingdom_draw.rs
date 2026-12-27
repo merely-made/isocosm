@@ -45,6 +45,8 @@ impl FoundingForm {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KingdomDraw {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub living: bool,
     pub pool: BTreeSet<String>,
     pub kingdoms: [u32; 2],
     pub per_kingdom: [u32; 2],
@@ -52,6 +54,7 @@ pub struct KingdomDraw {
 impl Default for KingdomDraw {
     fn default() -> Self {
         Self {
+            living: false,
             pool: FoundingForm::ALL
                 .into_iter()
                 .map(|f| f.key().to_owned())
@@ -88,7 +91,13 @@ impl KingdomDraw {
         pool.sort_by_key(|k| (draw(seed, "founding-kingdom", &[*k as u64]), *k));
         let count =
             lo + (draw(seed, "founding-kingdom-count", &[]) % u64::from(hi - lo + 1)) as u32;
-        pool.truncate(count as usize);
+        let count = count as usize;
+        if self.living && !pool[..count].iter().any(|form| form.bodied()) {
+            let first = pool.iter().position(|form| form.bodied())
+                .ok_or("A living draw needs a plant, animal or fungus in the pool.")?;
+            pool.swap(count - 1, first);
+        }
+        pool.truncate(count);
         pool.sort();
         Ok(pool
             .into_iter()

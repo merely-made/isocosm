@@ -54,6 +54,7 @@ pub struct TableMapUi {
     pub(crate) selected: Option<u64>,
     pub(crate) dropping: Option<Dropping>,
     pub(crate) name: cambium::TextInput,
+    copy_address: bool,
     pub(crate) look: crate::appearance::LookDraft,
     pub(crate) dressing: Option<(u64, crate::appearance::LookDraft)>,
     pub(crate) designing: bool,
@@ -81,6 +82,7 @@ impl Default for TableMapUi {
             selected: None,
             dropping: None,
             name: Default::default(),
+            copy_address: false,
             look: crate::appearance::LookDraft::new(crate::appearance::LOOKS[0]),
             dressing: None,
             designing: false,
@@ -169,6 +171,7 @@ impl UiState {
                 self.table_map.side = Side::People;
             }
         }
+        self.table_map.copy_address = false;
         self.table_map.shown = shown.clone();
         if let Some(shown) = shown {
             self.keep_cutaway(held.as_deref(), &shown);
@@ -183,6 +186,32 @@ impl UiState {
 
     pub fn table_map_shown(&self) -> bool {
         self.table_map.shown.is_some()
+    }
+
+    pub fn address_to_copy(&self) -> Option<&str> {
+        if !self.table_map.copy_address { return None; }
+        let map = &self.table_map.shown.as_ref()?.map;
+        map.regions.iter().find(|r| r.site == map.site)?.address.as_deref()
+    }
+
+    pub fn address_copied(&mut self, copied: bool) {
+        self.table_map.copy_address = false;
+        self.status = if copied { "Address copied." } else { "Could not copy the address." }.into();
+    }
+
+    pub(crate) fn find_region(&mut self) {
+        let Some(shown) = &self.table_map.shown else { return };
+        let words = self.fields.text("region:address");
+        let address = words.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty())
+            .map(str::to_lowercase).collect::<Vec<_>>().join(" ");
+        let Some(region) = shown.map.regions.iter().find(|r| r.address.as_deref() == Some(address.as_str())) else {
+            self.status = "That address is not on your map.".into();
+            return;
+        };
+        let middle = shown.map.side / 2;
+        let site = region.site;
+        self.status.clear();
+        self.request_map("vtt.map-look", serde_json::json!({ "site": site, "at": [middle, middle] }));
     }
 
     pub fn table_map_name(&self) -> &cambium::TextInput {

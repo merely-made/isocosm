@@ -65,6 +65,7 @@ pub(crate) fn field(key: impl Into<String>, label: impl Into<String>) -> UiChild
 impl UiState {
     pub fn field_entered(&mut self, key: &str) {
         match key.split_once(':').map_or(key, |(panel, _)| panel) {
+            "region" if key == "region:address" => self.find_region(),
             "story" => self.story_entered(key),
             "share" => self.share_entered(key),
             "form" => self.form_entered(key),

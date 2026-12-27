@@ -148,29 +148,31 @@ pub(super) fn plan(g: &Genesis) -> std::result::Result<Plan, String> {
         (!r.root_stores.is_empty(), "root stores"),
         (r.climate.is_some(), "climate"),
     ];
-    if let Some((_, what)) = unmapped.iter().find(|(on, _)| *on) {
-        return Err(format!("{what} have no daily form"));
-    }
-    let sun = r.processes.get("ecology:sunlight").ok_or("the world has no ecological sunlight")?;
-    let sunlight = sun
-        .effects
-        .iter()
+    let mut refusals: Vec<_> = unmapped.into_iter()
+        .filter(|(on, _)| *on)
+        .map(|(_, what)| format!("{what} have no daily form"))
+        .collect();
+    let sun = r.processes.get("ecology:sunlight");
+    let sunlight = sun.into_iter().flat_map(|p| &p.effects)
         .find_map(|e| match e {
             Effect::Sunlight { full, .. } => Some(*full),
             _ => None,
         })
-        .ok_or("sunlight has no credit")?;
-    let light_limit = sun
-        .requires
-        .iter()
+        .unwrap_or_else(|| {
+            refusals.push(if sun.is_none() { "the world has no ecological sunlight" } else { "sunlight has no credit" }.into());
+            0
+        });
+    let light_limit = sun.into_iter().flat_map(|p| &p.requires)
         .find_map(|q| match q {
             Query::Below { who: Binding::Place, amount, .. } => Some(*amount),
             _ => None,
         })
         .unwrap_or(u64::MAX);
     let mut plan = Plan {
+        hazard: None,
+        rest: false,
         sunlight,
-        sun_every: period(sun),
+        sun_every: sun.map_or(1, period),
         light_limit,
         clocks: Vec::new(),
         dung_rot: None,
@@ -187,42 +189,69 @@ pub(super) fn plan(g: &Genesis) -> std::result::Result<Plan, String> {
     };
     let mut rates = BTreeSet::new();
     for (id, p) in r.processes.iter().filter(|(_, p)| p.period.is_some()) {
-        shape(id, p, &mut rates)?;
-        if travels(p) {
-            plan.motive = Some(traits::motive(p, plan.motive)?);
-            plan.moves.push(Move::of(id, p));
-            continue;
-        }
-        if id == "ecology:sunlight" || PER_LINEAGE.iter().any(|prefix| id.starts_with(prefix)) {
-            continue;
-        }
-        if id.starts_with("mutualism:assimilate-") {
-            continue;
-        }
-        if id == "detritus:rot" {
-            let rule = r.detritus.as_ref().ok_or("dung rots without a detritus rule")?;
-            plan.dung_rot = Some((period(p), rule.rot));
-        } else if let Some(rest) = id.strip_prefix("nutrients:sort-") {
-            let mut parts = rest.split('-').map(str::parse::<u64>);
-            match (parts.next(), parts.next()) {
-                (Some(Ok(a)), Some(Ok(chunk))) if (1..4).contains(&a) => {
-                    plan.sorts.push((a as usize, chunk, period(p)));
-                },
-                _ => return Err(format!("{id} has no daily form")),
-            }
-        } else if let Some(clocks) = clock(p) {
-            plan.clocks.extend(clocks);
-        } else {
-            return Err(format!("{id} has no daily form"));
+        if let Err(why) = read_process(&mut plan, r, id, p, &mut rates) {
+            refusals.push(if why.contains(id) { why } else { format!("{id}: {why}") });
         }
     }
     match (rates.len(), rates.first()) {
         (0, _) => {},
         (1, Some(rate)) => plan.rot = *rate,
-        _ => return Err("bodies rot at more than one rate".into()),
+        _ => refusals.push("bodies rot at more than one rate".into()),
+    }
+    if !refusals.is_empty() {
+        return Err(refusals.join("; "));
     }
     plan.sorts.sort_by_key(|(a, chunk, _)| (*a, std::cmp::Reverse(*chunk)));
     Ok(plan)
+}
+
+fn read_process(plan: &mut Plan, r: &Rules, id: &Key, p: &Process, rates: &mut BTreeSet<[u64; 2]>) -> Result<()> {
+    if id == crate::harm::hazard::ID {
+        if r.daily.is_some() && r.site_hazards.is_none() {
+            return Err("body:hazard uses legacy action draws".into());
+        }
+        plan.hazard = Some(day::Hazard::read(p).ok_or("body:hazard has no daily form")?);
+        return Ok(());
+    }
+    if id == crate::harm::rest::ID && *p == crate::harm::rest::process("world:soil") {
+        plan.rest = true;
+        return Ok(());
+    }
+    if matches!(p.effects.as_slice(), [Effect::Step { .. }])
+        && p.causation == crate::rules::Causation::Choice
+        && p.risk.is_none() && p.commitments.is_empty()
+    {
+        return Ok(());
+    }
+    shape(id, p, rates)?;
+    if travels(p) {
+        plan.motive = Some(traits::motive(p, plan.motive)?);
+        plan.moves.push(Move::of(id, p));
+        return Ok(());
+    }
+    if id == "ecology:sunlight" || PER_LINEAGE.iter().any(|prefix| id.starts_with(prefix)) {
+        return Ok(());
+    }
+    if id.starts_with("mutualism:assimilate-") {
+        return Ok(());
+    }
+    if id == "detritus:rot" {
+        let rule = r.detritus.as_ref().ok_or("dung rots without a detritus rule")?;
+        plan.dung_rot = Some((period(p), rule.rot));
+    } else if let Some(rest) = id.strip_prefix("nutrients:sort-") {
+        let mut parts = rest.split('-').map(str::parse::<u64>);
+        match (parts.next(), parts.next()) {
+            (Some(Ok(a)), Some(Ok(chunk))) if (1..4).contains(&a) => {
+                plan.sorts.push((a as usize, chunk, period(p)));
+            },
+            _ => return Err(format!("{id} has no daily form")),
+        }
+    } else if let Some(clocks) = clock(p) {
+        plan.clocks.extend(clocks);
+    } else {
+        return Err(format!("{id} has no daily form"));
+    }
+    Ok(())
 }
 
 impl Plan {
@@ -330,7 +359,7 @@ fn shape(id: &str, p: &Process, rates: &mut BTreeSet<[u64; 2]>) -> std::result::
     let no = || Err(format!("{id} has no daily form"));
     if id.starts_with("ecology:birth-") {
         let counted = p.risk.is_none()
-            && p.effects.iter().any(|e| matches!(e, Effect::Birth { provision, scatter: None } if provision.len() == 1));
+            && p.effects.iter().any(|e| matches!(e, Effect::Birth { provision, scatter: None, brood } if *brood > 0 && provision.len() == 1));
         if !counted {
             return no();
         }

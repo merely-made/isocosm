@@ -1,7 +1,7 @@
 use super::{Rates, Role, world_time::role_time};
 use crate::{
     Founding, Result,
-    rules::{Aging, Binding, Causation, Query, minutes_ticks, year_ticks},
+    rules::{Aging, Binding, Causation, Effect, Query, minutes_ticks, year_ticks},
     simulation::Genesis,
 };
 
@@ -45,7 +45,16 @@ pub(super) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
                 });
                 p.period = Some(1);
             } else if p.id == birth {
-                p.period = Some(minutes(time.breed));
+                let season = minutes(time.breed);
+                let old_period = p.period.ok_or("a birth without a period")?;
+                let equivalent = u128::from(old_period) * u128::from(by);
+                let count = (u128::from(season) + equivalent / 2) / equivalent.max(1);
+                for effect in &mut p.effects {
+                    if let Effect::Birth { brood, .. } = effect {
+                        *brood = u32::try_from(count.max(1)).map_err(|_| "brood exceeds count range")?;
+                    }
+                }
+                p.period = Some(season);
             } else if p.causation != Causation::Choice && p.period.is_some_and(|n| n > 1) {
                 p.period = p.period.map(|n| n.saturating_mul(by));
             }
@@ -55,7 +64,7 @@ pub(super) fn apply(founding: &Founding, g: &mut Genesis) -> Result<()> {
         }
     }
     for p in g.rules.processes.values_mut() {
-        if p.id == "detritus:rot" || p.id.starts_with("nutrients:sort-") || p.id.starts_with("ecology:rot-") {
+        if p.id == crate::harm::hazard::ID || p.id == "detritus:rot" || p.id.starts_with("nutrients:sort-") || p.id.starts_with("ecology:rot-") {
             p.period = p.period.map(|n| n.max(1).saturating_mul(ground));
         }
     }

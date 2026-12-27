@@ -8,6 +8,7 @@ use std::{
 
 mod comparison;
 mod extent;
+mod entry;
 pub(super) mod diagram;
 pub(super) mod fields;
 mod outlook;
@@ -17,6 +18,9 @@ mod catalogue_tests;
 mod tests;
 mod view;
 pub(super) use view::view;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Entry { Save, Watch, Play }
 
 enum Version {
     Original,
@@ -29,6 +33,8 @@ enum Page {
     Body,
     Watch,
 }
+
+pub(super) const ATLAS: u64 = 0x4d435f4d4150;
 
 pub(super) struct Panel {
     draft: Founding,
@@ -43,6 +49,8 @@ pub(super) struct Panel {
     cohort: TextInput,
     stock_min: TextInput,
     stock_max: TextInput,
+    rings: TextInput,
+    stock_death: TextInput,
     path: TextInput,
     page: Page,
     lineage: String,
@@ -64,6 +72,7 @@ pub(super) struct Panel {
     part_id: Option<usize>,
     transfers: BTreeMap<u64, BTreeMap<String, u128>>,
     notice: String,
+    play_refusal: Option<String>,
     next_tick: Option<std::time::Instant>,
     outlook: outlook::Outlook,
 }
@@ -80,8 +89,13 @@ impl Panel {
         Founding::starter_grid(seed)
     }
 
+    fn generate(draft: &Founding) -> Result<Session, String> {
+        let founded = mesocosm_runtime::Founded::of(draft.clone())?;
+        Session::new(founded.genesis, Execution::Grouped)
+    }
+
     fn new(draft: Founding) -> Result<Self, String> {
-        let session = Session::new(draft.generate()?, Execution::Grouped)?;
+        let session = Self::generate(&draft)?;
         Self::from_session(draft, session)
     }
 
@@ -137,6 +151,12 @@ impl Panel {
             cohort: field(draft.cohort_size),
             stock_min: field(draft.stock_min),
             stock_max: field(draft.stock_max),
+            rings: TextInput::new(draft.daily.clone().unwrap_or_default().rings.iter()
+                .map(|r| format!("{}:{}", r.hops, r.step)).collect::<Vec<_>>().join(", ")),
+            stock_death: TextInput::new({
+                let [n, d] = draft.stock_death.unwrap_or(cosmograph::rules::Hosting::DIE);
+                format!("{n}/{d}")
+            }),
             path: TextInput::new(""),
             draft,
             page: Page::World,
@@ -144,6 +164,7 @@ impl Panel {
             run: 0,
             bank_page: 0,
             site,
+            play_refusal: crate::app::startup::projection_entry(&session).err(),
             session,
             original: None,
             specimen_id: None,
@@ -175,6 +196,15 @@ impl Panel {
         draft.cohort_size = number("Cohort size", &self.cohort)?;
         draft.stock_min = number("Minimum stock", &self.stock_min)?;
         draft.stock_max = number("Maximum stock", &self.stock_max)?;
+        if let Some(daily) = &mut draft.daily {
+            daily.rings = crate::app::HostConfig::parse_rings(self.rings.text().trim())?;
+        }
+        if draft.stock_death.is_some() {
+            draft.stock_death = Some(self.stock_death.text().trim().split_once('/').and_then(|(n, d)| {
+                let ratio: [u32; 2] = [n.parse().ok()?, d.parse().ok()?];
+                (ratio[1] > 0 && ratio[0] <= ratio[1]).then_some(ratio)
+            }).ok_or("Microbe deaths must be a share from 0 to 1, such as 1/20.")?);
+        }
         self.read_extent(&mut draft)?;
         if let Some(dist)=draft.repertoire.as_mut().and_then(|r|r.kingdom_draw.as_mut()) {
             let bounds=|name,field| u32::try_from(number(name,field)?).map_err(|_|format!("{name} exceeds the founding range"));
@@ -184,19 +214,29 @@ impl Panel {
             if draft.seed != self.draft.seed
                 && let Some(cosmograph::map::Layout::Grid(grid)) = &mut draft.map
             {
-                let mut previous = Self::world_grid(self.draft.seed);
-                previous.sea = grid.sea;
-                if *grid == previous {
+                let previous = Self::starter(self.draft.seed);
+                let mut original = Self::world_grid(self.draft.seed);
+                let custom_sea = original.sea != grid.sea;
+                original.sea = grid.sea;
+                if *grid == original {
+                    let next = Self::starter(draft.seed);
                     *grid = Self::world_grid(draft.seed);
-                    grid.sea = previous.sea;
-                    draft.sites = grid.width * grid.height;
+                    if custom_sea { grid.sea = original.sea; }
+                    draft.sites = next.sites;
+                    if draft.population == previous.population { draft.population = next.population; }
+                    if let (Some(old), Some(new), Some(density)) =
+                        (previous.density, next.density, &mut draft.density)
+                        && density.columns == old.columns
+                    {
+                        density.columns = new.columns;
+                    }
                 }
             }
         }
         if let Some(cosmograph::map::Layout::Grid(grid)) = &mut draft.map {
             let height = self.sea_height.text().trim().parse::<i64>()
                 .map_err(|_| "Sea height must be a signed whole number of cells.")?;
-            if height != sea_height(&self.session) || matches!(grid.sea, cosmograph::map::Sea::Height { .. }) {
+            if height != sea_height(&self.session) {
                 grid.sea = cosmograph::map::Sea::Height { sea_height: height };
             }
         }
@@ -208,7 +248,7 @@ impl Panel {
 
     fn project(&mut self) -> Result<(), String> {
         let draft = self.recipe()?;
-        let session = Session::new(draft.generate()?, Execution::Grouped)?;
+        let session = Self::generate(&draft)?;
         if !session.sim.state().sites.contains_key(&self.site) {
             self.site = *session
                 .sim
@@ -220,6 +260,7 @@ impl Panel {
         }
         self.habitats = draft.world_body_recipes()?;
         self.generated_maps = draft.catalogue_body_maps()?;
+        self.population = field(draft.population);
         self.draft = draft;
         self.show_extent();
         if !session.sim.genesis().lineages.contains_key(&self.lineage) { self.lineage="lineage:0".into(); }
@@ -227,6 +268,7 @@ impl Panel {
         self.run = self.map().map_or(0, |m| self.run.min(m.grammar.seed.len().saturating_sub(1)));
         self.sea_height = TextInput::new(sea_height(&session).to_string());
         self.flooded = flooded(&session);
+        self.play_refusal = crate::app::startup::projection_entry(&session).err();
         self.session = session;
         self.outlook.invalidate();
         self.original = None;
@@ -237,6 +279,11 @@ impl Panel {
         self.page = Page::Watch;
         self.next_tick = None;
         Ok(())
+    }
+
+    pub(super) fn atlas(&self) -> Option<&Session> {
+        (self.show_atlas && self.page == Page::Watch && self.session.sim.genesis().grid().is_some())
+            .then_some(&self.session)
     }
 
     pub(super) fn playing(&self) -> bool {
@@ -311,6 +358,7 @@ impl Panel {
                     .or_default() += u128::from(flow.count) * u128::from(flow.amount);
             }
         }
+        self.play_refusal = crate::app::startup::projection_entry(&self.session).err();
         Ok(())
     }
 
@@ -547,41 +595,5 @@ impl Bench {
             Ok(panel) => self.founding = Some(panel),
             Err(why) => self.sim.notice = why,
         }
-    }
-
-    fn store_projection(&mut self, version: Version, enter: bool) -> Result<(), String> {
-        let folder = self
-            .world_directory
-            .as_ref()
-            .ok_or("No home directory for saved worlds")?;
-        let panel = self
-            .founding
-            .as_mut()
-            .ok_or("Open the founding editor first")?;
-        let session = match version {
-            Version::Original => panel.original.as_ref().ok_or("No original projection")?,
-            Version::Edited => &panel.session,
-        };
-        if enter && !session.sim.state().sites.contains_key(&panel.site) {
-            return Err(format!("Site {} does not exist in this world.", panel.site));
-        }
-        let dir = Panel::save(session, folder)?;
-        panel.notice = format!("Saved {}", dir.display());
-        if enter {
-            std::process::Command::new(std::env::current_exe().map_err(|e| e.to_string())?)
-                .arg("--enter-world")
-                .arg(dir.join("entry.json"))
-                .arg("--watch-site")
-                .arg(panel.site.to_string())
-                .arg("--trace")
-                .arg(dir.join("world.json"))
-                .arg("--capture")
-                .arg(dir.join("scene.png"))
-                .arg("--receipt")
-                .arg(dir.join("receipt.json"))
-                .spawn()
-                .map_err(|e| format!("Saved {}. Could not enter: {e}", dir.display()))?;
-        }
-        Ok(())
     }
 }

@@ -144,7 +144,7 @@ impl State {
         let surfaces = mesocosm_views::held_surfaces(sim, r.interim().participant);
         let map_key = (native, r.critter());
         if self.map_key.as_ref() != Some(&map_key) {
-            self.minimap = Some(mesocosm_views::minimap_leaf_holding(sim, r.critter(), &surfaces));
+            self.minimap = Some(mesocosm_views::minimap::disclosed_map(sim, r.critter(), &surfaces, Some(&r.view().sites)));
             self.map_key = Some(map_key);
         }
         self.vitals = mesocosm_views::vitals_of_with_terms(
@@ -159,6 +159,10 @@ impl State {
         self.vitals.regard = mesocosm_views::regard_words(sim, r.interim().participant);
         self.vitals.map_key = mesocosm_views::hold_legend_words(&surfaces,
             &|key| sim.state().lineages.get(key).map(|line| line.kingdom.clone()).unwrap_or_default());
+        if sim.genesis().rules.daily.is_some() {
+            let tiers = mesocosm_views::held_map::TIER_KEY;
+            self.vitals.map_key = Some(self.vitals.map_key.take().map_or_else(|| tiers.into(), |s| format!("{tiers}. {s}")));
+        }
         self.board = r
             .review()
             .map(|review| crate::review::board_of(review, r.proposed(), &r.trend(), host.board_row))

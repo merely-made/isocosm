@@ -30,11 +30,21 @@ impl Founding {
             web: ecology::Web::Diets,
             population: 90,
             cohort_size: 2,
+            stock_death: Some(crate::rules::Hosting::DIE),
+            site_hazards: true,
+            daily: Some(Default::default()),
+            real_time: true,
             stock_min: 8,
             stock_max: 16,
             ecology: true,
             ecology_rates: ecology::Rates::A1,
-            bodies: Some(crate::bodied::Bodies { canopy_growth: true, fixing_budget: 4, ..Default::default() }),
+            bodies: Some(crate::bodied::Bodies {
+                hazard: crate::harm::hazard::RATE,
+                wound: crate::harm::hazard::CELLS,
+                canopy_growth: true,
+                fixing_budget: 4,
+                ..Default::default()
+            }),
             inherit: true,
             guard: Some(ecology::Guard { rent_cells: 32, ..Default::default() }),
             categories: Some(Default::default()),
@@ -48,7 +58,7 @@ impl Founding {
             repertoire: Some(crate::repertoire::Repertoire {
                 founders: true,
                 across_kingdoms: true,
-                kingdom_draw: Some(Default::default()),
+                kingdom_draw: Some(super::KingdomDraw { living: true, ..Default::default() }),
                 ..Default::default()
             }),
             place_memory: Some(Default::default()),

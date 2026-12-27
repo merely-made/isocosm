@@ -3,6 +3,7 @@ use crate::simulation::Genesis;
 
 pub const VERSION: u32 = 5;
 pub const ENTERING: u32 = 6;
+pub const BANDS: u32 = 7;
 pub const MAX_STANDS: usize = 256;
 const STRIDE: i64 = 128;
 const MARGIN: i64 = 64;
@@ -35,13 +36,23 @@ pub fn declare_site_at(g: &mut Genesis, site: Id) -> Result<()> {
 }
 
 pub fn place_in_site(sim: &Simulation, t: &Templates, id: Id, site: Id,
-    placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
+    placed: &BTreeMap<Id, Pose>, preferred: Option<[u16; 2]>) -> Result<Pose> {
+    if let Some(at) = preferred {
+        let centre = [0, 1].map(|k| {
+            let span = i128::from(t.window.max[k]) - i128::from(t.window.min[k]);
+            t.window.min[k] + (span * i128::from(at[k]) / 65536) as i64
+        });
+        if let Ok(pose) = stand_within(sim, t, id, site, &t.window, placed, &BTreeMap::new(), Some(centre)) {
+            return Ok(pose);
+        }
+        return draw_within(sim, t, id, site, &t.window, placed, &mut BTreeSet::new());
+    }
     place_within(sim, t, id, site, &t.window, placed)
 }
 
 pub fn place_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
     placed: &BTreeMap<Id, Pose>) -> Result<Pose> {
-    stand_within(sim, t, id, site, within, placed, &sim.placement_food_among(id, site, placed.keys().copied()))
+    stand_within(sim, t, id, site, within, placed, &sim.placement_food_among(id, site, placed.keys().copied()), None)
 }
 
 pub fn place_entering(sim: &Simulation, t: &Templates, id: Id, site: Id, border: Border,
@@ -76,12 +87,12 @@ pub fn draw_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &W
     let edible = sim.placement_food_among(id, site, placed.keys().copied());
     let food: Vec<Id> = edible.keys().copied().filter(|f| placed.contains_key(f)).collect();
     if !food.is_empty() && !crowded.contains(&food) {
-        if let Ok(pose) = stand_within(sim, t, id, site, within, placed, &edible) {
+        if let Ok(pose) = stand_within(sim, t, id, site, within, placed, &edible, None) {
             return Ok(pose);
         }
         crowded.insert(food);
     }
-    stand_within(sim, t, id, site, within, placed, &BTreeMap::new())
+    stand_within(sim, t, id, site, within, placed, &BTreeMap::new(), None)
 }
 
 pub fn arrive_near(sim: &Simulation, t: &Templates, id: Id, site: Id, food: Id, at: [i64; 3],
@@ -106,11 +117,12 @@ pub fn arrive_near(sim: &Simulation, t: &Templates, id: Id, site: Id, food: Id, 
 }
 
 fn stand_within(sim: &Simulation, t: &Templates, id: Id, site: Id, within: &Window,
-    placed: &BTreeMap<Id, Pose>, edible: &BTreeMap<Id, u64>) -> Result<Pose> {
+    placed: &BTreeMap<Id, Pose>, edible: &BTreeMap<Id, u64>, preferred: Option<[i64; 2]>) -> Result<Pose> {
     let entity = sim.state().population.get(id).ok_or("habitat actor absent")?;
     let doc = entity.body.as_ref().ok_or("habitat body absent")?;
     let margin = i64::from(doc.aabb().extent().into_iter().max().unwrap_or(0)) + SEARCH_REACH;
     let centre = [0,1].map(|k| {
+        if let Some(at) = preferred { return at[k]; }
         let span = (within.max[k]-within.min[k]-2*margin).max(1);
         within.min[k] + margin.min((within.max[k]-within.min[k])/2)
             + (crate::draw(sim.genesis().seed,"habitat-anchor",&[site,id,k as u64]) % span as u64) as i64
@@ -176,7 +188,7 @@ pub(super) fn stands(g: &Genesis, t: &Templates, initial_site: Option<Id>) -> Re
         let mut placed = BTreeMap::new();
         for id in candidates(&g.population, site) {
             let _span = crate::profile::Span::new("habitat.founder");
-            if let Ok(pose) = place_in_site(&guide,t,id,site,&placed) { placed.insert(id,pose); }
+            if let Ok(pose) = place_in_site(&guide,t,id,site,&placed,None) { placed.insert(id,pose); }
         }
         out.insert(site,placed.into_iter().map(|(id,p)|
             Stand { at:p.at,yaw:p.yaw,actor:Some(id),feet:p.feet }).collect());

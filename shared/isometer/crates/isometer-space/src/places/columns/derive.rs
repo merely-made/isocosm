@@ -2,7 +2,7 @@ use super::stances::Stances;
 use super::{Cell, Profile, crossings};
 use crate::Result;
 use crate::places::flood::{Found, made};
-use crate::places::{Cover, Kind, PlaceId, Places, Rules};
+use crate::places::{Cover, Kind, Place, PlaceId, Places, Rules};
 use crate::volume::Volume;
 use std::collections::{BTreeMap, VecDeque};
 
@@ -10,7 +10,8 @@ pub(in crate::places) fn derive(volume: &Volume, rules: Rules) -> Result<Places>
     let p = Profile::new(volume, rules);
     let s = Stances::new(&p);
     let (runs, joined) = bodies(&p);
-    let mut found = Vec::new();
+    let mut places = BTreeMap::new();
+    let mut labels = Vec::new();
     let mut run_place = vec![None; runs.len()];
     for (sky, members) in joined {
         let kind = match p.columns[runs[members[0]].0][runs[members[0]].1].cell {
@@ -18,18 +19,38 @@ pub(in crate::places) fn derive(volume: &Volume, rules: Rules) -> Result<Places>
             _ if sky => continue,
             _ => Kind::Room,
         };
-        let mut cells = Vec::new();
+        let mut least = [i64::MAX; 3];
+        let mut bounds = [[i64::MAX; 3], [i64::MIN; 3]];
+        let mut sum = [0i128; 3];
+        let mut count = 0i128;
         for &r in &members {
             let (c, k) = runs[r];
-            let run = p.columns[c][k];
+            let [lo, hi] = p.columns[c][k].y;
             let [x, z] = column(&p, c);
-            cells.extend((run.y[0]..run.y[1]).map(|y| [x, y, z]));
+            let n = i128::from(hi) - i128::from(lo);
+            least = least.min([x, lo, z]);
+            count += n;
+            sum[0] += n * i128::from(x);
+            sum[1] += n * (i128::from(lo) + i128::from(hi) - 1) / 2;
+            sum[2] += n * i128::from(z);
+            for (axis, (a, b)) in [(x, x), (lo, hi - 1), (z, z)].into_iter().enumerate() {
+                bounds[0][axis] = bounds[0][axis].min(a);
+                bounds[1][axis] = bounds[1][axis].max(b);
+            }
         }
-        let f = made(volume.site, kind, cells, None);
-        for &r in &members {
-            run_place[r] = Some(f.place.id);
+        let id = PlaceId { site: volume.site, cell: least };
+        let centre = sum.map(|n| n.div_euclid(count) as i64);
+        places.insert(id, Place {
+            id, kind, cells: u64::try_from(count).map_err(|_| "place exceeds cell count")?,
+            centre, component: least, bounds,
+        });
+        for r in members {
+            let (c, k) = runs[r];
+            let [x, z] = column(&p, c);
+            let [lo, hi] = p.columns[c][k].y;
+            run_place[r] = Some(id);
+            labels.push(([x, z, lo], (hi - 1, id)));
         }
-        found.push(f);
     }
     let sky_stance = |i: usize| match rules.cover {
         Cover::Roofed => s.open[i],
@@ -55,14 +76,10 @@ pub(in crate::places) fn derive(volume: &Volume, rules: Rules) -> Result<Places>
         for i in ids {
             stance_place[i] = Some(f.place.id);
         }
-        found.push(f);
-    }
-    let mut labels: Vec<([i64; 3], PlaceId)> = Vec::new();
-    for f in &found {
-        labels.extend(f.cells.iter().map(|&[x, y, z]| ([x, z, y], f.place.id)));
+        labels.extend(f.cells.into_iter().map(|[x, y, z]| ([x, z, y], (y, f.place.id))));
+        places.insert(f.place.id, f.place);
     }
     labels.sort_unstable();
-    let places: BTreeMap<_, _> = found.into_iter().map(|f| (f.place.id, f.place)).collect();
     let labelled = crossings::Labels { runs: &runs, run_place: &run_place, stance_place: &stance_place };
     let passages = crossings::of(&p, &s, &labelled, &places);
     Ok(Places {

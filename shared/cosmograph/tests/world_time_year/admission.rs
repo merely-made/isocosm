@@ -240,7 +240,7 @@ impl Admission {
         self.check(process("birth").is_some_and(|p| p.period == Some(minutes(90 * 1440)) && owns(p)
             && p.effects.iter().any(|e| matches!(e, Effect::Birth { provision, .. } if provision.get(account) == Some(&seed_share)))
             && p.risk.as_ref().is_some_and(|risk| risk.effects.iter().any(|e|
-                matches!(e, Effect::Birth { provision, scatter: Some(_) } if provision.get(account) == Some(&seed_share))))
+                matches!(e, Effect::Birth { provision, scatter: Some(_), .. } if provision.get(account) == Some(&seed_share))))
             && p.requires.iter().any(|q| matches!(q, Query::Account {
                 who: Binding::Actor, key, at_least
             } if key == account && *at_least == 60 + seed_share))), format!("lineage:{index}: ordinary single-seed seasonal birth is absent"));

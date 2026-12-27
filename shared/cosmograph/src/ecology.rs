@@ -268,6 +268,7 @@ pub(crate) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             &format!("ecology:birth-{i}"),
             Causation::Transition,
             vec![Effect::Birth {
+                brood: 1,
                 provision: BTreeMap::from([(body.clone(), child_mass)]),
                 scatter: None,
             }],

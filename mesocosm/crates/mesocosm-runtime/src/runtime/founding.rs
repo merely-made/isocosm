@@ -2,6 +2,27 @@ use super::*;
 use cosmograph_host::founding::Purpose;
 
 impl Runtime {
+    pub fn play_projection(interim: Interim, ticks_per_second: u32) -> Result<Self, String> {
+        let mut founded = Founded::from_genesis(interim.session.sim.genesis().clone());
+        founded.mode = interim.mode;
+        founded.pace = interim.pace;
+        Self::play_interim(interim, founded, ticks_per_second)
+    }
+
+    pub fn play_interim(mut interim: Interim, founded: Founded, ticks_per_second: u32) -> Result<Self, String> {
+        let mut game = crate::spatial::Game::default();
+        if !game.found_generated(&mut interim.session)? {
+            return Err("Play needs physical stands for the inhabitants.".into());
+        }
+        interim.on_collapse = founded.on_collapse;
+        let mut runtime = Self::over(interim, founded, ticks_per_second);
+        runtime.with_product(|product, world| {
+            product.spatial = game;
+            product.retain_origin(world);
+        });
+        Ok(runtime)
+    }
+
     pub fn bench(founded: Founded, ticks_per_second: u32) -> Result<Self, String> {
         Self::found_in_core(founded, ticks_per_second, Purpose::Bench, false)
     }

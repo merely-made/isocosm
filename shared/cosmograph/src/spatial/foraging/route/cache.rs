@@ -6,7 +6,6 @@ use std::sync::{
 
 pub(crate) static VERIFIED: AtomicUsize = AtomicUsize::new(0);
 
-const CAPACITY: usize = 64;
 const VERIFY_ENV: &str = "COSMOGRAPH_ROUTE_CACHE_VERIFY";
 fn verifying() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -68,14 +67,12 @@ impl Cache {
         let _span = crate::profile::Span::new("foraging.route.search");
         let (result, asked) = search::find_watched(&input)?;
         let mut entries = self.0.lock().map_err(|_| "foraging route cache poisoned")?;
-        if entries.len() == CAPACITY {
-            entries.remove(0);
-        }
         entries.push(Entry {
             input,
             asked,
             result: result.clone(),
         });
+        crate::spatial::site_geometry::retain_geometry(&mut entries, |e| e.input.terrain.units());
         Ok(result)
     }
 }

@@ -9770,6 +9770,46 @@ summary = "Every way into Mesocosm founds the same living world, switched on bef
 draws_on = ["1249", "1433", "daily-settlement D1", "daily-settlement D3"]
 plans = ["daily-settlement", "mesocosm-game", "tabletop-application"]
 
+[decisions."living-world D2"]
+title = "one hazard draw across clocks (2026-12-27), applies processes.7"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Processes and rules"
+summary = "New daily worlds use a site draw for hazard hits and wound locations on both clocks."
+draws_on = ["daily-settlement D3", "processes.7"]
+governs = ["cosmograph::harm::hazard"]
+
+[decisions."living-world D3"]
+title = "charge caches for retained geometry (2026-12-27), applies schema.12"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "The sim's schema and saves"
+summary = "Retained geometry, not just window count, bounds the cache."
+draws_on = ["processes.18", "schema.12"]
+governs = ["cosmograph::spatial::site_geometry"]
+
+[decisions."living-world D4"]
+title = "the ground clock for hazards (2026-12-27), applies processes.7"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Processes and rules"
+summary = "Real-time body hazards use the same stretch as decomposition, keeping the drawn hit chance and wound size."
+draws_on = ["living-world D2", "processes.7"]
+governs = ["cosmograph::ecology::real_time"]
+
+[decisions."living-world D5"]
+title = "vertical labels (2026-12-27), applies schema.11 and schema.12"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "The sim's schema and saves"
+summary = "Store contiguous place labels by run while preserving cell queries, rederivation and saved places."
+draws_on = ["living-world D3", "schema.11", "schema.12"]
+governs = ["isometer_space::places"]
+
+[decisions."living-world D6"]
+title = "exposure follows occupancy (2026-12-27), refines D4"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Processes and rules"
+summary = "Below the founding mean, the fraction of a site's hits that land is its occupancy relative to that mean."
+draws_on = ["living-world D2", "living-world D4"]
+governs = ["cosmograph::harm::hazard"]
+
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
 source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"

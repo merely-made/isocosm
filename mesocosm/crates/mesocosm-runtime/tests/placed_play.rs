@@ -90,3 +90,94 @@ fn authored_roster_enters_through_native_development() {
             .any(|body| body.parts.len() > 20)
     );
 }
+
+#[test]
+#[cfg_attr(debug_assertions, ignore = "full placed starter sweep")]
+fn every_placed_starter_has_a_daily_form() {
+    for seed in 0..48 {
+        let draft = cosmograph::Founding::starter(seed);
+        assert!(draft.daily.is_some() && draft.real_time);
+        let founded = Founded::of(draft).unwrap_or_else(|why| panic!("seed {seed}: {why}"));
+        assert!(founded.genesis.rules.spatial_templates.is_some());
+        let mut sim = cosmograph::Simulation::new(founded.genesis, cosmograph::Execution::Grouped).unwrap();
+        assert_eq!(sim.daily_refusal(), None, "seed {seed}");
+    }
+}
+
+#[test]
+fn a_stand_waits_for_a_follower_in_a_daily_world() {
+    use cosmograph::{Execution, Founding, Session, directing::interim::Interim};
+    let mut draft = Founding::starter(1);
+    draft.real_time = true;
+    draft.daily = Some(Default::default());
+    let founded = Founded::of(draft.clone()).unwrap();
+    let genesis = &founded.genesis;
+    let stands = &genesis.rules.spatial_templates.as_ref().unwrap().stands;
+    let sites = genesis.sites.len();
+    assert!(stands.values().filter(|s| !s.is_empty()).count() > 1);
+    let mut world = Session::new(genesis.clone(), Execution::Grouped).unwrap();
+    let initial = world.sim.matter();
+    assert!(world.sim.state().spatial_poses.is_empty());
+    assert_eq!(world.sim.daily_refusal(), None);
+    let mut played = Interim::found_session(world.clone(), founded.start, founded.mode, founded.pace).unwrap();
+    let actor = played.critter().unwrap();
+    let site = played.session.sim.state().population.get(actor).unwrap().place;
+    let poses = &played.session.sim.state().spatial_poses;
+    assert_eq!(poses.len(), stands[&site].len());
+    assert!(poses.values().all(|r| r.site == site));
+    assert_eq!(poses[&actor].pose.at, stands[&site].iter().find(|s| s.actor == Some(actor)).unwrap().at);
+    played.session.advance(1).unwrap();
+    assert_eq!(played.session.sim.settled_places().len(), sites - 1);
+    assert!(!played.session.sim.settled_places().contains(&site));
+    use cosmograph::population::dynamics::SiteTier;
+    let tiers = played.session.sim.site_tiers();
+    assert_eq!(tiers[&site], SiteTier::Minute);
+    assert!(tiers.values().any(|tier| matches!(tier, SiteTier::Ring(_))));
+    assert!(tiers.values().any(|tier| *tier == SiteTier::Day));
+    assert_eq!(played.session.sim.matter(), initial);
+    world.advance(1).unwrap();
+    assert_eq!(world.sim.settled_places().len(), sites);
+    assert_eq!(world.sim.matter(), initial);
+    draft.daily = None;
+    let old = Founded::of(draft).unwrap();
+    let old = Session::new(old.genesis, Execution::Grouped).unwrap();
+    assert_eq!(old.sim.state().spatial_poses.len(), stands.values().map(Vec::len).sum::<usize>());
+}
+
+#[test]
+fn watching_a_daily_founding_follows_the_selected_site_and_only_discloses_it() {
+    use cosmograph::{Execution, Founding, Session, population::dynamics::SiteTier};
+    let draft = Founding::starter(1403);
+    assert!(draft.daily.is_some() && draft.real_time);
+    let founded = Founded::of(draft).unwrap();
+    let session = Session::new(founded.genesis, Execution::Grouped).unwrap();
+    let chosen = *session.sim.state().sites.keys().next_back().unwrap();
+    let bytes = serde_json::to_vec(&session.save()).unwrap();
+    let mut runtime = Runtime::enter_founding_at(&bytes, 10, None, Some(chosen)).unwrap();
+    runtime.step(1);
+    assert_eq!(runtime.fault(), None);
+    assert_eq!(runtime.view().sites, std::collections::BTreeSet::from([chosen]));
+    let tiers = runtime.sim().site_tiers();
+    assert_eq!(tiers[&chosen], SiteTier::Minute);
+    assert_eq!(tiers.values().filter(|&&tier| tier == SiteTier::Minute).count(), 1);
+    assert!(tiers.values().any(|tier| matches!(tier, SiteTier::Ring(_))));
+    assert!(tiers.values().any(|tier| *tier == SiteTier::Day));
+}
+
+#[test]
+fn taking_a_life_after_a_projection_step_wakes_it_before_play_checks_its_stand() {
+    use cosmograph::{Execution, Founding, Session, directing::interim::Interim};
+    let founded = Founded::of(Founding::starter(3)).unwrap();
+    let mut world = Session::new(founded.genesis, Execution::Grouped).unwrap();
+    let initial = world.sim.matter();
+    world.advance(1).unwrap();
+    assert_eq!(world.sim.settled_places().len(), world.sim.state().sites.len());
+    assert!(world.sim.state().spatial_poses.is_empty());
+    let play = Interim::found_session(world, founded.start, founded.mode, founded.pace).unwrap();
+    let actor = play.critter().unwrap();
+    let sim = &play.session.sim;
+    let site = sim.state().population.get(actor).unwrap().resident_site().unwrap();
+    assert!(!sim.settled_places().contains(&site));
+    assert_eq!(sim.state().spatial_poses[&actor].site, site);
+    assert_eq!(sim.matter(), initial);
+}

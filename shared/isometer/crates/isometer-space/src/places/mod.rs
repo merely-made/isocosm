@@ -4,6 +4,7 @@ mod flood;
 mod join;
 #[cfg(test)]
 mod join_tests;
+mod labels;
 mod local;
 mod neck;
 mod passages;
@@ -145,7 +146,8 @@ pub struct Places {
     pub rules: Rules,
     pub places: BTreeMap<PlaceId, Place>,
     pub passages: BTreeMap<[PlaceId; 2], Passage>,
-    labels: BTreeMap<[i64; 3], PlaceId>,
+    #[serde(with = "labels")]
+    labels: labels::Index,
 }
 
 impl Places {
@@ -172,11 +174,16 @@ impl Places {
 
     pub fn place_at(&self, [x, y, z]: [i64; 3]) -> Option<PlaceId> {
         let below = self.labels.range([x, z, i64::MIN]..=[x, z, y]).next_back()?;
-        Some(*below.1)
+        Some(below.1.1)
     }
 
     pub(super) fn label(&self, [x, y, z]: [i64; 3]) -> Option<PlaceId> {
-        self.labels.get(&[x, z, y]).copied()
+        let (_, &(end, id)) = self.labels.range([x, z, i64::MIN]..=[x, z, y]).next_back()?;
+        (y <= end).then_some(id)
+    }
+
+    pub fn label_runs(&self) -> usize {
+        self.labels.len()
     }
 
     pub fn passages_of(&self, id: PlaceId) -> impl Iterator<Item = &Passage> {
@@ -186,7 +193,7 @@ impl Places {
     fn insert(&mut self, cells: &Cells<'_>, found: Vec<flood::Found>) {
         for f in &found {
             for &[x, y, z] in &f.cells {
-                self.labels.insert([x, z, y], f.place.id);
+                labels::insert(&mut self.labels, [x, z, y], f.place.id);
             }
             self.places.insert(f.place.id, f.place.clone());
         }

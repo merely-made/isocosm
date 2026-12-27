@@ -111,10 +111,38 @@ fn the_rule_validates_its_period_shares_and_genes() {
     assert!(bad(&|h| h.take = [1, 0]));
     assert!(bad(&|h| h.give = [3, 2]));
     assert!(bad(&|h| h.send = [2, 1]));
+    assert!(bad(&|h| h.die = Some([2, 1])));
+    assert!(bad(&|h| h.die = Some([0, 0])));
     assert!(bad(&|h| h.rot = "gene:absent".into()));
     let mut unset = world(&GENES, true);
     unset.rules.traits.remove("gene:leak");
     assert!(unset.rules.validate().is_err(), "a world that sets the rule declares the genes");
+}
+
+#[test]
+fn death_takes_ground_and_body_stocks_to_soil_and_rot_leaves_soil_alone() {
+    let mut g = world(&["gene:rot"], true);
+    let rule = g.rules.hosting.as_mut().unwrap();
+    let saved = serde_json::to_string(rule).unwrap();
+    assert!(!saved.contains("\"die\""));
+    assert_eq!(serde_json::from_str::<Hosting>(&saved).unwrap().die, None);
+    rule.die = Some(Hosting::DIE);
+    put(&mut g, Substrate::Site(0), STRAIN, 97);
+    put(&mut g, Substrate::Site(0), DETRITUS, 3);
+    put(&mut g, Substrate::Host(12), STRAIN, 40);
+    let mut s = start(g);
+    let held = s.sim.matter();
+    let soil = |s: &Session| s.sim.state().sites.values().map(|site| site.accounts["world:soil"]).sum::<u64>();
+    let before = soil(&s);
+    let flows = turn_flows(&mut s);
+    let dead = named(&flows, "die");
+    assert_eq!(dead.iter().filter(|f| f.from.1 == STRAIN).count(), 2);
+    assert_eq!(dead.iter().filter(|f| f.from.1 == STRAIN).map(|f| f.amount).sum::<u64>(), 7);
+    assert_eq!(read(&s, Substrate::Site(0), STRAIN), 95);
+    assert_eq!(read(&s, Substrate::Host(12), STRAIN), 38);
+    assert_eq!(soil(&s), before + dead.iter().map(|f| f.amount).sum::<u64>());
+    assert_eq!(s.sim.matter(), held);
+    replay(&s);
 }
 
 #[test]

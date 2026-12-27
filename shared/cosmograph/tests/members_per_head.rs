@@ -156,6 +156,7 @@ fn a_fork_counts_its_own_heads_after_the_origin_dies_out() {
         assert_eq!(postcard::from_bytes::<Query>(&bytes).unwrap(), query);
         let (mut g, founder) = world(6, 2, query);
         g.rules.processes.get_mut(PROCESS).unwrap().effects = vec![Effect::Birth {
+            brood: 1,
             provision: BTreeMap::from([("matter:1-0".into(), 1)]),
             scatter: None,
         }];
@@ -261,6 +262,7 @@ fn counts_are_preserved_for_every_birth_in_one_pass() {
     for mode in [Execution::Individuals, Execution::Grouped] {
         let (mut g, _) = world(6, 2, ratio(3, 1));
         g.rules.processes.get_mut(PROCESS).unwrap().effects = vec![Effect::Birth {
+            brood: 1,
             provision: BTreeMap::from([("matter:1-0".into(), 1)]),
             scatter: None,
         }];

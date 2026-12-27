@@ -70,6 +70,7 @@ pub(super) fn fixture(seed: u64, place: Id) -> (Genesis, Id, Id, Id) {
         (
             "test:birth",
             vec![Effect::Birth {
+                brood: 1,
                 provision: Ledger::from([("matter:0-0".into(), 8)]),
                 scatter: None,
             }],
@@ -79,6 +80,30 @@ pub(super) fn fixture(seed: u64, place: Id) -> (Genesis, Id, Id, Id) {
         g.rules.processes.insert(id.into(), p);
     }
     (g, actor, first, cohort)
+}
+
+#[test]
+fn a_brood_spends_only_surplus_and_respects_both_ceilings() {
+    for (held, ceiling, room, want) in [(10, 10, 8, 1), (17, 10, 8, 1), (26, 10, 8, 3), (42, 7, 8, 2), (42, 10, 1, 1)] {
+        let (mut g, _, first, _) = fixture(7, 0);
+        let process = g.rules.processes.get_mut("test:birth").unwrap();
+        let old = serde_json::to_string(&process.effects[0]).unwrap();
+        assert!(!old.contains("brood"));
+        assert_eq!(serde_json::from_str::<Effect>(&old).unwrap(), process.effects[0]);
+        let Effect::Birth { brood, .. } = &mut process.effects[0] else { unreachable!() };
+        *brood = 3;
+        process.requires.push(Query::Account { who: Binding::Actor, key: "matter:0-0".into(), at_least: 10 });
+        process.requires.push(Query::MembersBelow { among: ["lineage:0".into()].into(), amount: ceiling });
+        g.population.lift(first).unwrap().accounts.insert("matter:0-0".into(), held);
+        let before = g.population.count();
+        g.rules.limits.entities = before + room;
+        let mut sim = Simulation::new(g, Execution::Grouped).unwrap();
+        let matter = sim.matter();
+        let result = sim.execute(first, None, "test:birth", None);
+        assert_eq!(sim.state.population.count(), before + want, "{:?}", result.outcome);
+        assert_eq!(sim.state.population.get(first).unwrap().accounts["matter:0-0"], held - 8 * want);
+        assert_eq!(sim.matter(), matter);
+    }
 }
 
 fn expanded(s: &Simulation, actor: Id, p: &Process, bound: Id) -> Option<Id> {

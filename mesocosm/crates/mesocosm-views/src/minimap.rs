@@ -1,4 +1,5 @@
-use std::collections::BTreeMap;
+pub(crate) mod bands;
+use std::collections::{BTreeMap, BTreeSet};
 
 use cosmograph::schema::{Id, Key};
 use cosmograph::simulation::Simulation;
@@ -43,15 +44,27 @@ pub fn site_points(sim: &Simulation) -> BTreeMap<Id, Vec2> {
 }
 
 pub fn minimap_score(sim: &Simulation) -> Score {
-    minimap_score_of(&site_points(sim).into_iter().collect::<Vec<_>>())
+    let points = site_points(sim).into_iter().collect::<Vec<_>>();
+    if let Some(grid) = sim.genesis().grid()
+        && u64::from(grid.width) * u64::from(grid.height) == points.len() as u64
+        && !points.is_empty()
+    {
+        let scale = EXTENT / grid.width.max(grid.height) as f32;
+        return score_in(&points, grid.width as f32 * scale, grid.height as f32 * scale);
+    }
+    minimap_score_of(&points)
 }
 
 pub fn minimap_score_of(points: &[(Id, Vec2)]) -> Score {
+    score_in(points, EXTENT, EXTENT)
+}
+
+fn score_in(points: &[(Id, Vec2)], half_width: f32, half_height: f32) -> Score {
     let mut score = Score::new(Arrangement::Hulls(Hulls {
         origin: Vec2::ZERO,
         units_per_coordinate: 1.0,
         invert_y: false,
-        bounds: Rect::new(Vec2::new(-EXTENT, -EXTENT), Size2::new(EXTENT * 2.0, EXTENT * 2.0)),
+        bounds: Rect::new(Vec2::new(-half_width, -half_height), Size2::new(half_width * 2.0, half_height * 2.0)),
     }));
     for (id, at) in points.iter().copied() {
         score.items.push(ScoreItem {
@@ -134,6 +147,13 @@ pub fn hold_marks(sim: &Simulation, surfaces: &[Key]) -> Vec<crate::leaf::HoldMa
 
 pub fn minimap_leaf_holding(sim: &Simulation, played: Option<Id>, surfaces: &[Key])
     -> crate::leaf::MinimapLeaf {
+    let allowed = played.map(|id| cosmograph::directing::readings::view(
+        sim, id, cosmograph::directing::readings::Mode::Survival).sites).unwrap_or_default();
+    disclosed_map(sim, played, surfaces, Some(&allowed))
+}
+
+pub fn disclosed_map(sim: &Simulation, played: Option<Id>, surfaces: &[Key], disclosed: Option<&BTreeSet<Id>>)
+    -> crate::leaf::MinimapLeaf {
     let scene = minimap_scene(sim);
     let holders = dominant_lineages(sim);
     let points = site_points(sim);
@@ -152,5 +172,7 @@ pub fn minimap_leaf_holding(sim: &Simulation, played: Option<Id>, surfaces: &[Ke
         .and_then(|c| pop.get(c))
         .and_then(|e| e.resident_site()).and_then(|site| points.get(&site))
         .map(|p| (p.x, p.y));
-    crate::leaf::MinimapLeaf::new(scene, tints, player).with_holds(hold_marks(sim, surfaces))
+    let mut leaf = crate::leaf::MinimapLeaf::new(scene, tints, player).with_holds(hold_marks(sim, surfaces));
+    leaf.population = bands::PopulationMap::read(sim, &points, disclosed);
+    leaf
 }

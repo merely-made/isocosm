@@ -64,6 +64,7 @@ fn scatter_does_not_turn_a_birth_into_a_migrant_exchange() {
     g.rules.conditions.insert("test:wind".into());
     g.sites.get_mut(&0).unwrap().conditions.insert("test:wind".into(), 100);
     add(&mut g, "test:birth", Causation::Transition, vec![Effect::Birth {
+        brood: 1,
         provision: Ledger::from([(OWN.into(), 8)]), scatter: Some("test:wind".into()),
     }], None, 40);
     let child = g.population.next_id;
@@ -85,7 +86,7 @@ fn only_an_accepted_migrant_birth_connects_homes_and_rollback_removes_it() {
     g.rules.continuity = Some(Continuity::natural());
     for (key, amount) in [("test:birth", 8), ("test:blocked", 80)] {
         add(&mut g, key, Causation::Transition,
-            vec![Effect::Birth { provision: Ledger::from([(OWN.into(), amount)]), scatter: None }],
+            vec![Effect::Birth { brood: 1, provision: Ledger::from([(OWN.into(), amount)]), scatter: None }],
             None, 40);
     }
     let mut s = Session::new(g, Execution::Grouped).unwrap();
@@ -125,7 +126,7 @@ fn a_travelling_founder_and_its_paid_young_keep_their_branch_at_the_new_site() {
     g.found_branch(id, branch.key.clone()).unwrap();
     g.found_branch(id + 1, other.key.clone()).unwrap();
     add(&mut g, "test:birth", Causation::Transition,
-        vec![Effect::Birth { provision:Ledger::from([(OWN.into(),8)]), scatter: None }], None, 40);
+        vec![Effect::Birth { brood: 1, provision:Ledger::from([(OWN.into(),8)]), scatter: None }], None, 40);
     let mut s = Session::new(g, Execution::Grouped).unwrap();
     let evidence = |s: &Session, who: &Branch| {
         let variants = &selection(&s.sim, "lineage:0", 0)[who];
@@ -288,7 +289,7 @@ fn upkeep_carries_soil_and_a_paid_child_inherits_remaining_journey() {
             account:"world:soil".into(), amount:Amount::Fixed(1) },
     ], Some(1), 20);
     add(&mut g, "test:birth", Causation::Transition,
-        vec![Effect::Birth { provision:Ledger::from([(OWN.into(),8)]), scatter: None }], None, 40);
+        vec![Effect::Birth { brood: 1, provision:Ledger::from([(OWN.into(),8)]), scatter: None }], None, 40);
     for mode in [Execution::Individuals, Execution::Grouped] {
         let mut s = Session::new(g.clone(), mode).unwrap();
         let matter = s.sim.matter();
@@ -357,7 +358,7 @@ pub(super) fn bodied_fixture() -> (Genesis,Id) {
 fn a_bodied_paid_birth_in_transit_uses_native_part_matter() {
     let (mut g,id) = bodied_fixture();
     add(&mut g,"test:birth",Causation::Transition,
-        vec![Effect::Birth { provision:Ledger::from([(OWN.into(),1)]), scatter: None }],None,0);
+        vec![Effect::Birth { brood: 1, provision:Ledger::from([(OWN.into(),1)]), scatter: None }],None,0);
     for mode in [Execution::Individuals,Execution::Grouped] {
         let mut s = Session::new(g.clone(),mode).unwrap();
         let matter = s.sim.matter();

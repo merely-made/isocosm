@@ -96,6 +96,7 @@ pub(super) fn world_processes(processes: &mut BTreeMap<Key, Process>) {
         "sim:birth",
         Causation::Transition,
         vec![Effect::Birth {
+            brood: 1,
             provision: BTreeMap::from([("world:soil".into(), 2)]),
             scatter: None,
         }],

@@ -7,8 +7,8 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --seed N        world seed
   --play          a playable world: founds at once, no ecology witness
   --body-roster   use the historical authored roster for a new play world
-  --body-founding NAME  new-play body roster (default SpacedRoster; Drawn uses random recipes)
-  --body-proportions varied|fixed  native proportions (ordinary play: varied; explicit presets: fixed)
+  --body-founding NAME  override the starter’s drawn bodies with a named roster
+  --body-proportions varied|fixed  override the starter’s native proportions
   --habitat site|patch  new-play territory (default: the whole native site)
   Camera: +/- zoom; O whole-site overview/return; Z/V turn; C section view;
           Y cycles overview, over the shoulder and first person
@@ -52,27 +52,19 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --route-refusal-limit COUNT    a food route search ends with no route after this many refused edges (E10)
   --population-band TICKS        fold the far population by age bands in a new generated A1 world
   --no-inherit    found a new generated A1 world whose young copy their parent, as before
-  --spoilage      world rule (off unless asked): a dead body's flesh is fresh, then aged, then toxic with time since
-                  death, and a mouth that eats what it does not tolerate (toxic flesh, decomposer flesh) takes harm
-                  instead of being refused
-  --repertoire    world rule (off unless asked): runnable catalog parts that act at the meal (mouths, tolerance organs)
-                  become kinds the world declares, which lines reach by editing and drift; no line is founded with one
-  --categories    world rule (off unless asked): tough plant matter (stalk, trunk, root) harms a mouth with no grinding
-                  instead of being refused, and dead matter is classed litter, wood or carrion, each taken by the
-                  mouths that take it; wood rots as fast as the rest
-  --guard         world rule (off unless asked): defence and counter-defence. A part's armour resists a bite by the
-                  mouth's attack, a spined part wounds its eater, a body with glands harms what eats it, unless the
-                  eater tolerates it; each costs cells and a standing rent of matter. Lowered catalog parts carry them
-  --mutualism     world rule (off unless asked): a producer line and a decomposer line at one site trade soil for
-                  tissue, each paying only while the other does; a line that stops giving stops receiving. Lowered
-                  catalog exchange parts carry it (a decomposer line has no recipe to edit yet, so only plants take one)
-  --detritus      world rule (off unless asked; needs --categories): an animal's meal leaves a share of what it took at
-                  its site as dung, a dead stock of its own that a dead-stock mouth not limited to other classes (a
-                  decomposer's root, a lowered dung mouth) takes and that rot returns to the soil
-  --nutrients     world rule (off unless asked): the ground holds two nutrients, a producer needs both in a fixed
-                  proportion that differs by line and fixes only as far as the scarcer allows, and what returns to
-                  the ground is sorted back in the proportion it was drawn; a producer short of one declines by
-                  upkeep. Lowered scarce-uptake organs draw the nutrient a site holds least of
+  --no-spoilage   keep dead flesh from aging and turning toxic
+  --no-repertoire  omit the catalog of generated bodies and meal organs
+  --no-categories  turn off food classes and the detritus rule that requires them
+  --daily / --no-daily  settle unfollowed places by the day or run them by the minute
+  --rings LIST       reach:minutes pairs from the followed site out (e.g. 1:15,3:60)
+                     or none for a direct transition from minutes to days
+  --real-time / --no-real-time  use real lifespans or the shorter founding periods
+  --stock-death N/D  share of each microbial stock returned to soil per turn (1/20)
+  --no-stock-death   keep the earlier rule: stocks may feed on soil and do not die back
+  --no-guard      omit armour, spines, glands and the cost of carrying them
+  --no-mutualism  turn off the exchange of soil and tissue
+  --no-detritus   omit dung from meals and decay
+  --no-nutrients  use soil without separate nutrient requirements
   --turn N        let a holder of the world turn its temperature up to N degrees (needs --climate)
                   (the round flags apply to an ordinary new generated world, like --start)
   --mode MODE     survival or creative, using the native view

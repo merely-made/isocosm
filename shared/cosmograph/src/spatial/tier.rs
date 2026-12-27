@@ -63,22 +63,30 @@ impl Simulation {
         chosen.into_iter().take(cap).map(|(_, _, id)| id).collect()
     }
 
-    pub(super) fn tiering(&self) -> bool {
+    pub(crate) fn tiering(&self) -> bool {
         !self.spatial_resolutions.enabled || self.spatial_resolutions.birth_enabled
     }
 
     pub(crate) fn unplace_far(&mut self) {
         let windows = &self.state.attention;
-        if windows.is_empty() || !self.tiering() {
+        let daily = self.places_bands();
+        if (!daily && windows.is_empty()) || !self.tiering() {
             return;
         }
+        let followed = daily.then(|| self.minute_places());
         let buffered = windows.buffered(self.state.tick);
         let far: Vec<Id> = self
             .state
             .spatial_poses
             .keys()
             .copied()
-            .filter(|id| !windows.foreground(*id, 1) && !buffered.contains(id))
+            .filter(|id| {
+                if let Some(places) = &followed {
+                    let site = self.state.spatial_poses[id].site;
+                    return !places.contains(&site);
+                }
+                !windows.foreground(*id, 1) && !buffered.contains(id)
+            })
             .filter(|id| !self.state.population.get(*id).is_some_and(|e| e.alive && self.genesis.rules.soil_beds.get(&e.place).is_some_and(|bed| bed.rooted(e))))
             .collect();
         for id in far {
@@ -137,7 +145,12 @@ impl Simulation {
                 if drawn.len() == want {
                     break;
                 }
-                let stance = embodiment::draw_within(self, &t, id, site, &within, &placed, &mut crowded).ok()
+                let stand = self.places_bands().then(|| t.stands.get(&site)).flatten()
+                    .and_then(|stands| stands.iter().find(|s| s.actor == Some(id) && frame.frames(site, s.at)))
+                    .map(|s| Pose { at: s.at, yaw: s.yaw, feet: s.feet.clone() });
+                let stance = stand.and_then(|pose| embodiment::settle(self, &t, id, site, &pose, &placed).ok())
+                    .filter(|pose| frame.frames(site, pose.at))
+                    .or_else(|| embodiment::draw_within(self, &t, id, site, &within, &placed, &mut crowded).ok())
                     .filter(|pose| frame.frames(site, pose.at))
                     .and_then(|pose| {
                         let terrain = self.site_geometry(site, &embodiment::site_window(&t, pose.at), t.places).ok()?;
@@ -148,25 +161,46 @@ impl Simulation {
                 drawn.push((id, pose, patch));
             }
             for (id, pose, patch) in drawn {
-                if let Some(j) = &mut self.journal {
-                    let population = &self.state.population;
-                    if let Some((&first, _)) = population.groups.range(..=id).next_back() {
-                        for key in [first, id, id.saturating_add(1)] {
-                            j.group(key, population.groups.get(&key));
-                        }
-                    }
-                }
-                if let Ok(e) = self.state.population.lift(id) {
-                    e.patch = Some(patch);
-                    let arrived = e.arrived;
-                    self.keep_spatial_pose(id, site, pose.clone());
-                    if self.spatial_resolutions.enabled {
-                        self.spatial_resolutions.order.push(super::Publication::Drawn { actor: id, site, pose, patch, arrived });
-                    }
-                }
+                self.record_stand(id, site, pose, patch);
             }
         }
         retry
+    }
+
+    fn record_stand(&mut self, id: Id, site: Id, pose: Pose, patch: super::PlaceId) {
+        if let Some(j) = &mut self.journal {
+            let population = &self.state.population;
+            if let Some((&first, _)) = population.groups.range(..=id).next_back() {
+                for key in [first, id, id.saturating_add(1)] {
+                    j.group(key, population.groups.get(&key));
+                }
+            }
+        }
+        if let Ok(e) = self.state.population.lift(id) {
+            e.patch = Some(patch);
+            let arrived = e.arrived;
+            self.keep_spatial_pose(id, site, pose.clone());
+            if self.spatial_resolutions.enabled {
+                self.spatial_resolutions.order.push(super::Publication::Drawn { actor: id, site, pose, patch, arrived });
+            }
+        }
+    }
+
+    pub(crate) fn place_bands(&mut self, site: Id, bands: &[crate::population::dynamics::Band]) {
+        let genesis = std::sync::Arc::clone(&self.genesis);
+        let Some(t) = &genesis.rules.spatial_templates else { return };
+        let mut placed: BTreeMap<_, _> = self.state.spatial_poses.iter()
+            .filter(|(_, p)| p.site == site).map(|(id, p)| (*id, p.pose.clone())).collect();
+        for band in bands {
+            for id in band.first..band.first + band.count {
+                if placed.contains_key(&id) { continue; }
+                let Ok(pose) = embodiment::place_in_site(self, t, id, site, &placed, Some(band.at)) else { continue };
+                let Ok(terrain) = self.site_geometry(site, &embodiment::site_window(t, pose.at), t.places) else { continue };
+                let Some(patch) = terrain.places.place_at(pose.at) else { continue };
+                placed.insert(id, pose.clone());
+                self.record_stand(id, site, pose, patch);
+            }
+        }
     }
 
     pub(crate) fn far_food_table(&self) -> Option<FarFood> {

@@ -58,10 +58,24 @@ pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std
     ));
     let close_lane = lane.clone();
     let mut drawn = None;
+    let mut last_map = None;
     let hooks: HostHooks<Bench, Logic, Child> = HostHooks {
         prepare_presentation: Box::new(|_, _| None),
         frame: Box::new(move |ctx| {
             let diagram = ctx.runner.state().founding.as_ref().and_then(founding::Panel::diagram);
+            let atlas = ctx.runner.state().founding.as_ref().and_then(founding::Panel::atlas);
+            let stamp = atlas.map(|s| (std::ptr::from_ref(s.sim.genesis()) as usize, s.sim.state().tick,
+                s.entries.last().map(|e| e.id.clone())));
+            let map_changed = stamp != last_map;
+            if map_changed {
+                if let Some(session) = atlas {
+                    let leaf = mesocosm_views::minimap::disclosed_map(&session.sim, None, &[], None);
+                    ctx.leaves.insert(founding::ATLAS, Box::new(leaf));
+                } else {
+                    ctx.leaves.remove(&founding::ATLAS);
+                }
+                last_map = stamp;
+            }
             let changed = drawn != diagram;
             if changed {
                 if let Some(scene) = &diagram {
@@ -90,7 +104,7 @@ pub fn run(config: HostConfig, founding_editor: bool) -> Result<i32, Box<dyn std
             if ctx.runner.state().sim.playing {
                 ctx.runner.update(|s| s.sim_step());
             }
-            changed || ctx.runner.state().sim.playing
+            map_changed || changed || ctx.runner.state().sim.playing
         }),
         after_dispatch: Box::new(|_| {}),
         after_frame: Box::new(move |ctx| lane.borrow_mut().after_frame(ctx)),

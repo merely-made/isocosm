@@ -134,6 +134,7 @@ fn kingdom_draw_world_class_changes_the_generated_geography_at_its_footprint() {
                 pool: BTreeSet::from([FoundingForm::WorldClass.key().to_owned()]),
                 kingdoms: [1, 1],
                 per_kingdom: [1, 1],
+                living: false,
             },
         );
         let recipe = super::WorldBody {
@@ -178,6 +179,7 @@ fn founders_grow_by_drawn_rules_and_live_as_their_bodies_allow() {
         pool: [FoundingForm::Plant, FoundingForm::Animal, FoundingForm::Fungus].map(|form| form.key().to_owned()).into(),
         kingdoms: [3, 3],
         per_kingdom: [6, 6],
+        living: false,
     };
     let mut found = founding(8307, distribution);
     let catalogue = crate::catalog::catalog();
@@ -211,7 +213,7 @@ fn founders_grow_by_drawn_rules_and_live_as_their_bodies_allow() {
 
 #[test]
 fn a_world_drawn_without_plants_still_has_founders_that_fix() {
-    let fungi = KingdomDraw { pool: [FoundingForm::Fungus.key().to_owned()].into(), kingdoms: [1, 1], per_kingdom: [5, 5] };
+    let fungi = KingdomDraw { living: false, pool: [FoundingForm::Fungus.key().to_owned()].into(), kingdoms: [1, 1], per_kingdom: [5, 5] };
     let found = founding(11, fungi);
     let fixers: Vec<u32> = (0..5).filter(|i| found.role(*i) == crate::ecology::Role::Producer).collect();
     assert!(fixers.len() >= 2);
@@ -222,4 +224,59 @@ fn a_world_drawn_without_plants_still_has_founders_that_fix() {
         let sheet = crate::lineage::sheet::of(&world.rules, &world.lineages, &format!("lineage:{i}"), line.development.as_ref().unwrap()).unwrap();
         assert!(sheet.functions.get("function:fix").is_some_and(|cells| *cells > 0));
     }
+}
+
+#[test]
+fn living_is_opt_in_and_rejects_a_pool_without_bodies() {
+    let mut draw = KingdomDraw {
+        pool: [FoundingForm::WorldClass, FoundingForm::Microbe]
+            .map(|k| k.key().to_owned()).into(),
+        kingdoms: [1, 2],
+        ..Default::default()
+    };
+    let old = serde_json::to_value(&draw).unwrap();
+    assert!(old.get("living").is_none());
+    assert_eq!(serde_json::from_value::<KingdomDraw>(old).unwrap(), draw);
+    assert!(draw.draw(32).is_ok());
+    draw.living = true;
+    assert!(draw.draw(32).unwrap_err().contains("plant"));
+}
+
+#[test]
+#[cfg_attr(debug_assertions, ignore = "full starter census; run with --release")]
+fn starters_preserve_living_draws_and_play_a_founded_lineage() {
+    let mut changed = Vec::new();
+    let mut redirected = Vec::new();
+    for seed in 0..256 {
+        let draft = Founding::starter(seed);
+        let draw = draft.repertoire.as_ref().unwrap().kingdom_draw.as_ref().unwrap();
+        assert!(draw.living);
+        let before = KingdomDraw::default().draw(seed).unwrap();
+        let roster = draw.draw(seed).unwrap();
+        if before.iter().any(|(form, _)| form.bodied()) {
+            assert_eq!(roster, before, "seed {seed}");
+        } else {
+            changed.push(seed);
+            assert_eq!(roster.len(), before.len());
+            assert_eq!(roster.iter().filter(|(form, _)| form.bodied()).count(), 1);
+        }
+        let g = draft.generate().unwrap_or_else(|why| panic!("seed {seed}: {why}"));
+        let played = g.founding.as_ref().unwrap().played.unwrap().lineage;
+        let present = |i: u32| g.population.groups.values().any(|group| {
+            group.count > 0 && group.entity.alive && group.entity.body.is_some()
+                && group.entity.lineage == format!("lineage:{i}")
+        });
+        assert!(present(played), "seed {seed}: missing lineage {played}");
+        if played != draft.played.unwrap().lineage {
+            redirected.push(seed);
+            assert!(!present(draft.played.unwrap().lineage));
+            let first = (0..draft.lineages).filter(|i| present(*i))
+                .min_by_key(|i| (g.lineages[&format!("lineage:{i}")].kingdom != "kingdom:fauna", *i));
+            assert_eq!(Some(played), first, "seed {seed}");
+            assert_eq!(g.founding.as_ref().unwrap().generate().unwrap(), g);
+        }
+    }
+    eprintln!("changed draws: {changed:?}; redirected: {redirected:?}");
+    assert!(changed.contains(&32));
+    assert!(redirected.contains(&65));
 }

@@ -1,5 +1,13 @@
 # Mesocosm: what you do, and what must be on
 
+**Status · 2026-12-27:** New World and `--play` use one founding path.
+Play joins the projected session; Watch enters at the selected site.
+Seed 3 resumed and replayed with daily populations on and off.
+New starters default to daily populations and real lifespans.
+The founding page and CLI offer daily populations, ring distances and periods, real lifespans and
+the share of a microbial stock returned to soil.
+Verification and remaining work: [living world](../../design_docs/2026-12-26_living_world_plan.md).
+
 **Status · 2026-12-22:** D8 separates learned responses from apparent coordination. D9–D12 specify the starting ecology, sources and regional ranges. Case 1431 settles which choices New World can adjust. The living-world checks below are targets, including offscreen consequences.
 
 **Status:** 2026-12-16: in progress. The main loop is on by default in new
@@ -336,6 +344,17 @@ the accounts. Confirm that an autonomous body can still decline a request.
 
 ## Findings
 
+- **2026-12-27.** `mesocosm-runtime/src/runtime.rs` takes a complete
+  founding through `Founded::of` or its configured form, including the
+  generated rules, templates, hour and soil. The command line overrides the
+  epoch. `mesocosm-genet/src/app/startup.rs` checks the selected creature's
+  stand and food on the projected session before offering Play. The page
+  reports a failed check without changing the seed. In the non-daily
+  sweep of seeds 1 to 24, seed 3 opened, 6, 7, 22 and 23 had no stand
+  and the other 19 had no food in reach. The old place index exceeded
+  16 GiB before entry on 3. Bounding retained geometry and compressing
+  vertical labels let that same world enter and replay.
+
 - **2026-12-20.** [newborn](../../shared/cosmograph/src/meaning/births.rs)
   clones one parent before [inherit_birth](../../shared/cosmograph/src/lineage/branch.rs)
   carries its branch forward. That path does not settle mixed parentage.
@@ -383,3 +402,6 @@ the accounts. Confirm that an autonomous body can still decline a request.
   undisclosed.
 
 - **2026-12-20.** Added player-facing continuity and comparison obligations. Natural selection and the review remain separate under cosmograph-simplification D7.
+- **2026-12-27.** Living-world W8 passed entry and replay. The starter carries
+  hazard and wound rules; food and defence switches now remove starter
+  rules. Long-run viability and time passing remain open.

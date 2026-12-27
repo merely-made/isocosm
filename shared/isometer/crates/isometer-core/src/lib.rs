@@ -2,6 +2,7 @@ pub mod anatomy;
 pub mod body;
 #[cfg(feature = "fixtures")]
 pub mod fixtures;
+pub mod figure;
 pub mod form;
 pub mod ground;
 pub mod guarded;

@@ -150,6 +150,23 @@ fn main() {
             "--regard" => config.world_rules.regard = true,
             "--no-regard" => config.world_rules.regard = false,
             "--exertion" => config.world_rules.exertion = true,
+            "--daily" => config.daily = Some(true),
+            "--no-daily" => config.daily = Some(false),
+            "--real-time" => config.real_time = Some(true),
+            "--no-real-time" => config.real_time = Some(false),
+            "--rings" => {
+                let value = args.next().unwrap_or_else(|| fail("--rings needs reach:minutes pairs or none"));
+                config.rings = Some(HostConfig::parse_rings(&value)
+                    .unwrap_or_else(|why| fail(&why)));
+            }
+            "--no-stock-death" => config.stock_death = None,
+            "--stock-death" => {
+                let share = args.next().unwrap_or_default();
+                config.stock_death = Some(share.split_once('/').and_then(|(n, d)| {
+                    let ratio: [u32; 2] = [n.parse().ok()?, d.parse().ok()?];
+                    (ratio[1] > 0 && ratio[0] <= ratio[1]).then_some(ratio)
+                }).unwrap_or_else(|| fail("--stock-death wants a share from 0 to 1, such as 1/20")));
+            }
             "--hosting" => config.world_rules.hosting = true,
             "--learning" => config.world_rules.learning = true,
             "--no-learning" => config.world_rules.learning = false,
@@ -189,13 +206,13 @@ fn main() {
                     .and_then(|v| v.parse::<u64>().ok()).filter(|&n| n > 0)
                     .unwrap_or_else(|| fail("--population-band wants a positive age width in ticks")));
             }
-            "--spoilage" => config.world_rules.spoilage = true,
-            "--repertoire" => config.world_rules.repertoire = true,
-            "--categories" => config.world_rules.categories = true,
-            "--guard" => config.world_rules.guard = true,
-            "--mutualism" => config.world_rules.mutualism = true,
-            "--detritus" => config.world_rules.detritus = true,
-            "--nutrients" => config.world_rules.nutrients = true,
+            "--no-spoilage" => config.world_rules.spoilage = false,
+            "--no-repertoire" => config.world_rules.repertoire = false,
+            "--no-categories" => config.world_rules.categories = false,
+            "--no-guard" => config.world_rules.guard = false,
+            "--no-mutualism" => config.world_rules.mutualism = false,
+            "--no-detritus" => config.world_rules.detritus = false,
+            "--no-nutrients" => config.world_rules.nutrients = false,
             "--turn" => config.world_rules.turn = Some(args.next().and_then(|v| v.parse::<i32>().ok())
                 .filter(|bound| *bound >= 0)
                 .unwrap_or_else(|| fail("--turn wants a bound in degrees, from 0 up"))),
@@ -207,6 +224,7 @@ fn main() {
             }),
             "--population" => {
                 founding_explicit = true;
+                config.explicit_population = true;
                 config.population = args
                     .next()
                     .and_then(|v| v.parse::<u64>().ok())
@@ -297,6 +315,13 @@ fn main() {
         }
     }
 
+    if !bench && !config.bench_world && config.watch.is_none() && config.spread.is_none()
+        && config.ecology_candidate.is_none() && config.ecology_witness.is_none()
+        && config.ecology_rates.is_none() && config.spatial.is_none() && config.graft.is_none()
+        && replay.is_none() && curve.is_none()
+    {
+        config.play = true;
+    }
     if config.watch_site.is_some() && !config.enter_founding { fail("--watch-site requires --enter-world"); }
     if seed_explicit && unchosen_explicit { fail("choose --seed or --unchosen-seed"); }
     if config.component_scene && !config.dev {

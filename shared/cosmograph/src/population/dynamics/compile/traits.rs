@@ -150,21 +150,21 @@ pub(super) fn biology(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Enti
     }
     let production = get("ecology:produce");
     let exchange = get("mutualism:exchange");
-    let (child, scatter, seed) = match birth {
-        None => (0, None, false),
+    let (child, brood, scatter, seed) = match birth {
+        None => (0, 1, None, false),
         Some(p) => {
-            let (child, scatter) = p
+            let (child, brood, scatter) = p
                 .effects
                 .iter()
                 .find_map(|effect| match effect {
-                    Effect::Birth { provision, scatter } if provision.keys().all(|k| *k == tissue) => {
-                        Some((provision.get(&tissue).copied()?, scatter.clone()))
+                    Effect::Birth { provision, scatter, brood } if provision.keys().all(|k| *k == tissue) => {
+                        Some((provision.get(&tissue).copied()?, *brood, scatter.clone()))
                     },
                     _ => None,
                 })
-                .filter(|&(n, _)| n > 0 && p.risk.is_none())
+                .filter(|&(n, brood, _)| n > 0 && brood > 0 && p.risk.is_none())
                 .ok_or_else(|| format!("{}: a birth the day cannot count", p.id))?;
-            (child, scatter, r.dormancy.as_ref().is_some_and(|d| d.seeds.contains_key(&p.id)))
+            (child, brood, scatter, r.dormancy.as_ref().is_some_and(|d| d.seeds.contains_key(&p.id)))
         },
     };
     let gate = birth
@@ -243,6 +243,7 @@ pub(super) fn biology(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Enti
         fullness: feed.and_then(cap).unwrap_or(u64::MAX),
         gate,
         child,
+        brood,
         birth: birth.map(|p| p.id.clone()),
         scatter,
         birth_period: birth.map_or(0, period),

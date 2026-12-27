@@ -363,7 +363,10 @@ fn effect(rules: &Rules, p: &Process, id: &str, e: &Effect) -> Result<()> {
         Effect::Note { kind, .. } if !rules.note_kinds.contains(kind) => {
             return Err(format!("unknown note kind {kind}"));
         }
-        Effect::Birth { provision, scatter } => {
+        Effect::Birth { provision, scatter, brood } => {
+            if *brood == 0 || (*brood > 1 && !provision.values().any(|n| *n > 0)) {
+                return Err("a brood needs a positive head count and provision for each additional child".into());
+            }
             for a in provision.keys() {
                 account(rules, a)?;
             }

@@ -291,6 +291,8 @@ pub struct Rules {
     pub nutrients: Option<crate::ecology::Nutrients>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub daily: Option<crate::population::dynamics::Daily>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub site_hazards: Option<crate::harm::hazard::Exposure>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

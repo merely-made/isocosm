@@ -8,7 +8,7 @@ fn same_projection_lives_away_from_view_and_reopens_at_selected_site() {
     for seed in [9, 104] {
         let draft = Panel::starter(seed);
         let mut projection = Panel::new(draft.clone()).unwrap();
-        let mut reference = Session::new(draft.generate().unwrap(), Execution::Grouped).unwrap();
+        let mut reference = Panel::generate(&draft).unwrap();
         let at_site = |s: &Session, site| {
             s.sim
                 .state()
@@ -153,11 +153,7 @@ fn comparing_edits_keeps_the_original_at_the_displayed_tick() {
         panel.original.as_ref().unwrap().sim.state_hash(),
         reference.sim.state_hash()
     );
-    let mut edited = Session::new(
-        panel.recipe().unwrap().generate().unwrap(),
-        Execution::Grouped,
-    )
-    .unwrap();
+    let mut edited = Panel::generate(&panel.recipe().unwrap()).unwrap();
     edited.advance(18).unwrap();
     assert_eq!(panel.session.sim.state_hash(), edited.sim.state_hash());
     for world in [panel.original.as_ref().unwrap(), &panel.session] {
@@ -213,4 +209,125 @@ fn watched_site_pages_the_whole_ground_and_keeps_representatives_on_it() {
         footprints.push(rect);
     }
     assert_eq!(sim.state_hash(), before);
+}
+
+#[test]
+fn the_page_and_play_use_the_same_starter() {
+    use crate::app::{HostConfig, startup};
+    let mut page = Panel::new(Panel::starter(1)).unwrap();
+    for seed in [1, 32, 65] {
+        page.seed = field(seed);
+        page.project().unwrap();
+        let config = HostConfig { seed, play: true, ..Default::default() };
+        let mut play = startup::play_founding(&config, seed).unwrap();
+        assert_eq!(play.genesis.rules.epoch_ticks, 60);
+        let g = page.session.sim.genesis();
+        play.genesis.rules.epoch_ticks = g.rules.epoch_ticks;
+        assert_eq!(cosmograph::digest(&play.genesis), cosmograph::digest(g), "seed {seed}");
+        assert!(g.rules.directing.as_ref().unwrap().regard.is_some());
+        assert!(g.rules.processes.contains_key(cosmograph::harm::hazard::ID));
+        assert!(g.rules.processes.contains_key(cosmograph::harm::rest::ID));
+    }
+}
+
+#[test]
+fn play_or_explain_and_reopen_the_played_world() {
+    use crate::app::startup;
+    let mut opened = Vec::new();
+    for seed in 1..=24 {
+        let mut draft = Panel::starter(seed);
+        draft.daily = None;
+        draft.real_time = false;
+        let page = Panel::new(draft).unwrap();
+        if let Some(why) = page.play_refusal.as_deref() {
+            assert!(why.contains("stand") || why.contains("food"), "seed {seed}: {why}");
+            eprintln!("seed {seed}: {why}");
+            continue;
+        }
+        let runtime = startup::play_projection(&page.session, 10)
+            .unwrap_or_else(|why| panic!("seed {seed}: {why}"));
+        assert!(runtime.critter().is_some());
+        eprintln!("seed {seed}: played");
+        if opened.is_empty() {
+            reopen_play(page, runtime);
+        }
+        opened.push(seed);
+    }
+    assert!(!opened.is_empty());
+}
+
+#[test]
+fn the_founding_tiers_and_lifespans_can_be_selected_or_removed() {
+    use crate::app::{HostConfig, startup};
+    let mut page = Panel::new(Panel::starter(7)).unwrap();
+    page.draft.daily = Some(Default::default());
+    page.rings = cambium::TextInput::new("1:15, 3:60");
+    page.draft.real_time = true;
+    let mut config = HostConfig {
+        daily: Some(true), real_time: Some(true),
+        rings: Some(HostConfig::parse_rings("1:15, 3:60").unwrap()),
+        ..Default::default()
+    };
+    let draft = page.recipe().unwrap();
+    let via_cli = startup::play_founding(&config, 7).unwrap();
+    assert_eq!(draft.daily.as_ref().unwrap().rings.len(), 2);
+    assert_eq!(via_cli.genesis.rules.daily, draft.daily);
+    assert!(draft.real_time && via_cli.genesis.founding.as_ref().unwrap().real_time);
+    page.draft.daily = None;
+    page.draft.real_time = false;
+    page.draft.stock_death = None;
+    config.daily = Some(false);
+    config.real_time = Some(false);
+    config.stock_death = None;
+    assert!(startup::play_founding(&config, 7).is_err());
+    config.rings = None;
+    let via_cli = startup::play_founding(&config, 7).unwrap();
+    let draft = page.recipe().unwrap();
+    let projected = Panel::generate(&draft).unwrap();
+    for g in [projected.sim.genesis(), &via_cli.genesis] {
+        assert!(g.rules.daily.is_none());
+        assert!(!g.founding.as_ref().unwrap().real_time);
+        assert!(g.rules.hosting.as_ref().is_none_or(|h| h.die.is_none()));
+    }
+}
+
+fn reopen_play(page: Panel, runtime: Runtime) {
+    let folder = tempfile::tempdir().unwrap();
+    let dir = Panel::save(&page.session, folder.path()).unwrap();
+    let path = dir.join("world.json");
+    let hash = runtime.sim().state_hash();
+    let actor = runtime.critter();
+    crate::played::write_world_trace(&path, &runtime).unwrap();
+    drop(runtime);
+    drop(page);
+    let mut reopened = crate::played::resume(&path, 10).unwrap();
+    assert_eq!(reopened.sim().state_hash(), hash);
+    assert_eq!(reopened.critter(), actor);
+    let before = reopened.tick();
+    reopened.step(1);
+    assert!(reopened.tick() > before, "{:?}", reopened.fault());
+    crate::played::write_world_trace(&path, &reopened).unwrap();
+    drop(reopened);
+    let (recorded, replayed) = crate::played::replay(&path).unwrap();
+    assert_eq!(recorded, replayed);
+}
+
+#[test]
+fn a_daily_projection_can_be_played_saved_reopened_and_replayed() {
+    use crate::app::startup;
+    for seed in 1..=24 {
+        let draft = Panel::starter(seed);
+        assert!(draft.daily.is_some() && draft.real_time);
+        let page = Panel::new(draft).unwrap();
+        if let Some(why) = &page.play_refusal {
+            eprintln!("seed {seed}: {why}");
+            continue;
+        }
+        let runtime = startup::play_projection(&page.session, 10).unwrap();
+        eprintln!("playing daily seed {seed}");
+        assert!(runtime.critter().is_some());
+        reopen_play(page, runtime);
+        return;
+    }
+    panic!("none of the first 24 daily starters opened for play");
 }

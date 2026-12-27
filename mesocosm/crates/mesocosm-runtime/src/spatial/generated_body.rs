@@ -40,46 +40,53 @@ impl Game {
     ) -> Result<bool, String> {
         let mut native = session.clone();
         let mut placements = Vec::new();
-        for (&site, stands) in &templates.stands {
-            if stands.is_empty() {
-                continue;
-            }
-            for stand in stands {
-                let w = body::site_window(templates, stand.at);
-                let geometry = native.sim.site_geometry(site, &w, templates.places)?;
-                let places = &geometry.places;
-                let id = stand.actor.ok_or("whole-body stand actor absent")?;
-                let patch = places
-                    .place_at(stand.at)
-                    .ok_or("whole-body stand patch absent")?;
-                native.command(Command::Patch {
-                    entity: id,
-                    patch: Some(patch),
-                })?;
-                let member = native
-                    .sim
-                    .state()
-                    .population
-                    .get(id)
-                    .ok_or("whole-body stand actor absent")?;
-                placements.push(Placement {
-                    actor: EntityHandle(id),
-                    site: PlaceHandle(site),
-                    patch,
-                    body_revision: member.body_revision,
-                    terrain_revision: native.sim.terrain_revision(),
-                    pose: Pose {
-                        at: stand.at,
-                        yaw: stand.yaw,
-                        feet: stand.feet.clone(),
-                    },
-                    eye: std::array::from_fn(|k| stand.at[k] + templates.eye[k]),
-                    window: w,
-                    operations: BTreeMap::new(),
-                    places: Some(templates.places),
-                    resident_since: Some(member.arrived),
-                });
-            }
+        let residents = if templates.version >= 3 && (session.sim.genesis().rules.daily.is_some()
+            || session.sim.state().tick != session.sim.genesis().started) {
+            session.sim.state().spatial_poses.iter().filter_map(|(&id, at)| {
+                let e = session.sim.state().population.get(id)?;
+                (e.alive && e.body.is_some() && e.resident_site() == Some(at.site) && e.arrived == at.arrived)
+                    .then(|| (at.site, id, at.pose.clone()))
+            }).collect::<Vec<_>>()
+        } else {
+            templates.stands.iter().flat_map(|(&site, stands)| stands.iter().map(move |s| {
+                let id = s.actor.ok_or("whole-body stand actor absent")?;
+                Ok((site, id, Pose { at: s.at, yaw: s.yaw, feet: s.feet.clone() }))
+            })).collect::<Result<Vec<_>, String>>()?
+        };
+        for (site, id, stand) in residents {
+            let w = body::site_window(templates, stand.at);
+            let geometry = native.sim.site_geometry(site, &w, templates.places)?;
+            let places = &geometry.places;
+            let patch = places
+                .place_at(stand.at)
+                .ok_or("whole-body stand patch absent")?;
+            native.command(Command::Patch {
+                entity: id,
+                patch: Some(patch),
+            })?;
+            let member = native
+                .sim
+                .state()
+                .population
+                .get(id)
+                .ok_or("whole-body stand actor absent")?;
+            placements.push(Placement {
+                actor: EntityHandle(id),
+                site: PlaceHandle(site),
+                patch,
+                body_revision: member.body_revision,
+                terrain_revision: native.sim.terrain_revision(),
+                pose: Pose {
+                    at: stand.at,
+                    yaw: stand.yaw,
+                    feet: stand.feet.clone(),
+                },
+                eye: std::array::from_fn(|k| stand.at[k] + templates.eye[k]),
+                window: w,
+                operations: BTreeMap::new(),
+                places: Some(templates.places),
+                resident_since: Some(member.arrived),
+            });
         }
         let mut next = self.clone();
         next.configure(

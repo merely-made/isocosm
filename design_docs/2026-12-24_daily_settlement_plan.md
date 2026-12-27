@@ -1,15 +1,20 @@
 # Places settle by the day
 
-**Status:** 2026-12-24, S1, S2, S4 and S5 built and checked; S3 run on five
+**Status:** 2026-12-27, S1, S2, S4 and S5 built and checked; S3 run on five
 seeds. Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
 followed life, once a day elsewhere. The followed life's own site keeps
-the minute scheduler. The setting is off by default, and so are real-time
-rates. Compared with the minute scheduler on five starter worlds for
+the minute scheduler. New starter worlds use the day step and real-time
+rates; other drafts and old saves keep their settings. Compared with the minute scheduler on five starter worlds for
 sixteen days ([Findings](#findings)). Mark answered the four questions of
 2026-12-24 the same day (D3, D5, D6, D7). S6, what a hosted stock gives
-back, is tried and approved (D8), and not landed. Still to ask: what
-counts as acceptance, and how a plant's body is carried through its day;
+back, passed the stock comparison under D8 (living-world W3). The new
+W2 forms admitted all 48 placed starters. The direct wound comparison passed after D6.
+Living-world D2, D4 and D6 settle the site draw, the ground clock and
+the chance of missing in proportion to unoccupied space. The numbers
+came from the bodies probe, not a measured environmental event.
+Still to ask: what counts as acceptance, and how a
+plant's body is carried through its day;
 see [Open](#open).
 The work that turns it on is in the
 [living world plan](2026-12-26_living_world_plan.md); its D1 (2026-12-26)
@@ -308,7 +313,7 @@ founded, a twentieth of it dies, in the ground and inside each living
 body. The part of a unit left over is settled by a draw from the tick, the
 place and the stock, so a stock of ten loses one unit on half its turns. What dies goes to the soil
 of the site it is in. A decomposer rots dung and leaves soil alone, or it
-would eat what it had just given back. The rate would be an optional field
+would eat what it had just given back. Inside a host the draw also uses its identity. The rate is an optional field
 of the world's hosting rules: a saved world without it runs as before, and
 every world founded with hosted stocks changes.
 
@@ -320,10 +325,17 @@ bodies.
 | --- | --- | --- | --- | --- |
 | today | 5/3, 6,874 | 4/3, 17,356 | 63/7, 18,588 | 266/3, 3,733 |
 | proposed | 38/4, 0 | 109/4, 678 | 281/8, 464 | 269/3, 540 |
+| W3, member draw, 2026-12-27 | 92/5, 0 | 141/6, 1,823 | 1,251/9, 40 | 304/3, 0 |
 | proposed, a fortieth dies | 0/0, 0 | 74/4, 607 | 994/12, 0 | 281/3, 0 |
 | proposed, soil still eaten | 0/0, 57 | 6/3, 16,625 | 424/9, 1,205 | 267/3, 259 |
 | whole units only, none for a stock under 20 | 0/0, 651 | 11/3, 1,764 | 71/9, 1,565 | 133/3, 1,272 |
 | at least one unit dies each turn | 163/7, 0 | 152/7, 0 | 1,233/11, 0 | 317/4, 0 |
+
+The W3 run follows the trial's order, not its random stream. The trial
+rounded a whole piece at once, keyed by its first member and strain index.
+W3 draws for each member, by tick, site and strain key, to make a change
+of grouping immaterial. The numbers differ on all four seeds. Hazards
+were off and broods were one for this comparison. These are not W4 runs.
 
 Seed 99 has no hosted stock and is the same under all of them. The last
 row keeps the most life and ends the microbes in all four worlds, because
@@ -337,6 +349,10 @@ written.
 
 To rule:
 
+- **Hazard draws (answered, living-world D2 and D4).** A daily site
+  has no global action counter. New daily worlds use seed, site, tick
+  and slot on both clocks. Real-time worlds stretch the hazard period
+  with the ground processes. Existing saves keep their draws and periods.
 - **A followed life inside a settled place** (answered, D3): its whole
   site stays on the minute scheduler. Off-screen parts of that site are
   individuals too; Mark mentioned culling there and nothing is built.
@@ -352,13 +368,15 @@ To rule:
   the day, with hosted stocks stepped, three of five fall to five
   members or fewer in three years and a fourth to 63 (Findings, years, births against upkeep);
   `Founding::starter` and Mesocosm turn `daily` and `real_time` on
-  before that is mended (living-world D1), which moves their pins.
+  before that is mended (living-world D1), once W1, W2 and W8 pass.
+  W4's first paired run lost every bodied line in every world (Findings).
 - **What a hosted stock gives back.** In a world without reserves a
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,
   where the matter goes, a trial return). The rule is the scheduler's own; the day step
   copies it. It is to give matter back (D6). The rule and its numbers are
-  in S6, approved (D8) and not built.
+  in S6, approved (D8). W3 compared the same carriers turn by turn
+  and repeated the four runs. Two of the four ended without microbes.
 - **A plant's body through its day.** A unit of tissue goes to the parts
   with room and leaves the parts that hold most (`anatomy::give`,
   `anatomy::take`), so a body's layout depends on the order of its gains
@@ -428,6 +446,41 @@ Known differences from the minute scheduler, none ruled:
   clock, light costs and body-development ages.
 
 ## Findings
+
+- **2026-12-27 · W2 after living-world D6.** Four direct deaths
+  against six in five pairs. All came from seed 1, which ended the
+  sixteen days with 73 and 272 survivors respectively. Direct death
+  counts miss starvation through the cost of healing. See the
+  [paired results](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--occupancy).
+  W4 still fails: seed 7 emptied with no lethal wound.
+
+- **2026-12-27 · W2, the new daily forms.** The 16-day check with
+  hazards on counted fewer wound deaths by the day in each of five
+  worlds than the minute estimate. Only seed 3 still had bodies on
+  day 16. Matter held across both runs of each seed. The
+  [comparison](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#w2-sixteen-days-on-both-clocks)
+  distinguishes the daily tally from the minute observation. In
+  `population/dynamics/day/harm.rs` a body pays for healing out of
+  reserves and tissue; damage it cannot afford to heal persists.
+
+- **2026-12-27 · W4, daily losses.** With the starter's hazards, daily
+  populations, real lifespans and the derived broods, 28 of 28 worlds
+  emptied by day 365 with stock death, and 28 of 28 without. Daily
+  matter held for three years. This run includes W2's new day forms;
+  the earlier five-world comparison does not qualify those forms.
+  The [paired counts and controls](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md)
+  separate direct wounds and failure to hold tissue through upkeep.
+
+- **2026-12-27.** `spread/hosting.rs` and
+  `population/dynamics/hosting.rs` now share `Hosting::dying`. The stock
+  list is fixed before entry. Ground loses its share after rot, before
+  entry. Hosts already carrying that stock lose their share before feeding.
+  Newly infected bodies first pay on the next turn. With `die` unset rot
+  still takes soil and the return is absent.
+- **2026-12-27.** In `population/dynamics/day/harm.rs` the window pays
+  for rest together rather than scheduling a choice for each cell. A
+  seated body's walk redistributes nothing between accounts. Its lone
+  `Step` is accepted; appending an unmodelled effect still refuses it.
 
 **2026-12-24.** Seed 1403 is `Founding::starter(1403)` with `real_time`:
 135 places, 22 lines, 810 living members, tick 2,103,840 at the start.
@@ -730,3 +783,7 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   bands, addresses, learned roads, and the scheduler's work held to the
   groups awake. S6 tried and not landed. The whole suite passes on it
   merged with main (receipts).
+- **2026-12-27.** S6 and the W2 daily forms under test. Checks and open
+  comparisons are in the [living world plan](2026-12-26_living_world_plan.md).
+- **2026-12-27.** S6 paired stock checks passed. The 16-day comparison
+  with W2's hazards completed, without establishing wound agreement.

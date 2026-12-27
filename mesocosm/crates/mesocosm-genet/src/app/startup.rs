@@ -75,6 +75,7 @@ fn select_a1_candidate<T>(
         match prepare(seed) {
             Ok(setup) => return Ok(SelectedA1 { setup, seed, attempts: index + 1 }),
             Err(CandidateError::MissingViableConsumerFood) => {
+                if !permit_search { return Err(CandidateError::MissingViableConsumerFood); }
                 if index + 1 < attempts {
                     eprintln!("A1 candidate seed {seed} lacks a viable consumer and food target; trying the next candidate.");
                 } else {
@@ -152,7 +153,7 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
             mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid(message)
                 | mesocosm_runtime::runtime::ecology::GeneratedSetupError::WitnessIncomplete(message) => message,
             mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingViableConsumerFood =>
-                "candidate search ended unexpectedly".into(),
+                "The played creature has no food within reach.".into(),
             mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingPlayedPlacement =>
                 "candidate has no declared physical stand".into(),
         })?;
@@ -180,64 +181,108 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
     setup.offer(config.ticks_per_second)
 }
 
+use mesocosm_runtime::{Founded, runtime::ecology::GeneratedSetupError as EntryError};
+use cosmograph::directing::interim::Interim;
+
+pub(super) fn play_founding(config: &HostConfig, seed: u64) -> Result<Founded, String> {
+    let mut draft = cosmograph::Founding::starter(seed);
+    draft.stock_death = config.stock_death;
+    if let Some(real_time) = config.real_time { draft.real_time = real_time; }
+    if config.daily == Some(false) {
+        if config.rings.is_some() { return Err("Rings need daily populations.".into()); }
+        draft.daily = None;
+    } else if config.daily == Some(true) || config.rings.is_some() {
+        let daily = draft.daily.get_or_insert_with(Default::default);
+        if let Some(rings) = &config.rings { daily.rings.clone_from(rings); }
+    }
+    if config.explicit_population || config.population != cosmograph::Founding::default().population {
+        draft.population = config.population;
+    }
+    let rules = config.world_rules;
+    if !rules.dormancy { draft.dormancy = None; }
+    if !rules.limits { draft.limits = None; }
+    if !rules.rot { draft.rot = None; }
+    if !rules.spoilage { draft.spoilage = None; }
+    if !rules.repertoire { draft.repertoire = None; }
+    if !rules.categories { draft.categories = None; }
+    if !rules.guard { draft.guard = None; }
+    if !rules.mutualism { draft.mutualism = None; }
+    if !rules.detritus || !rules.categories { draft.detritus = None; }
+    if !rules.nutrients { draft.nutrients = None; }
+    draft.mass_law = rules.mass_law.then(Default::default);
+    draft.inherit = rules.inherit;
+    draft.inherited_variation = rules.inherited_variation;
+    draft.cohort_births = rules.cohort_births;
+    draft.population_bands = rules.population_band.map(|age_band| cosmograph::band::Banding { age_band });
+    if let Some(bodies) = &mut draft.bodies {
+        if let Some(selection) = config.body_founding.as_deref() {
+            bodies.roster = selection != "Drawn";
+            bodies.founding = bodies.roster.then(|| selection.to_string());
+        } else if config.body_roster {
+            bodies.roster = true;
+            bodies.founding = None;
+        }
+        if let Some(varied) = config.body_proportions {
+            bodies.proportions = varied;
+            bodies.limb_scale = if varied { [1, 2] } else { [0, 0] };
+        }
+    }
+    let mut founded = Founded::configured(draft, rules, config.habitat_site, config.play_hour, config.play_soil)?;
+    if let Some(start) = config.start { founded.start = start; }
+    if let Some(mode) = config.mode { founded.mode = mode; }
+    founded.genesis.rules.epoch_ticks = config.play_epoch;
+    Ok(founded)
+}
+
 fn play(config: &HostConfig, affinity: Option<cosmograph::rules::Affinity>) -> Result<Runtime, String> {
+    if affinity.is_some() {
+        return Err("--play cannot be combined with an authored pack affinity".into());
+    }
     let seed = if config.unchosen_seed {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
             .map_err(|why| why.to_string())?.as_nanos() as u64
     } else { config.seed };
-    let population = if config.population == cosmograph::Founding::default().population { 60 } else { config.population };
-    let selected = select_a1_candidate(seed, config.candidate_attempts, config.unchosen_seed, population,
+    let selected = select_a1_candidate(seed, config.candidate_attempts, config.unchosen_seed, config.population,
         |candidate| {
-            let mut founded = mesocosm_runtime::Founded::generated_with_affinity(candidate, population, affinity.clone())
-                .map_err(mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid)?;
-            if let Some(start) = config.start { founded.start = start; }
-            if let Some(mode) = config.mode { founded.mode = mode; }
-            let bodies = founded.genesis.founding.as_mut().and_then(|f| f.bodies.as_mut())
-                .ok_or_else(|| mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid(
-                    "body roster needs a bodied founding".into()))?;
-            if config.body_roster && config.body_founding.is_none() {
-                bodies.roster = true;
-                bodies.founding = None;
-            } else {
-                let selection = config.body_founding.as_deref().unwrap_or("SpacedRoster");
-                bodies.roster = selection != "Drawn";
-                bodies.founding = (selection != "Drawn").then(|| selection.to_string());
-            }
-            bodies.proportions = config.body_proportions.unwrap_or(
-                !config.body_roster && config.body_founding.is_none());
-            bodies.limb_scale = if bodies.proportions { [1,2] } else { [0,0] };
-            let mut founded = a1_setup_with(founded, affinity.clone(), config.world_rules)?.founded;
-            founded.genesis.rules.epoch_ticks = config.play_epoch;
-            for site in founded.genesis.sites.values_mut() {
-                if let Some(soil) = site.accounts.get_mut("world:soil") { *soil = *soil * config.play_soil / 100; }
-            }
-            let sun = founded.genesis.rules.sun.clone().unwrap_or_default();
-            founded.genesis.rules.sun = Some(cosmograph::light::SunRules { start_hour: config.play_hour, ..sun });
-            if config.habitat_site {
-                cosmograph::spatial::embodiment::declare_site(&mut founded.genesis)
-                    .map_err(mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid)?;
-                preflight_site_starter(&founded)?;
-            }
-            let runtime = Runtime::bench_placed(founded, config.ticks_per_second)
-                .map_err(mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid)?;
-            if runtime.critter().is_none_or(|id| !runtime.spatial().members.contains_key(&id)) {
-                return Err(mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingPlayedPlacement);
-            }
-            if !placed_food_near_starter(&runtime) {
-                return Err(mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingViableConsumerFood);
-            }
-            Ok(runtime)
-        }).map_err(|error| match error {
-            mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid(message)
-                | mesocosm_runtime::runtime::ecology::GeneratedSetupError::WitnessIncomplete(message) => message,
-            mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingViableConsumerFood =>
-                "no candidate had a living consumer with food".into(),
-            mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingPlayedPlacement =>
-                "the controlled body has no generator-declared stand; choose another world seed".into(),
-        })?;
-    eprintln!("play: seed {}, epoch {} ticks, {} ticks a second, starting at {}:00, soil {}%; no ecology witness.",
+            let founded = play_founding(config, candidate).map_err(EntryError::Invalid)?;
+            let session = cosmograph::Session::new(founded.genesis.clone(), cosmograph::Execution::Grouped)
+                .map_err(EntryError::Invalid)?;
+            let interim = preflight_site_starter(session, founded.start, founded.mode, founded.pace)?;
+            let runtime = Runtime::play_interim(interim, founded, config.ticks_per_second)
+                .map_err(EntryError::Invalid)?;
+            check_play(runtime)
+        }).map_err(entry_message)?;
+    eprintln!("play: seed {}, epoch {} ticks, {} ticks a second, starting at {}:00, soil {}%.",
         selected.seed, config.play_epoch, config.ticks_per_second, config.play_hour, config.play_soil);
     Ok(selected.setup.with_max_steps(1).with_background())
+}
+
+fn entry_message(error: EntryError) -> String {
+    match error {
+        EntryError::Invalid(message) | EntryError::WitnessIncomplete(message) => message,
+        EntryError::MissingViableConsumerFood => "The played creature has no food within reach.".into(),
+        EntryError::MissingPlayedPlacement => "The played creature has no stand in this world.".into(),
+    }
+}
+
+fn check_play(runtime: Runtime) -> Result<Runtime, EntryError> {
+    if runtime.critter().is_none_or(|id| !runtime.spatial().members.contains_key(&id)) {
+        return Err(EntryError::MissingPlayedPlacement);
+    }
+    if !placed_food_near_starter(&runtime) {
+        return Err(EntryError::MissingViableConsumerFood);
+    }
+    Ok(runtime)
+}
+
+pub(super) fn projection_entry(session: &cosmograph::Session) -> Result<Interim, String> {
+    preflight_site_starter(session.clone(), Default::default(), cosmograph::directing::readings::Mode::Creative,
+        cosmograph::directing::interim::Pace { round: 1, scoring: 6 }).map_err(entry_message)
+}
+
+pub(super) fn play_projection(session: &cosmograph::Session, ticks: u32) -> Result<Runtime, String> {
+    let runtime = Runtime::play_projection(projection_entry(session)?, ticks)?;
+    check_play(runtime).map_err(entry_message)
 }
 
 fn placed_food_near_starter(runtime: &Runtime) -> bool {
@@ -262,22 +307,22 @@ fn starter_food_near(sim:&cosmograph::Simulation,id:u64,site:u64,
     })
 }
 
-fn preflight_site_starter(founded:&mesocosm_runtime::Founded)
-    -> Result<(),mesocosm_runtime::runtime::ecology::GeneratedSetupError> {
-    use mesocosm_runtime::runtime::ecology::GeneratedSetupError as Error;
-    if founded.start!=Default::default() || founded.genesis.rules.deep_time.epochs!=0 {return Ok(());}
-    let session=cosmograph::Session::new(founded.genesis.clone(),cosmograph::Execution::Grouped).map_err(Error::Invalid)?;
-    let interim=cosmograph::directing::interim::Interim::found_session(session,
-        founded.start,founded.mode,founded.pace).map_err(Error::Invalid)?;
-    let actor=interim.critter().ok_or(Error::MissingPlayedPlacement)?;
-    let sim=&interim.session.sim;
-    let site=sim.state().population.get(actor).and_then(|e|e.resident_site()).ok_or(Error::MissingPlayedPlacement)?;
-    let t=sim.genesis().rules.spatial_templates.as_ref().ok_or(Error::MissingPlayedPlacement)?;
-    let poses:std::collections::BTreeMap<_,_>=t.stands.get(&site).into_iter().flatten()
-        .filter_map(|s|Some((s.actor?,cosmograph::spatial::Pose {at:s.at,yaw:s.yaw,feet:s.feet.clone()}))).collect();
-    if !poses.contains_key(&actor) {return Err(Error::MissingPlayedPlacement);}
-    if !starter_food_near(sim,actor,site,|id|poses.get(&id).cloned()) {return Err(Error::MissingViableConsumerFood);}
-    Ok(())
+fn preflight_site_starter(session: cosmograph::Session, start: cosmograph::directing::interim::Start,
+    mode: cosmograph::directing::readings::Mode, pace: cosmograph::directing::interim::Pace)
+    -> Result<Interim, EntryError> {
+    if session.sim.genesis().founding.as_ref().and_then(|f| f.played).is_none() {
+        return Err(EntryError::Invalid("This world has no played lineage.".into()));
+    }
+    let interim = Interim::found_session(session, start, mode, pace).map_err(EntryError::Invalid)?;
+    let actor = interim.critter().ok_or(EntryError::MissingPlayedPlacement)?;
+    let sim = &interim.session.sim;
+    let poses = &sim.state().spatial_poses;
+    let site = poses.get(&actor).ok_or(EntryError::MissingPlayedPlacement)?.site;
+    if !starter_food_near(sim, actor, site, |id| poses.get(&id)
+        .filter(|p| p.site == site).map(|p| p.pose.clone())) {
+        return Err(EntryError::MissingViableConsumerFood);
+    }
+    Ok(interim)
 }
 
 fn read_setup(path: &std::path::Path) -> Result<mesocosm_runtime::runtime::ecology::Setup, String> {

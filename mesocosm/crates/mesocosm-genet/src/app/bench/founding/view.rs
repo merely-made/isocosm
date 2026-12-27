@@ -1,4 +1,4 @@
-use super::{Bench, Child, Page, Panel, Version};
+use super::{Bench, Child, Entry, Page, Panel, Version};
 use crate::app::bench::sim::{button, founding_input as input};
 use cambium::{clickable, el, focusable, text};
 
@@ -212,24 +212,32 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
                 "Save projection"
             },
             |b| {
-                if let Err(e) = b.store_projection(Version::Edited, false) {
+                if let Err(e) = b.store_projection(Version::Edited, Entry::Save) {
                     b.founding.as_mut().unwrap().notice = e;
                 }
             },
         ),
         button(
             if p.original.is_some() {
-                "Enter edited"
+                "Watch edited"
             } else {
-                "Enter this world"
+                "Watch this world"
             },
             |b| {
-                if let Err(e) = b.store_projection(Version::Edited, true) {
+                if let Err(e) = b.store_projection(Version::Edited, Entry::Watch) {
                     b.founding.as_mut().unwrap().notice = e;
                 }
             },
         ),
+        button(if p.original.is_some() { "Play edited" } else { "Play this world" }, |b| {
+            if let Err(e) = b.store_projection(Version::Edited, Entry::Play) {
+                b.founding.as_mut().unwrap().notice = e;
+            }
+        }),
     ]));
+    if let Some(reason) = &p.play_refusal {
+        out.push(words(format!("Play unavailable: {reason}")));
+    }
     worldgen::atlas(p,out);
     let (previous,next) = if let Some(grid) = p.session.sim.genesis().grid() {
         let count=u64::from(grid.width)*u64::from(grid.height);
@@ -244,7 +252,8 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
             p.select_site(previous);
             Ok(())
         }),
-        heading(format!("Site {}", p.site)),
+        heading(p.session.sim.genesis().address(p.site)
+            .map_or_else(|| format!("Site {}", p.site), |a| format!("Site {} · {a}", p.site))),
         action("Next site", move |p| {
             p.select_site(next);
             Ok(())
@@ -269,12 +278,12 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
         super::comparison::display(original, &p.session, p.site, out);
         out.push(row(vec![
             button("Save original", |b| {
-                if let Err(e) = b.store_projection(Version::Original, false) {
+                if let Err(e) = b.store_projection(Version::Original, Entry::Save) {
                     b.founding.as_mut().unwrap().notice = e;
                 }
             }),
-            button("Enter original", |b| {
-                if let Err(e) = b.store_projection(Version::Original, true) {
+            button("Watch original", |b| {
+                if let Err(e) = b.store_projection(Version::Original, Entry::Watch) {
                     b.founding.as_mut().unwrap().notice = e;
                 }
             }),

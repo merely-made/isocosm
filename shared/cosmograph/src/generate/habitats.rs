@@ -134,6 +134,7 @@ pub(super) fn found(f: &Founding, roster: &[(FoundingForm, u32)], g: &mut Genesi
                 .rules
                 .hosting
                 .get_or_insert_with(crate::rules::Hosting::default);
+            rule.die = f.stock_death;
             g.rules
                 .traits
                 .extend([&rule.rot, &rule.feed, &rule.leak, &rule.enter].map(Clone::clone));

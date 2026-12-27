@@ -1,0 +1,426 @@
+# New worlds that live on their own: run evidence
+
+## 2026-12-27
+
+Local logs: `Code/testing/isocosm/living-world-2026-12-27/`.
+
+- Baseline: clean `shared/cosmograph` at `ab1cb8df`,
+  `cargo test --release --offline -j 5 --no-fail-fast` (`baseline.log`).
+  The original library test executable passed 956, ignored 36, in
+  590.26 s (`baseline-lib.log`). This is not a full baseline: after the
+  library compiled, W4 changed a shared fixture before `spatial_clock`
+  compiled it again. That mixed build stopped at E0559 on `brood`.
+- W1, W8 and the stock rule: in `mesocosm/`,
+  `cargo check --offline -p mesocosm-genet -p mesocosm-runtime --tests -j 2 --message-format=short`
+  passed (`meso-check.log`). This was a type check before daily harm or broods.
+- Focused checks used the release test target's compiler arguments and
+  dependencies with unoptimised local code while Cargo built the baseline.
+  The first run (`sim-focus.log`) passed 8, failed 2, ignored the census.
+  The fixture already contained a second strain. The flow check now
+  identifies the strain and totals soil across both. In seed 7's first
+  unrestricted turn, stock totals agreed, but carriers 180 and 215 differed
+  from 172 and 190. The paired check also exercises stock turns alone on
+  the same inputs.
+- W1: `--include-ignored --nocapture starters_preserve_living_draws` on that
+  test binary passed, 476.18 s on the busy host (`starter-census.log`).
+  Seeds 0 through 255: 256 played lines with living bodies, 247 unchanged
+  kingdom rosters. Replacements: 32, 67, 82, 133, 134, 138, 202, 218, 227.
+  Redirects: 65 and 182. Both regenerated identically.
+- W2 to W4: `sim-daily.log`, 66 passed, 2 failed before the last
+  corrections to the hosting controls. One expected entry before death;
+  the other compared pooled stock before its members were materialised.
+- W8, Mesocosm debug tests (`meso-founding.log`). Two panel projections
+  in parallel reached 11 GB private memory with 3 MB physical free on
+  this shared host. Stopped that test process (`meso-memory-stop.txt`).
+  The placement test ran separately: seed 1, 64 sites, 337.76 s including
+  generation twice, every site settled unwatched, 63 settled with one
+  life followed, matter held, and the non-daily control placed every stand.
+- Replay across the change: saved a grouped real-time daily starter, seed
+  7, after 1,440 ticks with the original release library. Loaded with the
+  edited Mesocosm dependency and ran another day. Both hashes match the
+  original, `711fc865f7fc7e60` then `e91d262f355515e9`, matter 10,752
+  throughout (`legacy.rs`, `trial-2.log`; `trial.log` was a failed link).
+
+### W3 stock trial, three years
+
+`trial-2.log`, the edited `daily_days` linked to the same Mesocosm
+Cosmograph library as the replay check. Arguments after each seed:
+`1440 1095 365 48 1 1 1440 0 0 0 0 0 0 1 0 0` (daily real time, nobody
+followed, stock death on, hazards off, brood one). All 4,380 daily
+matter checks passed. All four founders carry the new rule; these
+are new worlds rather than changes to a saved one.
+
+| Seed | Living / lines | Hosted | Hash after 1,095 days |
+| --- | --- | --- | --- |
+| 7 | 92 / 5 | 0 | `1588f1c955f80a39` |
+| 2026 | 141 / 6 | 1,823 | `2cbe125e47af1103` |
+| 1403 | 1,251 / 9 | 40 | `4fc0928619244d15` |
+| 42 | 304 / 3 | 0 | `fcda22fae2d0797c` |
+
+### W8 and W6
+
+- The serial panel test in `meso-quick.log` matched the page and CLI
+  genesis after normalising epoch for 1, 32 and 65. The small fixture
+  test expected two attempts for seed 1792522317758004600, but the
+  correctly sized terrain gave a stand on the first. The corrected
+  check asserts that seed and count. The separate missing-stand check
+  still requires a second attempt on an unchosen seed.
+- With the pre-W5 defaults the serial test
+  `play_or_explain_and_reopen_the_played_world` reported missing food
+  for seeds 1 and 2, then had not returned from seed 3 at 17,384,697,856
+  private bytes. Stopped on memory grounds (`meso-play.log`,
+  `meso-play-resource-stop.txt`). This is not a 24-seed pass.
+- Tabletop: the local wing override requires an absent `armillary`.
+  With repository configuration the first two checks exposed a 2024
+  let chain in a 2021 crate and a missing `cambium::Clipboard` import
+  (`table-direct.log`, `table-fixed.log`). Both corrected.
+  `cargo check --release --offline -j 2 -p isocosm-core -p isocosm-views -p isocosm-native -p isocosm-genet --tests`
+  passed (`table-tiers.log`). This checks the test targets; it neither
+  executes them nor demonstrates the two map views on screen.
+
+- W8 serial run, `meso-quick.log`: 20 passed, the one obsolete
+  fixture expectation above failed. `meso-daily.log`: 5 passed, including
+  the corrected fixture, page and CLI parity, ring parsing, switching
+  rules on and off, and the daily play/save/reopen/advance/replay test
+  on 3. The latter retained the page and opened game until the end and
+  reached 16,181 MiB private. Subsequent test-only change: release each
+  copy at close. `meso-types-final.log`: `cargo check --offline -j 2
+  -p mesocosm-genet -p mesocosm-runtime --tests --bins` passed.
+- W3, `sim-host-final.log`: all 22 focused tests passed, including
+  stock entry and member-by-member death across clocks, matter,
+  replay and birth ceilings.
+
+### W4, three years with broods and hazards
+
+`broods.py`, `broods.log`, `brood-<seed>-<stock>.log`, `summary.py`,
+`comparison.txt`. Same executable as W3. Seeds 0 through 23, 42, 99,
+1403, 2026; arguments after the seed
+`1440 1095 365 48 1 1 1440 0 0 0 0 0 0 STOCK 1 1` for STOCK 1 and 0.
+All 56 were admitted. All 61,320 daily matter checks held. Every seed
+in both sets had living bodies on day one and zero bodies and lines at
+all three anniversaries. The year-one line baseline is empty; it cannot
+supply evidence of retention.
+
+| Microbial death | Founders | Day 1 | Births | Deaths | Direct wounds | Starved | Other |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1/20 | 13,485 | 9,067 | 37,723 | 51,208 | 8,032 | 43,165 | 11 |
+| Off | 13,485 | 9,094 | 37,676 | 51,161 | 8,079 | 43,071 | 11 |
+
+Living members / lines. `roles.rs` uses the generator's `livings` over
+the drawn bodied forms. `role-counts.log` lists the founders and their
+tissue account per line. Counts reconcile with each run's starting and
+first-day censuses.
+
+| Role | Founded | Day 1, 1/20 | Day 1, off |
+| --- | ---: | ---: | ---: |
+| Producer | 9,612 / 204 | 6,401 / 174 | 6,406 / 174 |
+| Decomposer | 2,053 / 107 | 1,111 / 75 | 1,122 / 74 |
+| Grazer | 1,170 / 42 | 1,012 / 41 | 1,019 / 41 |
+| Omnivore | 285 / 35 | 254 / 33 | 256 / 33 |
+| Predator | 365 / 45 | 289 / 39 | 291 / 39 |
+
+Each founding member held ten units of its line's `matter:<i>-0`.
+`day/fates.rs` counts starvation when tissue after gains, meals, losses,
+capacity and upkeep cannot sustain one unit per member. Direct wound
+deaths come from `day/harm.rs`. These are aggregate causes, not a
+breakdown of deaths by role. At seed 7, same stock death, after 1,095
+days: 92 living with hazards off and brood one (`trial-2.log`), zero
+with either alone (`factorial.log`), zero with both (`brood-7-1.log`).
+
+### Cross-checks
+
+- `sim-focus-final.log`: the edited Cargo test binary passed all 68
+  focused checks for daily populations, stock turns, living draws and
+  brood limits. This includes clock cuts, execution modes and rollback.
+- `placed-48.log`: ran the ignored `every_placed_starter_has_a_daily_form`
+  from the Mesocosm test build explicitly. All seeds 0 through 47 accepted
+  with physical templates and daily enabled. This is rule admission,
+  not the sixteen-day wound comparison.
+- `preflight.log`: standalone `preflight.rs` built by `preflight.py`
+  against the same runtime as the daily host test. It uses the host's
+  projection entry, stand and food checks verbatim, stopping before
+  building the spatial game. Default starters 1 through 24: 3 admitted
+  actor 35; 6, 7, 22 and 23 returned the no-stand sentence. The other
+  19 returned the no-food sentence. The daily host test played seed 3;
+  non-daily Play did not finish.
+- `final-checks.log`: `house line-ceiling`, `house decisions check`,
+  release checks on the four tabletop crates and Mesocosm checks on
+  tests and binaries passed after the final test changes. The decisions
+  checker reported existing length advisories on Processes 6 and Host 5.
+  `git diff --check` passed. The checks do not establish frame output.
+
+### W6 tabletop
+
+- `table-address.log` was refused without the native endpoint feature.
+  `table-endpoint.log`: ran `cargo test --offline --no-fail-fast -j 2
+  -p isocosm-views --features isocosm-native/endpoint --lib -p isocosm-native
+  --test map_projection -- --test-threads=1 a_region_search_uses_only
+  a_gm_builds_undoes a_player_brings_a_character`. Both native projection
+  tests and the address search test passed. They cover the host and
+  guest, reopening, undisclosed regions and copying the selected address.
+- Native Windows, `isocosm-genet`, isolated data, seed 7.
+  `table-map/region-addresses.png` shows four regions in Westmere.
+  Entering `heisaes kesew shaewit` and pressing Go to address shows the
+  second region selected and the matching heading in
+  `table-lookup/destination.png`. Both scripted runs returned success
+  (`region-map.log`, `region-lookup.log`); waits used their cap. The
+  screenshots are host views, not a physical clipboard or network test.
+
+### W8 on screen
+
+The native Windows Mesocosm founding editor projected seed 3 and showed
+both Watch this world and Play this world (`mesocosm-map/record.json`,
+`mesocosm-map/captures/founding.png`). Repeated on seeds 1 and 6, with
+the corresponding no-food and no-stand sentence asserted in each
+scenario (`record-1.json`, `record-6.json` and matching captures).
+All three scenarios returned success. The outer shell failed to redirect
+the last two consoles after both had finished; the native records are
+the evidence. These runs check the page, not the launched game window.
+
+### Release and repository checks
+
+- In `shared/cosmograph`, `cargo test --release --offline -j 4
+  --no-fail-fast --message-format=short -- --test-threads=4` completed
+  successfully on the edited sources (`candidate-release.log`). Across
+  114 test summaries: 1,642 passed, 0 failed, 77 ignored. The library
+  accounted for 963 passes and 36 ignored. W1's 256-seed census and
+  W2's placement census were run separately as above.
+- `candidate.log`: stopped the duplicate full unoptimised run after the
+  release suite finished. It had 363 passes in the first executable
+  (`candidate-stop.txt`). Only the separate focused run of 68 tests
+  completed on that debug binary.
+- At the repository root, `prek run --all-files` with Cargo offline
+  passed the line ceiling, decisions regeneration and check, Clippy,
+  all four convergence checks and the patches check. The pack JSON
+  hook found nothing to check (`all-hooks.log`).
+
+### W2, sixteen days on both clocks
+
+`wounds.log`: `minute.py` linked `hazards_minute.rs` against the rebuilt
+release library. Grouped execution, unplaced `Founding::starter` with
+`real_time` set, nobody followed. Each seed ran twice, once with daily
+populations and once without. Matter matched the opening value after
+each of 80 daily steps and 115,200 single-minute steps.
+
+The day column counts `daily_tally().killed_by_wounds`. The minute
+column counts distinct targets of watched `body:hazard` actions that
+died at the action tick and had zero living cells at the root when
+inspected after the tick. This is an estimate, not a cause-of-death
+field. Living columns count members of living lineage groups at tick
+23,040. This test did not exercise the placed host.
+
+| Seed | Wound deaths, day | Minute estimate | Living, day | Living, minute |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 379 | 829 | 0 | 0 |
+| 3 | 66 | 256 | 1 | 128 |
+| 5 | 164 | 639 | 0 | 0 |
+| 7 | 40 | 200 | 0 | 0 |
+| 1403 | 667 | 1,179 | 0 | 0 |
+| Total | 1,316 | 3,103 | 1 | 128 |
+
+The daily count was lower in all five pairs. The counts are not rates
+per exposed member. The worlds also differ in population history, and
+the instruments classify deaths differently. These data do not establish
+agreement within sampling error or isolate the effect of the draw key.
+
+## 2026-12-27 · Crossed causes before changing the clock
+
+`isolate.log`: 28 starters, one year with microbial death, no follower.
+Each row changes only the two named controls. These are settled worlds.
+A zero hazard omits the wound and rest processes together.
+
+| Original minute hazard | Brood | Empty | Living at year one | Births |
+| --- | --- | ---: | ---: | ---: |
+| Off | One | 0 | 4,841 | 16,071 |
+| Off | Derived | 1 (seed 7) | 9,706 | 76,375 |
+| On | One | 28 | 0 | 37,704 |
+| On | Derived | 28 | 0 | 37,723 |
+
+The rate and severity are `HarmFounding::default` at `9b0ae46d` and
+`harm::hazard::{RATE,CELLS}` at `59fdd248`. At the latter commit
+`shared/isocosm/src/directing/interim/reproduction.rs` sets `EPOCH = 60`
+and requires `tick == EPOCH * 3`. Failure ticks 161 and 164 in that
+commit message are not the duration of the battery.
+
+## 2026-12-27 · Placements before compression
+
+`window.log`: on seed 3, enumerating template stand windows by site and
+bounds gave 268 distinct windows, 75 with water. Window 194, site 19,
+had 34,755,110 water cells. At 56 bytes per former key and value that is
+1.81 GiB before the tree or temporary collections. This is a lower bound
+for the former index, not a measured peak.
+
+## 2026-12-27 · D2 and D4, before vacancy (D6)
+
+`ground-paired.log`, `ground-day-*`, `ground-minute-*`: same founder,
+ground period 72, site-keyed draws, stock death on. The minute control
+clears daily settlement **after** generation to keep the same draw.
+Grouped, 16 days, day cuts of 1,440 ticks or minute cuts of 60,
+matter checked daily. The minute counter is incremented on the commit
+of a lethal hazard wound, rolled back on failure.
+
+| Seed | Wound deaths, day | Minute | Living, day | Minute |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 20 | 33 | 11 | 235 |
+| 3 | 0 | 0 | 363 | 337 |
+| 5 | 0 | 0 | 177 | 82 |
+| 7 | 0 | 1 | 112 | 103 |
+| 1403 | 2 | 8 | 82 | 261 |
+| Total | 22 | 42 | 745 | 1,018 |
+
+The gap is 20 against a square-root-of-combined-count error scale
+of 8. A shared roll does not force shared exposure. Most direct
+deaths are concentrated in two pairs. This does not meet W2.
+
+`seed7-summary2.log`: with derived broods, stock death on and hazards
+off, seed 7 emptied on day 31: 20,171 fixed, 15,222
+drained, 5,956 upkeep, 1,046 provisioned, 127 births and 344 starvation
+losses. It held 22 members on day 365 with brood one. Without stock
+death, with derived broods and hazards off, it emptied on day 25.
+The ground-clock hazard with derived broods left it empty by days
+38 and 21 respectively with and without stock death.
+
+## 2026-12-27 · Compressed entry and old label data
+
+`compressed-play.log`, debug Mesocosm host, two tests passed. Daily
+and non-daily seed 3 both played, saved, reopened, advanced and replayed.
+In the non-daily sweep 6, 7, 22 and 23 had no stand; the other 19
+refusals named food. Sampled private bytes reached 246,026,240 in
+this run, not a measured peak. The earlier stop at 16.2 GiB is retained.
+`water.log` caught a test writing to a paged volume. The corrected
+test edits a realized volume and replays the edit on the paged one.
+`water-fixed.log`, release, Isometer core 80 passed, 2 ignored;
+space 84 passed, 1 ignored. Includes expanded postcard map equivalence,
+exact and lower labels across gaps, and rederivation after edits.
+
+## 2026-12-27 · Cache and founding controls
+
+`runs.log`: all 268 seed 3 stand windows were below the geometry
+budget individually. The 34,755,110 labels in window 194 fit 65,536
+runs. `legacy6.log`: old save, hashes `711fc865f7fc7e60` and
+`e91d262f355515e9` after days one and two, matter 10,752 each.
+
+`ground-years.log`, D4 before D6, microbial death on: years one to
+three finished on 0 to 10. Seeds 0, 1, 2, 5 and 7 were empty at
+the end. The superseded run was stopped after two anniversaries
+on seed 11 under host memory pressure (`ground-resource-stop.txt`).
+Expired weak entries for changed daily bodies are now pruned when
+the validation cache grows beyond twice the current group count
+(with a floor of 256 groups).
+
+`drain-summary.log`, `nofeed-summary.log`: seed 7, stock death
+on. Disabling microbial take entirely left 150 in a year with
+derived broods and hazards off. Making just the live-feed trait
+absent, retaining decomposition, also left 150. With one birth
+instead, 105; with derived broods and D6 hazards, 159.
+The feed change was confined to the control executable.
+
+## 2026-12-27 · Occupancy
+
+`exposure-paired.log`, same procedure as D4, now with D6. Each
+boundary held matter. Hit and death counters on both clocks count
+committed injuries, not an estimate from the dead population.
+
+| Seed | Hits by day | By minute | Wound deaths by day | By minute | Living by day | By minute |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 983 | 1,768 | 4 | 6 | 73 | 272 |
+| 3 | 298 | 287 | 0 | 0 | 365 | 338 |
+| 5 | 608 | 472 | 0 | 0 | 208 | 85 |
+| 7 | 84 | 73 | 0 | 0 | 120 | 106 |
+| 1403 | 1,900 | 2,161 | 0 | 0 | 151 | 264 |
+| Total | 3,873 | 4,761 | 4 | 6 | 917 | 1,065 |
+
+The gap is 2 on the same descriptive scale as D4, sqrt(10) = 3.16.
+That is not a test of equal risk: the streams are paired, all
+lethal wounds were in one world and exposure diverges. In
+`exposure-day-1-1.log` day one cost 1,103 in healing, 1,021
+in upkeep, with 1,468 fixed and 76 starved. Its 165 hits and seven
+misses exercise both paths. The seed 7 day-one assertion failed
+in `cg-lib6.log` (61 passed, one failed); that seed had hits but
+no misses before the first day ended.
+
+`exposure-years-7-1.log`: 1,095 days, 240 founders, 148 births,
+388 deaths, 358 starved, none killed by a wound. W4 fails even
+with occupancy. No control on feeding or broods in this run.
+
+## 2026-12-27 · Defaults and map
+
+- `cg-lib6.log` and `cg-default.log`: with seed 1 the vacancy,
+  boundary cuts, matter and execution modes check passed. The latter
+  release library run passed 968 and ignored 36 but caught a test whose
+  minute control inherited the new daily default. Explicitly disabling
+  daily in the control restored two different clocks; the five hosted
+  tests passed (`cg-hosted5.log`).
+- `meso6.log` built the old starter then ran two assertions for the
+  new defaults. `meso-default.log`, clean comparison of the new
+  starter: three founding page tests passed including Play, reopen and
+  replay, three placed runtime tests passed including 48 starters and
+  the three tiers in Play and Watch, and the band disclosure and hash
+  test passed. The first capture tried to write to a directory.
+- Native Mesocosm founding, seed 3: `mesocosm-map/captures/atlas5.png`
+  (108 frames) showed 14 by 2 sites stretched across a square. With
+  hulls and overlay using the grid proportions, advancing one tick
+  and opening the map gave `mesocosm-map/captures/atlas6.png`
+  (141 frames). Address: thirish shidroch zouzosh. Reopening the
+  full-span map by address, minimap and disclosure tests passed
+  (`atlas6.log`). The second capture also showed Play checking a
+  settled site before it had a chance to place its inhabitants.
+- `native-play5.log`: the standalone Play host accepted seed 3 and
+  then missed its native presentation deadline (10 seconds, zero
+  frames). The founding map capture above is not a play capture.
+- `prek-default.log`: Clippy finished, but the hook detected edits
+  to the wake path and its test during the run. Repeat after staging.
+
+- `wake-play.log`: both original and advanced entry tests passed.
+  On taking up a life the settled site first completes its window,
+  wakes and places the band. The one-tick projection's actor has a
+  physical stand and matter is unchanged. `mesocosm-map/captures/atlas7.png`
+  (141 frames) now shows the separate food refusal, not a missing
+  stand. Neither the test nor the host moves food to meet the check.
+
+## 2026-12-27 · Three-year results with D6, first eleven seeds
+
+`exposure-years.log`, `roles-d6-1-11.txt`: stock death on, full
+period-derived broods. Matter checked daily, no place unread. These
+are the first eleven complete runs, not a replacement for the 28
+pairs. Annual census by role uses `role-counts.log` at founding and
+surviving lineage numbers. Loss of a line is not a cause of death.
+
+| Seed | Founded | Year three | Lines at year one | At year three | Lethal wounds | Starved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 588 | 156 | 4 | 1 | 1 | 9526 |
+| 1 | 384 | 19 | 1 | 1 | 11 | 3710 |
+| 2 | 288 | 0 | 0 | 0 | 113 | 708 |
+| 3 | 396 | 329 | 9 | 7 | 0 | 1859 |
+| 4 | 120 | 199 | 5 | 4 | 0 | 620 |
+| 5 | 450 | 894 | 7 | 5 | 0 | 11380 |
+| 6 | 330 | 189 | 1 | 1 | 0 | 4566 |
+| 7 | 240 | 0 | 0 | 0 | 0 | 358 |
+| 8 | 324 | 524 | 5 | 3 | 0 | 4489 |
+| 9 | 480 | 142 | 1 | 1 | 0 | 10747 |
+| 10 | 240 | 0 | 0 | 0 | 0 | 307 |
+
+Eight still occupied, five held at least half their founding members,
+seven at least half their year-one lines with a living line. The
+lost lines were 81 producers, 47 decomposers, 20 predators, 11 grazers
+and six omnivores. Seed 2 lost ten producer, nine decomposer, three
+predator and two grazer lines, spending 11,821 to heal and 9,130 on
+upkeep against 26,689 fixed. Seed 7 lost eight producer, seven predator
+and five decomposer lines. Seed 10 lost eight producer, seven decomposer,
+two predator and one omnivore line. It fixed 21,234 and spent 5,817
+on healing and 8,015 on upkeep. These are gross world transfers; the
+counts do not assign a particular transfer to a particular death.
+
+## 2026-12-27 · Recheck after waking
+
+`cg-final5.log`: Cosmograph, release library, 969 passed, none failed,
+36 ignored. `prek-complete.log`: the repository checks passed after
+staging, with no pack JSON to check. No change to upstream pins.
+
+`exposure-years-11-1.log`, D6: 587 survivors on five lines at 1,095
+days, hash `d79d6988e4723313`. Sampled private bytes reached
+17,124,098,048 on the measurement binary (`exposure-usage.log`).
+Pruning weak entries alone did not bound retention: an entry held a
+canopy that could itself hold the body. The starter build prunes
+against the actual population and discards unused canopy readings.
+The run above is not a memory reading of that build.

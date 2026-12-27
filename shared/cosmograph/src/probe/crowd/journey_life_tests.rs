@@ -45,6 +45,7 @@ fn isolation_counts_a_travelling_birth_without_connecting_the_destination() {
     w.ticks = 4;
     w.genesis.rules.processes.remove("test:next");
     add(&mut w, "test:birth", vec![Effect::Birth {
+        brood: 1,
         provision: Ledger::from([(OWN.into(), 8)]), scatter: None,
     }], 2, 40);
     paired(&w, false, |tick, native, crowd| {
@@ -70,6 +71,7 @@ fn generic_paid_children_and_soil_keep_remaining_journeys_in_both_forms() {
         w.genesis.rules.processes.remove("test:next");
         let provision=if bodies { 1 } else { 8 };
         add(&mut w,"test:birth",vec![Effect::Birth {
+            brood: 1,
             provision:Ledger::from([(OWN.into(),provision)]), scatter: None }],2,40);
         add(&mut w,"test:upkeep",vec![Effect::Transform { who:Binding::Actor,
             take:Ledger::from([(OWN.into(),1)]),give:Ledger::from([("world:soil".into(),1)]),conversion:None },

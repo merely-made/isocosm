@@ -147,7 +147,7 @@ fn explicit_bad_seed_stops_after_one_candidate_even_with_search_cap() {
         barren(seed)
     }).unwrap_err();
     assert_eq!(tried, [1_792_230_697_480_612_000]);
-    assert!(matches!(error, mesocosm_runtime::runtime::ecology::GeneratedSetupError::Invalid(_)));
+    assert!(matches!(error, mesocosm_runtime::runtime::ecology::GeneratedSetupError::MissingViableConsumerFood));
 }
 
 #[test]
@@ -216,7 +216,7 @@ fn structurally_edible_food_in_another_site_is_not_a_playable_meal() {
     assert!(!placed_food_near_starter(&runtime));
 }
 #[test]
-fn default_search_recovers_the_observed_eight_candidate_exhaustion() {
+fn the_resized_grid_fixture_now_places_the_original_candidate() {
     use mesocosm_runtime::runtime::ecology::GeneratedSetupError as Error;
     let selected = select_a1_candidate(1_792_522_317_758_004_600,
         HostConfig::default().candidate_attempts, true, 60, |seed| {
@@ -228,7 +228,8 @@ fn default_search_recovers_the_observed_eight_candidate_exhaustion() {
             }
             Ok(runtime)
         }).unwrap();
-    assert_eq!(selected.attempts, 2);
-    assert!(selected.attempts <= HostConfig::default().candidate_attempts);
+    assert_eq!(selected.attempts, 1);
+    assert_eq!(selected.seed, 1_792_522_317_758_004_600);
+    assert!(HostConfig::default().candidate_attempts > 8);
 }
 

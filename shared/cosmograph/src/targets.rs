@@ -372,8 +372,11 @@ impl Simulation {
     }
 
     fn target_draw(&self, actor: Id, p: &Process) -> u64 {
+        let key = if self.genesis.rules.site_hazards.is_some() && p.id == crate::harm::hazard::ID {
+            self.body_at_start(actor).map_or(actor, |e| e.place)
+        } else { actor };
         crate::draw(self.genesis.dynamics_seed(), &format!("target:{}", p.id),
-            &[self.state.tick, actor])
+            &[self.state.tick, key])
     }
 }
 

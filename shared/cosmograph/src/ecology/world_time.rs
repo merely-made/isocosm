@@ -158,6 +158,7 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
         hazard.note = true;
         g.rules.processes.insert(hazard.id.clone(), hazard);
         let mut birth = process(&format!("ecology:birth-{i}"), Causation::Transition, vec![Effect::Birth {
+            brood: 1,
             provision: BTreeMap::from([(body.clone(), time.child)]), scatter: None }]);
         birth.requires.extend([trait_of(), Query::Age { at_least: maturity },
             Query::Account { who: Binding::Actor, key: body.clone(), at_least: time.adult + time.child }]);
@@ -170,6 +171,7 @@ pub(super) fn configure(founding: &Founding, g: &mut Genesis) -> Result<()> {
             let propensity = low + (crate::draw(founding.seed, "scatter", &[u64::from(i)])
                 % u64::from(high - low + 1)) as u32;
             birth.risk = Some(Risk { per_million: propensity, aging: None, effects: vec![Effect::Birth {
+                brood: 1,
                 provision: BTreeMap::from([(body.clone(), time.child)]), scatter: Some(medium.into()) }] });
         }
         if time.prey > 0 {

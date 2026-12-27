@@ -54,6 +54,34 @@ impl Row {
 }
 
 impl Simulation {
+    pub(super) fn wake_places(&mut self, sites: &[Id]) -> Result<()> {
+        if sites.is_empty() || !self.places_bands() || !self.tiering() {
+            return self.unsettle(sites);
+        }
+        let bands = self.bands_in(&sites.iter().copied().collect())?;
+        self.unsettle(sites)?;
+        for (site, residents) in bands {
+            self.place_bands(site, &residents);
+        }
+        Ok(())
+    }
+
+    pub fn bands_in(&self, sites: &BTreeSet<Id>) -> Result<BTreeMap<Id, Vec<Band>>> {
+        if sites.is_empty() || self.genesis.rules.daily.is_none() { return Ok(BTreeMap::new()); }
+        let mut cache = Cache { plan: Some(Ok(compile::plan(&self.genesis)?)), ..Default::default() };
+        let mut firsts = BTreeMap::<Id, Vec<Id>>::new();
+        for (&id, g) in &self.state.population.groups {
+            if let Some(site) = g.entity.resident_site().filter(|s| sites.contains(s)) {
+                firsts.entry(site).or_default().push(id);
+            }
+        }
+        let mut out = BTreeMap::new();
+        for (site, groups) in firsts {
+            out.insert(site, self.band_rows(site, &groups, &mut cache)?);
+        }
+        Ok(out)
+    }
+
     pub fn bands(&mut self, site: Id) -> Result<Vec<Band>> {
         if let Some(why) = self.daily_refusal() {
             return Err(why);
@@ -65,9 +93,6 @@ impl Simulation {
     }
 
     fn banded(&self, site: Id, cache: &mut Cache) -> Result<Vec<Band>> {
-        let Cache { plan, seen, .. } = cache;
-        let Some(Ok(plan)) = plan.as_mut() else { return Err("the world has no daily plan".into()) };
-        let now = self.state.tick;
         let firsts: Vec<Id> = self
             .state
             .population
@@ -76,9 +101,16 @@ impl Simulation {
             .filter(|(_, g)| g.entity.resident_site() == Some(site))
             .map(|(first, _)| *first)
             .collect();
+        self.band_rows(site, &firsts, cache)
+    }
+
+    fn band_rows(&self, site: Id, firsts: &[Id], cache: &mut Cache) -> Result<Vec<Band>> {
+        let Cache { plan, seen, .. } = cache;
+        let Some(Ok(plan)) = plan.as_mut() else { return Err("the world has no daily plan".into()) };
+        let now = self.state.tick;
         let seed = self.genesis.dynamics_seed();
         let mut out = Vec::new();
-        for r in rows::read(self, plan, seen, &firsts, &NOWHERE, now)? {
+        for r in rows::read(self, plan, seen, firsts, &NOWHERE, now)? {
             let b = &plan.forms[r.form];
             let doing = r.doing(b, plan.motive);
             let roams = matches!(doing, Doing::Feeding | Doing::Searching | Doing::Resting);

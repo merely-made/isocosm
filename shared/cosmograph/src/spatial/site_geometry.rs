@@ -3,6 +3,30 @@ use isometer_space::{volume::Volume, places::{Places, Rules}};
 use std::sync::{Arc, Mutex};
 
 const CAPACITY: usize = 64;
+const GEOMETRY: u64 = CAPACITY as u64 * 256 * 256;
+
+fn volume_units(v: &Volume) -> u64 {
+    let columns = v.max[0].abs_diff(v.min[0]).saturating_mul(v.max[1].abs_diff(v.min[1]));
+    columns.saturating_add((v.ground().brick_count() as u64).saturating_mul(8))
+}
+
+fn place_units(p: &Places) -> u64 {
+    let passages = p.passages.values().map(|p| 1 + p.clearances.len() as u64).sum::<u64>();
+    p.label_runs() as u64 + p.places.len() as u64 + passages
+}
+
+pub(super) fn retain_geometry<T>(entries: &mut Vec<T>, units: impl Fn(&T) -> u64) {
+    if entries.last().is_some_and(|new| units(new) > GEOMETRY) {
+        entries.pop();
+    }
+    let mut left = GEOMETRY;
+    let keep = entries.iter().rev().take(CAPACITY).take_while(|e| {
+        let Some(rest) = left.checked_sub(units(e)) else { return false };
+        left = rest;
+        true
+    }).count();
+    entries.drain(..entries.len() - keep);
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Key { site: Id, window: Window, terrain: String }
@@ -22,6 +46,10 @@ impl Key {
 #[derive(Debug)]
 pub struct SiteGeometry { key: Key, rules: Rules, pub volume: Arc<Volume>, pub places: Places }
 impl SiteGeometry {
+    pub(super) fn units(&self) -> u64 {
+        volume_units(&self.volume).saturating_add(place_units(&self.places))
+    }
+
     pub(crate) fn same_source(&self, other: &Self) -> bool {
         self.rules == other.rules && self.key == other.key
     }
@@ -32,6 +60,12 @@ impl SiteGeometry {
 
 #[derive(Debug)]
 struct Entry { key: Key, volume: Arc<Volume>, places: Vec<Arc<SiteGeometry>> }
+
+impl Entry {
+    fn units(&self) -> u64 {
+        self.places.iter().fold(volume_units(&self.volume), |n, p| n.saturating_add(place_units(&p.places)))
+    }
+}
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Cache(Arc<Mutex<Vec<Entry>>>);
@@ -61,8 +95,8 @@ impl Simulation {
         if let Some(existing) = entries.iter().find(|entry| entry.key == key) {
             return Ok(existing.volume.clone());
         }
-        if entries.len() == CAPACITY { entries.remove(0); }
         entries.push(Entry { key, volume: volume.clone(), places: Vec::new() });
+        retain_geometry(&mut entries, Entry::units);
         Ok(volume)
     }
 
@@ -85,16 +119,32 @@ impl Simulation {
         let places = Places::derive(&volume, rules)?;
         let found = Arc::new(SiteGeometry { key: key.clone(), rules, volume, places });
         let mut entries = self.spatial_geometry.0.lock().map_err(|_| "spatial geometry cache poisoned")?;
-        if let Some(entry) = entries.iter_mut().find(|entry| entry.key == key) {
+        if let Some(index) = entries.iter().position(|entry| entry.key == key) {
+            let entry = &mut entries[index];
             if let Some(existing) = entry.places.iter().find(|p| p.rules == rules) {
                 return Ok(existing.clone());
             }
             if entry.places.len() == 4 { entry.places.remove(0); }
             entry.places.push(found.clone());
+            let entry = entries.remove(index);
+            entries.push(entry);
         } else {
-            if entries.len() == CAPACITY { entries.remove(0); }
             entries.push(Entry { key, volume: found.volume.clone(), places: vec![found.clone()] });
         }
+        retain_geometry(&mut entries, Entry::units);
         Ok(found)
     }
+}
+
+#[test]
+fn geometry_retention_keeps_a_bounded_recent_suffix_and_bypasses_large_windows() {
+    let mut units = vec![4, 5, GEOMETRY - 5];
+    retain_geometry(&mut units, |n| *n);
+    assert_eq!(units, [5, GEOMETRY - 5]);
+    units.push(GEOMETRY + 1);
+    retain_geometry(&mut units, |n| *n);
+    assert_eq!(units, [5, GEOMETRY - 5]);
+    units.extend(0..100);
+    retain_geometry(&mut units, |n| *n);
+    assert_eq!(units, (36..100).collect::<Vec<_>>());
 }

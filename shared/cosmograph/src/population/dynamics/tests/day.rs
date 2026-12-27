@@ -128,6 +128,18 @@ fn the_rules_hide_nobody_unless_the_world_says_so() {
 }
 
 #[test]
+fn a_daily_brood_spends_the_surplus_of_each_parent_and_stops_at_the_ceiling() {
+    for (count, held, cap, want) in [(1, 11, 9, 0), (1, 12, 9, 1), (1, 15, 9, 1), (2, 31, 9, 3), (2, 50, 9, 6), (2, 50, 5, 3)] {
+        let kind = Biology { brood: 3, breeds_below: Some(Crowd { among: only("lineage:0"), amount: cap }),
+            production_period: 0, upkeep: 0, ..plant() };
+        let plan = plan(vec![kind], &[]);
+        let mut rows = [row(1, 0, Life::Active, count, held)];
+        settle(&plan, 1, &[], &mut rows);
+        assert_eq!((rows[0].young, rows[0].matter), (want, held - want * 4));
+    }
+}
+
+#[test]
 fn a_kind_stops_breeding_at_its_ceiling() {
     let kind = Biology { breeds_below: Some(Crowd { among: only("lineage:0"), amount: 60 }), production_period: 0, upkeep: 0, ..plant() };
     let plan = plan(vec![kind], &[]);

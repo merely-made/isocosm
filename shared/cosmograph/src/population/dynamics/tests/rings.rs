@@ -138,6 +138,12 @@ fn bands_hold_every_member_and_drift_without_jumping() {
     let site = living(&sim, |site| sim.site_tier(site) == Some(SiteTier::Ring(0))).1;
     let before = sim.state_hash();
     let bands = sim.bands(site).unwrap();
+    let visible = BTreeSet::from([site]);
+    assert_eq!(sim.bands_in(&visible).unwrap(), BTreeMap::from([(site, bands.clone())]));
+    assert_eq!(sim.state_hash(), before);
+    for (id, tier) in sim.site_tiers() {
+        assert_eq!(Some(tier), sim.site_tier(id));
+    }
     let count: u64 = sim.state.population.groups.values()
         .filter(|g| g.entity.resident_site() == Some(site) && g.entity.kingdom != "kingdom:world")
         .map(|g| g.count)
@@ -189,4 +195,49 @@ fn a_settled_group_reads_the_roads_its_line_has_learned() {
     let line = sim.state.population.groups[&first].entity.lineage.clone();
     sim.state.lineages.get_mut(&line).unwrap().policy = None;
     assert!(read(&sim).is_empty(), "a line with no policy chooses as before");
+}
+
+#[test]
+fn a_band_wakes_near_the_group_shown_before_following_and_settles_again() {
+    use crate::spatial::embodiment;
+    let mut founding = Founding::starter(3);
+    founding.daily = Some(Default::default());
+    founding.real_time = true;
+    let mut g = founding.generate().unwrap();
+    embodiment::declare_site(&mut g).unwrap();
+    let window = g.rules.spatial_templates.as_ref().unwrap().window.clone();
+    let mut sim = Simulation::new(g, Execution::Grouped).unwrap();
+    let held = sim.matter();
+    sim.advance(1).unwrap();
+    let (first, _) = living(&sim, |_| true);
+    sim.inspect(first).unwrap();
+    sim.advance(59).unwrap();
+    let (next, site) = living(&sim, |s| sim.site_tier(s) == Some(SiteTier::Ring(0)));
+    let bands = sim.bands(site).unwrap();
+    let before = sim.state_hash();
+    assert_eq!(sim.bands_in(&BTreeSet::from([site])).unwrap()[&site], bands);
+    assert_eq!(before, sim.state_hash());
+    sim.inspect(next).unwrap();
+    sim.release_watched().unwrap();
+    assert_eq!(sim.site_tier(site), Some(SiteTier::Minute));
+    let mut supported = 0;
+    for b in &bands {
+        let anchor = [0,1].map(|k| window.min[k] + (window.max[k] - window.min[k]) * i64::from(b.at[k]) / 65536);
+        for id in b.first..b.first+b.count {
+            let e = sim.state.population.get(id).unwrap();
+            assert_eq!(e.resident_site(), Some(site));
+            assert_eq!(e.lineage, b.lineage);
+            if let Some(standing) = sim.state.spatial_poses.get(&id) {
+                assert_eq!(standing.site, site);
+                assert!(e.patch.is_some());
+                let near = (0..2).all(|k| standing.pose.at[k*2].abs_diff(anchor[k]) <= embodiment::SEARCH_REACH as u64);
+                supported += usize::from(near);
+            }
+        }
+    }
+    assert!(supported > 0, "no member stood at a band's position");
+    sim.release(next);
+    sim.advance(60).unwrap();
+    assert!(sim.settled_places().contains(&site));
+    assert_eq!(sim.matter(), held);
 }

@@ -108,11 +108,11 @@ pub(super) struct Act<'a> {
 
 fn identity_bound(p: &Process, meal: bool) -> bool {
     let target = |b: &Binding| *b == Binding::Target;
-    let scattered = |e: &Effect| matches!(e, Effect::Birth { scatter: Some(_), .. });
+    let individual_birth = |e: &Effect| matches!(e, Effect::Birth { scatter, brood, .. } if scatter.is_some() || *brood > 1);
     p.risk.is_some()
         || (p.target.is_some() && !meal)
         || p.note
-        || p.commitments.iter().chain(&p.effects).any(|e| scattered(e) || e.branches().any(scattered))
+        || p.commitments.iter().chain(&p.effects).any(|e| individual_birth(e) || e.branches().any(individual_birth))
         || p.requires.iter().any(|q| {
             let reads = match q {
                 Query::SoilContact(_) | Query::PocketVacant | Query::Related { .. } | Query::Members { .. } | Query::MembersBelow { .. } | Query::MembersPer { .. }

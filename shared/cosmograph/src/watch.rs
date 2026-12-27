@@ -19,6 +19,10 @@ pub(crate) struct Watch {
     processes: BTreeSet<Key>,
     acts: Vec<Watched>,
     kept: usize,
+    pub(crate) hazard_hits: u64,
+    kept_hazard_hits: u64,
+    pub(crate) hazard_deaths: u64,
+    kept_hazard_deaths: u64,
     ecology: Option<crate::ecology::JointCapture>,
     diagnostic: Option<diagnostic::Sink>,
 }
@@ -48,6 +52,14 @@ impl Simulation {
     pub(crate) fn record_ecology(&mut self, act: crate::ecology::ActionProof) {
         if let Some(capture) = &mut self.watch.ecology { capture.acts.push(act); }
     }
+    pub fn minute_hazard_hits(&self) -> u64 {
+        self.watch.hazard_hits
+    }
+
+    pub fn minute_hazard_deaths(&self) -> u64 {
+        self.watch.hazard_deaths
+    }
+
     pub fn watch(&mut self, process: &str) {
         self.watch.processes.insert(process.into());
     }
@@ -71,12 +83,16 @@ impl Simulation {
     pub(crate) fn watch_from(&mut self) {
         self.diagnostic_checkpoint();
         self.watch.kept = self.watch.acts.len();
+        self.watch.kept_hazard_hits = self.watch.hazard_hits;
+        self.watch.kept_hazard_deaths = self.watch.hazard_deaths;
         if let Some(capture) = &mut self.watch.ecology { capture.kept = capture.acts.len(); }
     }
 
     pub(crate) fn unwatch(&mut self) {
         self.diagnostic_rollback();
         self.watch.acts.truncate(self.watch.kept);
+        self.watch.hazard_hits = self.watch.kept_hazard_hits;
+        self.watch.hazard_deaths = self.watch.kept_hazard_deaths;
         if let Some(capture) = &mut self.watch.ecology { capture.acts.truncate(capture.kept); }
     }
 }

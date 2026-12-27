@@ -64,6 +64,8 @@ impl WorldRules {
     pub fn is_off(&self) -> bool { *self == Self::default() }
 
     pub fn generated() -> Self { Self { dormancy: true, limits: true, rot: true, inherit: true,
+        spoilage: true, repertoire: true, categories: true, guard: true, mutualism: true,
+        detritus: true, nutrients: true,
         learning: true, regard: true, drift: true, draft: true, sheet: true, ..Self::default() } }
 
     pub fn all() -> Self { Self { drift: true, draft: true, sheet: true, climate: false, regard: false, exertion: false,

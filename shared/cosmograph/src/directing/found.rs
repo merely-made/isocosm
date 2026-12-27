@@ -18,7 +18,23 @@ pub(crate) fn found(f: &Founding, g: &mut Genesis, played: Played) -> Result<()>
     if played.lineage >= f.lineages || played.region_sites == 0 {
         return Err("the played lineage or its region is outside the founding".into());
     }
-    let i = played.lineage;
+    let mut i = played.lineage;
+    if f.density.is_some() {
+        let present: BTreeSet<&str> = g.population.groups.values()
+            .filter(|group| group.entity.alive && group.count > 0)
+            .map(|group| group.entity.lineage.as_str())
+            .collect();
+        if !present.contains(format!("lineage:{i}").as_str())
+            && let Some(other) = (0..f.lineages)
+                .filter(|n| present.contains(format!("lineage:{n}").as_str()))
+                .min_by_key(|n| (f.kingdom_key(*n) != crate::generate::FoundingForm::Animal.key(), *n))
+        {
+            i = other;
+            if let Some(declared) = &mut g.founding {
+                declared.played = Some(Played { lineage: i, ..played });
+            }
+        }
+    }
     let lineage = format!("lineage:{i}");
     let composed = f.composed();
     for group in g.population.groups.values_mut() {

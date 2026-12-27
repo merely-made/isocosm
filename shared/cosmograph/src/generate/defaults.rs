@@ -44,6 +44,8 @@ impl Default for Founding {
             body_maps: BTreeMap::new(),
             unstocked_lineages: BTreeSet::new(),
             daily: None,
+            stock_death: None,
+            site_hazards: false,
             real_time: false,
         }
     }

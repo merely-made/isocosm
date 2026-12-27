@@ -65,7 +65,13 @@ pub struct Tally {
     pub fixed: u64,
     pub births: u64,
     pub deaths: u64,
+    pub killed_by_wounds: u64,
     pub starved: u64,
+    pub hits: u64,
+    pub healing: u64,
+    pub upkeep: u64,
+    pub provisioned: u64,
+    pub missed: u64,
     pub moved: u64,
     pub sown: u64,
     pub woke: u64,
@@ -116,6 +122,7 @@ pub(super) struct Biology {
     fullness: u64,
     gate: u64,
     child: u64,
+    brood: u32,
     birth: Option<Key>,
     scatter: Option<Key>,
     birth_period: Tick,
@@ -180,6 +187,8 @@ pub(super) struct Seen {
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Plan {
+    hazard: Option<day::Hazard>,
+    rest: bool,
     sunlight: u64,
     sun_every: Tick,
     light_limit: u64,
@@ -249,13 +258,18 @@ impl Simulation {
         ids.extend(self.attention_roots());
         ids.extend(s.attention.buffered(s.tick));
         ids.extend(s.released.iter().filter(|(_, until)| **until > s.tick).map(|(id, _)| *id));
-        let mut places: BTreeSet<Id> = s.spatial_poses.values().map(|r| r.site).collect();
+        let mut places = BTreeSet::new();
+        if self.places_bands() {
+            ids.extend(s.relations.iter().filter(|r| r.kind == crate::directing::PLAYS).map(|r| r.object));
+        } else {
+            places.extend(s.spatial_poses.values().map(|r| r.site));
+        }
         places.extend(ids.iter().filter_map(|id| s.population.get(*id)?.resident_site()));
         places.extend(s.attention.places(&s.locations));
         places
     }
 
-    fn minute_places(&self) -> BTreeSet<Id> {
+    pub(crate) fn minute_places(&self) -> BTreeSet<Id> {
         let mut places = self.followed();
         for g in self.state.population.groups.values() {
             let e = &g.entity;
@@ -303,7 +317,7 @@ impl Simulation {
         done?;
         let left: Vec<Id> = places.iter().copied().filter(|site| self.state.settled.contains(site)).collect();
         self.daily.tally.released += left.len() as u64;
-        self.unsettle(&left)
+        self.wake_places(&left)
     }
 
     pub(crate) fn settle_day(&mut self) -> Result<()> {
@@ -327,9 +341,14 @@ impl Simulation {
             self.state.through.clear();
         }
         let watched = self.minute_places();
+        if since == 0 {
+            for site in &watched {
+                self.seat_founders(*site);
+            }
+        }
         let turned: Vec<Id> = watched.intersection(&self.state.settled).copied().collect();
         cache.tally.released += turned.len() as u64;
-        let done = done.and_then(|()| self.unsettle(&turned)).and_then(|()| self.admit_places(&watched, true, &mut cache));
+        let done = done.and_then(|()| self.wake_places(&turned)).and_then(|()| self.admit_places(&watched, true, &mut cache));
         self.daily = cache;
         done?;
         debug_assert_eq!(self.matter(), self.conserved, "a day's settlement moved matter in or out of the world");

@@ -24,7 +24,10 @@ fn first_site(genesis: &Genesis) -> Result<Id, String> {
 }
 
 pub fn declare(genesis: &mut Genesis) -> Result<(), String> {
-    let hosting = Hosting::default();
+    let hosting = Hosting {
+        die: genesis.founding.as_ref().and_then(|f| f.stock_death),
+        ..Hosting::default()
+    };
     let site = first_site(genesis)?;
     let rules = &mut genesis.rules;
     rules.traits.extend([&hosting.rot, &hosting.feed, &hosting.leak, &hosting.enter].map(Clone::clone));

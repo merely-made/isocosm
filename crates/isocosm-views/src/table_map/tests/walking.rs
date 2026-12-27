@@ -112,3 +112,23 @@ fn a_fighter_at_an_edge_is_told_to_stay_and_a_bystander_may_leave() {
     assert_eq!(shown.edge_near([255, FLOOR + 1, 5]), Some(1));
     assert_eq!(shown.edge_near([2, FLOOR + 1, 5]), Some(0), "a region they know, not the nearer blank side");
 }
+
+#[test]
+fn a_region_search_uses_only_the_addresses_in_the_current_projection() {
+    let mut ui = ui(&[]);
+    for query in ["hidden from guest", "not a place"] {
+        ui.fields.set("region:address", query);
+        ui.field_entered("region:address");
+        assert_eq!(ui.status, "That address is not on your map.");
+        assert!(ui.vtt_action_request.is_none());
+    }
+    ui.fields.set("region:address", " Salt.ash-LAKE ");
+    ui.field_entered("region:address");
+    let (action, target) = payload(&mut ui);
+    assert_eq!(action, "vtt.map-look");
+    assert_eq!(target["site"], 2);
+    ui.table_map.copy_address = true;
+    assert_eq!(ui.address_to_copy(), Some("salt ash lake"));
+    ui.address_copied(true);
+    assert_eq!(ui.address_to_copy(), None);
+}

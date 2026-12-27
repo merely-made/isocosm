@@ -28,7 +28,7 @@ pub(in crate::app::bench) fn focused(
         {
             "sim-world-seed" => field!(seed),
             "sim-starting-body-population" | "sim-founding-density" => field!(population),
-            "sim-site-number" => field!(site_number),
+            "sim-site-number-or-address" => field!(site_number),
             "sim-sites-across" => field!(columns),
             "sim-sites-deep" => field!(rows),
             "sim-sea-height" => field!(sea_height),

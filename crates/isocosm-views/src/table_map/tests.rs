@@ -50,7 +50,7 @@ fn view(revision: u64, blocks: &[(Cell, u16)]) -> VttProjectionView {
         datum: 30,
         ceiling: 80,
         focus: [192, 192],
-        regions: vec![MapRegion { site: 2, name: "Region 3".into() }],
+        regions: vec![MapRegion { site: 2, name: "Mill".into(), address: Some("salt ash lake".into()) }],
         cells_per_square: 5,
         materials: ["air", "world:water", "world:soil", "world:rock", "build:brick"]
             .map(str::to_owned)

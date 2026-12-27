@@ -28,6 +28,16 @@ pub(super) fn validate(day: Tick, rings: &[Ring]) -> Result<()> {
 }
 
 impl Simulation {
+    pub fn site_tiers(&self) -> BTreeMap<Id, SiteTier> {
+        let ringed = self.genesis.rules.daily.as_ref().map(|d| self.ringed(&d.rings)).unwrap_or_default();
+        self.state.sites.keys().map(|&site| {
+            let tier = if self.state.settled.contains(&site) {
+                ringed.get(&site).map_or(SiteTier::Day, |&ring| SiteTier::Ring(ring))
+            } else { SiteTier::Minute };
+            (site, tier)
+        }).collect()
+    }
+
     pub fn site_tier(&self, site: Id) -> Option<SiteTier> {
         if !self.state.sites.contains_key(&site) {
             return None;

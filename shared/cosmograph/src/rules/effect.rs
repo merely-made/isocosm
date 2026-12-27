@@ -1,5 +1,8 @@
 use super::*;
 
+fn one_young() -> u32 { 1 }
+fn single(brood: &u32) -> bool { *brood == 1 }
+
 mod kind;
 pub use kind::EffectKind;
 
@@ -51,6 +54,8 @@ pub enum Effect {
         lifetime: Option<Tick>,
     },
     Birth {
+        #[serde(default = "one_young", skip_serializing_if = "single")]
+        brood: u32,
         provision: Ledger,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         scatter: Option<Key>,

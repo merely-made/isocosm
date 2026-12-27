@@ -1,6 +1,6 @@
 use super::Panel;
 use cosmograph::{
-    Execution, Founding, Session,
+    Founding, Session,
     coarse::{Region, RegionalForecast, RegionalModel},
 };
 use std::{
@@ -194,7 +194,7 @@ impl Panel {
             let mut last_error = None;
             for recipe in choices {
                 let estimate = || -> Result<_, String> {
-                    let world = Session::new(recipe.generate()?, Execution::Grouped)?;
+                    let world = Panel::generate(&recipe)?;
                     let model = RegionalModel::observe(&world, SAMPLE)?;
                     let estimate =
                         Candidate::at(recipe.seed, model.start(), &model.project(HORIZON)?.sites);

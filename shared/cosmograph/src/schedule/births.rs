@@ -10,7 +10,7 @@ impl Simulation {
             && process.risk.is_none()
             && process.commitments.is_empty()
             && process.goal_directives.is_empty()
-            && matches!(&process.effects[..], [Effect::Birth { scatter: None, .. }])
+            && matches!(&process.effects[..], [Effect::Birth { scatter: None, brood: 1, .. }])
             && rules.ecology_witness.as_ref().is_none_or(|spec| !spec.observes(&process.id))
             && (!self.state.attention.is_empty()
                 || !rules.birth_profiles.values().any(|profile| profile.process == process.id)))

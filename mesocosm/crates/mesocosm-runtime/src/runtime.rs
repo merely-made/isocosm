@@ -46,6 +46,75 @@ pub struct Founded {
 }
 
 impl Founded {
+    pub fn starter(seed: u64) -> Result<Self, String> {
+        Self::of(cosmograph::Founding::starter(seed))
+    }
+
+    pub fn of(draft: cosmograph::Founding) -> Result<Self, String> {
+        let rules = crate::world_rules::WorldRules::generated();
+        Self::configured(draft, rules, true, 7, 100)
+    }
+
+    pub fn configured(
+        draft: cosmograph::Founding,
+        mut rules: crate::world_rules::WorldRules,
+        whole_site: bool,
+        hour: u32,
+        soil: u64,
+    ) -> Result<Self, String> {
+        if hour >= 24 || soil == 0 {
+            return Err("Choose an hour from 0 to 23 and a positive soil percentage.".into());
+        }
+        rules.dormancy = draft.dormancy.is_some();
+        rules.limits = draft.limits.is_some();
+        rules.rot = draft.rot.is_some();
+        rules.inherit = draft.inherit;
+        rules.spoilage = draft.spoilage.is_some();
+        rules.repertoire = draft.repertoire.is_some();
+        rules.categories = draft.categories.is_some();
+        rules.guard = draft.guard.is_some();
+        rules.mutualism = draft.mutualism.is_some();
+        rules.detritus = draft.detritus.is_some();
+        rules.nutrients = draft.nutrients.is_some();
+        let mut genesis = draft.generate()?;
+        if draft.played.is_some() && genesis.founding.as_ref().is_some_and(|f| f.played.is_some()) {
+            rules.apply(&mut genesis)?;
+            if let Some(directing) = &mut genesis.rules.directing {
+                if !rules.learning { directing.learning = None; }
+                if !rules.drift { directing.drift = false; }
+                if !rules.draft { directing.draft = None; }
+                if !rules.sheet { directing.sheet = false; }
+            }
+        }
+        if genesis.rules.spatial_templates.is_some() {
+            if whole_site {
+                cosmograph::spatial::embodiment::declare_site(&mut genesis)?;
+            } else {
+                cosmograph::spatial::embodiment::declare(&mut genesis)?;
+            }
+        }
+        genesis.rules.sun.get_or_insert_with(Default::default).start_hour = hour;
+        if soil != 100 {
+            for site in genesis.sites.values_mut() {
+                if let Some(stock) = site.accounts.get_mut("world:soil") {
+                    *stock = (u128::from(*stock) * u128::from(soil) / 100)
+                        .try_into().map_err(|_| "Starting soil exceeds the world's capacity.")?;
+                }
+            }
+        }
+        Ok(Self::from_genesis(genesis))
+    }
+
+    fn from_genesis(genesis: Genesis) -> Self {
+        Self {
+            genesis,
+            start: Start::default(),
+            mode: Mode::Creative,
+            pace: Pace { round: 1, scoring: 6 },
+            on_collapse: OnCollapse::Stay,
+        }
+    }
+
     pub fn generated(seed: u64, population: u64) -> Result<Self, String> {
         Self::generated_with_affinity(seed, population, None)
     }
@@ -72,16 +141,7 @@ impl Founded {
             ..Default::default()
         }
         .generate()?;
-        Ok(Self {
-            genesis,
-            start: Start::default(),
-            mode: Mode::Creative,
-            pace: Pace {
-                round: 1,
-                scoring: 6,
-            },
-            on_collapse: OnCollapse::Stay,
-        })
+        Ok(Self::from_genesis(genesis))
     }
 }
 

@@ -81,6 +81,9 @@ pub(super) fn validate(t: &Templates, rules: &Rules) -> Result<()> {
 }
 
 pub(crate) fn founding_poses(g: &Genesis) -> BTreeMap<Id, Resident> {
+    if g.rules.daily.is_some() && g.rules.spatial_templates.as_ref().is_some_and(|t| t.version >= embodiment::BANDS) {
+        return BTreeMap::new();
+    }
     let Some(t) = g
         .rules
         .spatial_templates
@@ -130,6 +133,29 @@ pub fn gap(a: &[embodiment::Box3], b: &[embodiment::Box3]) -> u64 {
 }
 
 impl Simulation {
+    pub(crate) fn places_bands(&self) -> bool {
+        let rules = &self.genesis.rules;
+        rules.daily.is_some() && rules.spatial_templates.as_ref().is_some_and(|t| t.version >= embodiment::BANDS)
+    }
+
+    pub(crate) fn seat_founders(&mut self, site: Id) {
+        if !self.places_bands() || self.state.tick != self.genesis.started {
+            return;
+        }
+        let Some(t) = self.genesis.rules.spatial_templates.as_ref().filter(|t| t.version >= 3) else {
+            return;
+        };
+        let poses: Vec<_> = t.stands.get(&site).into_iter().flatten().filter_map(|s| {
+            let id = s.actor?;
+            let e = self.state.population.get(id)?;
+            (e.alive && e.resident_site() == Some(site) && !self.state.spatial_poses.contains_key(&id))
+                .then(|| (id, Pose { at: s.at, yaw: s.yaw, feet: s.feet.clone() }))
+        }).collect();
+        for (id, pose) in poses {
+            self.keep_spatial_pose(id, site, pose);
+        }
+    }
+
     pub fn foraging_enabled(&self) -> bool {
         self.genesis
             .rules

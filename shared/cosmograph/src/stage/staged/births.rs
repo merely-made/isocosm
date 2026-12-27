@@ -50,6 +50,35 @@ impl Staged<'_> {
         self.stage.relations.extend([(parent, true), (young, true)]);
     }
 
+    pub(super) fn brood(&self, provision: &Ledger, limit: u32) -> u64 {
+        if limit <= 1 { return u64::from(limit); }
+        let rules = &self.sim.genesis.rules;
+        let parent = &self.stage.bodies[&self.stage.actor];
+        let requires = rules.processes.get(&self.stage.process).map_or(&[][..], |p| p.requires.as_slice());
+        let room = rules.limits.entities.saturating_sub(self.sim.state.population.count())
+            .saturating_sub(self.stage.births.len() as u64);
+        let mut count = u64::from(limit).min(room);
+        for (key, &amount) in provision.iter().filter(|(_, n)| **n > 0) {
+            let held = crate::anatomy::held(parent, rules, key);
+            let gate = requires.iter().filter_map(|q| match q {
+                Query::Account { who: Binding::Actor, key: own, at_least } if key == own => Some(*at_least),
+                _ => None,
+            }).max().unwrap_or(0).max(amount);
+            if held < gate { return 0; }
+            count = count.min(1 + (held - gate) / amount);
+        }
+        for q in requires {
+            if let Query::MembersBelow { among, amount } = q {
+                let here = |e: &Entity| e.alive && e.resident_site() == Some(self.stage.place)
+                    && among.contains(&e.lineage) && !rules.dormant(e);
+                let standing: u64 = self.sim.state.population.groups.values().filter(|g| here(&g.entity)).map(|g| g.count).sum();
+                let born = self.stage.births.iter().filter(|e| here(e)).count() as u64;
+                count = count.min(amount.saturating_sub(standing + born));
+            }
+        }
+        count
+    }
+
     pub(super) fn provisioned_birth(&mut self, provision: &Ledger, scatter: Option<&Key>) -> Result<()> {
         let id = self.next_child()?;
         let tick = self.sim.state.tick;

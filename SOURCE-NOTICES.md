@@ -230,6 +230,7 @@ SPDX-License-Identifier: MPL-2.0
 - `mesocosm/crates/mesocosm-genet/src/app/bench/founding/catalogue_tests.rs`
 - `mesocosm/crates/mesocosm-genet/src/app/bench/founding/comparison.rs`
 - `mesocosm/crates/mesocosm-genet/src/app/bench/founding/diagram.rs`
+- `mesocosm/crates/mesocosm-genet/src/app/bench/founding/entry.rs`
 - `mesocosm/crates/mesocosm-genet/src/app/bench/founding/fields.rs`
 - `mesocosm/crates/mesocosm-genet/src/app/bench/founding/outlook.rs`
 - `mesocosm/crates/mesocosm-genet/src/app/bench/founding/tests.rs`
@@ -854,6 +855,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/population/dynamics/day/crossing.rs`
 - `shared/cosmograph/src/population/dynamics/day/fates.rs`
 - `shared/cosmograph/src/population/dynamics/day/growth.rs`
+- `shared/cosmograph/src/population/dynamics/day/harm.rs`
 - `shared/cosmograph/src/population/dynamics/day/meals.rs`
 - `shared/cosmograph/src/population/dynamics/hosting.rs`
 - `shared/cosmograph/src/population/dynamics/merge.rs`
@@ -1462,6 +1464,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/isometer/crates/isometer-space/src/places/flood.rs`
 - `shared/isometer/crates/isometer-space/src/places/join.rs`
 - `shared/isometer/crates/isometer-space/src/places/join_tests.rs`
+- `shared/isometer/crates/isometer-space/src/places/labels.rs`
 - `shared/isometer/crates/isometer-space/src/places/local.rs`
 - `shared/isometer/crates/isometer-space/src/places/mod.rs`
 - `shared/isometer/crates/isometer-space/src/places/neck.rs`
@@ -1661,6 +1664,7 @@ SPDX-License-Identifier: MPL-2.0
 - `mesocosm/crates/mesocosm-views/src/lib.rs`
 - `mesocosm/crates/mesocosm-views/src/mind.rs`
 - `mesocosm/crates/mesocosm-views/src/minimap.rs`
+- `mesocosm/crates/mesocosm-views/src/minimap/bands.rs`
 - `mesocosm/crates/mesocosm-views/src/review.rs`
 - `mesocosm/crates/mesocosm-views/src/succession.rs`
 - `mesocosm/crates/mesocosm-views/src/vitals.rs`
@@ -1676,6 +1680,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/isometer/crates/isometer-core/src/anatomy.rs`
 - `shared/isometer/crates/isometer-core/src/body.rs`
 - `shared/isometer/crates/isometer-core/src/body/tests.rs`
+- `shared/isometer/crates/isometer-core/src/figure.rs`
 - `shared/isometer/crates/isometer-core/src/fixtures.rs`
 - `shared/isometer/crates/isometer-core/src/ground.rs`
 - `shared/isometer/crates/isometer-core/src/ground/brick.rs`

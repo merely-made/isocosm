@@ -9,12 +9,14 @@ impl Panel {
     }
 
     pub(super) fn go_to_site(&mut self) -> Result<(), String> {
-        let id: u64 = self
-            .site_number
-            .text()
-            .trim()
-            .parse()
-            .map_err(|_| "Enter a whole site number")?;
+        let text = self.site_number.text().trim();
+        let id = match text.parse::<u64>() {
+            Ok(site) => site,
+            Err(_) => {
+                let address = text.parse().map_err(|_| "Enter a site number or three words.")?;
+                self.session.sim.genesis().site_at(&address).ok_or("This address is not in this world.")?
+            }
+        };
         self.session.sim.site(id)?;
         self.select_site(id);
         Ok(())
@@ -101,6 +103,13 @@ mod tests {
         assert_eq!(grid.side * u64::from(grid.width), 1 << 30);
         assert_eq!(grid.side * u64::from(grid.height), 1 << 30);
         let before = panel.session.sim.witness();
+        let address = panel.session.sim.genesis().address(268435454).unwrap();
+        panel.site_number = TextInput::new(address.to_string());
+        panel.go_to_site().unwrap();
+        assert_eq!(panel.site, 268435454);
+        panel.site_number = TextInput::new("unknown three words".to_string());
+        assert!(panel.go_to_site().is_err());
+        assert_eq!(panel.site, 268435454);
         panel.site_number = field(268435455);
         panel.go_to_site().unwrap();
         assert_eq!(panel.site, 268435455);

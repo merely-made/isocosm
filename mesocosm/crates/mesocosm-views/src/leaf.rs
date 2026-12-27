@@ -21,6 +21,7 @@ pub struct MinimapLeaf {
     tints: Vec<Option<ColorF>>,
     player: Option<(f32, f32)>,
     holds: Vec<HoldMark>,
+    pub(crate) population: crate::minimap::bands::PopulationMap,
     dirty: bool,
 }
 
@@ -32,6 +33,7 @@ impl MinimapLeaf {
             tints,
             player,
             holds: Vec::new(),
+            population: Default::default(),
             dirty: true,
         }
     }
@@ -65,6 +67,10 @@ impl MinimapLeaf {
     }
 
     pub fn refresh_from(&mut self, fresh: MinimapLeaf) {
+        if self.population != fresh.population {
+            self.population = fresh.population;
+            self.dirty = true;
+        }
         self.update(fresh.scene, fresh.tints, fresh.player, fresh.holds);
     }
 
@@ -134,8 +140,8 @@ impl Leaf for MinimapLeaf {
             })
             .unwrap_or(160.0);
         Size {
-            width: side,
-            height: side,
+            width: known.width.unwrap_or(side),
+            height: known.height.unwrap_or(side),
         }
     }
 
@@ -176,6 +182,7 @@ impl Leaf for MinimapLeaf {
             );
         }
 
+        self.population.paint(cx, |p| camera.to_screen(p));
         for mark in &self.holds {
             let Vec2 { x, y } = camera.to_screen(Vec2::new(mark.at.0, mark.at.1));
             if mark.land > 0.0 {

@@ -105,6 +105,9 @@ fn a_gm_builds_undoes_and_moves_people_from_the_map() {
     assert_eq!(first.chunks.len(), 64);
     assert!(map.gm && map.build && map.people.is_empty());
     assert_eq!(map.regions.len(), 4);
+    let addresses: std::collections::BTreeSet<_> = map.regions.iter().map(|r| r.address.as_deref().unwrap()).collect();
+    assert_eq!(addresses.len(), 4);
+    assert!(addresses.iter().all(|words| words.split_whitespace().count() == 3));
     assert_eq!(first.cells().len(), 128 * 128, "flat ground shows only its surface");
     let floor = first.cells().keys().next().unwrap()[1];
     let plank = map.materials.iter().position(|m| m == "build:plank").unwrap();
@@ -191,6 +194,23 @@ fn a_player_brings_a_character_sees_by_sight_and_builds_only_when_let() {
     let seen = Shown::read(&mut guest);
     eprintln!("a player's map in {:?}, {} bytes", clock.elapsed(), seen.bytes);
     let view = seen.map.as_ref().unwrap();
+    for region in &view.regions {
+        let host = map.regions.iter().find(|r| r.site == region.site).unwrap();
+        assert!(region.address.is_some());
+        assert_eq!(region.address, host.address);
+    }
+    let reopened = World::resume(world.save().unwrap(), cosmograph::Execution::Grouped).unwrap();
+    for (who, seat, before) in [(host, Seat::Dm, &map), (player, Seat::Player, view)] {
+        let mut endpoint = VttEndpoint::for_table(&reopened, ParticipantHandle(who), seat).unwrap();
+        let shown = Shown::read(&mut endpoint);
+        let after = shown.map.as_ref().unwrap();
+        assert_eq!(after.regions, before.regions);
+        let current = after.regions.iter().find(|r| r.site == after.site).unwrap();
+        let address = current.address.as_ref().unwrap();
+        let found = after.regions.iter().find(|r| r.address.as_ref() == Some(address)).unwrap();
+        let look = json!({"site": found.site, "at": after.focus});
+        assert_eq!(shown.invoke(&mut endpoint, "vtt.map-look", look), IntentResult::Accepted);
+    }
     let names: Vec<_> = view.people.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["Bo"], "the wall hides whoever stands behind it");
     let cells = seen.cells();

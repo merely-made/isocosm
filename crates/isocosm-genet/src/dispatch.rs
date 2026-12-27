@@ -1,8 +1,14 @@
 use super::*;
+use cambium::Clipboard;
 
 impl App {
     pub(crate) fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {
         self.pump_files(ctx);
+        if let Some(address) = ctx.runner.state().address_to_copy() {
+            let copied = ctx.clipboard.get_or_insert_with(cambium_genet_winit_host::system_clipboard)
+                .write_text(address).is_ok();
+            ctx.runner.update(|ui| ui.address_copied(copied));
+        }
         self.pump_tables(ctx);
         self.pump_devices(ctx);
         self.pump_files(ctx);

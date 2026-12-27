@@ -309,3 +309,62 @@ fn a_partner_gives_out_of_the_days_gain_and_the_world_keeps_its_matter() {
         }
     }
 }
+
+#[test]
+fn the_day_reports_all_unknowns_and_accepts_only_a_walk_without_other_effects() {
+    use crate::rules::Causation;
+    let mut g = Founding::starter(1).generate().unwrap();
+    g.rules.daily = Some(Daily::default());
+    g.rules.climate = Some(Default::default());
+    g.rules.cohort_births = true;
+    let mut walk = crate::generate::process("test:walk", Causation::Choice,
+        vec![Effect::Step { profile: "test:step".into() }]);
+    walk.period = Some(1);
+    g.rules.processes.insert(walk.id.clone(), walk.clone());
+    walk.id = "body:walk:with-cost".into();
+    walk.effects.push(Effect::Condition { key: "test:change".into(), delta: 1 });
+    g.rules.processes.insert(walk.id.clone(), walk);
+    g.rules.processes.remove("ecology:sunlight");
+    let why = compile::plan(&g).unwrap_err();
+    for reason in ["counted births", "climate", "sunlight", "body:walk:with-cost"] {
+        assert!(why.contains(reason), "{why}");
+    }
+    assert!(!why.contains("test:walk"), "{why}");
+}
+
+#[test]
+fn real_time_hazards_obey_the_ground_period_across_settlement_cuts() {
+    let f = Founding::starter(1);
+    assert!(f.real_time && f.daily.is_some());
+    let g = f.generate().unwrap();
+    let p = &g.rules.processes[crate::harm::hazard::ID];
+    assert_eq!(p.period, Some(72));
+    let mut whole = Simulation::new(g.clone(), Execution::Grouped).unwrap();
+    let mut cut = Simulation::new(g, Execution::Individuals).unwrap();
+    let initial = whole.matter();
+    assert_eq!(whole.daily_refusal(), None);
+    whole.advance(1440).unwrap();
+    for ticks in [71, 1, 72, 1296] {
+        cut.advance(ticks).unwrap();
+        assert_eq!(cut.matter(), initial);
+    }
+    let tally = whole.daily_tally();
+    assert!(tally.hits > 0 && tally.hits + tally.missed <= 20 * whole.state.sites.len() as u64);
+    assert!(tally.missed > 0);
+    assert_eq!(tally, cut.daily_tally());
+    assert_eq!(initial, whole.matter());
+    assert_eq!(whole.state_hash(), cut.state_hash());
+}
+
+#[test]
+fn action_keyed_hazards_in_an_old_save_still_require_the_minute_scheduler() {
+    let mut f = Founding::starter(7);
+    f.site_hazards = false;
+    f.daily = Some(Default::default());
+    let g = f.generate().unwrap();
+    assert!(g.rules.site_hazards.is_none());
+    let mut sim = Simulation::new(g, Execution::Grouped).unwrap();
+    assert!(sim.daily_refusal().unwrap().contains("body:hazard"));
+    sim.advance(1).unwrap();
+    assert!(sim.settled_places().is_empty());
+}

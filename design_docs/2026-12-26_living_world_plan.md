@@ -1,10 +1,14 @@
 # New worlds that live on their own
 
-**Status:** 2026-12-26, plan, reordered the same day (D1), nothing built. W1,
-W2, W3, W4, W8 and W6's Isocosm half can start now. W5, W9, W6's Mesocosm half
-and W10 follow in the [order](#order). W3 and W7 were answered the same day
-(daily-settlement D8, mordial D7), so no phase waits for a decision. Checked
-against main at `968e266`; the parts new in the reorder at `2034ef9`.
+**Status:** 2026-12-27, in progress from D1. W1 passed the starter
+census. W8 passed the daily save and replay check. With compressed
+places the non-daily 24-seed entry and replay sweep also passed.
+W2 admitted every placed starter tested. The five-seed direct wound
+count met the sampling comparison after D6. It does not establish
+agreement on survival. W3 passed the paired stock checks. W4 fails
+on seed 7 even with D6. W5 defaults are on; the ten-day crossing check is open.
+W6 has native map captures, disclosure, address and wake checks. W9, W10 and W7 remain in the [order](#order).
+[Run evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md).
 
 **For:** whoever implements the next stretch, written for a Codex handoff.
 The population day step, the tiers and the addresses are built and off by
@@ -29,6 +33,26 @@ Code samples are illustrative, not compile-ready.
 - **D1, one new world first (2026-12-26), new.** Asked "Reorder the Codex brief so every game starts from one living world?", Mark chose "Reorder, and include Isocosm", over the new order for Mesocosm alone and the brief as first written. The option read: "I rewrite the brief: one new world first, the living world on third, and a living-world choice for new Isocosm campaigns. Ordinary VTT play never needs it." W5 therefore no longer waits for W4's three-year check. W8 to W10 are new; W1 to W7 keep their names.
 
   Links: area World generation · draws on 1249, 1433, daily-settlement D1, daily-settlement D3 · plans daily-settlement, mesocosm-game, tabletop-application · summary Every way into Mesocosm founds the same living world, switched on before it is tuned; an Isocosm campaign may choose one and never needs it.
+
+- **D2, one hazard draw across clocks (2026-12-27), applies processes.7.** Asked which key should govern hits and wound locations, Mark: "Go with both recommendations." The first recommendation was "Use a shared seed, site, tick and slot key in both engines for new daily worlds. The same place gets the same hazard roll across a handoff." Keep mass weighting and preserve the action key in existing saves.
+
+  Links: area Processes and rules · draws on processes.7, daily-settlement D3 · governs cosmograph::harm::hazard · summary New daily worlds use a site draw for hazard hits and wound locations on both clocks.
+
+- **D3, charge caches for retained geometry (2026-12-27), applies schema.12.** Mark: "Go with both recommendations." The second recommendation was "Bound the Cosmograph cache by the amount of geometry it holds. This stays in W8 but may cost extra work on revisits." Keep poses, hashes and derived place identity unchanged.
+
+  Links: area The sim's schema and saves · draws on schema.12, processes.18 · governs cosmograph::spatial::site_geometry · summary Retained geometry, not just window count, bounds the cache.
+
+- **D4, the ground clock for hazards (2026-12-27), applies processes.7.** After the 28 paired controls, asked how the hazard clock should change for new real-time worlds, Mark chose "Use the site's ground clock, stretching hazards by the same factor as decomposition and microbial turns. Keep the drawn chance and wound size."
+
+  Links: area Processes and rules · draws on processes.7, living-world D2 · governs cosmograph::ecology::real_time · summary Real-time body hazards use the same stretch as decomposition, keeping the drawn hit chance and wound size.
+
+- **D5, vertical labels (2026-12-27), applies schema.11 and schema.12.** After measuring a window with 34,755,110 water cells, Mark chose "Also compress vertical label runs in Isometer, testing exact lookup, edits and saved data. Keep the approved cache bound."
+
+  Links: area The sim's schema and saves · draws on schema.11, schema.12, living-world D3 · governs isometer_space::places · summary Store contiguous place labels by run while preserving cell queries, rederivation and saved places.
+
+- **D6, exposure follows occupancy (2026-12-27), refines D4.** After seeds 0, 1, 2 and 5 still emptied on the ground clock, Mark chose "Keep the ground clock and wound size. Let a hit miss in proportion to vacant space below the world's founding density, on both clocks. At one of six, one hit in six lands." Use the founding census across sites, not the site's maximum. Above the mean, every hit still lands.
+
+  Links: area Processes and rules · draws on living-world D2, living-world D4 · governs cosmograph::harm::hazard · summary Below the founding mean, the fraction of a site's hits that land is its occupancy relative to that mean.
 
 ## Before starting
 
@@ -496,6 +520,141 @@ are produced here and the price is not.
 
 ## Findings
 
+- **2026-12-27 · W4, seed 10.** With D4 alone this world held 359
+  members in one line after a year, 186 after three. D6 produced
+  482 hits rather than 3,580 by year one and no direct wound deaths
+  rather than nine, yet this world emptied. It fixed 21,234 instead
+  of 63,009. Reducing exposure is not a monotonic survival control.
+
+- **2026-12-27 · W2 with D6.** Direct wound deaths were four by day
+  and six by minute on seed 1, zero on the other four pairs. A gap of
+  two is inside the counting error scale of 3.16. This is a weak check:
+  there were 3,873 and 4,761 hits, and 917 and 1,065 survivors. On seed
+  1 alone, 76 starved by the first day's end by day, when the other
+  clock still held 384 of the starting 384, births included.
+- **2026-12-27 · W4 with D6.** Seed 7 emptied with hosted stock death
+  on. Its 388 deaths included 358 starvation losses and zero direct
+  wound deaths. Matter held. This already fails W4's condition for W10.
+
+- **2026-12-27 · W4, seed 7.** Even with hazards off, derived broods
+  and feeding by hosted microbes together emptied this world on day
+  31. Keeping single births instead left 22 alive after one year.
+  Keeping the broods and disabling just feeding on living hosts
+  left 150. Decomposition and the return to soil remained on. With
+  D6 hazards and the same feeding control, 159 lived. This identifies
+  an interaction, not a reason to exempt this world from feeding.
+
+- **2026-12-27 · W8, after D3 and D5.** The non-daily page entered
+  seed 3, saved it, reopened, went on and replayed. Of 1 to 24, four
+  others lacked a stand and 19 lacked reachable food. The daily test
+  replayed seed 3 too. The window and route caches charge columns, bricks,
+  label runs, places and passages. The place index stores inclusive
+  vertical runs, but its wire form remains the expanded sorted map.
+- **2026-12-27 · W2, D2 and D4.** The two clocks now count a lethal
+  wound at commit. Over the five seeds the day counted 22 and the minute
+  42. The shared slots settle how to draw, not which bodies are present
+  or how often they rest. See the [paired counts](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--d2-and-d4-before-vacancy-d6).
+
+- **2026-12-27 · W4, what a hit measures.** Mark asked "i feel like
+  maybe you're prefiguring outcomes and then having to fix them there, no?
+  what is the hit calculation in the first place?" Cases 704 and 716
+  gave the bodies probe an agentless hazard and a part chosen by living
+  cells. The ranges originate in the probe's `HarmFounding` (`9b0ae46d`).
+  Case 227 carried them into generated play for wounds, mood and rest
+  (`59fdd248`). Its A1 battery ran three 60-tick epochs. The ranges do
+  not measure the risk of an event at a particular place.
+  The seed draws one rate (2 to 8 per 64) and one wound size (1 to 8
+  cells) for the whole world. On each due site turn, slot 0 tests the
+  rate. A target is drawn in proportion to its matter, and slot 1 picks
+  a living cell to select the part. Emptying the root kills the body;
+  emptying another part detaches it. Affordable rest uses reserve then
+  tissue, leaves 2 mg and pays into soil. It costs a quarter of cell mass
+  rounded up, an eighth for a healer, at least 1 mg. The minute choice
+  heals one cell at a time; the daily form pays for all it can afford.
+  The ground clock (D4) gives 20 trials per day, still the same pressure
+  on one body as on a full site. D6 adds slot 2: the fraction landing is
+  the lesser of one and eligible residents times founding sites divided
+  by founding members. This is a density assumption, not a local weather,
+  contact or terrain model. The survival floors measure the outcome;
+  they do not occur in the calculation.
+- **2026-12-27 · W4, D4 before D6.** At year three seeds 3 and 4 held
+  570 and 194 living members. Seeds 0, 1, 2 and 5 emptied; with the
+  hazard removed they held 287, 103, 62 and 428 at year one. On seed 0
+  healing consumed 24,115 and upkeep 6,379 against 26,703 fixed, with
+  1,100 starvation deaths but only 21 direct wound deaths. These are
+  gross transfers, not a causal attribution of each death. W4's condition
+  already fails independently of how the other seeds finish.
+
+- **2026-12-27 · W4, crossed controls.** With microbial return on, each
+  starter ran for a year with both switches crossed. Minute hazards
+  emptied every world at either brood size. With hazards off, single
+  births left all 28 inhabited; derived broods left 27, losing seed 7.
+  In `harm/hazard.rs` a site had 1,440 chances per day at 2 to 8 in 64.
+  `ecology/real_time.rs` stretched upkeep and reproduction but not this
+  site process. D4 puts it on the same clock as decomposition.
+- **2026-12-27 · W8, stand windows.** Seed 3 has 268 distinct windows.
+  The largest holds 34,755,110 water cells. The old column builder in
+  `isometer-space/src/places/columns/derive.rs` materialised a position,
+  then a label, for each. Bounding retained windows cannot prevent this
+  temporary allocation. D3 and D5 address the two costs separately.
+
+- **2026-12-27 · W2, sixteen days.** All five unplaced starters had fewer
+  direct wound deaths by the day than the estimate from minute targets:
+  1,316 against 3,103 in total. Only seed 3 still held bodies at the end,
+  one by the day and 128 by the minute. Matter held. The minute check
+  observes the target after the tick; it does not assign the cause.
+  The comparison does not establish agreement within sampling error.
+  D2 resolves the draw, not the comparison.
+- **2026-12-27 · W4, stop before W10.** All 28 starters emptied by
+  year one, with or without microbial death. Matter held. With death
+  on, the daily tally counts 43,165 losses to starvation and 8,032 to
+  direct wounds in 51,208 deaths. All five roles lost lines on day one.
+  A shortage in the lineage tissue account after feeding and upkeep
+  counts as starvation; the tally cannot assign it to one underlying
+  cause. At seed 7 with stock death on, 92 bodies survived three years
+  with hazards off and brood one. Either hazards alone or the new brood
+  alone left none, as did both together. This is a failed survival check
+  under the daily draw, not a comparison to minute play.
+- **2026-12-27 · W8, daily entry.** With daily populations and real
+  lifespans selected on the page, seed 3 played, saved, reopened with
+  the same actor and hash, advanced and replayed to the recorded hash.
+  The host test retained the page and open game across replay and
+  reached 16,181 MiB private. The test now drops them on close.
+
+- **2026-12-27 · W8, non-daily Play is blocked.** The page and play
+  recipes agree at 1, 32 and 65, apart from epoch. Seeds 1 and 2 explain
+  that there is no food within reach. On 3 the host test used 16.2 GiB
+  private before completing entry, run alone. Stopped that process on
+  the 32 GiB host. The 64-window geometry cache and the cell-by-cell
+  labels for water in Isometer are candidates, not a heap profile. D3 and D5 now cover both retention and the shared index. The non-daily save and pose contract still stands.
+- **2026-12-27 · W8 preflight, W2 admission.** Seed 3 alone of 1 to 24
+  passed the stand and food checks. Seeds 6, 7, 22 and 23 lacked a stand;
+  the other 19 had no food within reach. On the separate daily admission
+  check, every placed starter from 0 to 47 compiled. This is distinct from
+  being able to play it and from qualifying wound rates across clocks.
+
+- **2026-12-27 · W1.** The complete starter census finds a living member
+  of every selected played line. Only the nine previously bodyless rosters
+  change. The two inhabited worlds with an empty played line keep their
+  roster and declare the inhabited replacement. The declared recipes
+  regenerate the same genesis. Flooding still follows the drawn terrain.
+- **2026-12-27 · W6 tabletop.** The host constructs each address only
+  after `isocosm-native/src/map/view.rs::regions` filters for the seat.
+  Lookup in `isocosm-views/src/table_map.rs` searches this projection;
+  failed searches stay local, so an undisclosed address and unknown text
+  give the same response.
+
+- **2026-12-27 · physical state has two owners.** The stands in the templates
+  are available even when a place is settled. Both Cosmograph's
+  `spatial/foraging.rs` and Mesocosm's `spatial/generated_body.rs` used
+  to install them at founding. For a daily world Mesocosm now projects
+  Cosmograph's poses. A dormant stand in a template is not a follower.
+- **2026-12-27 · W2 draw before D2.** The minute target is mass-weighted
+  using the tick and the world actor (`targets.rs`). The hit and part use
+  a global action number and a slot (`stage/staged/mod.rs`). A settled
+  place does not generate those actions. Both alternatives use seed, site,
+  tick and slot by the day. D2 requires it by the minute too in new daily worlds. Older worlds retain the action draw.
+
 - **2026-12-26 · where the drowned worlds come from.** By site elevation
   against water at `968e266`, seeds 0 to 47: the resized `Grid::drawn`
   fixture leaves no dry site on 12 (1, 6, 9, 10, 15, 25, 28, 29, 32, 37, 38,
@@ -557,3 +716,52 @@ are produced here and the price is not.
   Findings. Nothing built.
 - **2026-12-26.** Mark answered W3 and W7, both yes (daily-settlement D8,
   mordial D7). Nothing built.
+- **2026-12-27.** W1 and W8 implemented for verification. The living
+  kingdom replacement, played-lineage fallback and deferred placement are
+  readings, not rulings. The page and command line use `Founded`, with
+  distinct Play and Watch entries for the projected session. W2 reads
+  steps, hazards and rest and collects unsupported processes in one pass.
+  W3 implements daily-settlement D8. W4 reads the brood from real-time
+  periods and pays for additional young above the birth gate.
+- **2026-12-27.** The placement check passed with daily explicitly on.
+  Added switches for the population clock, ring reaches and steps, and
+  lifespans. The starter default still awaits W2. W3 repeated S6's four
+  runs with each member's own draw. All held matter; the counts differ
+  from the trial (daily-settlement S6). A pre-change world loaded and
+  advanced with the same two hashes.
+- **2026-12-27.** Daily Play and settings checks passed. Non-daily
+  entry stopped before completing seed 3; the 24-seed check is open.
+  Tabletop addresses compile, awaiting a run and both map captures.
+  All 56 W4 runs completed, 0 of 28 with microbial death met the
+  population floor. W10 stays blocked. See Findings.
+- **2026-12-27.** W6 host and guest projection, reopen and lookup
+  tests passed. In the native host, searching the second of four visible
+  addresses moved the current region and the map heading. The Mesocosm
+  map, bands and waking remain open.
+- **2026-12-27.** The full Cosmograph release suite and repository checks
+  passed. W1 meets its census and suite conditions. The W2 five-seed
+  comparison is complete, but the wound condition is unmet. W5 awaits
+  W2 and W8. Paid rest and period-derived broods are readings, not
+  rulings. See Findings for the W4 stop before W10.
+- **2026-12-27.** W8 passed the 24-seed sweep after D3 and D5. D2 and
+  D4 stopped the universal loss but missed the W2 comparison and W4
+  survival conditions. D6 is in verification. W6 has a shared figure,
+  a disclosure-filtered map, address entry and preferred stands at wake;
+  the host checks are open. W5 defaults still await W2.
+- **2026-12-27.** W2's five pairs repeated after D6. W5 defaults
+  enabled under D1. W6's wake, read-only projection and geometry checks
+  passed. A cut-invariance test used a founding whose first day gave
+  no vacancy misses. Repeating on a founding with both hits and misses.
+- **2026-12-27.** With both defaults on, the 48 placed starters,
+  the played and watched tier checks and the short replay passed.
+  W6 displays bands on the founding map, tested with an actual address
+  and a hidden-site control. The opening of an advanced projection
+  exposed the need to wake the site before checking a stand. W5's
+  ten-day crossing and W9's time checks remain open.
+- **2026-12-27.** W6 waking now also covers taking up a life after
+  advancing a projection. Verified the stand in the runtime and the
+  grid proportions in the native map. W4 failed for three of 0 to
+  10 with D6. See the role and account breakdown in the run evidence.
+- **2026-12-27.** The advanced projection now wakes a follower's
+  site before the stand check. The separate food check can still
+  refuse play. The release library and hook checks passed.

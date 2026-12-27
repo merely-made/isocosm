@@ -236,17 +236,30 @@ fn hint(ui: &UiState, shown: &Shown) -> String {
 }
 
 fn regions(shown: &Shown) -> Vec<UiChild> {
-    if shown.map.regions.len() < 2 {
-        return Vec::new();
+    let map = &shown.map;
+    let mut out = vec![line("map-head", "Regions")];
+    if let Some(address) = map.regions.iter().find(|r| r.site == map.site).and_then(|r| r.address.as_deref()) {
+        out.push(row(vec![
+            line("map-help", address),
+            button("Copy address", false, |ui| ui.table_map.copy_address = true),
+        ]));
     }
-    let middle = shown.map.side / 2;
-    let choices = shown.map.regions.iter().map(|region| {
+    if map.regions.iter().any(|region| region.address.is_some()) {
+        out.push(crate::fields::field("region:address", "Three-word address"));
+        out.push(row(vec![go("Go to address", UiState::find_region)]));
+    }
+    let middle = map.side / 2;
+    for region in &map.regions {
         let site = region.site;
-        button(region.name.clone(), site == shown.map.site, move |ui| {
+        let mut choice = vec![button(region.name.clone(), site == map.site, move |ui| {
             ui.request_map("vtt.map-look", json!({ "site": site, "at": [middle, middle] }));
-        })
-    });
-    vec![line("map-head", "Regions"), row(choices.collect())]
+        })];
+        if let Some(address) = region.address.as_ref().filter(|a| *a != &region.name) {
+            choice.push(line("map-help", address.clone()));
+        }
+        out.push(Box::new(el("div", choice)));
+    }
+    out
 }
 
 fn waiting(ui: &UiState, view: &VttProjectionView) -> UiChild {
