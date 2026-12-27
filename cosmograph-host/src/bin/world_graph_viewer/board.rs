@@ -97,26 +97,17 @@ impl Board {
 
     fn fit_now(&self, width: f32, height: f32) -> BoardFit {
         let fit = BoardFit::new(MARGIN, MARGIN, MARGIN, MARGIN).fixed_cards(1.0);
-        let base = if self.actual { 1.0 / self.fitted_scale(width, height) } else { 1.0 };
+        let base = if self.actual {
+            let transform = self.remote.scene().view_transform(self.remote.board(), width, height, fit);
+            1.0 / transform.scale.max(1e-3)
+        } else { 1.0 };
         fit.camera(base * self.zoom, self.pan)
-    }
-
-    fn fitted_scale(&self, width: f32, height: f32) -> f32 {
-        let scene = self.remote.scene();
-        let held: Vec<(f32, f32)> = scene.cards.iter().map(|c| scene.position(c, self.remote.board())).collect();
-        let span = |pick: fn(&(f32, f32)) -> f32| {
-            let values = held.iter().map(pick);
-            values.clone().fold(f32::MIN, f32::max) - values.fold(f32::MAX, f32::min)
-        };
-        if held.is_empty() { return 1.0; }
-        ((width - 2.0 * MARGIN) / span(|p| p.0).max(1.0)).min((height - 2.0 * MARGIN) / span(|p| p.1).max(1.0))
-            .min(1.0).max(1e-3)
     }
 
     fn paint(&mut self, width: u32, height: u32) -> netrender::Scene {
         self.remote.tick();
         let fit = self.fit_now(width as f32, height as f32);
-        let scene = self.remote.scene().clone();
+        let scene = self.remote.scene();
         scene.paint_titled(self.remote.board(), width, height, fit, &mut self.text)
             .unwrap_or_else(|_| scene.paint(self.remote.board(), width, height, fit))
     }

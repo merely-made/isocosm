@@ -9,6 +9,8 @@ repository = "https://github.com/merely-made/isocosm"
 publish = false
 
 [dependencies]
+scenotime = { git = "https://github.com/merely-made/scenograph.git", branch = "main", default-features = false }
+scenery = { git = "https://github.com/merely-made/scenograph.git", branch = "main", default-features = false }
 cosmograph = { workspace = true }
 mesocosm-runtime = { workspace = true }
 isometer-core = { workspace = true }
