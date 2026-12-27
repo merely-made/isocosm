@@ -424,3 +424,110 @@ Pruning weak entries alone did not bound retention: an entry held a
 canopy that could itself hold the body. The starter build prunes
 against the actual population and discards unused canopy readings.
 The run above is not a memory reading of that build.
+
+## 2026-12-27 · Site rolls on the first day
+
+`site_rolls.rs`, `site-rolls.log`: read the generated process and
+enumerate slot 0 at every due tick after each genesis start across
+the 28 starters, using `draw` with the dynamics seed, domain
+`amount` and [site, tick, 0]. Compare to the daily counters after
+1,440 ticks, stock death on, nobody followed. All held matter.
+
+Across 2,143 sites there were 42,860 possible slots (period 72).
+2,977 passed the rate. Of these, 2,741 landed and 229 were counted
+vacancy misses. The other seven were all on seed 99, which had
+two, two and three successful rolls at empty sites 4, 12 and 13
+(`site-99.log`). An empty target list stops the loop before the
+vacancy test. Fourteen direct wound deaths and 584 starvation
+deaths were recorded. A starvation count cannot tell how much
+healing contributed to it.
+
+Seed 0 started at tick 2,629,800. With 98 sites, rate 7, wound 4,
+there were 220 successful rolls, 26 vacancy misses, 194 wounds,
+zero lethal wounds and 65 starvation deaths. Rest cost 1,230 and
+upkeep 1,193 against 2,316 fixed.
+
+## 2026-12-27 · Standalone Play
+
+`native-play6.log`, debug build, active profiling, seed 3,
+`settle 12`: 15 frames, one capture, `mesocosm-map/captures/play6.png`.
+At tick 2,629,800 the receipt has zero steps, nine poses at site 4,
+controlled and followed member 35 placed, fault empty. The picture
+shows the minimap, vitals, sky and a little ground. The controlled
+body is not evident. One borrowed round reported 2,539,838 us.
+As with `native-play5.log`, the wider and side attempts
+(`native-play7.log`, `native-play8.log`) both failed the 10 s
+presentation deadline with zero presented frames. These runs
+overlapped CPU-heavy checks. They do not isolate the cause.
+
+## 2026-12-27 · W4 partial repeat, stock death on
+
+`roles-d6-1-14.txt` reads the unpruned exposure run for seeds 0
+through 13. Eleven were occupied, seven held half their founding
+members, nine had a living line and at least half their year-one
+lines. Seeds 2, 7 and 10 emptied. Lost lines: 97 producers, 52
+decomposers, 23 predators, 18 grazers and eight omnivores.
+These are fourteen of 28, not the paired three-year total.
+
+## 2026-12-27 · Daily retention and replay
+
+`cache5.log`: release `cargo test --test settled_days`, five passed.
+Release `daily_days` before and after pruning by live population,
+with D6 and microbial return on. Four-second samples of process
+private bytes, not a guaranteed maximum. Wall times include other
+work on the host. Earlier program: `exposure`; final: `cache5`.
+
+| Seed | Hash at 1,095 days, both | Seconds before / after | Largest private bytes sample before / after |
+| --- | --- | ---: | ---: |
+| 0 | `d35486f3da4e8cbd` | 421.60 / 77.91 | 5,541,715,968 / 198,365,184 |
+| 11 | `d79d6988e4723313` | 3,444.28 / 179.31 | 17,124,098,048 / 192,835,584 |
+
+For 0 through 13 the final hashes and all tallies at days 1, 365,
+730 and 1,095 matched. The earlier run was replaced during seed 14
+at 6,599,303,168 private bytes (`exposure-replaced.txt`), retaining
+its partial log. The table below uses the final executable throughout.
+
+## 2026-12-27 · W4 complete pairs after D6
+
+`paired-verified.log`, `cache5-years-<seed>-<stock>.log`, release
+`daily_days SEED 1440 1095 365 48 1 1 1440 0 0 0 0 0 0 STOCK 1 1 0`,
+seeds 0 to 23, 42, 99, 1403, 2026. No follower, grouped execution.
+Each of 56 runs admitted the day step and reported no unread place.
+61,320 daily matter checks passed.
+
+| Return | Occupied | Half founding members | Half year-one lines | Living at year three | Births | Deaths | Lethal wounds | Starved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1/20 | 23 | 13 | 18 | 10,764 | 204,076 | 206,797 | 318 | 123,567 |
+| Off | 19 | 7 | 17 | 4,928 | 113,779 | 122,336 | 315 | 80,359 |
+
+Each condition uses all 28 starters. Empty at year one cannot show
+retention. With return five were empty by then, all still empty
+at year three. Without return 1, 2, 7, 17, 19, 99 and 2026 were
+empty in year one, joined by 8 and 15 by year three. Seed 10
+ended with 36 without return and zero with it.
+
+Living members / lines, from `role-accounts-final.txt`, a census
+at each anniversary keyed by seed and founding tissue account.
+Counts reconciled with all 433 founding lines and with the final
+living members and lines in each run.
+
+| Role | Founded | Year three, 1/20 | Year three, off |
+| --- | ---: | ---: | ---: |
+| Producer | 9,612 / 204 | 8,886 / 28 | 3,774 / 26 |
+| Decomposer | 2,053 / 107 | 997 / 10 | 510 / 4 |
+| Grazer | 1,170 / 42 | 716 / 8 | 453 / 8 |
+| Omnivore | 285 / 35 | 87 / 9 | 92 / 11 |
+| Predator | 365 / 45 | 78 / 6 | 99 / 9 |
+
+Empty worlds with return. Starvation is the shortfall in a
+line's tissue after the day's transfers in `day/fates.rs`.
+Healing draws reserve then tissue and pays soil. Gross transfers
+do not identify which individual would have survived without a hit.
+
+| Seed | Lost lines | Fixed | Healing | Upkeep | Provisioned | Lethal wounds | Starved |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 10 producers, 9 decomposers, 3 predators, 2 grazers | 26,689 | 11,821 | 9,130 | 842 | 113 | 708 |
+| 7 | 8 producers, 7 predators, 5 decomposers | 24,017 | 1,507 | 6,648 | 1,237 | 0 | 358 |
+| 10 | 8 producers, 7 decomposers, 2 predators, 1 omnivore | 21,234 | 5,817 | 8,015 | 2,027 | 0 | 307 |
+| 19 | 4 producers, 2 decomposers | 23,354 | 17,386 | 8,959 | 395 | 133 | 1,285 |
+| 99 | 2 producers, 1 predator | 372 | 393 | 377 | 30 | 11 | 87 |

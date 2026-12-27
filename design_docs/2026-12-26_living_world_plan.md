@@ -6,13 +6,14 @@ places the non-daily 24-seed entry and replay sweep also passed.
 W2 admitted every placed starter tested. The five-seed direct wound
 count met the sampling comparison after D6. It does not establish
 agreement on survival. W3 passed the paired stock checks. W4 fails
-on seed 7 even with D6. W5 defaults are on; the ten-day crossing check is open.
+on five of 28 starters with D6. W5 defaults are on; the ten-day
+crossing check is open. Standalone Play presented intermittently.
 W6 has native map captures, disclosure, address and wake checks. W9, W10 and W7 remain in the [order](#order).
 [Run evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md).
 
 **For:** whoever implements the next stretch, written for a Codex handoff.
-The population day step, the tiers and the addresses are built and off by
-default. This plan gives every way into Mesocosm the same new world, turns
+The population day step, the tiers and the addresses were built and off by
+default when the work began. This plan gives every way into Mesocosm the same new world, turns
 the day step on in it, lets time pass quickly when nothing needs the player,
 makes the world hold its life for years, shows it on the map, and offers it
 to an Isocosm campaign as a choice. It ends with the movement rule that
@@ -520,6 +521,37 @@ are produced here and the price is not.
 
 ## Findings
 
+- **2026-12-27 · W4, all 28 pairs with D6.** The ground clock and
+  vacancy rule removed the universal loss but did not meet the three
+  survival conditions. With microbial return, 23 worlds were occupied,
+  13 retained half the founding population and 18 retained at least
+  half the lines from a nonempty year one. The targets are 28, 21 and
+  21. Seeds 2, 7, 10, 19 and 99 emptied by year one. Without return,
+  the counts were 19, seven and 17. The two conditions also differ
+  in whether decomposers can take soil. Neither is a clean test of
+  feeding on living hosts. W10 stays blocked.
+- **2026-12-27 · Retention in the daily step.** In
+  `population/dynamics/commit.rs`, pruning validation entries to
+  current groups and dropping unshared canopy readings preserved
+  the three-year hashes and all four sampled tallies on seeds 0
+  through 13. On seed 11 the largest sample of private bytes fell
+  from 17.1 GB to 193 MB.
+
+- **2026-12-27 · W4, checking the draw.** The rate and wound are
+  drawn once by `Bodies::drawn_hazard`. On starter 0 the rate is 7
+  in 64, the wound four cells. The original process expected 157.5
+  hits per continuously occupied site per day. On the ground clock
+  that is 2.1875 at full exposure, about 0.365 with one resident out
+  of six. Day one actually produced 194 hits across 98 sites. Rest
+  cost more than upkeep, even though none of the hits killed outright.
+  The check uses the founding's actual start tick, which varies with
+  the ages of the founders (`ecology/real_time.rs`).
+- **2026-12-27 · Play at entry.** The native host reported nine
+  physical poses on site 4 of starter 3, including the followed
+  creature. The captured overview does not show it clearly, and
+  other launches missed the first presentation deadline. This
+  does not verify walking into another site or the duration of a day.
+
 - **2026-12-27 · W4, seed 10.** With D4 alone this world held 359
   members in one line after a year, 186 after three. D6 produced
   482 hits rather than 3,580 by year one and no direct wound deaths
@@ -765,3 +797,7 @@ are produced here and the price is not.
 - **2026-12-27.** The advanced projection now wakes a follower's
   site before the stand check. The separate food check can still
   refuse play. The release library and hook checks passed.
+- **2026-12-27.** Repeated W4 on all 28 pairs after D6 and the
+  retention change. Matter held, survival failed. Checked the first
+  day's rolls against the generated processes and recorded native
+  Play's mixed results. W5 and W6 still need a played crossing.

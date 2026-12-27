@@ -13,6 +13,7 @@ W2 forms admitted all 48 placed starters. The direct wound comparison passed aft
 Living-world D2, D4 and D6 settle the site draw, the ground clock and
 the chance of missing in proportion to unoccupied space. The numbers
 came from the bodies probe, not a measured environmental event.
+Three-year survival still fails on five starters with microbial return.
 Still to ask: what counts as acceptance, and how a
 plant's body is carried through its day;
 see [Open](#open).
@@ -362,14 +363,15 @@ To rule:
   fine comparison only at the handoff. One seed cannot meet 0.2 for a
   line at a tipping point (Findings, line 7), so a fine comparison would
   have to be across seeds.
-- **Real lifespans.** `real_time` stretches the A1 rules and is off by
-  default. The other route is to lift `Rates::WorldTime`'s refusals.
+- **Real lifespans.** `real_time` stretches the A1 rules. It is on for
+  starters and off in a default draft. The other route is to lift `Rates::WorldTime`'s refusals.
   Under these rates a starter world loses lines in both engines, and by
   the day, with hosted stocks stepped, three of five fall to five
   members or fewer in three years and a fourth to 63 (Findings, years, births against upkeep);
-  `Founding::starter` and Mesocosm turn `daily` and `real_time` on
-  before that is mended (living-world D1), once W1, W2 and W8 pass.
-  W4's first paired run lost every bodied line in every world (Findings).
+  `Founding::starter` and Mesocosm now turn `daily` and `real_time`
+  on under living-world D1. W4's first paired run lost every bodied
+  line in every world. Its repeat after D6 still misses the survival
+  conditions (Findings).
 - **What a hosted stock gives back.** In a world without reserves a
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,
@@ -446,6 +448,12 @@ Known differences from the minute scheduler, none ruled:
   clock, light costs and body-development ages.
 
 ## Findings
+
+- **2026-12-27 · Three years after living-world D6.** With the
+  approved S6 rule 23 of 28 worlds were occupied, against 19 with
+  S6 off. Five had already emptied in year one with S6. The test
+  changes death and access to soil together. See the [paired
+  results](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--w4-complete-pairs-after-d6).
 
 - **2026-12-27 · W2 after living-world D6.** Four direct deaths
   against six in five pairs. All came from seed 1, which ended the
@@ -787,3 +795,6 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   comparisons are in the [living world plan](2026-12-26_living_world_plan.md).
 - **2026-12-27.** S6 paired stock checks passed. The 16-day comparison
   with W2's hazards completed, without establishing wound agreement.
+- **2026-12-27.** Repeated W2 after living-world D6. Direct
+  wound deaths met the comparison; hits and survival still differ.
+  Recorded the three-year pairs with and without S6.
