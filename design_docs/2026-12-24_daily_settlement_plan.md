@@ -8,9 +8,9 @@ the minute scheduler. The setting is off by default, and so are real-time
 rates. Compared with the minute scheduler on five starter worlds for
 sixteen days ([Findings](#findings)). Mark answered the four questions of
 2026-12-24 the same day (D3, D5, D6, D7). S6, what a hosted stock gives
-back, is tried and waits for him to see the rule with its numbers. Still
-to ask: what counts as acceptance, and how a plant's body is carried through its
-day; see [Open](#open).
+back, is tried and approved (D8), and not landed. Still to ask: what
+counts as acceptance, and how a plant's body is carried through its day;
+see [Open](#open).
 The work that turns it on is in the
 [living world plan](2026-12-26_living_world_plan.md); its D1 (2026-12-26)
 puts the switch before the tuning of births and microbes.
@@ -55,6 +55,10 @@ and partly from the bodies standing there.
 - **D7, past the cap the body is drawn by head count (2026-12-24), applies processes.6.** Asked whose body survives when a crowded place joins similar groups, Mark: "Drop a head count." And: "my feeling is that the answer to 1 should address most of 4 [...] maybe the real solution is that you should be using population mechanics, and that is the merge, and not that we have to do an extra thing if that's what's happening. On the other hand, if you are talking about population mechanics and that is the merge, then yeah, I think that makes sense." It is: a settled place is already groups with a head count, and joining two is one more step of the same. The question described the build wrongly: `merge.rs`, `cap`, already draws the body by head count, so nothing changes.
 
   Links: area Processes and rules · draws on daily-settlement D1 · governs cosmograph::population::dynamics · summary When groups join past the cap, whose body stands for all is drawn by head count.
+
+- **D8, the microbe rule as proposed (2026-12-26), applies D6.** Asked "Microbes (W3): should they die back into the soil? I'd say yes", with the living world plan linked, Mark: "yes and yes, i suppose", the second yes being mordial D7. It is read as approving the rule in S6: at each of a stock's turns a twentieth of it dies and goes to its site's soil, and a decomposer leaves soil alone. The question did not repeat the numbers, so the rate stays a setting of the world.
+
+  Links: area Ecology · draws on ecology.6, daily-settlement D6 · plans living-world · governs cosmograph::spread::hosting · summary A twentieth of a hosted stock dies at each of its turns and returns to the soil. The rate is a setting of the world.
 
 ## The model
 
@@ -292,8 +296,10 @@ hash unchanged.
 
 ### S6. What a hosted stock gives back
 
-**Done when** Mark has seen the exact rule with its numbers and ruled on
-it, the rule is in both engines and gives the same stock in the same
+**Approved** (D8). It is built as W3 of the
+[living world plan](2026-12-26_living_world_plan.md#w3-microbes-die-back-into-the-soil).
+
+**Done when** the rule is in both engines and gives the same stock in the same
 bodies over a stock's turns, matter is held, and the worlds whose hashes
 it moves are listed.
 
@@ -352,7 +358,7 @@ To rule:
   48 to 64 percent of the world's matter after three years (Findings,
   where the matter goes, a trial return). The rule is the scheduler's own; the day step
   copies it. It is to give matter back (D6). The rule and its numbers are
-  in S6 and wait for Mark.
+  in S6, approved (D8) and not built.
 - **A plant's body through its day.** A unit of tissue goes to the parts
   with room and leaves the parts that hold most (`anatomy::give`,
   `anatomy::take`), so a body's layout depends on the order of its gains

@@ -8775,6 +8775,15 @@ summary = "When groups join past the cap, whose body stands for all is drawn by 
 draws_on = ["daily-settlement D1"]
 governs = ["cosmograph::population::dynamics"]
 
+[decisions."daily-settlement D8"]
+title = "the microbe rule as proposed (2026-12-26), applies D6"
+source = "design_docs/2026-12-24_daily_settlement_plan.md"
+area = "Ecology"
+summary = "A twentieth of a hosted stock dies at each of its turns and returns to the soil. The rate is a setting of the world."
+draws_on = ["daily-settlement D6", "ecology.6"]
+plans = ["living-world"]
+governs = ["cosmograph::spread::hosting"]
+
 [decisions."eponym-overlay D1"]
 title = "combat is one system: what the player does by hand becomes what the character does alone (2026-11-12), applies 1056"
 source = "eponym/design_docs/2026-10-28_eponym_overlay_plan.md"
@@ -9907,6 +9916,14 @@ source = "design_docs/2026-12-20_mordial_plan.md"
 area = "Directing and play"
 summary = "A played life's steps teach its lineage where to go next. The rule runs without the player. Unplayed lineages keep founded rules and evolve them."
 draws_on = ["1056", "1262", "1340", "1341", "1391", "cosmograph-simplification D8"]
+
+[decisions."mordial D7"]
+title = "build the movement rule as F has it (2026-12-26), applies D6"
+source = "design_docs/2026-12-20_mordial_plan.md"
+area = "Directing and play"
+summary = "Build a lineage's movement rule as section F specifies it. Its details may change for a good reason found in the building."
+draws_on = ["mordial D6", "directing.8"]
+plans = ["living-world"]
 
 [decisions."orthographic-voxel-presentation D1"]
 title = "surface camera (2026-10-21), applies 382"

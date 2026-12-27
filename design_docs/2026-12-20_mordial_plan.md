@@ -1,10 +1,11 @@
 # Mordial: rhythm, territory and descendants
 
-**Status · 2026-12-24:** in progress. Mordial is a working title, not an approved
+**Status · 2026-12-26:** in progress. Mordial is a working title, not an approved
 shipping name. Cosmograph now records paid play on the native board.
 Host controls, audible output, succession, epochs and the founder handoff
 remain open. D6 adds a [movement rule](#f-a-lineages-movement-rule) derived
-from play, shared with the population solver and not built. This plan
+from play, shared with the population solver; D7 approves building it, last in
+the [living world plan](2026-12-26_living_world_plan.md) (W7). This plan
 activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
 The source answers and examples remain there. This is an Isocosm module alongside Mesocosm and Eponym (D2).
@@ -37,6 +38,10 @@ Its rhythm and progression distinguish it, not a separate product or engine.
 - **D6, a lineage's movement rule comes from play (2026-12-24), refines directing.8.** Mark: "when a player acts using their behavior as an input into a neural net to figure out how to behave and to derive rules from how the player behaves, to describe and define cellular automata that can run without the player." "[W]hat you become as you go up around is defined by how you did before, the territory you conquered." Shown a recommendation to share one rule with the population solver, let bodies act and leave a descendant ignorant of what its player never met: "the lineage movement rule should go into Mordil's plan." The same day, on populations nobody follows: "we don't have to generate the equivalent of a player providing input to teach essentially the neural net of the lineage [...] That's the thing that makes your species special."
 
   Links: area Directing and play · draws on 1056, 1262, 1340, 1341, 1391, cosmograph-simplification D8 · summary A played life's steps teach its lineage where to go next. The rule runs without the player. Unplayed lineages keep founded rules and evolve them.
+
+- **D7, build the movement rule as F has it (2026-12-26), applies D6.** Asked "Movement rule (W7): should Codex build it as Mordial's plan proposes, or do you want to go over that section first? I'd build it", Mark: "yes and yes, i suppose", the first yes being daily-settlement D8. Read as: build it, without going over F first. F's details stay Claude's proposals that he has let stand, so a good reason found while building can change them.
+
+  Links: area Directing and play · draws on directing.8, mordial D6 · plans living-world · summary Build a lineage's movement rule as section F specifies it. Its details may change for a good reason found in the building.
 
 Cases 1391–1394 promote the founding answers: one played body with succession, a common
 one-part start, total population with a cap, three adjustable epochs by
@@ -274,7 +279,8 @@ demonstrations, the pulse and the boards. The
 [day step](2026-12-24_daily_settlement_plan.md) is to read the same rule for
 places nobody follows. Neither keeps a second copy.
 
-Everything below D6's words is a proposed implementation.
+Everything below D6's words is a proposed implementation, approved to build
+(D7).
 
 #### One rule at every tier
 

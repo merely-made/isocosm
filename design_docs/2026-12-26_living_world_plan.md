@@ -1,10 +1,10 @@
 # New worlds that live on their own
 
 **Status:** 2026-12-26, plan, reordered the same day (D1), nothing built. W1,
-W2, W4, W8 and W6's Isocosm half can start now. W5, W9, W6's Mesocosm half
-and W10 follow in the [order](#order). W3 and W7 wait for Mark
-([Waiting](#waiting-for-mark)). Checked against main at `968e266`; the
-parts new in the reorder at `2034ef9`.
+W2, W3, W4, W8 and W6's Isocosm half can start now. W5, W9, W6's Mesocosm half
+and W10 follow in the [order](#order). W3 and W7 were answered the same day
+(daily-settlement D8, mordial D7), so no phase waits for a decision. Checked
+against main at `968e266`; the parts new in the reorder at `2034ef9`.
 
 **For:** whoever implements the next stretch, written for a Codex handoff.
 The population day step, the tiers and the addresses are built and off by
@@ -58,7 +58,7 @@ Code samples are illustrative, not compile-ready.
 
 ## Order
 
-Work down the table. W1, W2 and W4 may be built alongside W8.
+Work down the table. W1, W2, W3 and W4 may be built alongside W8.
 
 | Step | Phase | What | Needs |
 | --- | --- | --- | --- |
@@ -67,11 +67,11 @@ Work down the table. W1, W2 and W4 may be built alongside W8.
 | 2 | W2 | The day step can read a world that is played | |
 | 3 | W5 | Daily populations and real lifespans on for new worlds | W1, W2, W8 |
 | 4 | W9 | Time passes quickly when nothing needs you | W5 |
+| 5 | W3 | Microbes die back into the soil | |
 | 5 | W4 | Births keep pace with real lifespans | its final check needs W3 |
-| 5 | W3 | Microbes die back into the soil | Mark |
 | 6 | W6 | Addresses and the middle tier on the map | Mesocosm's half needs W5; Isocosm's half nothing |
 | 7 | W10 | A living world as a choice for an Isocosm campaign | W4, W5, W6 |
-| 8 | W7 | A lineage's movement rule | Mark |
+| 8 | W7 | A lineage's movement rule | |
 
 The biological continuity plan's rows 2 to 4 pause until its rules have a
 daily form: any world with `continuity` set makes the day step refuse
@@ -308,8 +308,7 @@ paid, and one chance bears one young.
 
 **Check**, with `examples/daily_days.rs`: starter seeds 0 to 23, 42, 99, 1403
 and 2026, three world years by the day with nobody followed, W1 and W3 in.
-Until W3 is ruled run it both with and without the microbe rule and record
-both.
+Run it both with and without the microbe rule and record both.
 
 **Done when**, with the microbe rule on, matter is held in all 28 worlds,
 none is empty, at least 21 hold half or more of their founding members at
@@ -322,9 +321,9 @@ fail and by which account, and report before W10.
 
 ### W3. Microbes die back into the soil
 
-**Waiting for Mark.** D6 of the daily settlement plan says microbes give
-matter back. He asked to see the rule first. It is S6 there, with its
-numbers. Recommended: add it as proposed.
+Settled by D6 and D8 of the
+[daily settlement plan](2026-12-24_daily_settlement_plan.md). The rule is its
+S6, as proposed there.
 
 **Build.**
 
@@ -454,10 +453,9 @@ per round recorded.
 
 ### W7. A lineage's movement rule
 
-**Waiting for Mark.** D6 of Mordial's plan is his. Everything under it in
-[section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) is a
-proposal. Recommended: build it as written there. Section F is the
-specification and its done-conditions are this phase's. This section places
+Settled by D6 and D7 of Mordial's plan. Build
+[section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) as written
+there. It is the specification and its done-conditions are this phase's. This section places
 it in the code and fills in what F leaves open.
 
 **Build.**
@@ -495,16 +493,6 @@ report as open. Matching a rule to its human player needs recorded play from
 Mark, so build the recorder and the comparison and leave the run to him.
 Paying for an offer needs Mordial's section D, so the habit and its offer
 are produced here and the price is not.
-
-## Waiting for Mark
-
-1. **W3.** Should microbes die back into the soil by the rule in S6?
-   Recommended: yes. Nothing before step 5 needs it.
-2. **W7.** Should the movement rule be built as section F proposes?
-   Recommended: yes, last.
-
-W5 was the third and is answered by D1. An answer goes in the owning plan's
-Decisions in his words, then in this plan's Status.
 
 ## Findings
 
@@ -567,3 +555,5 @@ Decisions in his words, then in this plan's Status.
   sweep and W2's mutualism forms dropped; W5 no longer waits for W4;
   `body:walk:` added to W2 and the placing rule to W8 from the runs in
   Findings. Nothing built.
+- **2026-12-26.** Mark answered W3 and W7, both yes (daily-settlement D8,
+  mordial D7). Nothing built.
