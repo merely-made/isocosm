@@ -15,9 +15,7 @@ impl Section {
             .scene
             .display_texture()
             .create_view(&Default::default());
-        let bodies = self.body_tenant.view();
         for (view, colour) in std::iter::once((&terrain, wgpu::Color::BLACK))
-            .chain(std::iter::once((&bodies, wgpu::Color::TRANSPARENT)))
             .chain(surface.map(|view| (view, wgpu::Color::BLACK)))
         {
             let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {

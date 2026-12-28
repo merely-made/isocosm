@@ -38,7 +38,7 @@ pub fn seen(scene: &SiteScene, looking: &Looking) -> (SiteScene, Option<[f32; 3]
 }
 
 pub fn facing(yaw: isometer::core::Yaw) -> [f32; 3] {
-    let (sin, cos) = super::capsules::yaw_radians(yaw).sin_cos();
+    let (sin, cos) = super::bodies::yaw_radians(yaw).sin_cos();
     [sin, 0.0, cos]
 }
 

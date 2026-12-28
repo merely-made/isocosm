@@ -2,7 +2,7 @@ use super::Host;
 use mesocosm_runtime::continuation::{HeldLine, LoopAnswer, LoopReading};
 use cosmograph::directing::interim::Happening;
 use std::collections::BTreeSet;
-use winit::keyboard::Key;
+use cambium_genet_winit_host::Key;
 
 pub(super) const GENE_KEYS: [(&str, &str); 4] =
     [("1", "gene:rot"), ("2", "gene:feed"), ("3", "gene:leak"), ("4", "gene:enter")];

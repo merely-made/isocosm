@@ -7,10 +7,6 @@ license = "MPL-2.0"
 publish = false
 description = "The embeddable Cosmograph sim host: one native world, its sections, saves, founding and inspection endpoint"
 
-[workspace]
-members = ["."]
-resolver = "2"
-
 [features]
 default = []
 fixtures = []
@@ -56,45 +52,6 @@ required-features = ["endpoint", "fixtures"]
 name = "world-graph-viewer"
 path = "src/bin/world_graph_viewer/main.rs"
 required-features = ["viewer"]
-
-[profile.dev.package.cosmograph]
-opt-level = 1
-
-[workspace.package]
-rust-version = "1.97.1"
-
-
-[patch.crates-io]
-document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-armillary = { version = "0.1.1", git = "https://github.com/merely-made/armillary.git", branch = "main" }
-fieldbook = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-hodograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-periplus = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-quadstore = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-eidetic = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-esp = { git = "https://github.com/merely-made/distillery.git", branch = "main" }
-netrender_device = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
-muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-layout-dom-api = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.1" }
-genet-scripted-dom = { git = "https://github.com/merely-made/genet.git", branch = "main", version = ">=0.1.2" }
-# house patches --from https://github.com/merely-made/mere.git
-oxjsonld = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
-oxrdf = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
-oxrdfio = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
-oxrdfxml = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
-oxsdatatypes = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
-oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
-# end house patches
-
-[workspace.lints.clippy]
-missing_errors_doc = "warn"
-missing_panics_doc = "warn"
-missing_safety_doc = "warn"
-undocumented_unsafe_blocks = "warn"
-too_many_lines = "warn"
 
 [lints]
 workspace = true

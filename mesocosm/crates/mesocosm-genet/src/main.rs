@@ -11,19 +11,14 @@ fn main() {
     let mut curve: Option<u64> = None;
     let (mut replay, mut trace, mut receipt, mut capture) = (None, None, None, None);
     let mut no_trace = false;
-    let mut founding_editor = std::env::args_os().len() == 1;
-    let mut bench = founding_editor;
     let mut bench_epoch_explicit = false;
     let mut sun_explicit = false;
-    let mut size_explicit = false;
     let mut founding_explicit = false;
     let mut seed_explicit = false;
     let mut unchosen_explicit = false;
 
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--bench" => bench = true,
-            "--founding-editor" => { bench = true; founding_editor = true; },
             "--bench-world" => config.bench_world = true,
             "--component-scene" => config.component_scene = true,
             "--bench-epoch" => { bench_epoch_explicit=true; config.bench_epoch = args.next().and_then(|v|v.parse().ok())
@@ -42,11 +37,10 @@ fn main() {
                 };
                 config.width = width;
                 config.height = height;
-                size_explicit = true;
             },
             "--bodies" => {
                 config.body_mode = BodyMode::parse(&args.next().unwrap_or_default())
-                    .unwrap_or_else(|| fail("--bodies wants smooth, voxels, hybrid, boxes or capsules"));
+                    .unwrap_or_else(|| fail("--bodies wants voxels or hybrid"));
             },
             "--body-budget" => {
                 config.body_budget = args
@@ -337,7 +331,7 @@ fn main() {
         }
     }
 
-    if !bench && !config.bench_world && config.watch.is_none() && config.spread.is_none()
+    if !config.bench_world && config.watch.is_none() && config.spread.is_none()
         && config.ecology_candidate.is_none() && config.ecology_witness.is_none()
         && config.ecology_rates.is_none() && config.spatial.is_none() && config.graft.is_none()
         && replay.is_none() && curve.is_none()
@@ -352,48 +346,44 @@ fn main() {
     if config.start_paused && !config.dev { fail("--paused requires --dev"); }
     if (config.body_roster || config.body_founding.is_some() || config.body_proportions.is_some()) && (!config.play || config.watch.is_some() || config.spread.is_some()
         || config.bench_world || config.ecology_candidate.is_some() || config.ecology_witness.is_some()
-        || config.spatial.is_some() || config.graft.is_some() || replay.is_some() || bench) {
+        || config.spatial.is_some() || config.graft.is_some() || replay.is_some()) {
         fail("body founding options require a new --play world without another startup input");
     }
     if config.play && config.watch.is_none() && (config.spread.is_some() || config.bench_world
         || config.ecology_candidate.is_some() || config.ecology_witness.is_some()
-        || config.spatial.is_some() || config.graft.is_some() || replay.is_some() || bench) {
+        || config.spatial.is_some() || config.graft.is_some() || replay.is_some()) {
         fail("--play uses generated physical placement and cannot combine with another startup input");
     }
     if no_trace && trace.is_some() { fail("--trace and --no-trace cannot be combined"); }
     if config.ecology_rates.is_some()
         && (config.bench_world || config.spread.is_some() || config.watch.is_some()
             || config.ecology_candidate.is_some()
-            || config.spatial.is_some() || config.graft.is_some() || replay.is_some() || bench) {
+            || config.spatial.is_some() || config.graft.is_some() || replay.is_some()) {
         fail("--ecology-rates requires an ordinary generated world without a bench, candidate, resume, spread, replay, spatial or graft input");
     }
-    if unchosen_explicit && (config.watch.is_some() || config.spread.is_some() || replay.is_some() || bench) {
+    if unchosen_explicit && (config.watch.is_some() || config.spread.is_some() || replay.is_some()) {
         fail("--unchosen-seed requires an ordinary new generated world");
     }
     if config.ecology_candidate.is_some() && (config.watch.is_some() || config.spread.is_some()
-        || config.ecology_witness.is_some() || config.spatial.is_some() || replay.is_some() || bench
+        || config.ecology_witness.is_some() || config.spatial.is_some() || replay.is_some()
         || founding_explicit || unchosen_explicit || config.start.is_some() || config.mode.is_some()) {
         fail("--ecology-candidate supplies its full founding, lifecycle and physical provider; competing startup inputs refuse");
     }
-    if config.start.is_some() && (config.watch.is_some() || config.spread.is_some() || replay.is_some() || bench) {
+    if config.start.is_some() && (config.watch.is_some() || config.spread.is_some() || replay.is_some()) {
         fail("--start requires an ordinary new generated world; authored spread declares its own start");
     }
-    if let Some(why) = config.round_flags_refused(replay.is_some(), bench) { fail(why); }
-    if config.mode.is_some() && (config.spread.is_some() || replay.is_some() || bench) {
+    if let Some(why) = config.round_flags_refused(replay.is_some(), false) { fail(why); }
+    if config.mode.is_some() && (config.spread.is_some() || replay.is_some()) {
         fail("--mode applies to ordinary new or watched worlds; authored spread declares its own mode");
     }
-    if founding_editor && !seed_explicit {
-        config.seed=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_else(|error|fail(&format!("world seed clock: {error}"))).as_nanos() as u64;
-    }
     config.unchosen_seed = unchosen_explicit || (!seed_explicit && config.watch.is_none()
-        && config.spread.is_none() && config.ecology_candidate.is_none() && replay.is_none() && !bench && !config.bench_world);
+        && config.spread.is_none() && config.ecology_candidate.is_none() && replay.is_none() && !config.bench_world);
     if config.spread.is_some()
-        && (config.watch.is_some() || replay.is_some() || bench || founding_explicit) {
-        fail("--spread supplies its founding and cannot combine with --watch, --replay, --bench, --seed or --population");
+        && (config.watch.is_some() || replay.is_some() || founding_explicit) {
+        fail("--spread supplies its founding and cannot combine with --watch, --replay, --seed or --population");
     }
     if config.ecology_witness.is_some() && (config.watch.is_some() || config.spread.is_some()
-        || config.spatial.is_some() || replay.is_some() || bench) {
+        || config.spatial.is_some() || replay.is_some()) {
         fail("--ecology-witness requires a new generated world and contains its own complete spatial provider");
     }
     if let Some(ticks) = curve {
@@ -423,36 +413,18 @@ fn main() {
         });
     }
 
-    if (bench || config.bench_world) && !sun_explicit { config.sun = mesocosm_genet::section::SunSource::Fixed; }
-    if config.bench_world && (bench || config.spread.is_some() || config.ecology_candidate.is_some()
+    if config.bench_world && !sun_explicit { config.sun = mesocosm_genet::section::SunSource::Fixed; }
+    if config.bench_world && (config.spread.is_some() || config.ecology_candidate.is_some()
         || config.ecology_witness.is_some() || unchosen_explicit || replay.is_some()) {
         fail("--bench-world is an explicit dev world or watched save; it cannot combine with another founding path");
     }
     if bench_epoch_explicit && !config.bench_world { fail("--bench-epoch requires --bench-world"); }
-    let stem = |default: PathBuf, bench_name: &str| {
-        if bench {
-            default.with_file_name(bench_name)
-        } else {
-            default
-        }
-    };
-    config.capture =
-        Some(capture.unwrap_or_else(|| stem(played::default_capture_path(), "scratch_bench.png")));
-    config.receipt =
-        Some(receipt.unwrap_or_else(|| stem(played::default_receipt_path(), "scratch_bench.json")));
-    if !bench && !no_trace {
+    config.capture = Some(capture.unwrap_or_else(played::default_capture_path));
+    config.receipt = Some(receipt.unwrap_or_else(played::default_receipt_path));
+    if !no_trace {
         config.trace = Some(trace.unwrap_or_else(played::default_trace_path));
     }
-    if bench && !size_explicit {
-        config.width = 1280;
-        config.height = 900;
-    }
-    let result = if bench {
-        mesocosm_genet::app::bench::run(config, founding_editor)
-    } else {
-        Host::run(config).map_err(Into::into)
-    };
-    match result {
+    match Host::run(config) {
         Ok(code) => std::process::exit(code),
         Err(error) => fail(&format!("host failed: {error}")),
     }

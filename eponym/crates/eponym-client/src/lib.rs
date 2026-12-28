@@ -1,6 +1,5 @@
 #[cfg(feature = "r1-proof")]
 mod brick;
-pub mod crossing;
 pub mod equipment_store;
 pub mod frame_health;
 pub mod gpu;

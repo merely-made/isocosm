@@ -1,3 +1,5 @@
+use cambium_genet_winit_host::Key;
+
 use super::Host;
 use crate::input;
 
@@ -12,8 +14,8 @@ const DEV_SPEED_LADDER: [(f64, &str); 5] = [
 pub(super) const DEV_SPEED_DEFAULT_IDX: usize = 2;
 
 impl Host {
-    pub(super) fn try_camera_key(&mut self, key: &winit::keyboard::Key) -> bool {
-        if let winit::keyboard::Key::Character(c) = key {
+    pub(super) fn try_camera_key(&mut self, key: &Key) -> bool {
+        if let Key::Character(c) = key {
             if c.eq_ignore_ascii_case(crate::input::VIEW_KEY) {
                 self.view = self.view.next();
                 return true;
@@ -60,7 +62,7 @@ impl Host {
                 return true;
             }
         }
-        if matches!(key, winit::keyboard::Key::Character(c) if c.eq_ignore_ascii_case("c")) {
+        if matches!(key, Key::Character(c) if c.eq_ignore_ascii_case("c")) {
             self.config.camera = if self.config.camera.is_surface() {
                 crate::section::CameraMode::Oblique
             } else {
@@ -69,8 +71,8 @@ impl Host {
             return true;
         }
         let backwards = match key {
-            winit::keyboard::Key::Character(c) if matches!(c.as_str(), "z" | "Z") => true,
-            winit::keyboard::Key::Character(c) if matches!(c.as_str(), "v" | "V") => false,
+            Key::Character(c) if matches!(c.as_str(), "z" | "Z") => true,
+            Key::Character(c) if matches!(c.as_str(), "v" | "V") => false,
             _ => return false,
         };
         if !self.config.camera.is_terrarium() && !self.config.camera.is_surface() {
@@ -91,7 +93,7 @@ impl Host {
         }
     }
 
-    pub(super) fn try_dev_key(&mut self, key: &winit::keyboard::Key) -> bool {
+    pub(super) fn try_dev_key(&mut self, key: &Key) -> bool {
         if !self.config.dev {
             return false;
         }

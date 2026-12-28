@@ -8,8 +8,6 @@ description = "Deterministic world processes, populations, records and generated
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-[workspace]
-
 [features]
 default = ["society"]
 society = []
@@ -29,31 +27,5 @@ wing-functions = { path = "../wing-functions" }
 wing-formats = { path = "../wing-formats" }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 
-[profile.dev.package.cosmograph]
-opt-level = 1
-
-[profile.dev.package.isometer-space]
-opt-level = 2
-
-[profile.dev.package.isometer-core]
-opt-level = 2
-
-[profile.dev.package.nisus]
-opt-level = 2
-
-[workspace.package]
-rust-version = "1.97.1"
-
-[patch.crates-io]
-hagiograph = { git = "https://github.com/merely-made/eidetic.git", branch = "main" }
-
-[workspace.lints.clippy]
-missing_errors_doc = "warn"
-missing_panics_doc = "warn"
-missing_safety_doc = "warn"
-undocumented_unsafe_blocks = "warn"
-too_many_lines = "warn"
-
 [lints]
 workspace = true
-

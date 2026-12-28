@@ -4,7 +4,7 @@ use cosmograph_overlay::{ParticipantHandle, Tick};
 use mesocosm_runtime::continuation::{self, LoopAction, LoopAnswer, LoopInput,
     LoopPhase, LoopReading};
 use mesocosm_views::{Succession, SuccessionChild};
-use winit::keyboard::{Key, NamedKey};
+use cambium_genet_winit_host::{Key, NamedKey};
 
 const ROUND_NOTICE_TICKS: u64 = 50;
 
@@ -125,7 +125,7 @@ impl Host {
                 ("choice".into(), self.continuation.notice.clone().unwrap_or_else(||
                     self.continuation.selected.as_ref().map_or("Nothing selected".into(), |answer| self.continuation_label(answer)))),
             ], stay: "[W] keep watching; Up/Down then Enter / click also selects Watch".into(),
-                take: Some("[E] open native founding editor · [Esc] save and quit".into()) });
+                take: Some("[Esc] save and quit".into()) });
         }
         let selected = self.continuation.selected.as_ref().map_or("Nothing selected".into(), |answer| self.continuation_label(answer));
         let watched = self.runtime.watched_critter().map(|id| {
@@ -265,15 +265,6 @@ impl Host {
             return true;
         }
         if !self.continuation_open() { return false; }
-        if self.runtime.current_loop_phase() == Some(LoopPhase::NewWorldRequested)
-            && matches!(key, Key::Character(c) if c.eq_ignore_ascii_case("e")) {
-            self.continuation.notice = Some(match super::editor::open() {
-                Ok(()) => "Opening lineage editor".into(),
-                Err(why) => why,
-            });
-            self.last = None;
-            return true;
-        }
         match key {
             Key::Named(NamedKey::ArrowUp | NamedKey::ArrowDown | NamedKey::Tab) => {
                 self.move_continuation_cursor(matches!(key, Key::Named(NamedKey::ArrowUp)));

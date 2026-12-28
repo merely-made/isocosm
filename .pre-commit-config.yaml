@@ -1,4 +1,4 @@
-# house hooks --regen --bans . --bans eponym --bans mesocosm --bans shared/wing-integration --patches --local hooks.local.yaml
+# house hooks --regen --bans . --patches --local hooks.local.yaml
 fail_fast: true
 default_install_hook_types: [pre-commit, post-commit, pre-push]
 default_stages: [pre-commit]
@@ -32,24 +32,6 @@ repos:
       - id: convergence
         name: convergence
         entry: house convergence
-        language: system
-        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
-        pass_filenames: false
-      - id: convergence-eponym
-        name: convergence eponym
-        entry: house convergence --manifest eponym/Cargo.toml
-        language: system
-        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
-        pass_filenames: false
-      - id: convergence-mesocosm
-        name: convergence mesocosm
-        entry: house convergence --manifest mesocosm/Cargo.toml
-        language: system
-        files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
-        pass_filenames: false
-      - id: convergence-shared-wing-integration
-        name: convergence shared/wing-integration
-        entry: house convergence --manifest shared/wing-integration/Cargo.toml
         language: system
         files: '(^|/)(Cargo\.toml|rust-toolchain(\.toml)?|deny\.toml|duplicates\.toml|\.pre-commit-config\.yaml|\.cargo/.*|[^/]+\.rs)$'
         pass_filenames: false

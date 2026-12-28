@@ -8,10 +8,6 @@ description = "The wing's shared orthographic slab scene: one camera, one cut, o
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-[workspace]
-members = [".", "crates/*"]
-resolver = "2"
-
 [dependencies]
 isometer-core = { path = "crates/isometer-core" }
 isometer-mesh = { path = "crates/isometer-mesh" }
@@ -43,22 +39,6 @@ wgpu = { version = "30.0.2", default-features = false, features = [
     "gles",
     "webgpu",
 ] }
-
-[patch.crates-io]
-netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-
-[workspace.package]
-rust-version = "1.97.1"
-
-[workspace.lints.clippy]
-missing_errors_doc = "warn"
-missing_panics_doc = "warn"
-missing_safety_doc = "warn"
-undocumented_unsafe_blocks = "warn"
-too_many_lines = "warn"
 
 [lints]
 workspace = true

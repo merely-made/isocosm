@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use isometer_core::{BodyDocument, VolumeRef};
-use isometer_mesh::{ContentError, Volume, VolumeMap, VolumeSource};
+use isometer_mesh::{Volume, VolumeMap, VolumeSource};
 
 #[derive(Clone, Debug, Default)]
 pub struct DeclaredExtentVolumes {
@@ -23,7 +23,7 @@ impl DeclaredExtentVolumes {
 
     pub fn generated_from_documents<'a>(
         docs: impl IntoIterator<Item = &'a BodyDocument>,
-    ) -> Result<Self, ContentError> {
+    ) -> Result<Self, String> {
         Self::build(docs, true, |half, shape| {
             let expressed = isometer_core::form::express(
                 isometer_core::classify(half),

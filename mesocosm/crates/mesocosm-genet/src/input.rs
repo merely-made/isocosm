@@ -1,5 +1,5 @@
+use cambium_genet_winit_host::{Key, NamedKey};
 use mesocosm_runtime::{Named, Press, continuation::LoopAnswer};
-use winit::keyboard::{Key, NamedKey};
 
 pub const VIEW_KEY: &str = "y";
 
@@ -91,7 +91,7 @@ mod tests {
     fn keys_lower_once_and_lowercase() {
         assert_eq!(lower(&Key::Character("E".into())), Some(Press::Char('e')));
         assert_eq!(lower(&Key::Named(NamedKey::Space)), Some(Press::Named(Named::Space)));
-        assert_eq!(lower(&Key::Named(NamedKey::F1)), None);
+        assert_eq!(lower(&Key::Named(NamedKey::PageUp)), None);
     }
 
     #[test]

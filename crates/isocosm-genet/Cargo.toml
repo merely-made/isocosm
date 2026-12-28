@@ -12,7 +12,7 @@ description = "Isocosm's desktop application over the shared Cambium desktop hos
 product-name = "Isocosm"
 identifier = "com.merely.isocosm"
 formats = ["app"]
-binaries = [{ path = "isocosm-genet", main = true }, { path = "pf2e_table", main = false }]
+binaries = [{ path = "isocosm-genet", main = true }]
 resources = [
     { src = "../isocosm-system/examples/packs/core", target = "core" },
     { src = "../../packs", target = "packs" },

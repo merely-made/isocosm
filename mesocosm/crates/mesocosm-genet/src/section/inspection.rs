@@ -55,9 +55,6 @@ impl Section {
         current: Option<BodySelection>,
         backwards: bool,
     ) -> Option<BodySelection> {
-        if self.body_mode == super::BodyMode::Capsules {
-            return None;
-        }
         self.scene
             .select_part(
                 SubjectKey(subject),
@@ -68,9 +65,6 @@ impl Section {
     }
 
     pub fn validate_selection(&mut self, selection: BodySelection, scene: &SiteScene) -> bool {
-        if self.body_mode == super::BodyMode::Capsules {
-            return false;
-        }
         let Some(body) = scene.body(selection.organism) else {
             return false;
         };

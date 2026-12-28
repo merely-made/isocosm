@@ -1,5 +1,5 @@
+use cambium_genet_winit_host::{Key, NamedKey};
 use mesocosm_runtime::{Checkpoint, Occasion};
-use winit::keyboard::{Key, NamedKey};
 
 use super::Host;
 use crate::input;

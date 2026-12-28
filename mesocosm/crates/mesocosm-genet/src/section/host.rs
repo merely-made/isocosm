@@ -1,4 +1,6 @@
-use super::{BodyFrameStats, BodyMode, CritterPose, SiteScene, bodies, tenant};
+use isometer::lens::CritterPose;
+
+use super::{BodyFrameStats, BodyMode, SiteScene, bodies};
 
 pub(super) fn examined_subjects(
     followed: Option<u64>,
@@ -18,13 +20,14 @@ fn examined(played: Option<u64>, examined: &[u64], subject: u64) -> bool {
 pub(super) struct SectionHost<'a> {
     pub(super) bodies: &'a mut bodies::HostBodies,
     pub(super) scene: &'a SiteScene,
-    pub(super) tenant: &'a mut tenant::BodyTenant,
+    pub(super) light_block: &'a isometer::LightBlock,
+    pub(super) body_light: f32,
     pub(super) mode: BodyMode,
 }
 
 impl isometer::SceneHost for SectionHost<'_> {
     fn uses_body_tenant(&self) -> bool {
-        self.mode == BodyMode::Smooth
+        false
     }
 
     fn hybrid_settings(&self) -> Option<isometer::hybrid::HybridSettings> {
@@ -41,10 +44,7 @@ impl isometer::SceneHost for SectionHost<'_> {
     }
 
     fn body_light(&self) -> Option<isometer::LightBlock> {
-        Some(super::light::scaled(
-            self.tenant.block(),
-            self.tenant.light(),
-        ))
+        Some(super::light::scaled(self.light_block, self.body_light))
     }
 
     fn body_display(&self, subject: isometer::SubjectKey) -> isometer::BodyDisplay {
@@ -60,13 +60,10 @@ impl isometer::SceneHost for SectionHost<'_> {
 
     fn encode_body_tenant(
         &mut self,
-        encoder: &mut wgpu::CommandEncoder,
-        bodies: &mut isometer::BodyLayer,
-        camera: isometer::SlabCamera,
+        _encoder: &mut wgpu::CommandEncoder,
+        _bodies: &mut isometer::BodyLayer,
+        _camera: isometer::SlabCamera,
     ) -> Result<(), String> {
-        if self.uses_body_tenant() {
-            self.tenant.encode(encoder, bodies, camera, self.scene)?;
-        }
         Ok(())
     }
 

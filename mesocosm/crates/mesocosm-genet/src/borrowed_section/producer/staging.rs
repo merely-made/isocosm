@@ -24,15 +24,7 @@ impl Accepted {
         lifetime: u64,
         populated: bool,
     ) -> Self {
-        let queries = if input
-            .presentation
-            .as_ref()
-            .is_some_and(|p| p.bodies == BodyMode::Capsules)
-        {
-            None
-        } else {
-            section.query_snapshot()
-        };
+        let queries = section.query_snapshot();
         Self {
             input,
             queries,

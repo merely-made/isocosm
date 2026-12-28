@@ -143,8 +143,6 @@ fn viewport_pixels_match_the_original_section_and_refuse_an_unpresented_revision
     old.set_body_light(presentation.light);
     old.set_sky(presentation.sky.clone()).unwrap();
     old.configure_terrain(presentation.terrain, camera.centre, presentation.terrain_y);
-    let pose = section::pose_of(&native.scene, 1.0).map(|(pose, _)| pose);
-    let roster = section::roster_of(&native.scene, old.slab_window(camera.centre), 1.0);
     let target = core.device().create_texture(&wgpu::TextureDescriptor {
         label: Some("H6 original loop comparison"),
         size: wgpu::Extent3d {
@@ -167,8 +165,6 @@ fn viewport_pixels_match_the_original_section_and_refuse_an_unpresented_revision
             scene: &native.scene,
             dirty: &[],
             centre: camera.centre,
-            pose: pose.as_ref(),
-            roster: &roster,
         },
     )
     .unwrap();

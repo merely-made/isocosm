@@ -228,8 +228,9 @@ mod tests {
 
         let [sx, sy, _] = volume.size;
         let cells = volume.into_voxels();
-        assert_eq!(cells[(0 + 2 * sx + 0 * sx * sy) as usize], 2);
-        assert_eq!(cells[(0 + 0 * sx + 3 * sx * sy) as usize], 3);
+        let idx = |x, y, z| (x + y * sx + z * sx * sy) as usize;
+        assert_eq!(cells[idx(0, 2, 0)], 2);
+        assert_eq!(cells[idx(0, 0, 3)], 3);
     }
 
     #[test]

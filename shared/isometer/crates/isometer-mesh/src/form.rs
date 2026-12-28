@@ -14,7 +14,7 @@ pub fn voxelize(part: &FormPart, half: [i32; 3]) -> Volume {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{MATERIAL_BODY, MATERIAL_EDGE};
+    use isometer_core::form::{MATERIAL_BODY, MATERIAL_EDGE};
     use isometer_core::Role;
 
     #[test]

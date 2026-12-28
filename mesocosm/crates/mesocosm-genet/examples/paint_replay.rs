@@ -39,7 +39,7 @@ fn validate(envelope: &PaintEnvelope) -> Result<(usize, usize), Box<dyn Error>> 
 
 fn read_png(path: &Path) -> Result<(u32, u32, Vec<u8>), Box<dyn Error>> {
     let mut reader = png::Decoder::new(BufReader::new(File::open(path)?)).read_info()?;
-    let mut pixels = vec![0; reader.output_buffer_size()];
+    let mut pixels = vec![0; reader.output_buffer_size().ok_or("png buffer size overflow")?];
     let info = reader.next_frame(&mut pixels)?;
     if info.color_type != png::ColorType::Rgba || info.bit_depth != png::BitDepth::Eight {
         return Err("reference must be RGBA8".into());

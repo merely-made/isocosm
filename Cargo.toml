@@ -1,7 +1,9 @@
 [workspace]
 resolver = "2"
 members = [
+    "cosmograph-host",
     "crates/campaign-records",
+    "crates/campaign-records/authority-guest",
     "crates/campaign-sharing",
     "crates/isocosm-core",
     "crates/isocosm-campaign",
@@ -10,8 +12,33 @@ members = [
     "crates/isonetry",
     "crates/isocosm-system",
     "crates/isocosm-native",
+    "eponym",
+    "eponym/crates/eponym-client",
+    "eponym/crates/eponym-motion",
+    "eponym/crates/eponym-play",
+    "eponym/crates/eponym-sortie",
+    "mesocosm",
+    "mesocosm/crates/mesocosm-genet",
+    "mesocosm/crates/mesocosm-phenotype",
+    "mesocosm/crates/mesocosm-runtime",
+    "mesocosm/crates/mesocosm-views",
+    "shared/cosmograph",
+    "shared/cosmograph-overlay",
+    "shared/isomere",
+    "shared/isometer",
+    "shared/isometer/crates/isometer-core",
+    "shared/isometer/crates/isometer-fields",
+    "shared/isometer/crates/isometer-lens",
+    "shared/isometer/crates/isometer-mesh",
+    "shared/isometer/crates/isometer-render",
+    "shared/isometer/crates/isometer-space",
+    "shared/isometer/crates/isometer-tactile",
+    "shared/wing-formats",
+    "shared/wing-functions",
+    "shared/wing-glyphs",
+    "shared/wing-integration",
 ]
-exclude = ["crates/campaign-records/authority-guest", "cosmograph-host", "mesocosm", "eponym", "shared/cosmograph", "shared/cosmograph-overlay", "shared/wing-functions", "shared/wing-formats", "shared/wing-integration", "shared/wing-glyphs", "shared/isometer", "shared/isomere", "shared/entity-store-bench"]
+exclude = ["shared/entity-store-bench"]
 
 [profile.dev.package.isocosm-genet]
 opt-level = 2
@@ -51,11 +78,34 @@ isometer-core = { path = "shared/isometer/crates/isometer-core" }
 isometer-space = { path = "shared/isometer/crates/isometer-space" }
 isometer-lens = { path = "shared/isometer/crates/isometer-lens" }
 isometer = { path = "shared/isometer" }
-wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl"] }
+wgpu = { version = "30.0.2", default-features = false, features = [
+    "std",
+    "wgsl",
+    "dx12",
+    "vulkan",
+    "metal",
+    "gles",
+    "webgpu",
+] }
 isomere = { path = "shared/isomere" }
 isocosm-views = { path = "crates/isocosm-views", version = "0.1.0" }
 isonetry = { path = "crates/isonetry", version = "0.1.0" }
 isocosm-system = { path = "crates/isocosm-system", version = "0.1.0" }
+mesocosm-phenotype = { path = "mesocosm/crates/mesocosm-phenotype", version = "0.0.1" }
+mesocosm-runtime = { path = "mesocosm/crates/mesocosm-runtime", version = "0.0.1" }
+mesocosm-views = { path = "mesocosm/crates/mesocosm-views", version = "0.0.1" }
+conatus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
+tenant = { git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
+scenomise = { git = "https://github.com/merely-made/scenograph.git", branch = "main" }
+sprigging = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+genet-livery = { git = "https://github.com/merely-made/genet.git", branch = "main" }
+workbench = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main" }
+netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
+paint_list_api = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
+paint_list_render = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -119,6 +169,9 @@ oxttl = { git = "https://github.com/mark-ik/oxigraph", branch = "mark-ik/0.5" }
 # end house patches
 
 [profile.dev.package.cosmograph]
+opt-level = 1
+
+[profile.dev.package.mesocosm-runtime]
 opt-level = 1
 
 [profile.dev.package.isometer-core]

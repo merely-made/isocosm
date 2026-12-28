@@ -8,8 +8,6 @@ description = "The wing's GUI layer: the shared stylesheet, palette derivation a
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-[workspace]
-
 [features]
 default = []
 host = ["dep:cambium-desktop", "dep:cambium-rootstock", "dep:mandrake"]
@@ -21,22 +19,6 @@ tinct = { git = "https://github.com/merely-made/graphshell.git", branch = "main"
 cambium-desktop = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 cambium-rootstock = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
 mandrake = { git = "https://github.com/merely-made/cambium.git", branch = "main", optional = true }
-
-[patch.crates-io]
-document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }
-netrender-vello = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-netrender-vello-encoding = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-netrender-vello-shaders = { git = "https://github.com/mark-ik/vello", branch = "mark-ik/all-vellos" }
-
-[workspace.package]
-rust-version = "1.97.1"
-
-[workspace.lints.clippy]
-missing_errors_doc = "warn"
-missing_panics_doc = "warn"
-missing_safety_doc = "warn"
-undocumented_unsafe_blocks = "warn"
-too_many_lines = "warn"
 
 [lints]
 workspace = true

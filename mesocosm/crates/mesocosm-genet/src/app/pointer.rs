@@ -2,7 +2,7 @@ use super::Host;
 use cosmograph::schema::Id;
 use cosmograph_overlay::{ActKey, EntityHandle, PlaceHandle, mesocosm::{MesocosmIntent, Nudge, NudgeMeaning, NudgeTarget}};
 use mesocosm_views::Succession;
-use winit::keyboard::{Key, NamedKey};
+use cambium_genet_winit_host::{Key, NamedKey};
 
 #[derive(Clone, PartialEq, Eq)]
 struct Hint { process: String, topic: NudgeTarget }

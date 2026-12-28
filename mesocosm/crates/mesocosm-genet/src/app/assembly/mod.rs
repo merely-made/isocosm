@@ -8,7 +8,7 @@ use std::{
     cell::{Cell, RefCell},
     rc::Rc,
 };
-use winit::keyboard::{Key, NamedKey};
+use cambium_genet_winit_host::{Key, NamedKey};
 
 mod presentation;
 mod probe;
@@ -474,25 +474,22 @@ impl Product for WindowProduct {
             }
         }
         let key = match &press.key {
-            cambium_genet_winit_host::Key::Character(c) => Key::Character(c.clone().into()),
-            cambium_genet_winit_host::Key::Named(n) => {
-                use cambium_genet_winit_host::NamedKey as N;
-                Key::Named(match n {
-                    N::Space => NamedKey::Space,
-                    N::Enter => NamedKey::Enter,
-                    N::Tab => NamedKey::Tab,
-                    N::Escape => NamedKey::Escape,
-                    N::PageUp => NamedKey::PageUp,
-                    N::PageDown => NamedKey::PageDown,
-                    N::ArrowUp if press.modifiers.shift => NamedKey::PageUp,
-                    N::ArrowDown if press.modifiers.shift => NamedKey::PageDown,
-                    N::ArrowUp => NamedKey::ArrowUp,
-                    N::ArrowDown => NamedKey::ArrowDown,
-                    N::ArrowLeft => NamedKey::ArrowLeft,
-                    N::ArrowRight => NamedKey::ArrowRight,
-                    _ => return false,
-                })
-            },
+            Key::Character(c) => Key::Character(c.clone()),
+            Key::Named(n) => Key::Named(match n {
+                NamedKey::Space => NamedKey::Space,
+                NamedKey::Enter => NamedKey::Enter,
+                NamedKey::Tab => NamedKey::Tab,
+                NamedKey::Escape => NamedKey::Escape,
+                NamedKey::PageUp => NamedKey::PageUp,
+                NamedKey::PageDown => NamedKey::PageDown,
+                NamedKey::ArrowUp if press.modifiers.shift => NamedKey::PageUp,
+                NamedKey::ArrowDown if press.modifiers.shift => NamedKey::PageDown,
+                NamedKey::ArrowUp => NamedKey::ArrowUp,
+                NamedKey::ArrowDown => NamedKey::ArrowDown,
+                NamedKey::ArrowLeft => NamedKey::ArrowLeft,
+                NamedKey::ArrowRight => NamedKey::ArrowRight,
+                _ => return false,
+            }),
             _ => return false,
         };
         presentation::profile_camera_key(&key, "received");

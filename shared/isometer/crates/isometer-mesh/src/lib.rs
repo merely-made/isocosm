@@ -1,5 +1,4 @@
 pub mod bake;
-pub mod content;
 pub mod figure;
 pub mod flatten;
 pub mod form;
@@ -15,11 +14,6 @@ use std::collections::BTreeMap;
 
 use isometer_core::{BodyDocument, PartId, VolumeRef, Yaw};
 
-pub use content::{
-    ContentEntry, ContentError, ContentPack, MATERIAL_BODY, MATERIAL_EDGE, MATERIAL_JOINT,
-    MATERIAL_LIMB, MATERIAL_PLATE, MATERIAL_SENSOR, MAX_PACK_VOLUMES, MAX_VOLUME_VOXELS, Palette,
-    Shape, VOXEL_GRAMMAR_V1,
-};
 pub use flatten::{Flattened, flatten, flatten_attributed};
 pub use greedy::{PartMesh, Quad, mesh_volume, mesh_volume_naive};
 pub use live::{BodyDependencyRevision, DEFAULT_MESH_CACHE_CAPACITY, LiveBodyProjector};

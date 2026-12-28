@@ -44,7 +44,7 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use isometer::View;
-    use winit::keyboard::Key;
+    use cambium_genet_winit_host::Key;
 
     use super::super::{Host, HostConfig};
     use crate::section::perspective::{self, Looking};

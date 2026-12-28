@@ -4,7 +4,7 @@ use std::hash::{Hash, Hasher};
 pub use isometer_core::PartSkin;
 use isometer_core::form::{self, MATERIAL_BODY, MATERIAL_EDGE};
 use isometer_core::{BodyDocument, PartId, classify};
-use isometer_mesh::{ContentError, Volume};
+use isometer_mesh::Volume;
 use isometer_render::PartMaterial;
 
 use crate::bodies::{PaletteColour, SubjectKey};
@@ -52,7 +52,7 @@ const RAMP_LEN: usize = (MATERIAL_EDGE - MATERIAL_BODY + 1) as usize;
 pub fn skin<'a>(
     bodies: impl IntoIterator<Item = SkinBody<'a>>,
     rules: &SkinRules,
-) -> Result<Skin, ContentError> {
+) -> Result<Skin, String> {
     let mut out = Skin::default();
     for body in bodies {
         let mut document = body.document.clone();

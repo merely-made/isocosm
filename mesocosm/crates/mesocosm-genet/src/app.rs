@@ -7,11 +7,9 @@ use crate::section::{Pan, SiteScene};
 
 pub mod actions;
 mod assembly;
-pub mod bench;
 mod config;
 mod continuation;
 mod devtime;
-mod editor;
 pub mod drive;
 mod follow;
 mod foreground;
@@ -165,7 +163,7 @@ impl Host {
         host
     }
 
-    pub fn run(config: HostConfig) -> Result<i32, winit::error::EventLoopError> {
+    pub fn run(config: HostConfig) -> Result<i32, String> {
         Ok(assembly::run(config))
     }
 

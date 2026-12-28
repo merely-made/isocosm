@@ -24,7 +24,6 @@ cubecl = ["isometer/cubecl"]
 eponym-motion = { path = "../eponym-motion" }
 eponym-play = { path = "../eponym-play" }
 wing-functions = { path = "../../../shared/wing-functions" }
-netrender_text = { workspace = true }
 modulus = { workspace = true, optional = true }
 cosmograph = { path = "../../../shared/cosmograph" }
 cosmograph-overlay = { path = "../../../shared/cosmograph-overlay" }
@@ -40,47 +39,22 @@ isomere = { path = "../../../shared/isomere", features = ["host"] }
 paint_list_api = { workspace = true }
 paint_list_render = { workspace = true }
 tenant = { workspace = true }
-glam = "0.30"
+glam = "0.33"
 wgpu = { version = "30.0.2", default-features = false, features = [
     "dx12",
     "vulkan",
     "metal",
     "wgsl",
 ] }
-winit = "0.30"
-pollster = "0.4"
-png = "0.17"
+pollster = "1"
+png = "0.18"
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", optional = true }
-
-[[bin]]
-name = "crossing"
-path = "src/bin/crossing.rs"
-required-features = ["r1-proof"]
-
-[[bin]]
-name = "timed_action"
-path = "src/bin/timed_action.rs"
 
 [[bin]]
 name = "session"
 path = "src/bin/session.rs"
 required-features = ["r1-proof"]
-
-[[bin]]
-name = "v1_residency"
-path = "src/bin/v1_residency.rs"
-required-features = ["v1-proof"]
-
-[[bin]]
-name = "d1_depth"
-path = "src/bin/d1_depth.rs"
-required-features = ["d1-proof"]
-
-[[bin]]
-name = "v1b_residency"
-path = "src/bin/v1b_residency.rs"
-required-features = ["v1b-proof"]
 
 [lints]
 workspace = true

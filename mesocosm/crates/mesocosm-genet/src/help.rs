@@ -75,7 +75,7 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --mode MODE     survival or creative, using the native view
   --population N  founding population (default: the founding's own)
   --ecology-rates RATE  a1 (ordinary default) or stock (requires an authored witness)
-  --bodies MODE   smooth (default, contact gait), voxels, hybrid (live near, images far), boxes or capsules
+  --bodies MODE   voxels (default) or hybrid (live near, images far)
   --body-budget N maximum detailed bodies in the section
   --body-light N  body light scale, sun and ambient (default 1 matches terrain, zero is dark)
   --no-shadows    the sun passes through whatever stands in its way
@@ -101,8 +101,6 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --ecology-witness PATH  require one authored joint native witness before a new-world offer
   --ecology-candidate PATH  supply complete authored generated rules, lifecycle and joint witness
   --scenario PATH drive the run from a text scenario and exit 1 if it fails
-  --founding-editor  open the native world and lineage editor (default without arguments)
-  --bench         open the bench over a native session (1280x900)
   --bench-world   play an explicit dev world through the core and Assembly
   --component-scene compare native component scene storage; requires --dev
   --bench-epoch N dev-world epoch ticks (default 60); requires --bench-world
@@ -134,7 +132,7 @@ when the lineage or authored global world ends, or while watching:
   Up/Down or Tab select a visible body, a start (a lineage and a
   site; a fringe one is a journey), Watch, or New World
   Enter or click the pane applies the selected choice; W watches, N requests
-  a new world. At New World, E opens the lineage editor. Esc saves the configured trace and quits; a new run starts
+  a new world. Esc saves the configured trace and quits; a new run starts
   separately through the startup flags, and --watch PATH resumes this world.
   At a pending new-world request, W cancels the request and keeps watching.
 with --dev, host-only keys (none reaches the session's log):

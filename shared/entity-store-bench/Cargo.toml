@@ -8,8 +8,6 @@ description = "Plays one workload of realized individuals on several entity stor
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
-[workspace]
-
 [features]
 default = ["script"]
 script = ["dep:didgeridoo"]
@@ -33,11 +31,5 @@ flecs_ecs = { version = "0.2", optional = true, default-features = false, featur
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
-[profile.release]
-debug = 1
-
-[workspace.lints.clippy]
+[lints.clippy]
 too_many_lines = "warn"
-
-[lints]
-workspace = true

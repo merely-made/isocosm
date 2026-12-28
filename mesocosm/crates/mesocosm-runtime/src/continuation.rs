@@ -84,7 +84,7 @@ impl Game {
             hash.update(ecology.json());
         }
         hash.update(b"}");
-        format!("{hash:x}",hash=hash.finalize())
+        hash.finalize().iter().map(|b| format!("{b:02x}")).collect()
     }
 }
 

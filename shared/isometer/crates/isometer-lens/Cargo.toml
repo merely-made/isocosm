@@ -38,12 +38,11 @@ conatus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
 web-time = "1"
 
 [dev-dependencies]
-png = "0.17"
+png = "0.18"
 isometer-core = { path = "../isometer-core", features = ["fixtures"] }
 isometer-mesh = { path = "../isometer-mesh" }
 netrender = { git = "https://github.com/merely-made/netrender.git", branch = "main" }
 serde_json = "1"
-winit = "0.30"
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 console_error_panic_hook = "0.1"

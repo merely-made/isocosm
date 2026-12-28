@@ -1,14 +1,10 @@
 pub(crate) mod bodies;
 mod camera;
 mod capture;
-mod capsules;
 mod host;
 pub mod host_device;
 use host::SectionHost;
 pub mod light;
-mod smooth;
-mod tenant;
-pub use capsules::{pose_of, roster_of};
 pub use light::{SunSource, shadowed};
 mod terrain;
 pub use terrain::{TerrainStyle, terrain_cell};
@@ -25,11 +21,11 @@ pub use isometer::SlabWindow;
 
 use isometer::core::BodyDocument;
 use isometer::core::ground::Ground;
-use isometer::lens::{CritterPose, Grade};
+use isometer::lens::Grade;
 use isometer::render::composite::Composite;
 use isometer::{
-    CapsuleFrame, DeclaredExtentVolumes, GroundTerrain, PagedTerrain, Residency, ResidencySettings,
-    Scene, SceneFrame, SceneVolumes, framed_bricks,
+    DeclaredExtentVolumes, GroundTerrain, PagedTerrain, Residency, ResidencySettings, Scene,
+    SceneFrame, SceneVolumes, framed_bricks,
 };
 
 pub const SLAB_HALF_HEIGHT: f32 = 28.0;
@@ -95,8 +91,6 @@ pub struct SectionFrame<'a> {
     pub scene: &'a SiteScene,
     pub dirty: &'a [[i16; 3]],
     pub centre: [f32; 3],
-    pub pose: Option<&'a CritterPose>,
-    pub roster: &'a [CritterPose],
 }
 pub const DEFAULT_AMBIENT_OCCLUSION: f32 = 0.5;
 
@@ -110,7 +104,8 @@ pub struct Section {
     outer_residency: std::cell::RefCell<Residency>,
     horizon_stats: isometer::HorizonStats,
     column_half: f32,
-    body_tenant: tenant::BodyTenant,
+    light_block: isometer::LightBlock,
+    body_light: f32,
     grade: Grade,
     terrain_appearance: Option<isometer::lens::TerrainAppearance>,
     width: u32,
@@ -128,8 +123,7 @@ pub struct Section {
 
 impl Section {
     pub fn animating(&self) -> bool {
-        (self.body_mode == BodyMode::Smooth && self.body_tenant.animating())
-            || (self.body_mode == BodyMode::Hybrid && self.scene.hybrid_needs_frame())
+        self.body_mode == BodyMode::Hybrid && self.scene.hybrid_needs_frame()
     }
     pub fn new(
         host: &::tenant::HostDevice,
@@ -160,7 +154,8 @@ impl Section {
             outer_residency,
             horizon_stats: Default::default(),
             column_half: 0.0,
-            body_tenant: tenant::BodyTenant::new(host, [width, height]),
+            light_block: light::fixed(),
+            body_light: 1.0,
             grade: Grade::retro(PALETTE),
             terrain_appearance: None,
             width,
@@ -194,8 +189,6 @@ impl Section {
         self.width = width.max(1);
         self.height = height.max(1);
         self.scene.resize(self.width, self.height);
-        self.body_tenant
-            .resize(&self.device, [self.width, self.height]);
     }
 
     fn aspect(&self) -> f32 {
@@ -212,9 +205,6 @@ impl Section {
         }
         self.body_mode = mode;
         self.body_budget = budget.max(1);
-        if mode == BodyMode::Capsules {
-            self.scene.bodies_mut().clear_inspection();
-        }
     }
 
     pub fn cached_bodies(&self) -> usize {
@@ -253,7 +243,7 @@ impl Section {
     }
 
     pub fn set_body_light(&mut self, intensity: f32) {
-        self.body_tenant.set_light(intensity);
+        self.body_light = intensity.max(0.0);
     }
 
     pub fn set_ambient_occlusion(&mut self, weight: f32) {
@@ -264,12 +254,12 @@ impl Section {
         self.scene
             .set_light(block.clone())
             .map_err(|error| format!("sky: {error}"))?;
-        self.body_tenant.set_block(block);
+        self.light_block = block;
         Ok(())
     }
 
     pub fn body_view(&self) -> Option<wgpu::TextureView> {
-        (self.body_mode == BodyMode::Smooth).then(|| self.body_tenant.view())
+        None
     }
 
     pub fn half_height(&self) -> f32 {
@@ -290,13 +280,8 @@ impl Section {
 
     pub fn last_roster_members(&self) -> u32 {
         let stats = &self.scene.bodies().stats;
-        if self.body_mode != BodyMode::Capsules {
-            return (stats.voxel_bodies + stats.fallback_bodies)
-                .saturating_sub(usize::from(stats.controlled_drawn)) as u32;
-        }
-        self.scene
-            .last_trace_diagnostics()
-            .map_or(0, |diagnostics| diagnostics.roster_members)
+        (stats.voxel_bodies + stats.fallback_bodies)
+            .saturating_sub(usize::from(stats.controlled_drawn)) as u32
     }
 
     pub fn last_roster_capsules_dropped(&self) -> u32 {
@@ -327,12 +312,7 @@ impl Section {
             self.column_half = self.half_height;
             self.residency.borrow_mut().rebuild();
         }
-        let voxels = self.body_mode != BodyMode::Capsules;
-        let scene_bodies = if voxels {
-            self.scene_bodies(frame.scene)
-        } else {
-            Vec::new()
-        };
+        let scene_bodies = self.scene_bodies(frame.scene);
         let charted = frame.scene.window.chart.is_some();
         let limits = self.scene.atlas_limits();
         if !charted {
@@ -391,11 +371,12 @@ impl Section {
         }
         let cell = source.cell_size();
         let (grade, appearance, budget) = (self.grade, self.terrain_appearance, self.body_budget);
+        let light_block = self.light_block.clone();
+        let body_light = self.body_light;
         let Self {
             scene,
             residency,
             host_bodies,
-            body_tenant,
             ..
         } = self;
         let framing_us = profile_start.elapsed().as_micros();
@@ -403,34 +384,22 @@ impl Section {
         let mut host = SectionHost {
             bodies: host_bodies,
             scene: frame.scene,
-            tenant: body_tenant,
+            light_block: &light_block,
+            body_light,
             mode: self.body_mode,
-        };
-        let boxes;
-        let volumes = if self.body_mode == BodyMode::Boxes {
-            boxes = DeclaredExtentVolumes::from_documents(
-                frame.scene.bodies.iter().map(|body| &body.document),
-                isometer::render::geometry::NEUTRAL_MATERIAL,
-            );
-            &boxes
-        } else {
-            &frame.scene.volumes
         };
         scene.render_with_outer(
             encoder,
             SceneFrame {
                 camera,
                 bodies: &scene_bodies,
-                volumes: SceneVolumes::DeclaredSolid(volumes),
+                volumes: SceneVolumes::DeclaredSolid(&frame.scene.volumes),
                 terrain: Some(&terrain),
                 dirty: frame.dirty,
                 grade,
                 terrain_appearance: appearance,
                 body_budget: budget,
-                capsules: (!voxels).then_some(CapsuleFrame {
-                    roster: frame.roster,
-                    played: frame.pose,
-                }),
+                capsules: None,
             },
             &mut host,
             outer.as_ref().map(|s| s as &dyn isometer::TerrainSource),

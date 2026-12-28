@@ -11,9 +11,6 @@ pub(crate) use materials::{body_volumes, skin_parts};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BodyMode {
-    Smooth,
-    Capsules,
-    Boxes,
     #[default]
     Voxels,
     Hybrid,
@@ -22,9 +19,6 @@ pub enum BodyMode {
 impl BodyMode {
     pub fn parse(value: &str) -> Option<Self> {
         match value {
-            "smooth" => Some(Self::Smooth),
-            "capsules" => Some(Self::Capsules),
-            "boxes" => Some(Self::Boxes),
             "voxels" => Some(Self::Voxels),
             "hybrid" => Some(Self::Hybrid),
             _ => None,
@@ -33,9 +27,6 @@ impl BodyMode {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Smooth => "smooth",
-            Self::Capsules => "capsules",
-            Self::Boxes => "boxes",
             Self::Voxels => "voxels",
             Self::Hybrid => "hybrid",
         }
@@ -52,6 +43,41 @@ impl BodyMode {
         .expect("Mesocosm hybrid bands and periods are ordered");
         Some(HybridSettings::new(policy, 24, 8 * 1024 * 1024, 8))
     }
+}
+
+pub(super) fn yaw_radians(yaw: isometer::core::Yaw) -> f32 {
+    use isometer::core::Yaw;
+    let turns = match yaw {
+        Yaw::Zero => 0,
+        Yaw::Quarter => 1,
+        Yaw::Half => 2,
+        Yaw::ThreeQuarter => 3,
+    };
+    turns as f32 * std::f32::consts::FRAC_PI_2
+}
+
+fn rotate_pose(pose: &mut CritterPose, root: [f32; 3], yaw: f32) {
+    if yaw == 0.0 {
+        return;
+    }
+    let (sin, cos) = yaw.sin_cos();
+    let rotate = |at: [f32; 3]| {
+        let [x, y, z] = [0, 1, 2].map(|i| at[i] - root[i]);
+        [
+            root[0] + x * cos + z * sin,
+            root[1] + y,
+            root[2] - x * sin + z * cos,
+        ]
+    };
+    for capsule in &mut pose.capsules {
+        capsule.a = rotate(capsule.a);
+        capsule.b = rotate(capsule.b);
+    }
+    for eye in &mut pose.eyes {
+        let at = rotate([eye[0], eye[1], eye[2]]);
+        eye[..3].copy_from_slice(&at);
+    }
+    pose.bounds_centre = rotate(pose.bounds_centre);
 }
 
 pub const DEFAULT_BODY_BUDGET: usize = MAX_ROSTER + 1;
@@ -88,7 +114,7 @@ impl HostBodies {
                 yaw_radians: body
                     .physical
                     .as_ref()
-                    .map_or(0.0, |p| super::capsules::yaw_radians(p.yaw)),
+                    .map_or(0.0, |p| yaw_radians(p.yaw)),
             },
             scale: self.scale,
             grounded: body.physical.is_none(),
@@ -113,7 +139,7 @@ impl HostBodies {
         };
         match BodyLensProjection::project_truncated(body.document, placement) {
             Ok((mut projected, dropped)) if played || self.fallback.len() < MAX_ROSTER => {
-                super::capsules::rotate_pose(
+                rotate_pose(
                     &mut projected.pose,
                     body.origin(),
                     body.pose.yaw_radians,
@@ -203,7 +229,7 @@ impl super::Section {
             .map(|body| {
                 let mut body = self.host_bodies.scene_body(body, scene.played);
                 if self.body_mode == BodyMode::Hybrid {
-                    body.tint = body.tint.map(|channel| channel * self.body_tenant.light());
+                    body.tint = body.tint.map(|channel| channel * self.body_light);
                 }
                 body
             })

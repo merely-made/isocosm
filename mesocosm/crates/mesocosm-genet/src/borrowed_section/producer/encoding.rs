@@ -86,7 +86,7 @@ impl Source {
                 Ok::<_, String>((was_animating, terrain_before))
             })?;
             let section = self.section.as_mut().unwrap();
-            let (encoder, pose, roster) = costs.measure("draw_work", || {
+            let encoder = costs.measure("draw_work", || {
                 let mut encoder =
                     self.host
                         .device
@@ -96,11 +96,6 @@ impl Source {
                 let draw = &self.target.as_ref().unwrap().1;
                 Self::clear(&mut encoder, draw);
                 costs.count("input_body_records", input.scene.bodies.len() as u64);
-                let pose = section::pose_of(&input.scene, 1.0).map(|(pose, _)| pose);
-                let roster =
-                    section::roster_of(&input.scene, section.slab_window(camera.centre), 1.0);
-                costs.count("pose_records", u64::from(pose.is_some()));
-                costs.count("roster_records", roster.len() as u64);
                 section.draw(
                     &mut encoder,
                     draw,
@@ -108,27 +103,15 @@ impl Source {
                         scene: &input.scene,
                         dirty: &[],
                         centre: camera.centre,
-                        pose: pose.as_ref(),
-                        roster: &roster,
                     },
                 )?;
-                Ok::<_, String>((encoder, pose, roster))
+                Ok::<_, String>(encoder)
             })?;
             costs.measure("queue_submit", || {
                 self.host.queue.submit([encoder.finish()])
             });
-            let capsules = input
-                .presentation
-                .as_ref()
-                .is_some_and(|view| view.bodies == BodyMode::Capsules);
-            let body = if capsules {
-                Default::default()
-            } else {
-                section.body_stats()
-            };
-            let populated = body.draw_parts > 0
-                || section.hybrid_stats().sprite_bodies > 0
-                || (capsules && (pose.is_some() || !roster.is_empty()));
+            let body = section.body_stats();
+            let populated = body.draw_parts > 0 || section.hybrid_stats().sprite_bodies > 0;
             self.costs.drawn(
                 &body,
                 section.terrain_diagnostics(),

@@ -1,5 +1,6 @@
 use super::{LEAF, MAP, State};
 use cambium::{AnyView, GenetCtx, GenetElement, Keyed, clickable, el, focusable, lens, text};
+use cambium_genet_winit_host::{Key, NamedKey};
 
 #[cfg(test)]
 mod tests;
@@ -21,7 +22,6 @@ enum PanelKey {
     Answer,
     CloseHints,
     TakeBody,
-    EditFounding,
     Inspector(u64, Option<(u64, u32)>),
 }
 
@@ -40,7 +40,6 @@ impl PanelKey {
             Self::Answer => "answer",
             Self::CloseHints => "close-hints",
             Self::TakeBody => "take-body",
-            Self::EditFounding => "edit-founding",
             Self::Inspector(..) => "inspector",
         }
     }
@@ -82,7 +81,7 @@ fn aside(panels: Vec<(PanelKey, Child)>) -> Child {
     Box::new(el("aside", Keyed::new(panels)))
 }
 
-fn button(label: &str, key: winit::keyboard::Key) -> Child {
+fn button(label: &str, key: Key) -> Child {
     Box::new(focusable(clickable(
         el("button", text(label.to_owned())).attr("aria-label", label.to_owned()),
         move |s: &mut State, _| s.press(&key),
@@ -129,7 +128,7 @@ pub(super) fn root(state: &State) -> Child {
     let mut panels: Vec<(PanelKey, Child)> = Vec::new();
     if state.can_watch {
         panels.push((PanelKey::Watch,
-            button("Return to watching", winit::keyboard::Key::Character("w".into()))));
+            button("Return to watching", Key::Character("w".into()))));
     }
     if state.review_open {
         panels.push((
@@ -143,20 +142,20 @@ pub(super) fn root(state: &State) -> Child {
             PanelKey::NextOffer,
             button(
                 "Next offer",
-                winit::keyboard::Key::Named(winit::keyboard::NamedKey::Tab),
+                Key::Named(NamedKey::Tab),
             ),
         ));
         if state.board.commit.is_some() {
             panels.push((
                 PanelKey::CommitOffer,
-                button("Commit offer", winit::keyboard::Key::Character("r".into())),
+                button("Commit offer", Key::Character("r".into())),
             ));
         }
         panels.push((
             PanelKey::KeepLine,
             button(
                 "Keep the line",
-                winit::keyboard::Key::Named(winit::keyboard::NamedKey::Enter),
+                Key::Named(NamedKey::Enter),
             ),
         ));
     }
@@ -182,7 +181,7 @@ pub(super) fn root(state: &State) -> Child {
                 PanelKey::NextChoice,
                 button(
                     "Next choice",
-                    winit::keyboard::Key::Named(winit::keyboard::NamedKey::ArrowDown),
+                    Key::Named(NamedKey::ArrowDown),
                 ),
             ));
         }
@@ -194,7 +193,7 @@ pub(super) fn root(state: &State) -> Child {
                 } else {
                     "Carry on"
                 },
-                winit::keyboard::Key::Named(winit::keyboard::NamedKey::Enter),
+                Key::Named(NamedKey::Enter),
             ),
         ));
         if state.host.directing_open() {
@@ -202,19 +201,19 @@ pub(super) fn root(state: &State) -> Child {
                 PanelKey::CloseHints,
                 button(
                     "Close directions",
-                    winit::keyboard::Key::Named(winit::keyboard::NamedKey::Escape),
+                    Key::Named(NamedKey::Escape),
                 ),
             ));
         }
-        if state.host.runtime.current_loop_phase() == Some(mesocosm_runtime::continuation::LoopPhase::NewWorldRequested) {
-            panels.push((PanelKey::EditFounding,
-                button("Open lineage editor", winit::keyboard::Key::Character("e".into()))));
-        } else if state.question.take.is_some() && !state.watching {
+        if state.host.runtime.current_loop_phase() != Some(mesocosm_runtime::continuation::LoopPhase::NewWorldRequested)
+            && state.question.take.is_some()
+            && !state.watching
+        {
             panels.push((
                 PanelKey::TakeBody,
                 button(
                     "Take offered body",
-                    winit::keyboard::Key::Character("t".into()),
+                    Key::Character("t".into()),
                 ),
             ));
         }
