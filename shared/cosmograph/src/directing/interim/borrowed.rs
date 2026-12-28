@@ -28,7 +28,7 @@ impl<'a> BorrowedInterim<'a> {
     }
 
     fn next_life(&self, near: Id) -> Option<Id> {
-        readings::heirs(&self.session.sim, near).first().copied()
+        readings::heirs::successors(&self.session.sim, self.participant, near).first().copied()
     }
 
     pub(super) fn round_played(&mut self,
@@ -65,7 +65,10 @@ impl<'a> BorrowedInterim<'a> {
             let next = self.next_life(played);
             if let Some(next) = next { self.take(next)?; }
             out.push(Happening::Died { critter: played, next });
-            if next.is_none() { out.push(Happening::LineageEnded { lineage: lineage.clone() }); }
+            if next.is_none() && (self.session.sim.deployment(self.participant).is_empty()
+                || !readings::starts::living(&self.session.sim, &lineage)) {
+                out.push(Happening::LineageEnded { lineage: lineage.clone() });
+            }
         }
         let e = self.ending;
         let held = e.par.map(|_| boundary::standing(self.session, &lineage).0).unwrap_or_default();
@@ -105,10 +108,12 @@ impl<'a> BorrowedInterim<'a> {
         let Some(region) = e.resident_site()
             .and_then(|site| readings::region_of(&regions, site))
             .filter(|r| r.collapsed).cloned() else { return Ok(None); };
+        let roster = self.session.sim.deployment(self.participant);
         let moved_to = if self.on_collapse == OnCollapse::Elsewhere {
             pop.groups.iter().find(|(first, g)| {
                 let e2 = &g.entity;
                 e2.alive && e2.lineage == e.lineage && e2.method == Method::Deliberative
+                    && (roster.is_empty() || roster.contains(*first))
                     && **first != critter && e2.resident_site().is_some_and(|site|
                         readings::region_of(&regions, site).is_some_and(|r| !r.collapsed))
             }).map(|(first, _)| *first)

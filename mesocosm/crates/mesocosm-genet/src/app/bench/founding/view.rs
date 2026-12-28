@@ -50,13 +50,14 @@ pub(in crate::app::bench) fn view(p: &Panel) -> Child {
         ]),
     ];
     if p.draft.map.is_some() { content.push(words(p.flooded.clone())); }
-    if p.page != Page::Watch {
+    if matches!(p.page, Page::World | Page::Body) {
         content.push(row(vec![action("Compare edit", Panel::compare_edit)]));
     }
     match p.page {
         Page::World => world(p, &mut content),
         Page::Body => anatomy::show(p, &mut content),
         Page::Watch => watch(p, &mut content),
+        Page::Play => deployment(p, &mut content),
     }
     if !p.notice.is_empty() {
         content.push(Box::new(
@@ -229,13 +230,13 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
                 }
             },
         ),
-        button(if p.original.is_some() { "Play edited" } else { "Play this world" }, |b| {
-            if let Err(e) = b.store_projection(Version::Edited, Entry::Play) {
-                b.founding.as_mut().unwrap().notice = e;
-            }
+        action(if p.original.is_some() { "Play edited" } else { "Play this world" }, |p| {
+            p.next_tick = None;
+            p.page = Page::Play;
+            Ok(())
         }),
     ]));
-    if let Some(reason) = &p.play_refusal {
+    if let Err(reason) = &p.entry.range {
         out.push(words(format!("Play unavailable: {reason}")));
     }
     worldgen::atlas(p,out);
@@ -464,4 +465,90 @@ fn watch(p: &Panel, out: &mut Vec<Child>) {
             None => out.push(words("No matter moved at this site this tick.")),
         }
     }
+}
+
+fn deployment(p: &Panel, out: &mut Vec<Child>) {
+    out.push(row(vec![
+        action("Back to projection", |p| { p.page = Page::Watch; Ok(()) }),
+        action("Use quick start", |p| {
+            p.entry.site = None;
+            p.entry.member = None;
+            p.entry.selected.clear();
+            Ok(())
+        }),
+    ]));
+    let choice = &p.entry;
+    let start = match &choice.range {
+        Ok(start) => start,
+        Err(why) => { out.push(words(format!("Play unavailable: {why}"))); return; }
+    };
+    let homes = &start.homes;
+    let total = homes.values().map(|h| h.residents).sum::<u64>();
+    out.push(heading(format!("{} · {total} residents at {} sites", start.lineage, homes.len())));
+    out.push(words("Choose a home. Your members can report what they sense once you enter."));
+    let page = choice.page;
+    let pages = homes.len().div_ceil(8).max(1);
+    if pages > 1 {
+        out.push(row(vec![
+            action("Previous homes", move |p| { p.entry.page = (page + pages - 1) % pages; Ok(()) }),
+            words(format!("{} / {pages}", page + 1)),
+            action("Next homes", move |p| { p.entry.page = (page + 1) % pages; Ok(()) }),
+        ]));
+    }
+    let mut sites = Vec::new();
+    for (&id, home) in homes.iter().skip(page * 8).take(8) {
+        sites.push(action(format!("Site {id} · {} here", home.residents), move |p| {
+            p.select_site(id);
+            Ok(())
+        }));
+        if sites.len() == 4 { out.push(row(std::mem::take(&mut sites))); }
+    }
+    if !sites.is_empty() { out.push(row(sites)); }
+    let label = if let Some(site) = choice.site {
+        let here = p.session.sim.genesis().address(site).map(|a| format!(" · {a}")).unwrap_or_default();
+        out.push(heading(format!("Site {site}{here}")));
+        let residents = match start.residents(site) {
+            Ok(ids) => ids,
+            Err(why) => { out.push(words(why)); return; }
+        };
+        let number = homes[&site].residents;
+        let noun = if number == 1 { "resident" } else { "residents" };
+        out.push(words(format!("{number} {noun} · {} available to deploy", residents.len())));
+        for group in residents.iter().copied().collect::<Vec<_>>().chunks(6) {
+            out.push(row(group.iter().map(|&id| {
+                let verb = if choice.selected.contains(&id) { "Remove" } else { "Add" };
+                action(format!("{verb} {id}"), move |p| { p.entry.toggle(id); Ok(()) })
+            }).collect()));
+        }
+        if choice.member.is_none() && !residents.is_empty() {
+            out.push(words("Add one or more residents to begin an expedition."));
+            return;
+        }
+        if let Some(id) = choice.member {
+            if choice.selected.len() > 1 {
+                let next = choice.selected.iter().copied().find(|&i| i > id)
+                    .unwrap_or_else(|| *choice.selected.first().unwrap());
+                out.push(row(vec![action("Next camera focus", move |p| {
+                    p.entry.member = Some(next);
+                    Ok(())
+                })]));
+            }
+            out.push(words(format!("Deploy {} at site {site}. Follow member {id}.", choice.selected.len())));
+            "Begin expedition"
+        } else {
+            out.push(words("Nobody has a stand here. Choose another home to deploy."));
+            "Watch this home"
+        }
+    } else if let Some(id) = start.quick {
+        out.push(words(format!("Quick Play follows member {id} at site {}.", start.home_of(id).unwrap())));
+        "Quick Play"
+    } else {
+        out.push(words("Nobody has a stand. You can still watch the lineage."));
+        "Watch lineage"
+    };
+    out.push(row(vec![button(label, |b| {
+        if let Err(e) = b.store_projection(Version::Edited, Entry::Play) {
+            b.founding.as_mut().unwrap().notice = e;
+        }
+    })]));
 }

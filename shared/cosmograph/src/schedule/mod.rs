@@ -124,6 +124,7 @@ impl Simulation {
         self.refresh_attention();
         self.protect_attention();
         self.release_watched()?;
+        let occupied = self.occupied_stands();
         let prepare = crate::profile::Span::new("schedule.prepare");
         let mut queue = BTreeSet::new();
         let mut body_clocks = BTreeMap::new();
@@ -199,6 +200,10 @@ impl Simulation {
         }
         drop(settle);
         { let _s = crate::profile::Span::new("spatial.arrive"); self.arrive_travellers(); }
+        if let Some(stands) = occupied {
+            self.retry_stands(&stands, now)?;
+            self.release_watched()?;
+        }
         self.unplace_far();
         let retry = { let _s = crate::profile::Span::new("spatial.draw"); self.draw_into_frames() };
         { let _s = crate::profile::Span::new("spatial.settle"); self.settle_drifted(); }

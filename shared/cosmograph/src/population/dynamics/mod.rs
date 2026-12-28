@@ -26,7 +26,7 @@ mod rows;
 #[cfg(test)]
 mod tests;
 
-pub use bands::{Band, Doing};
+pub use bands::{Band, Doing, Residents};
 pub use clock::Clock;
 pub use rings::{Ring, SiteTier};
 
@@ -307,6 +307,14 @@ impl Simulation {
         }
         let turned: Vec<Id> = self.minute_places().intersection(&self.state.settled).copied().collect();
         self.leave_day(&turned)
+    }
+
+    pub(crate) fn preview_wake(&self, site: Id) -> Result<Self> {
+        let mut view = self.clone();
+        if view.state.settled.contains(&site) {
+            view.leave_day(&[site])?;
+        }
+        Ok(view)
     }
 
     fn leave_day(&mut self, places: &[Id]) -> Result<()> {

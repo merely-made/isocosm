@@ -88,7 +88,7 @@ three design docs that cite it. The record holds the words.
 | 1460 | A form can read before the story is known. A commission can request a depiction. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1461 | Combine art-directed possibilities with learned differences of taste, including awkward results. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1491 | Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1491 | Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
 | 1493 | Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1505 | Use the same reusable definitions for authored and generated content. Each domain compiles its own operations. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1523 | Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole. | [biological continuity](2026-12-13_biological_continuity_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
@@ -262,8 +262,8 @@ three design docs that cite it. The record holds the words.
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1432 | Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
-| 1494 | Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed. | [final shape](2026-12-28_final_shape_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1508 | Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1494 | Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed. | [daily settlement](2026-12-24_daily_settlement_plan.md), [final shape](2026-12-28_final_shape_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
+| 1508 | Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions. | [mordial](2026-12-20_mordial_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md) |
 | 1512 | A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1515 | Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1520 | Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
@@ -882,6 +882,7 @@ three design docs that cite it. The record holds the words.
 | 1466 | Physical base cells remain authoritative while near-camera tracing resolves deterministic seeded sub-cell micro-voxel geometry inside declared envelopes. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [creature world](2026-12-28_creature_world_brief.md), [DOC README](DOC_README.md) |
 | 1468 | Unified micro-voxel engine across Isocosm and Mesocosm: optical water, physical sky, voxel AO on ground and bodies, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with seeded pattern streams. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1490 | Subdivide creature parts to micro-voxel grain with FormGenome and named shapes, gate diagnostic stripes behind inspection, and render VTT wildlife in 3D. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1516 | Distinguish known residents from those placed. Retry on changed conditions without inventing poses. | [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
 
 ## Stack and engine
 
@@ -1097,8 +1098,18 @@ three design docs that cite it. The record holds the words.
 | 1477 | The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1478 | Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1483 | Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise. | [creature world](2026-12-28_creature_world_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1497 | A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
+| 1498 | Respect the selected residents and site. Quick Play prefers the previous first member if placed. | [living world](2026-12-26_living_world_plan.md) |
+| 1499 | The manager sees locations and counts of the line. Other knowledge needs sensing or a report. | [living world](2026-12-26_living_world_plan.md) |
+| 1500 | Stay at the requested home and watch when nobody can deploy. A new selection is explicit. | [living world](2026-12-26_living_world_plan.md) |
+| 1501 | Keep the selected roster independently of camera focus. Quick Play deploys one member. | [living world](2026-12-26_living_world_plan.md) |
+| 1502 | A fringe request starts at a real source. It never claims arrival. | [living world](2026-12-26_living_world_plan.md) |
+| 1503 | Record consideration separately from compliance. Never turn a travel request into forced movement. | [living world](2026-12-26_living_world_plan.md) |
+| 1504 | Recruit on acceptance, retaining the parent. An unselected newborn remains a resident. | [living world](2026-12-26_living_world_plan.md) |
 | 1519 | Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1521 | Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1527 | Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick. | [living world](2026-12-26_living_world_plan.md) |
+| 1528 | Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable. | [living world](2026-12-26_living_world_plan.md) |
 
 ## Eponym
 

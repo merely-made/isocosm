@@ -5,7 +5,8 @@ shipping name. Cosmograph now records paid play on the native board.
 Host controls, audible output, succession, epochs and the founder handoff
 remain open. D6 adds a [movement rule](#f-a-lineages-movement-rule) derived
 from play, shared with the population solver. It is in verification under D7, last in
-the [living world plan](2026-12-26_living_world_plan.md) (W7). This plan
+the [living world plan](2026-12-26_living_world_plan.md) (W7). The refit
+matches on two machines. Human identification and pricing remain open. This plan
 activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
 The source answers and examples remain there. This is an Isocosm module alongside Mesocosm and Eponym (D2).
@@ -486,6 +487,11 @@ offer; and whether a player may read or edit their own rule during a run.
 
 ## Findings
 
+- **2026-12-28 · F.** The same ordered record produces the same fitted
+  rule on a second physical machine. Case 1508 permits different
+  competing choices by scale. Distinguish a member that ate before
+  travel was considered from a movement rule choosing to stay.
+
 - **2026-12-24 · a rule derived from play, tried outside the simulator.** Six
   scripted players each took one step a beat on a flat board. A small rule
   was fitted to their steps and then run alone on new boards. After 256
@@ -609,3 +615,5 @@ offer; and whether a player may read or edit their own rule during a run.
   the refit vector on one machine. The forced road test matched across
   tiers, but the background meal estimate changed how many considered
   travel when feeding was due. See [cross-clock evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).
+- **2026-12-28, F.** Repeated the ordered demonstration and changed-record
+  control on a second computer. See [W7 evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#checks-on-the-revised-path).

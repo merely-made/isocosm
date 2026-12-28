@@ -55,7 +55,7 @@ pub fn configure_loop(session: &mut Session, game: &mut Game,
     let mut saved = Continuation { version: VERSION, participant: access.participant.0,
         settings: *settings, native: String::new(), native_entries: 0, native_tick: 0, physical: String::new(), phase: LoopPhase::Running,
         checkpoint: None, review: None, proposed: Vec::new(), happenings: Vec::new(),
-        windows: FlowWindows::new(), expression: None, watched_critter: None, founding_site: None, ended_lineage: None, world_end: None,
+        windows: FlowWindows::new(), expression: None, watched_critter: None, founding_site: None, managed: None, ended_lineage: None, world_end: None,
         queued: Vec::new(), round: None, origin: None, fault: None,
         ending: Default::default() };
     if settings.rounds == Rounds::Waiting { saved.ending.since = session.sim.state().tick; }
@@ -127,7 +127,15 @@ pub(crate) fn answer_verified(session: &mut Session, game: &mut Game,
             match (&checkpoint.occasion, answer.kind) {
                 (Occasion::Birth(birth), CheckpointAnswerKind::Birth(kind))
                     if answer.entity.0 == birth.parent => {
-                    if kind == BirthAnswer::TakeOffspring { taken = Some(birth.child); }
+                    if kind == BirthAnswer::TakeOffspring {
+                        if saved.managed.is_some() {
+                            let mut roster = candidate.sim.deployment(saved.participant);
+                            roster.insert(birth.parent);
+                            roster.insert(birth.child);
+                            crate::runtime::frame::deploy(&mut candidate, saved.participant, roster).map_err(Refusal::Sim)?;
+                        }
+                        taken = Some(birth.child);
+                    }
                 },
                 (Occasion::Loss(loss), CheckpointAnswerKind::Death(death))
                     if answer.entity.0 == loss.critter && checkpoint.heirs.contains(&death.next.0) =>
@@ -173,7 +181,17 @@ pub(crate) fn answer_verified(session: &mut Session, game: &mut Game,
                 return Err(Refusal::Unasked);
             }
             let at = offered.starts.iter().find(|s| s.lineage == *lineage && s.site == *site).ok_or(Refusal::Unasked)?;
-            candidate.command(Command::Take { participant: saved.participant, critter: at.critter.0 }).map_err(Refusal::Sim)?;
+            if let Some(managed) = &saved.managed {
+                let placed = readings::starts::placed_at(&candidate.sim, managed, *site).map_err(Refusal::Sim)?;
+                let id = placed.first().copied().ok_or_else(|| Refusal::Sim(format!(
+                    "Nobody has a stand at site {site}. Choose another home.")))?;
+                candidate.command(Command::Take { participant: saved.participant, critter: id }).map_err(Refusal::Sim)?;
+                crate::runtime::frame::deploy(&mut candidate, saved.participant, [id]).map_err(Refusal::Sim)?;
+                saved.watched_critter = None;
+                saved.founding_site = None;
+            } else {
+                candidate.command(Command::Take { participant: saved.participant, critter: at.critter.0 }).map_err(Refusal::Sim)?;
+            }
             if at.journey {
                 candidate.command(Command::Nudge { participant: saved.participant, critter: at.critter.0,
                     aim: Aim::Attend, toward: Toward::Site(*site), act: None }).map_err(Refusal::Sim)?;
@@ -208,7 +226,17 @@ pub(crate) fn answer_verified(session: &mut Session, game: &mut Game,
     }
     saved.checkpoint = None; saved.review = None; saved.proposed.clear();
     let mut next = physical(game);
-    next.refresh(&mut candidate).map_err(Refusal::Sim)?;
+    if saved.managed.is_some() && matches!(answer, LoopAnswer::Start { .. }) {
+        let focus = candidate.sim.plays(saved.participant).ok_or(Refusal::NotPlayed)?;
+        let mut placed = Game::default();
+        placed.found_generated(&mut candidate).map_err(Refusal::Sim)?;
+        if !placed.members.contains_key(&focus) {
+            return Err(Refusal::Sim(format!("Member {focus} could not take its stand. Choose another home.")));
+        }
+        next = placed;
+    } else {
+        next.refresh(&mut candidate).map_err(Refusal::Sim)?;
+    }
     saved.seal(&candidate, &next);
     next.continuation = Some(saved); next.version = next.current_version();
     next.validate(&candidate).map_err(Refusal::Sim)?;

@@ -2,10 +2,20 @@ use super::*;
 use crate::{Result, simulation::Simulation, directing::readings::{self, Mode}};
 
 impl Simulation {
+    pub fn deployment(&self, participant: Id) -> BTreeSet<Id> {
+        self.window_for(participant, DEPLOYMENT)
+            .and_then(|window| self.attention_window(participant, window.id()).ok())
+            .into_iter().flat_map(|(_, _, value)| value.pinned).filter_map(|target| match target {
+                Target::Entity(id) => Some(id),
+                _ => None,
+            }).collect()
+    }
+
     pub fn profile_care(&self, participant: Id, profile: &str) -> Result<BTreeSet<Target>> {
         self.attention_participant(participant)?;
         let mut care = BTreeSet::new();
         match profile {
+            DEPLOYMENT => {},
             "mesocosm" => {
                 if let Some(e) = self.plays(participant).and_then(|id| self.state.population.get(id)) {
                     care.insert(Target::Lineage(e.lineage.clone()));

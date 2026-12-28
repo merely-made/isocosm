@@ -32,6 +32,7 @@ enum Page {
     World,
     Body,
     Watch,
+    Play,
 }
 
 pub(super) const ATLAS: u64 = 0x4d435f4d4150;
@@ -72,7 +73,7 @@ pub(super) struct Panel {
     part_id: Option<usize>,
     transfers: BTreeMap<u64, BTreeMap<String, u128>>,
     notice: String,
-    play_refusal: Option<String>,
+    entry: entry::Choice,
     next_tick: Option<std::time::Instant>,
     outlook: outlook::Outlook,
 }
@@ -122,13 +123,7 @@ impl Panel {
                     .cloned()
             })
             .ok_or("no founding lineage")?;
-        let site = *session
-            .sim
-            .state()
-            .sites
-            .keys()
-            .next()
-            .ok_or("no founding sites")?;
+        let site = *session.sim.state().sites.keys().next().ok_or("no founding sites")?;
         let distribution=draft.repertoire.as_ref().and_then(|r|r.kingdom_draw.as_ref()).cloned().unwrap_or_default();
         let extent = session.sim.genesis().grid().map(|g| [g.width, g.height]).unwrap_or_default();
         Ok(Self {
@@ -164,7 +159,7 @@ impl Panel {
             run: 0,
             bank_page: 0,
             site,
-            play_refusal: crate::app::startup::projection_entry(&session).err(),
+            entry: entry::Choice::new(&session),
             session,
             original: None,
             specimen_id: None,
@@ -268,7 +263,7 @@ impl Panel {
         self.run = self.map().map_or(0, |m| self.run.min(m.grammar.seed.len().saturating_sub(1)));
         self.sea_height = TextInput::new(sea_height(&session).to_string());
         self.flooded = flooded(&session);
-        self.play_refusal = crate::app::startup::projection_entry(&session).err();
+        self.entry = entry::Choice::new(&session);
         self.session = session;
         self.outlook.invalidate();
         self.original = None;
@@ -358,7 +353,7 @@ impl Panel {
                     .or_default() += u128::from(flow.count) * u128::from(flow.amount);
             }
         }
-        self.play_refusal = crate::app::startup::projection_entry(&self.session).err();
+        self.entry = entry::Choice::new(&self.session);
         Ok(())
     }
 

@@ -154,8 +154,22 @@ pub fn minimap_leaf_holding(sim: &Simulation, played: Option<Id>, surfaces: &[Ke
 
 pub fn disclosed_map(sim: &Simulation, played: Option<Id>, surfaces: &[Key], disclosed: Option<&BTreeSet<Id>>)
     -> crate::leaf::MinimapLeaf {
+    map_for(sim, played, surfaces, disclosed, None)
+}
+
+pub fn lineage_map(sim: &Simulation, played: Option<Id>, surfaces: &[Key], lineage: &str)
+    -> crate::leaf::MinimapLeaf {
+    let homes = cosmograph::directing::readings::starts::homes(sim, lineage);
+    map_for(sim, played, surfaces, Some(&homes.into_keys().collect()), Some(lineage))
+}
+
+fn map_for(sim: &Simulation, played: Option<Id>, surfaces: &[Key], disclosed: Option<&BTreeSet<Id>>,
+    lineage: Option<&str>) -> crate::leaf::MinimapLeaf {
     let scene = minimap_scene(sim);
-    let holders = dominant_lineages(sim);
+    let holders = match lineage {
+        None => dominant_lineages(sim),
+        Some(name) => disclosed.into_iter().flatten().map(|&site| (site, Some(name.to_owned()))).collect(),
+    };
     let points = site_points(sim);
     let tints = scene
         .regions
@@ -173,6 +187,6 @@ pub fn disclosed_map(sim: &Simulation, played: Option<Id>, surfaces: &[Key], dis
         .and_then(|e| e.resident_site()).and_then(|site| points.get(&site))
         .map(|p| (p.x, p.y));
     let mut leaf = crate::leaf::MinimapLeaf::new(scene, tints, player).with_holds(hold_marks(sim, surfaces));
-    leaf.population = bands::PopulationMap::read(sim, &points, disclosed);
+    leaf.population = bands::PopulationMap::read(sim, &points, disclosed, lineage);
     leaf
 }

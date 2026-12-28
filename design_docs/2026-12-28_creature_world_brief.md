@@ -72,7 +72,15 @@ a group. Each weighs the suggestion independently. A priority to seek
 cover does not tell a distant party which tree hides a vine. Co-location
 does not establish coordination.
 
-At round start choose somewhere the lineage lives. Recruit five of twenty
+At round start choose somewhere the lineage lives. Living-world D14–D22
+(cases 1497–1504 and 1516) distinguish the home census, a selected roster and
+one camera. A member needs a physical stand to deploy, not a meal.
+A known unplaced resident still counts. Quick Play chooses one member;
+an explicitly chosen home without a stand opens for watching. Travel
+advice lasts through a decision and can be declined. Following a newborn
+adds it without replacing the parent.
+
+Recruit five of twenty
 residents and fifteen remain outside the party. Growing five instead
 requires local support and a single debit to the starting site's real
 lineage stocks. Distant supplies must arrive first. Credits for an edit
@@ -629,13 +637,13 @@ a silent expansion of a W acceptance test.
 | Work | What it supplies or still owes | What this game additionally needs |
 | --- | --- | --- |
 | W1 | Bodied starters and a played lineage with members; a census is not proof of renewal | Ecology packs, established native ranges and introductions that can displace residents |
-| W8 | One founding path, play and watch, bounded geometry and compressed labels; entry can still fail on food | Releasing and resuming the same party, with valid starts for different modes of life |
+| W8 | One founding path, play and watch, bounded geometry and compressed labels; shared lineage entry and separate deployment roster | Releasing and resuming the same party, with valid starts for different modes of life |
 | W2 | Placed starters admitted by daily settlement; random wounds only in explicit fixtures and existing declarations | Daily forms for new interactions, or an explicit refusal. Preserve eligibility and costs when resolving a vine encounter coarsely. |
-| W5 | Daily populations and real lifespans on; ten-day played crossing still owed | Split, reunion, rooted spread and several independent attention areas |
-| W9 | First-need and interrupted-save checks; played day and year timing open. D8 and D9 fix the threat and input rules. | Extend the same stops to the played deployment and pinned members (1477). Preserve table consent and handle a slow-growing life in a fast encounter. |
+| W5 | Daily populations and real lifespans on; travel advice reaches a decision; the ten-day crossing reopened and replayed | Split, reunion, rooted spread and several independent attention areas |
+| W9 | Deployment and pin checks; publish completed stretches, then continue to the day cap (D8–D9, D23–D24). Days above target before drawing, year open. | Keep deployment and pins separate from a split expedition (1477). Preserve table consent and handle a slow-growing life in a fast encounter. |
 | W3 | Material return from microbial death, measurable with the same seed and stocks | Comparable transfers for fruit, poison, decay and other site resources |
 | W4 | D7 removed random wounds. D10 keeps survival as a measurement. Matter must still balance. | Test a web under disturbance and substitution; let losses be real. Do not tune to a predetermined story. |
-| W6 | Address disclosure, bands and wake placement; a played crossing with a visible match is still owed | Track a known group through travel without revealing unknown members |
+| W6 | Address disclosure, bands and wake placement; a crossing distinguishes known, placed and unplaced residents (1516) | Track a known group through travel without revealing unknown members |
 | W10 | Opt-in campaign with its own joint check (D11) and biological pause (D12). Exact admission, local guest replay and desktop pause and resume passed. See W10 for slow votes. | Edition-specific abilities, GM-less authority, cooperation and custody are separate work. Ordinary play remains independent. |
 | W7 | Paid movement demonstrations and scoring on both clocks. D13 enables new played starters and Mordial. Keep [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) as the test specification. | Learning when advice pays, wider strategies, credible transmission and recognizable independent parties. Human identification and pricing remain separate. |
 

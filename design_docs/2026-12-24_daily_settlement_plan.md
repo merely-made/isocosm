@@ -1,6 +1,6 @@
 # Places settle by the day
 
-**Status:** 2026-12-27, S1, S2, S4 and S5 built and checked; S3 run on five
+**Status:** 2026-12-28, S1, S2, S4 and S5 built and checked; S3 run on five
 seeds. Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
 followed life, once a day elsewhere. The followed life's own site keeps
@@ -14,7 +14,8 @@ Case 1465 (living-world D7) retires random wounds from new worlds.
 D2, D4 and D6 still apply to the wound probe and saved rules.
 With microbial return, 27 of 28 starters remain occupied after three
 years and 16 retain half the founding population.
-Still to ask: what counts as acceptance, and how a
+Cases 1494 and 1508 govern acceptance across scales. Living-world D22
+distinguishes known residents and physical stands. Still to ask: how a
 plant's body is carried through its day;
 see [Open](#open).
 The work that turns it on is in the
@@ -456,6 +457,11 @@ Known differences from the minute scheduler, none ruled:
 
 ## Findings
 
+- **2026-12-28.** A whole band can remain resident while only part of it
+  can be placed. Keep the site total, mark the unplaced share where
+  known, and retry placement when the space changes or the band moves
+  (case 1516). A bounded search cannot establish absence of habitat.
+
 - **2026-12-27 · W4 after case 1465.** With S6 on, one world emptied
   and twelve fell below half their starting counts, including the
   empty one. With S6 off, four and eighteen. Matter held through
@@ -814,3 +820,6 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
 - **2026-12-27.** Repeated W2 after living-world D6. Direct
   wound deaths met the comparison; hits and survival still differ.
   Recorded the three-year pairs with and without S6.
+- **2026-12-28.** For new played templates, release a followed
+  destination at arrival and retry missing stands after changes.
+  See the [W5 and W6 crossing](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#checks-on-the-revised-path).

@@ -311,6 +311,8 @@ fn main() {
             "--no-passing" => config.passing.enabled = false,
             "--pass-ticks" => config.passing.max_ticks = args.next().and_then(|v| v.parse().ok())
                 .filter(|ticks: &u64| *ticks > 0).unwrap_or_else(|| fail("--pass-ticks needs a positive tick limit")),
+            "--pass-stretch-ms" => config.passing.stretch_ms = args.next().and_then(|v| v.parse().ok())
+                .unwrap_or_else(|| fail("--pass-stretch-ms needs milliseconds")),
             "--input-hold-ms" => config.passing.hold_ms = args.next().and_then(|v| v.parse().ok())
                 .unwrap_or_else(|| fail("--input-hold-ms needs milliseconds")),
             "--pass-through" => {

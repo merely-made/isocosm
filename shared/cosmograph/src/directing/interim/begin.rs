@@ -43,6 +43,40 @@ impl Interim {
         Ok(interim)
     }
 
+    pub fn join_lineage(session: Session, start: Start, mode: Mode, pace: Pace) -> Result<(Self, String)> {
+        let (interim, lineage) = Self::join_session(session, start, mode, pace, true)?;
+        if !readings::starts::living(&interim.session.sim, &lineage) {
+            return Err(format!("{lineage} has no living member at handover"));
+        }
+        Ok((interim, lineage))
+    }
+
+    pub fn first_placed(&self, lineage: &str) -> Result<Option<u64>> {
+        let sim = &self.session.sim;
+        let mut homes = readings::starts::homes(sim, lineage);
+        let preferred = self.first_life(lineage);
+        let preferred_site = preferred.and_then(|id| sim.state().population.get(id)?.resident_site());
+        if let Some(site) = preferred_site
+            && let Some(home) = homes.get_mut(&site)
+        {
+            if sim.settled_places().contains(&site) {
+                home.placed = readings::starts::placed_at(sim, lineage, site)?;
+            }
+            if preferred.is_some_and(|id| home.placed.contains(&id)) {
+                return Ok(preferred);
+            }
+        }
+        for (site, mut home) in homes {
+            if Some(site) != preferred_site && sim.settled_places().contains(&site) {
+                home.placed = readings::starts::placed_at(sim, lineage, site)?;
+            }
+            if let Some(&id) = home.placed.first() {
+                return Ok(Some(id));
+            }
+        }
+        Ok(None)
+    }
+
     pub(super) fn take_first_life(&mut self, lineage: &str, start: Start) -> Result<()> {
         let Some(site) = start.pick else {
             let critter = self.first_life(lineage).ok_or("the played lineage has no living member")?;

@@ -16327,6 +16327,54 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · draws on 442, 1253, 1268, 1285, 1492, final-shape D8 · plans final-shape, one-product, sim-host · stack · summary Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness.
 
+1497. **Admission follows the living lineage.**
+      2026-12-28. Seed 1 has 84 placed residents and none within search range of a qualifying food target. Mark: "Admit the living lineage. Require a valid stand for deployment, not food. Report what members can sense. If nobody can deploy, keep management and watching available. (Recommended)"
+      Outcome: refines mesocosm.1. A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate.
+
+      Links: area Mesocosm · draws on 1469, 1473, 1475 · plans living-world · summary A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate.
+
+1498. **Choose a home and its residents.**
+      2026-12-28. The founding page ignored the selected site. Seed 1 has 59 occupied sites. Mark: "Show occupied sites and let me choose residents there. For quick Play without a chosen site, keep the old first eligible member where possible, otherwise choose a placed resident deterministically. (Recommended)"
+      Outcome: refines mesocosm.1. Respect the selected residents and site. Quick Play prefers the previous first member if placed.
+
+      Links: area Mesocosm · draws on 1469, 1497 · plans living-world · summary Respect the selected residents and site. Quick Play prefers the previous first member if placed.
+
+1499. **What the manager can see.**
+      2026-12-28. Opening the lineage range should not give distant members knowledge. Mark: "Show the lineage’s own locations and counts. Use local perception or communicated reports for food, threats and other species. (Recommended)"
+      Outcome: refines mesocosm.1. The manager sees locations and counts of the line. Other knowledge needs sensing or a report.
+
+      Links: area Mesocosm · draws on 1473, 1476, 1498 · plans living-world · summary The manager sees locations and counts of the line. Other knowledge needs sensing or a report.
+
+1500. **An occupied home without a stand.**
+      2026-12-28. Seven of the 59 homes on seed 1 have nobody placed. Mark: "Open that site in management and watch mode. Explain why deployment is unavailable and let me choose another home. (Recommended)"
+      Outcome: refines mesocosm.1. Stay at the requested home and watch when nobody can deploy. A new selection is explicit.
+
+      Links: area Mesocosm · draws on 1497, 1498 · plans living-world · summary Stay at the requested home and watch when nobody can deploy. A new selection is explicit.
+
+1501. **One focus for a deployment.**
+      2026-12-28. The runtime admits one played subject. A home can have several placed residents. Mark: "Let me select one or more, with a single camera focus. Quick Play takes one. Keep the deployment roster separate from camera focus. (Recommended)"
+      Outcome: refines mesocosm.1. Keep the selected roster independently of camera focus. Quick Play deploys one member.
+
+      Links: area Mesocosm · draws on 1469, 1477, 1498 · plans living-world · summary Keep the selected roster independently of camera focus. Quick Play deploys one member.
+
+1502. **An explicit request to travel from home.**
+      2026-12-28. Seed 3 offers four adjacent destinations outside its homes. Mark: "Keep this as an explicit travel request from a placed resident. Identify the actual starting site. Only occupied homes go in the picker. (Recommended)"
+      Outcome: refines mesocosm.1. A fringe request starts at a real source. It never claims arrival.
+
+      Links: area Mesocosm · draws on 1473, 1498 · plans living-world · summary A fringe request starts at a real source. It never claims arrival.
+
+1503. **A travel request reaches a decision.**
+      2026-12-28. Seed 1 member 110 decides every 360 ticks. The first turn was 250 ticks away and the suggestion lasted 60. Mark: "Keep it through at least the next decision, then let it expire normally. The creature can decline. Show whether it had a chance to consider it. (Recommended)"
+      Outcome: refines mesocosm.2. Record consideration separately from compliance. Never turn a travel request into forced movement.
+
+      Links: area Mesocosm · draws on 1473, 1502 · plans living-world · summary Record consideration separately from compliance. Never turn a travel request into forced movement.
+
+1504. **Following a newborn recruits it.**
+      2026-12-28. The birth question could replace the followed parent. Mark: "Offer to recruit the newborn. Following it recruits it, keeping the parent in the expedition. Otherwise it stays in the local population. (Recommended)"
+      Outcome: refines mesocosm.1. Recruit on acceptance, retaining the parent. An unselected newborn remains a resident.
+
+      Links: area Mesocosm · draws on 1469, 1470, 1501 · plans living-world · summary Recruit on acceptance, retaining the parent. An unselected newborn remains a resident.
+
 1505. **A common composition language.**
       2026-12-28. What can an author save and exchange with a generator, given native body recipes and proposed tabletop nodes? Mark: "(Recommended) One composition language with domain-specific operations. Authors and generators can exchange reusable subgraphs; each domain compiles its own native rules."
       Outcome: refines schema.8 and applies host.2. Use the same reusable definitions for authored and generated content. Each domain compiles its own operations.
@@ -16393,6 +16441,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 1053, 1058, 1242, 1243, 1509, 1512, composition-and-behavior D11 · amends 1053 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, lineage-rounds · summary Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
 
+1516. **A resident without a stand still counts.**
+      2026-12-28. Seven residents remained at site 2 after the crossing. Five stood near the groups on the map. Two could not find a supported unoccupied stand within the search budget. Mark: "Keep seven residents. Show five placed and two unplaced when known. Retry placement when circumstances change. (Recommended)"
+      Outcome: refines presentation.7. Distinguish known residents from those placed. Retry on changed conditions without inventing poses.
+
+      Links: area Presentation · draws on 1497, 1499, 1500 · plans living-world · summary Distinguish known residents from those placed. Retry on changed conditions without inventing poses.
+
 1517. **Care can motivate action.**
       2026-12-28. The learner checks the actor's mood and holdings. What can make a costly delivery worth learning? Mark: "(Recommended) Caring about particular others can itself be a drive. Lineage, temperament, bonds and experience shape whose outcomes matter, including partners of other species."
       Outcome: refines directing.4 and applies bodies.9. A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
@@ -16452,6 +16506,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       Outcome: refines schema.7 and applies record.3 and directing.4. A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
 
       Links: area The sim's schema and saves · draws on 129, 165, 171, 1476, 1487, 1523, 1525, eponym-overlay D1, composition-and-behavior D21 · plans composition-and-behavior, sim, mesocosm-overlay, eponym-overlay · summary A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
+
+1527. **Publishing a long passage.**
+      2026-12-28. Intervening at second 40 could discard all 40 seconds of work on a quiet day that took 47 seconds before drawing. Mark: "Publish shorter stretches as they finish, then continue automatically. Input acts at the latest visible tick. A configurable wall-time budget per stretch can limit lost work. (Recommended)"
+      Outcome: refines mesocosm.5. Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick.
+
+      Links: area Mesocosm · draws on 1477, 1501 · plans living-world · summary Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick.
+
+1528. **The budget for one stretch.**
+      2026-12-28. Seeds 1 and 42 averaged 33 and 76 ms per simulated minute before drawing. Mark: "One second, about 30 or 13 minutes of simulation at those rates. Keep the duration adjustable. (Recommended)"
+      Outcome: refines mesocosm.5. Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable.
+
+      Links: area Mesocosm · draws on 1527 · plans living-world · summary Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable.
 
 1529. **A group must found its polity.**
       2026-12-28. Can a group found a polity without anyone setting out to do it? Cases 81 and 987 require a constitutional act and choose the method by members’ preferences. Today FoundPolity takes a specified method and 1 or 2 initial members. Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction"

@@ -392,11 +392,11 @@ An ordinary New World, with no options given:
 
 | Built | What is missing |
 |---|---|
-| Starting a world from a seed you name | W8 joined Play and Watch on one recipe. A stand or reachable food may still be missing. An occupied lineage alone is insufficient. |
+| Starting a world from a seed you name | W8 joined Play and Watch on one recipe. Living-world D14–D19 admit the living line. Choose residents at a home, watch an unplaced home or take Quick Play. A stand is required to deploy; report food separately. |
 | Individual requests, lineage-wide heirs and party membership | Track one expedition across sites, accept group requests locally and priorities at lineage scale, and keep relaunch separate from review. |
 | Draft, systems sheet, movement scorer and act bonuses | Check template ability bindings against developed parts. Bound learned responses by traits. Keep a deed when its last teacher dies without transmitting the response. |
 | Shadows on far terrain and on sprite images | The coarse outer ground and the images `--bodies hybrid` draws far away take no shadow |
-| [Automatic passage](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you) | W9 passes and interrupts on need or input. The three played timing seeds failed the food check. Measure a played day and round; an unattended run is a different workload. |
+| [Automatic passage](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you) | W9 publishes after a second of worker time by default and continues to the original cap. A need or input interrupts it (living-world D23–D24). All three diagnostic days exceeded the timing reading before drawing. Measure the whole played day and round; an unattended run is a different workload. |
 | Climate, hosting, exertion, the mass law, and the food and defence rules | W4 measured unattended starters with and without microbial return. Losses persist. This is not a test of all these rules together. |
 | The sim's regard for world-scale lines | Holding one needs climate on to change anything |
 
@@ -587,3 +587,9 @@ the accounts. Confirm that an autonomous body can still decline a request.
 - **2026-12-28.** D26–D29 distinguish paid memory from readiness, protect
   dormant responses against replacement and scope an edit to actual
   learners. Heritable adoption is a separate earned option at review.
+- **2026-12-28.** Living-world D14–D22 (1497–1504, 1516) distinguish
+  the managed lineage, selected residents, physical placement and
+  camera. Quick Play follows one. Follow a newborn to recruit it, or
+  leave it among the residents. Losing a deployment that represents
+  the whole expedition can leave surviving relatives to recruit. Travel
+  advice lasts for a decision; a member can still decline.

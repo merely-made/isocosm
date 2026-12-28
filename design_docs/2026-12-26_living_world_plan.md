@@ -2,16 +2,20 @@
 
 **Status:** 2026-12-28, in progress. W1 passed the census. W8 joined
 the two entrances, bounded the cache and passed entry and replay on both
-clocks. A living roster does not necessarily put food within reach of the
-played member. W2 admitted all placed starters tested. Its fixture passed
+clocks. D14–D19 replace the old first-member meal check with
+lineage management, selected residents and one camera. Quick Play
+deployed on 24 of 24 starters; two detected food at entry.
+W2 admitted all placed starters tested. Its fixture passed
 the direct wound comparison, not a comparison of survival. W3 passed
 the paired stock checks. D7 removed random wounds from new worlds. W4
 missed two proposed comparisons. D10 keeps reporting losses without
 tuning to the comparisons or withholding the campaign switch.
 
-W5 defaults are on. W6 has native map captures, disclosure, address and wake
-checks. A played crossing remains open for both. W9 passes time and stops
-on need or input; the timing seeds failed Play's food check. W10's
+W5 defaults are on. A ten-day crossing saved, reopened and replayed.
+W6 has native map captures, disclosure, address and wake checks.
+On arrival five of seven known residents were placed (D22). W9 publishes progress as time passes (D23–D24)
+and stops on need or input. All three
+diagnostic days exceeded the one-second reading before rendering. W10's
 opt-in founding, exact host witness, seat windows and biological pause
 passed the native table tests. The month agrees across host, guest
 and reopen but takes minutes. Native creation, pause, resume and
@@ -91,6 +95,50 @@ Code samples are illustrative, not compile-ready.
 
   Links: area Directing and play · draws on 1488 · plans mordial · governs cosmograph::directing::found, cosmograph::directing::rhythm::found · summary Found movement rules for all deciding lines in new played starters and Mordial. Old worlds, campaigns without a played line and the W4 comparison retain their previous draw.
 
+- **D14, admission follows the living lineage (2026-12-28), refines mesocosm.1; promoted to case 1497.** Mark: "Admit the living lineage. Require a valid stand for deployment, not food. Report what members can sense. If nobody can deploy, keep management and watching available. (Recommended)"
+
+  Links: area Mesocosm · draws on 1497 · summary A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate.
+
+- **D15, choose a home and its residents (2026-12-28), refines mesocosm.1; promoted to case 1498.** Mark: "Show occupied sites and let me choose residents there. For quick Play without a chosen site, keep the old first eligible member where possible, otherwise choose a placed resident deterministically. (Recommended)"
+
+  Links: area Mesocosm · draws on 1498 · summary Respect the selected residents and site. Quick Play prefers the previous first member if placed.
+
+- **D16, what the manager can see (2026-12-28), refines mesocosm.1; promoted to case 1499.** Mark: "Show the lineage’s own locations and counts. Use local perception or communicated reports for food, threats and other species. (Recommended)"
+
+  Links: area Mesocosm · draws on 1499 · summary The manager sees locations and counts of the line. Other knowledge needs sensing or a report.
+
+- **D17, an occupied home without a stand (2026-12-28), refines mesocosm.1; promoted to case 1500.** Mark: "Open that site in management and watch mode. Explain why deployment is unavailable and let me choose another home. (Recommended)"
+
+  Links: area Mesocosm · draws on 1500 · summary Stay at the requested home and watch when nobody can deploy. A new selection is explicit.
+
+- **D18, one focus for a deployment (2026-12-28), refines mesocosm.1; promoted to case 1501.** Mark: "Let me select one or more, with a single camera focus. Quick Play takes one. Keep the deployment roster separate from camera focus. (Recommended)"
+
+  Links: area Mesocosm · draws on 1501 · summary Keep the selected roster independently of camera focus. Quick Play deploys one member.
+
+- **D19, an explicit request to travel from home (2026-12-28), refines mesocosm.1; promoted to case 1502.** Mark: "Keep this as an explicit travel request from a placed resident. Identify the actual starting site. Only occupied homes go in the picker. (Recommended)"
+
+  Links: area Mesocosm · draws on 1502 · summary A fringe request starts at a real source. It never claims arrival.
+
+- **D20, a travel request reaches a decision (2026-12-28), refines mesocosm.2; promoted to case 1503.** Mark: "Keep it through at least the next decision, then let it expire normally. The creature can decline. Show whether it had a chance to consider it. (Recommended)"
+
+  Links: area Mesocosm · draws on 1503 · summary Record consideration separately from compliance. Never turn a travel request into forced movement.
+
+- **D21, following a newborn recruits it (2026-12-28), refines mesocosm.1; promoted to case 1504.** Mark: "Offer to recruit the newborn. Following it recruits it, keeping the parent in the expedition. Otherwise it stays in the local population. (Recommended)"
+
+  Links: area Mesocosm · draws on 1504 · summary Recruit on acceptance, retaining the parent. An unselected newborn remains a resident.
+
+- **D22, a resident without a stand still counts (2026-12-28), refines presentation.7; promoted to case 1516.** Mark: "Keep seven residents. Show five placed and two unplaced when known. Retry placement when circumstances change. (Recommended)"
+
+  Links: area Presentation · draws on 1516 · summary Distinguish known residents from those placed. Retry on changed conditions without inventing poses.
+
+- **D23, publishing a long passage (2026-12-28), refines mesocosm.5; promoted to case 1527.** Mark: "Publish shorter stretches as they finish, then continue automatically. Input acts at the latest visible tick. A configurable wall-time budget per stretch can limit lost work. (Recommended)"
+
+  Links: area Mesocosm · draws on 1527 · summary Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick.
+
+- **D24, the budget for one stretch (2026-12-28), refines mesocosm.5; promoted to case 1528.** Mark: "One second, about 30 or 13 minutes of simulation at those rates. Keep the duration adjustable. (Recommended)"
+
+  Links: area Mesocosm · draws on 1528 · summary Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable.
+
 ## Before starting
 
 - Read `CLAUDE.md`, `vision.md`, then the owning plan of each phase: the
@@ -137,6 +185,29 @@ Work down the table. W1, W2, W3 and W4 may be built alongside W8.
 The biological continuity plan's rows 2 to 4 pause until its rules have a
 daily form: any world with `continuity` set makes the day step refuse
 (`compile.rs`, `plan`). What is on main stays.
+
+### Checks after W7 (2026-12-28)
+
+[Results and controls](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--lineage-entry-and-outstanding-checks)
+for the [lineage model](2026-12-28_creature_world_brief.md#who-is-playing-who-is-traveling-who-is-remembered):
+
+- W8, W5 and W6: “Admit the living lineage. Require a valid stand for
+  deployment, not food.” Keep the 24-seed matrix and the ten-day crossing
+  as regressions. Check the same roster on reopen, distinguish known
+  residents from physical figures and keep undisclosed residents hidden.
+- W9: “Input acts at the latest visible tick.” Preserve the first-need
+  stop and D9's cap across publications. D24 sets a worker budget, not
+  the cost of a day. The one-second day reading failed before drawing.
+  The open measurement is a complete day including publication and
+  drawing, then a played year on 1, 42 and 1403. Keep the control with
+  the same inputs at the same ticks, comparing reopen and replay.
+- W10: the two-seat vote agrees but duplicates the month on the host.
+  Case 1491 governs changing that work. Retain the exact joint witness,
+  consent, pause, state, guest replay and disclosure checks.
+- W7: keep the road-only control apart from competing meals (1508).
+  Personal history and matter held; the contested choices differed.
+  The second-machine refit passed. Human identification needs recorded
+  play. Charging for a growth offer depends on Mordial D.
 
 ## Phases
 
@@ -203,13 +274,19 @@ not suffice to move between the two.
   the starter's rules and change them, in place of adding to a smaller set; a
   flag that only added a rule the starter has becomes its `--no-` form. The
   epoch was 60 ticks for `--play` until W9; both now default to a year.
-- *Play from the page.* "Play this world" sits beside "Watch this world",
-  which is today's entry under a plain name. Play joins the recipe's played
-  lineage through `Interim::found_session`, with the checks `--play` makes:
-  a stand for the played creature and food in its reach
-  (`preflight_site_starter`, `placed_food_near_starter`). The page runs them
-  when it projects and says which one failed; `--play` with no seed chosen
-  searches on as it does now.
+- *Play from the page or command line (D14–D19).* Both use
+  `runtime::LineageStart` on the same founding. Admit a living lineage.
+  Show only its occupied homes and resident counts. A valid stand is
+  necessary for deployment; a meal is not. Quick Play keeps the previous
+  first member if placed, then tries homes and members in ID order.
+  The picker takes one or more actual residents and a single camera
+  subject. Reject a stale member instead of shrinking a request.
+  Open an unplaced home watching there, with a reason and a way to
+  choose another. An explicit fringe destination requests travel from
+  a placed neighbour. Report the source separately from the destination.
+  Keep the editor's full map out of Play. Report food and threats through
+  the senses of the member concerned. The separate A1 search still asks
+  for a viable meal.
 - *Placing.* `embodiment::declare_site` gives every founder a stand, and
   `founding_poses` (`cg/spatial/foraging.rs`) turns all of them into poses as
   the world starts. A pose keeps its site by the minute (`followed`,
@@ -226,8 +303,9 @@ not suffice to move between the two.
 **Done when** `--play` and the page, given one seed, found the same genesis
 apart from the epoch and the player's own settings, held by a test; a
 person can play a world made on the page, save it, close it and go on; on
-starter seeds 1 to 24 each world either opens for play or says in a
-sentence why not (6, 7, 22 and 23 give the played creature no stand today);
+starter seeds 1 to 24 every living lineage can be managed, with a reason
+when a chosen site cannot deploy anyone. A lack of food never rerolls it;
+each selected member belongs to the home, with one focus after reopen;
 and with `daily` set, a placed world with nobody watching settles every
 site and one with a played life keeps one by the minute.
 
@@ -284,8 +362,12 @@ and without the switch some of them are empty within a day (Findings).
   switches for daily populations, real lifespans and, once W3 lands,
   microbes dying back, and a list of rings with reach and step. Defaults as
   above.
-- A followed life that dies hands the following to the next played one. The
-  place it leaves settles at the next step of its ring.
+- On a death, seek a successor in the expedition, not the whole line.
+  Following a newborn recruits it without dropping the parent (D21).
+  The place left behind settles at the next step of its ring.
+- Keep travel advice live through the first real decision even if the
+  ordinary window is shorter. Show a pending decision, consideration
+  or action separately. Previewing an action never counts (D20).
 - Isocosm's blank campaigns and Eponym's worlds found no ecology and do not
   change here.
 
@@ -328,6 +410,13 @@ the simulator. Passing now works; the time it saves remains to measure.
   the followed site. Keep a span inside the world's operation budget, which a
   single day of 1,440 ticks exceeded on four worlds (Findings). The log records the ticks passed and not the clock on
   the wall, so replay does not depend on the machine.
+- *Publication (D23–D24).* Give a worker one second by default
+  (`--pass-stretch-ms`, zero means one minute at a time). Finish the
+  simulated minute in progress. Publish and continue automatically with
+  the ticks left in the original pass. A need, question, expedition loss
+  or new input ends the pass. An intervention discards only unpublished
+  work. A save during a stretch reads the last publication. This is a
+  limit on worker time between checks, not a day-speed or redraw promise.
 - *The hashing.* `sync_loop` and `loop_game` seal the continuation each time
   they run, and a seal serializes and digests the whole physical game and
   the whole log (`continuation.rs`, `seal`, `physical_digest`). Seal when a
@@ -453,13 +542,15 @@ layer.
   where its band stood. `place_in_site`
   (`cg/spatial/embodiment/habitat.rs`) takes an optional position and
   prefers the nearest stand that fits. A band's position stays derived and
-  is never saved.
+  is never saved. Count residents independently of stands (D22). Under
+  the new played template, wake on arrival and retry after a stand
+  opens or a band starts another leg. Preserve old template behaviour.
 
 **Done when** a region can be found by its address in a new and in a
 reopened campaign, by the host and by a guest, and a guest typing the address
 of a hidden region learns nothing; in Mesocosm a player walking to the next
-site sees the group that was drawn there standing where it was drawn, in
-its numbers; reading and drawing bands leaves the world's hash unchanged; and
+site can account for the known residents as placed near their band
+or explicitly unplaced, without inventing or losing any; reading and drawing bands leaves the world's hash unchanged; and
 screenshots of both maps are in the receipts. Until W5 lands, test the
 Mesocosm half on a starter founding with `daily` set.
 
@@ -865,6 +956,29 @@ are produced here and the price is not.
   smallest is about four feet on a side. Smaller animals wait on the
   [body geometry brief](2026-11-15_body_geometry_brief.md).
 
+- **2026-12-28 · W8 and W5.** A lineage can be present even where the
+  previous first member lacks a stand. A stand and a reachable meal are
+  distinct facts. An hour of advice can expire before an animal has any
+  decision due. Even a live request may lose to staying put.
+- **2026-12-28 · W6.** Waking can find fewer supported stands than
+  residents. The search is bounded, so failure does not prove there
+  is nowhere in the site a member could stand. D22 replaces exact figure
+  parity with accounting and retry.
+- **2026-12-28 · W9 and W10.** The followed day already misses the timing
+  reading before drawing. The host runs two scheduler passes for a month
+  where a guest runs one. These are repeated computations, not extra
+  biological time. Compare changes against the same witness and replay.
+  On the first pass the camera's own change to attention invalidated
+  a worker's result. Compare against the revision it started from, not
+  an earlier published section. Keep the separate host work with case 1491.
+- **2026-12-28 · W7.** A request reaching a decision does not establish
+  what the road scorer chose. Separate eligibility for travel, competing
+  acts and selection among roads including staying. Keep the paired
+  comparison below the movement rule separate from ecological outcomes.
+  Case 1508 accepts different choices by scale. Check matter, individual
+  history, survival and responses to disturbance rather than forcing
+  matching distributions when the options differ.
+
 ## Progress
 
 - **2026-12-26.** Written from the two plans above, the code at `968e266` and
@@ -964,3 +1078,29 @@ are produced here and the price is not.
 - **2026-12-28, W10 desktop.** Verified the living and ordinary map,
   reopening, and the GM wildlife controls with the renderer dependencies
   recorded on the map change. The month vote still takes minutes.
+- **2026-12-28.** D14–D22 implemented in the shared starter, selection,
+  advice, passage and placement paths. Play from the command line and
+  page, including a watch-only start that can switch homes, uses a
+  managed lineage, selected deployment and one camera. Known residents
+  without stands still count. The earlier W8 meal refusals and W9
+  failures to enter describe the old admission rules. Separate expedition
+  subdivisions, spawning against local stocks and priority sheets are
+  still part of the creature-world and composition plans.
+- **2026-12-28, D23–D24.** Publish shorter stretches, then continue to
+  the original cap. Input acts on the last publication. A five-tick
+  control preserved its first minute on interruption; uninterrupted
+  passage matched ordinary play and replay. The revised single-publication
+  controls took 47.459, 108.816 and 119.444 seconds per day before drawing.
+  The timing reading failed. A one-second worker budget does not satisfy
+  it. Full presentation and played-year costs remain open.
+- **2026-12-28, W7 and W10.** Verified the movement refit and altered
+  record control on a second physical machine. Kept the competing-meal
+  difference and checked matter and personal history (1508). The voted
+  month ran 87,660 scheduler calls on the host and 43,830 each for
+  guest and replay. Preserve their agreement when addressing case 1491.
+- **2026-12-28, W8, W5 and W6.** All 24 starters deployed a resident.
+  Verified selection and changing focus on the desktop. On seed 1 a
+  request at entry took member 199 from 62 to 2 at +162. Five of the
+  seven earlier residents had stands on arrival. The short and ten-day
+  checks both reopened and replayed. Need stops were disabled to isolate
+  the crossing. The watch and deployment tests cover those stops separately.

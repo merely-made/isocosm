@@ -72,7 +72,7 @@ pub(crate) fn opened_for(session: &Session, participant: Id, happenings: &[Happe
         _ => None,
     });
     if let Some(loss) = lost {
-        let heirs = heirs(session, loss.critter, loss.next);
+        let heirs = heirs(session, participant, loss.critter, loss.next);
         return Some(Checkpoint {
             tick,
             occasion: Occasion::Loss(loss),
@@ -113,8 +113,8 @@ fn played_lineage(session: &Session, participant: Id) -> Option<String> {
     pop.get(critter).map(|e| e.lineage.clone())
 }
 
-pub(crate) fn heirs(session: &Session, lost: Id, next: Option<Id>) -> Vec<Id> {
+pub(crate) fn heirs(session: &Session, participant: Id, lost: Id, next: Option<Id>) -> Vec<Id> {
     let mut heirs: Vec<Id> = next.into_iter().collect();
-    heirs.extend(cosmograph::directing::readings::heirs(&session.sim, lost).into_iter().filter(|h| Some(*h) != next));
+    heirs.extend(cosmograph::directing::readings::heirs::successors(&session.sim, participant, lost).into_iter().filter(|h| Some(*h) != next));
     heirs
 }

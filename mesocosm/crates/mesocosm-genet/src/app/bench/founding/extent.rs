@@ -3,6 +3,7 @@ use super::*;
 impl Panel {
     pub(super) fn select_site(&mut self, id: u64) {
         self.site = id;
+        self.entry.select(id);
         self.site_number = field(id);
         self.specimen_id = None;
         self.part_id = None;

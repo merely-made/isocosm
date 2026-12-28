@@ -79,7 +79,7 @@ fn answers(reading: &LoopReading, subject: Option<EntityHandle>) -> (Vec<(String
         if let Some(held) = &reading.checkpoint {
             match &held.occasion {
                 Occasion::Birth(birth) => for (label, kind) in
-                    [("Keep parent", BirthAnswer::KeepParent), ("Take offspring", BirthAnswer::TakeOffspring)] {
+                    [("Keep parent", BirthAnswer::KeepParent), ("Recruit and follow offspring", BirthAnswer::TakeOffspring)] {
                     offered.push((label.into(), checkpoint(birth.parent, CheckpointAnswerKind::Birth(kind))));
                 },
                 Occasion::Loss(loss) => for &heir in &held.heirs {

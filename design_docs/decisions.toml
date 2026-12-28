@@ -8592,6 +8592,70 @@ draws_on = ["442", "1253", "1268", "1285", "1492", "final-shape D8"]
 plans = ["final-shape", "one-product", "sim-host"]
 stack = true
 
+[cases."1497"]
+title = "Admission follows the living lineage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate."
+draws_on = ["1469", "1473", "1475"]
+plans = ["living-world"]
+
+[cases."1498"]
+title = "Choose a home and its residents"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Respect the selected residents and site. Quick Play prefers the previous first member if placed."
+draws_on = ["1469", "1497"]
+plans = ["living-world"]
+
+[cases."1499"]
+title = "What the manager can see"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "The manager sees locations and counts of the line. Other knowledge needs sensing or a report."
+draws_on = ["1473", "1476", "1498"]
+plans = ["living-world"]
+
+[cases."1500"]
+title = "An occupied home without a stand"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Stay at the requested home and watch when nobody can deploy. A new selection is explicit."
+draws_on = ["1497", "1498"]
+plans = ["living-world"]
+
+[cases."1501"]
+title = "One focus for a deployment"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Keep the selected roster independently of camera focus. Quick Play deploys one member."
+draws_on = ["1469", "1477", "1498"]
+plans = ["living-world"]
+
+[cases."1502"]
+title = "An explicit request to travel from home"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "A fringe request starts at a real source. It never claims arrival."
+draws_on = ["1473", "1498"]
+plans = ["living-world"]
+
+[cases."1503"]
+title = "A travel request reaches a decision"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Record consideration separately from compliance. Never turn a travel request into forced movement."
+draws_on = ["1473", "1502"]
+plans = ["living-world"]
+
+[cases."1504"]
+title = "Following a newborn recruits it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Recruit on acceptance, retaining the parent. An unselected newborn remains a resident."
+draws_on = ["1469", "1470", "1501"]
+plans = ["living-world"]
+
 [cases."1505"]
 title = "A common composition language"
 source = "design_docs/2026-09-18_wing_design_plan.md"
@@ -8681,6 +8745,14 @@ draws_on = ["1053", "1058", "1242", "1243", "1509", "1512", "composition-and-beh
 amends = ["1053"]
 plans = ["biological-continuity", "composition-and-behavior", "lineage-rounds", "mesocosm-overlay"]
 
+[cases."1516"]
+title = "A resident without a stand still counts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Distinguish known residents from those placed. Retry on changed conditions without inventing poses."
+draws_on = ["1497", "1499", "1500"]
+plans = ["living-world"]
+
 [cases."1517"]
 title = "Care can motivate action"
 source = "design_docs/2026-09-18_wing_design_plan.md"
@@ -8760,6 +8832,22 @@ area = "The sim's schema and saves"
 summary = "A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories."
 draws_on = ["129", "165", "171", "1476", "1487", "1523", "1525", "composition-and-behavior D21", "eponym-overlay D1"]
 plans = ["composition-and-behavior", "eponym-overlay", "mesocosm-overlay", "sim"]
+
+[cases."1527"]
+title = "Publishing a long passage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick."
+draws_on = ["1477", "1501"]
+plans = ["living-world"]
+
+[cases."1528"]
+title = "The budget for one stretch"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable."
+draws_on = ["1527"]
+plans = ["living-world"]
 
 [cases."1529"]
 title = "A group must found its polity"
@@ -10625,6 +10713,83 @@ draws_on = ["1488"]
 plans = ["mordial"]
 governs = ["cosmograph::directing::found", "cosmograph::directing::rhythm::found"]
 
+[decisions."living-world D14"]
+title = "admission follows the living lineage (2026-12-28), refines mesocosm.1; promoted to case 1497"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate."
+draws_on = ["1497"]
+
+[decisions."living-world D15"]
+title = "choose a home and its residents (2026-12-28), refines mesocosm.1; promoted to case 1498"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Respect the selected residents and site. Quick Play prefers the previous first member if placed."
+draws_on = ["1498"]
+
+[decisions."living-world D16"]
+title = "what the manager can see (2026-12-28), refines mesocosm.1; promoted to case 1499"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "The manager sees locations and counts of the line. Other knowledge needs sensing or a report."
+draws_on = ["1499"]
+
+[decisions."living-world D17"]
+title = "an occupied home without a stand (2026-12-28), refines mesocosm.1; promoted to case 1500"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Stay at the requested home and watch when nobody can deploy. A new selection is explicit."
+draws_on = ["1500"]
+
+[decisions."living-world D18"]
+title = "one focus for a deployment (2026-12-28), refines mesocosm.1; promoted to case 1501"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Keep the selected roster independently of camera focus. Quick Play deploys one member."
+draws_on = ["1501"]
+
+[decisions."living-world D19"]
+title = "an explicit request to travel from home (2026-12-28), refines mesocosm.1; promoted to case 1502"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "A fringe request starts at a real source. It never claims arrival."
+draws_on = ["1502"]
+
+[decisions."living-world D20"]
+title = "a travel request reaches a decision (2026-12-28), refines mesocosm.2; promoted to case 1503"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Record consideration separately from compliance. Never turn a travel request into forced movement."
+draws_on = ["1503"]
+
+[decisions."living-world D21"]
+title = "following a newborn recruits it (2026-12-28), refines mesocosm.1; promoted to case 1504"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Recruit on acceptance, retaining the parent. An unselected newborn remains a resident."
+draws_on = ["1504"]
+
+[decisions."living-world D22"]
+title = "a resident without a stand still counts (2026-12-28), refines presentation.7; promoted to case 1516"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Presentation"
+summary = "Distinguish known residents from those placed. Retry on changed conditions without inventing poses."
+draws_on = ["1516"]
+
+[decisions."living-world D23"]
+title = "publishing a long passage (2026-12-28), refines mesocosm.5; promoted to case 1527"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick."
+draws_on = ["1527"]
+
+[decisions."living-world D24"]
+title = "the budget for one stretch (2026-12-28), refines mesocosm.5; promoted to case 1528"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable."
+draws_on = ["1528"]
+
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
 source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
@@ -12276,14 +12441,14 @@ title = "What the player plays"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage."
-draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268", "1469", "1470", "1473", "1475"]
+draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268", "1469", "1470", "1473", "1475", "1497", "1498", "1499", "1500", "1501", "1502", "1504"]
 
 [statements."mesocosm.2"]
 title = "Nudges and standing priorities"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise."
-draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473", "1513", "1519", "1520", "1521"]
+draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473", "1503", "1513", "1519", "1520", "1521"]
 
 [statements."mesocosm.3"]
 title = "Starting, losing and going on"
@@ -12304,7 +12469,7 @@ title = "Defaults"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two."
-draws_on = ["961", "978", "1249", "1477", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D21"]
+draws_on = ["961", "978", "1249", "1477", "1527", "1528", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D21"]
 
 [statements."mesocosm.6"]
 title = "The edit and its sheet"
@@ -12501,7 +12666,7 @@ title = "Maps and remains"
 source = "design_docs/doctrine.md"
 area = "Presentation"
 summary = "Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command."
-draws_on = ["847", "868", "869", "870", "1442", "directing.1"]
+draws_on = ["847", "868", "869", "870", "1442", "1516", "directing.1"]
 
 [statements."processes.1"]
 title = "The foreground resolves; the sim keeps count"

@@ -171,7 +171,7 @@ impl Host {
         let result = (|| {
             let shown = self.continuation.presented.as_ref().ok_or("The continuation pane has not been presented.")?;
             let current = self.runtime.loop_reading()?;
-            let live_pick = was_watching && matches!(answer, LoopAnswer::OtherLineage(_) | LoopAnswer::NewWorld)
+            let live_pick = was_watching && matches!(answer, LoopAnswer::OtherLineage(_) | LoopAnswer::Start { .. } | LoopAnswer::NewWorld)
                 && choices(shown).contains(&answer);
             if (!live_pick && shown.cut != current.cut) || shown.phase != current.phase {
                 return Err("The displayed loop cut changed. Read the refreshed choices.".into());

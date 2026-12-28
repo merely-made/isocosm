@@ -52,7 +52,7 @@ impl Templates {
         if self.walking.is_some_and(|r| self.version < 4 || !r.valid()) {
             return Err("weight transfers need bounded articulated walking rules".into());
         }
-        if !matches!(self.version, VERSION | 2 | 3 | 4 | 5 | 6 | embodiment::BANDS) || self.window.max[0] <= self.window.min[0]
+        if !matches!(self.version, VERSION | 2 | 3 | 4 | 5 | 6 | embodiment::BANDS | embodiment::RETRY_STANDS) || self.window.max[0] <= self.window.min[0]
             || self.window.max[1] <= self.window.min[1] || self.window.depth <= 0 {
             return Err("unsupported or empty spatial templates".into());
         }

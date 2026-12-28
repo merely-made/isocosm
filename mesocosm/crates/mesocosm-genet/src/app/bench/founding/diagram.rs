@@ -102,7 +102,7 @@ impl Panel {
 
     pub(in crate::app::bench) fn diagram(&self) -> Option<Diagram> {
         let (title, selected, points) = match self.page {
-            Page::World => return None,
+            Page::World | Page::Play => return None,
             Page::Body => {
                 let map = self.map()?;
                 let mut points: Vec<Node> = Vec::new();

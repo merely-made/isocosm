@@ -20,7 +20,7 @@ struct Group {
 }
 
 impl PopulationMap {
-    pub(super) fn read(sim: &Simulation, points: &BTreeMap<Id, Vec2>, disclosed: Option<&BTreeSet<Id>>) -> Self {
+    pub(super) fn read(sim: &Simulation, points: &BTreeMap<Id, Vec2>, disclosed: Option<&BTreeSet<Id>>, lineage: Option<&str>) -> Self {
         if sim.genesis().rules.daily.is_none() { return Self::default(); }
         let tiers = sim.site_tiers();
         let sites = tiers.iter().filter_map(|(site, tier)| Some((*points.get(site)?, *tier))).collect();
@@ -37,6 +37,7 @@ impl PopulationMap {
         for (site, bands) in reading {
             let Some(centre) = points.get(&site) else { continue };
             for band in bands {
+                if lineage.is_some_and(|line| line != band.lineage) { continue; }
                 let Some(doc) = sim.state().population.get(band.first).and_then(|e| e.body.as_ref()) else { continue };
                 let posture = match band.doing {
                     Doing::Growing => Posture::Upright,
@@ -98,7 +99,7 @@ fn band_marks_are_bounded_by_the_lifes_map_and_do_not_change_the_world() {
     sim.advance(1).unwrap();
     let points = site_points(&sim);
     let before = sim.state_hash();
-    let hidden = PopulationMap::read(&sim, &points, Some(&BTreeSet::new()));
+    let hidden = PopulationMap::read(&sim, &points, Some(&BTreeSet::new()), None);
     assert_eq!(hidden.sites.len(), points.len());
     assert!(hidden.bands.is_empty());
     let (site, bands) = sim.site_tiers().into_iter().filter(|(_,tier)| matches!(tier, SiteTier::Ring(_)))
@@ -106,8 +107,9 @@ fn band_marks_are_bounded_by_the_lifes_map_and_do_not_change_the_world() {
             let bands = sim.bands(site).unwrap();
             (!bands.is_empty()).then_some((site, bands))
         }).unwrap();
-    let near = PopulationMap::read(&sim, &points, Some(&BTreeSet::from([site])));
-    let all = PopulationMap::read(&sim, &points, None);
+    let near = PopulationMap::read(&sim, &points, Some(&BTreeSet::from([site])), None);
+    let all = PopulationMap::read(&sim, &points, None, None);
+    assert!(PopulationMap::read(&sim, &points, Some(&BTreeSet::from([site])), Some("absent")).bands.is_empty());
     assert_eq!(near.bands.len(), bands.len());
     assert!(all.bands.len() > near.bands.len());
     assert_eq!(near.bands.iter().map(|g| g.count).sum::<u64>(), bands.iter().map(|g|g.count).sum::<u64>());

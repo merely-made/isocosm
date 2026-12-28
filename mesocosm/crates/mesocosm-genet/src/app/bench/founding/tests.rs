@@ -232,19 +232,18 @@ fn the_page_and_play_use_the_same_starter() {
 
 #[test]
 fn play_or_explain_and_reopen_the_played_world() {
-    use crate::app::startup;
     let mut opened = Vec::new();
     for seed in 1..=24 {
         let mut draft = Panel::starter(seed);
         draft.daily = None;
         draft.real_time = false;
         let page = Panel::new(draft).unwrap();
-        if let Some(why) = page.play_refusal.as_deref() {
+        if let Some(why) = page.entry.range.as_ref().err() {
             assert!(why.contains("stand") || why.contains("food"), "seed {seed}: {why}");
             eprintln!("seed {seed}: {why}");
             continue;
         }
-        let runtime = startup::play_projection(&page.session, 10)
+        let runtime = page.entry.enter(10)
             .unwrap_or_else(|why| panic!("seed {seed}: {why}"));
         assert!(runtime.critter().is_some());
         eprintln!("seed {seed}: played");
@@ -297,12 +296,33 @@ fn reopen_play(page: Panel, runtime: Runtime) {
     let path = dir.join("world.json");
     let hash = runtime.sim().state_hash();
     let actor = runtime.critter();
+    let roster = runtime.deployment();
     crate::played::write_world_trace(&path, &runtime).unwrap();
     drop(runtime);
     drop(page);
     let mut reopened = crate::played::resume(&path, 10).unwrap();
     assert_eq!(reopened.sim().state_hash(), hash);
     assert_eq!(reopened.critter(), actor);
+    assert_eq!(reopened.deployment(), roster);
+    if actor.is_none() {
+        use cosmograph_overlay::{ParticipantHandle, Tick};
+        use mesocosm_runtime::continuation::{self, LoopAction, LoopAnswer, LoopInput};
+        let reading = reopened.loop_reading().unwrap();
+        let offer = &reading.starts[0];
+        let action = LoopAnswer::Start { lineage: offer.lineage.clone(), site: offer.site };
+        let input = LoopInput { kind: continuation::KIND.into(), version: continuation::VERSION,
+            participant: ParticipantHandle(reopened.interim().participant), tick: Tick(reopened.tick()),
+            expected: reading.cut, action: LoopAction::Answer(action) };
+        reopened.submit_loop_input(&input).unwrap();
+        let id = reopened.critter().unwrap();
+        assert_eq!(reopened.deployment(), [id].into());
+        assert_eq!(reopened.played().unwrap().resident_site(), Some(offer.site));
+        assert!(reopened.spatial().members.contains_key(&id));
+        assert_eq!(reopened.founding_site(), None);
+        reopened = Runtime::resume_world(reopened.save_world().unwrap(), 10, None).unwrap();
+        assert_eq!(reopened.deployment(), [id].into());
+        assert!(reopened.spatial().members.contains_key(&id));
+    }
     let before = reopened.tick();
     reopened.step(1);
     assert!(reopened.tick() > before, "{:?}", reopened.fault());
@@ -314,20 +334,70 @@ fn reopen_play(page: Panel, runtime: Runtime) {
 
 #[test]
 fn a_daily_projection_can_be_played_saved_reopened_and_replayed() {
-    use crate::app::startup;
-    for seed in 1..=24 {
+    for seed in [1, 3, 6] {
         let draft = Panel::starter(seed);
         assert!(draft.daily.is_some() && draft.real_time);
         let page = Panel::new(draft).unwrap();
-        if let Some(why) = &page.play_refusal {
-            eprintln!("seed {seed}: {why}");
-            continue;
+        let start = page.entry.range.as_ref().unwrap();
+        if seed == 1 {
+            assert_eq!(start.homes.len(), 59);
+            assert_eq!(start.homes.values().map(|h| h.residents).sum::<u64>(), 91);
+            assert_eq!(start.homes.values().map(|h| h.placed.len()).sum::<usize>(), 84);
+            assert_eq!(start.quick, Some(110));
         }
-        let runtime = startup::play_projection(&page.session, 10).unwrap();
-        eprintln!("playing daily seed {seed}");
-        assert!(runtime.critter().is_some());
+        if seed == 6 { assert_ne!(start.quick, Some(100)); }
+        let runtime = page.entry.enter(10).unwrap();
+        assert_eq!(runtime.critter(), start.quick);
+        assert!(runtime.spatial().members.contains_key(&runtime.critter().unwrap()));
+        if seed == 1 { assert!(runtime.local_food().is_empty()); }
         reopen_play(page, runtime);
-        return;
     }
-    panic!("none of the first 24 daily starters opened for play");
+}
+
+#[test]
+fn a_home_selection_survives_entry_but_not_reprojection() {
+    let mut page = Panel::new(Panel::starter(1)).unwrap();
+    let entry = &page.entry;
+    let range = entry.range.as_ref().unwrap();
+    let (&site, home) = range.homes.iter().find(|(site, home)|
+        **site != page.site && home.placed.len() > 1).unwrap();
+    let chosen = *home.placed.last().unwrap();
+    let count = home.residents;
+    let hash = page.session.sim.state_hash();
+    let second = *home.placed.first().unwrap();
+    page.select_site(site);
+    assert!(page.entry.enter(10).is_err());
+    page.entry.toggle(chosen);
+    page.entry.toggle(second);
+    let runtime = page.entry.enter(10).unwrap();
+    assert_eq!(runtime.critter(), Some(chosen));
+    assert_eq!(runtime.deployment(), [chosen, second].into());
+    assert_eq!(runtime.sim().played(runtime.save_game().spatial.continuation.unwrap().participant), [chosen]);
+    assert_eq!(runtime.played().unwrap().resident_site(), Some(site));
+    assert_eq!(page.session.sim.state_hash(), hash);
+    let line = &page.entry.range.as_ref().unwrap().lineage;
+    assert_eq!(cosmograph::directing::readings::starts::homes(&runtime.sim(), line)[&site].residents, count);
+    page.entry.member = Some(u64::MAX);
+    assert!(page.entry.enter(10).is_err());
+    page.project().unwrap();
+    assert_eq!(page.entry.member, None);
+    assert_eq!(page.entry.site, None);
+    reopen_play(page, runtime);
+}
+
+#[test]
+fn an_unplaced_home_can_be_watched_without_borrowing_sight_or_creatures() {
+    let mut page = Panel::new(Panel::starter(1)).unwrap();
+    let start = page.entry.range.as_ref().unwrap();
+    let line = start.lineage.clone();
+    let site = *start.homes.iter().find(|(_, h)| h.placed.is_empty()).unwrap().0;
+    page.select_site(site);
+    let runtime = page.entry.enter(10).unwrap();
+    assert_eq!(runtime.founding_site(), Some(site));
+    assert!(runtime.deployment().is_empty() && runtime.critter().is_none());
+    assert!(runtime.view().things.keys().all(|id| runtime.sim().state().population.get(*id).unwrap().lineage == line));
+    let offers = runtime.loop_reading().unwrap();
+    assert!(!offers.starts.is_empty());
+    assert!(offers.starts.iter().all(|s| s.lineage == line && s.site != site && !s.journey));
+    reopen_play(page, runtime);
 }

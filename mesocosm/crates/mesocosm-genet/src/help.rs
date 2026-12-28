@@ -15,6 +15,7 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --epoch N       play epoch ticks (default: the world year)
   --passing / --no-passing  let quiet time pass automatically (default on)
   --pass-ticks N  maximum quiet ticks per pass (default 1440)
+  --pass-stretch-ms N  publish after this much worker time (default 1000; 0 after every tick)
   --input-hold-ms N  stay at play speed after input (default 2000)
   --pass-through LIST  ignore selected stops: threat,fight,meal,birth,request,wound,hunger
   ;               hold play speed until pressed again

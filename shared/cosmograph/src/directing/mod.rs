@@ -77,6 +77,14 @@ pub struct Nudge {
     pub act: Option<Key>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<Answer>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub considered: Option<Tick>,
+}
+
+impl Nudge {
+    pub fn travel_request(&self) -> bool {
+        matches!(self.aim, Aim::MoveToward | Aim::MoveAway)
+    }
 }
 
 pub fn is_participant(e: &Entity) -> bool {
@@ -323,21 +331,25 @@ impl Simulation {
             toward: to,
             act,
             answer: None,
+            considered: None,
         });
         Ok(())
     }
     pub(crate) fn live_nudges(&self, critter: Id, tick: Tick) -> Vec<usize> {
-        let span = self.genesis.rules.directing_ref().span;
+        let rules = self.genesis.rules.directing_ref();
         let mut latest = std::collections::BTreeMap::new();
         for (i, n) in self.state.nudges.iter().enumerate().rev() {
-            if tick >= n.tick.saturating_add(span) { break; }
+            if !rules.travel_through_decision && tick >= n.tick.saturating_add(rules.span) { break; }
             if n.critter == critter && n.tick <= tick {
                 latest.entry(n.participant).or_insert(i);
             }
         }
         latest.into_values().filter(|&i| {
             let n = &self.state.nudges[i];
-            n.answer.is_none() || n.aim.is_direction()
+            let waiting = rules.travel_through_decision && n.travel_request()
+                && n.considered.is_none_or(|at| at >= tick);
+            (waiting || tick < n.tick.saturating_add(rules.span))
+                && (n.answer.is_none() || n.aim.is_direction())
         }).collect()
     }
 }

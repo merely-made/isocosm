@@ -1983,15 +1983,17 @@ Links: draws on 970, 22, 749, 1468, ecology.5, isometer-landscape D18 · summary
 
 Faction claims and biomes are independent, configurable layers over known
 regions. Keep landmarks to scale in the scene. A map or minimap may show
-enlarged drawings anchored to their actual locations.
+enlarged drawings anchored to their actual locations. Count known residents
+even when a stand cannot be found. Show placed and unplaced separately
+and retry when conditions change.
 Undisclosed edges clip sharply in every view, and every backdrop,
 baked thumbnails included, respects the clip. A resident corpse is seen by
 whoever is aware of its place, an in-transit one by no one, and seeing it
 gives no command over it. Each follows from Directing 1.
 
-Links: draws on 847, 868, 869, 870, 1442, directing.1 · summary Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command.
+Links: draws on 847, 868, 869, 870, 1442, 1516, directing.1 · summary Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command.
 
-*Applied 2026-12-24 from case 1442. Mark: "1, but honestly sounds like a job for a minimap-like thing."*
+*Refined 2026-12-28 from case 1516. Mark: "Keep seven residents. Show five placed and two unplaced when known. Retry placement when circumstances change. (Recommended)"*
 
 *Reviewed 2026-10-22, new: the specifics left here when Mark widened the principle into Directing 1.*
 
@@ -2305,12 +2307,14 @@ its play at different scales.*
 
 ### Mesocosm 1. What the player plays
 
-A granted seat manages a whole lineage. A player can guide a party, follow
-individuals or watch. Priorities reach the lineage; direct suggestions reach
-individuals or groups where the player is playing. Distant members act on
-their own knowledge. Traits determine competition, cohorts or one organism.
-Members weigh nudges until sapient (Directing 3). A player can follow a
-parent or offspring after a birth. The last expedition member
+Manage a living line. Pick residents or Quick Play one. Keep one camera.
+Watch a home without stands or choose another. To start on the fringe,
+ask a resident to travel. Deployment requires a stand, not food.
+See the line’s locations and counts; other lives, threats and food require
+perception or reports. Set lineage priorities and suggest acts locally.
+Distant members act on their knowledge. Traits set competition or unity.
+Members weigh nudges until sapient (Directing 3). Following a newborn
+recruits it alongside the parent; otherwise it remains local. The last expedition member
 dying ends that run, even with relatives elsewhere (Mesocosm 3). Remember
 individuals who distinguish themselves and how responses passed on.
 Players may share a lineage or each play their own. Regard grants play
@@ -2322,9 +2326,9 @@ events and watch spread between them. The player splits and names a line
 to speciate it. The critter develops the chosen candidate. A seat reviews
 current state and advances world time through table consent (VTT 2).
 
-Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268, 1469, 1470, 1473, 1475 · summary Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage.
+Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268, 1469, 1470, 1473, 1475, 1497, 1498, 1499, 1500, 1501, 1502, 1504 · summary Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage.
 
-*Refined 2026-12-28 from case 1475. Mark: "Keep managing the lineage and watching it. Launch another expedition from surviving residents in the same epoch; spawning stays at round start. (Recommended)"*
+*Refined 2026-12-28 from cases 1497–1502 and 1504. Mark: "Admit the living lineage. Require a valid stand for deployment, not food."*
 
 ### Mesocosm 2. Nudges and standing priorities
 
@@ -2345,8 +2349,9 @@ direction (range, approach, act, also by target lineage) tracks results
 against expectation. Trusted kinds are taken faster, distrusted ones
 hesitated over then refused. Trust fades as memory does. Carry bond and
 trust forward by world setting: fresh, seeded or whole; seeded by default.
+Keep travel advice through a decision. Show consideration apart from action.
 
-Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473, 1513, 1519, 1520, 1521 · summary Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise.
+Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473, 1503, 1513, 1519, 1520, 1521 · summary Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise.
 
 *Refined 2026-12-28 from case 1521. Mark: "I can keep selected rows or bundles under my control and delegate the others. A creature can suggest changes to mine, but not write them."*
 
@@ -2370,7 +2375,7 @@ the nearest living fork; else lose them. Regional collapse can cause
 migration along routes. After extinction pick another line here or a
 new world. A total collapse remains watchable.
 
-*Open:* Expedition membership, paid starts and relaunch within a round.
+*Open:* Separate deployments within a party and paid starts.
 
 Links: draws on 179, 181, 229, 230, 751, 753, 1199, 1210, 1211, 1212, 1213, 1217, 1469, 1470, 1474, 1475, 1478, 1483 · summary An expedition is distinct from the epoch. Only round start allows spawning. Spend local stocks in accepted order, never silently reduce a party. Recruit residents after a wipe.
 
@@ -2398,14 +2403,17 @@ Pass faster while nothing needs attention, aiming at a measured round of
 an hour or two. For expeditions test the played deployment and explicitly
 pinned members for needs, not every member of the expedition or lineage.
 An attacker must be detected and targeting the member. Recent input holds
-play speed. Both the quiet interval and maximum pass are settings.
+play speed. Publish completed stretches and continue to the pass limit.
+Input acts on the last published tick. Set the quiet interval, maximum
+pass and worker budget separately. By default finish the current minute
+after one second of work and publish.
 
-*Status:* Daily settlement and automatic passage exist. Expedition stops,
-played day and round timings remain open.
+*Status:* Daily settlement, automatic passage and deployment stops exist.
+Played days missed the timing target before drawing. Round timings remain open.
 
-Links: draws on 961, 978, 1249, 1477, sim-execution D2, sim-execution D21, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
+Links: draws on 961, 978, 1249, 1477, 1527, 1528, sim-execution D2, sim-execution D21, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
 
-*Refined 2026-12-28 from case 1477. Mark: "Follow the deployment you’re playing and any explicitly pinned members. Distant groups stay autonomous. (Recommended)"*
+*Refined 2026-12-28 from cases 1527 and 1528. Mark: "Publish shorter stretches as they finish, then continue automatically. Input acts at the latest visible tick." "One second, about 30 or 13 minutes of simulation at those rates. Keep the duration adjustable. (Recommended)"*
 
 ### Mesocosm 6. The edit and its sheet
 

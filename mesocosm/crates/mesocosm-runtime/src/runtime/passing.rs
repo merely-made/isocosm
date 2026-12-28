@@ -36,6 +36,7 @@ impl Need {
 pub struct Passing {
     pub enabled: bool,
     pub max_ticks: u64,
+    pub stretch_ms: u64,
     pub hold_ms: u64,
     pub stop: Stops,
 }
@@ -56,6 +57,7 @@ impl Default for Passing {
         Self {
             enabled: true,
             max_ticks: 1440,
+            stretch_ms: 1000,
             hold_ms: 2000,
             stop: Stops::default(),
         }
@@ -120,7 +122,25 @@ impl Stops {
             return None;
         }
         let sim = &session.sim;
-        let actor = sim.plays(saved.participant)?;
+        let focus = sim.plays(saved.participant)?;
+        let lineage = &sim.state().population.get(focus)?.lineage;
+        let mut members = sim.deployment(saved.participant);
+        members.insert(focus);
+        for target in super::frame::pins(sim, saved.participant) {
+            if let cosmograph::attention::Target::Entity(id) = target {
+                members.insert(id);
+            }
+        }
+        members.into_iter().find_map(|actor| {
+            let e = sim.state().population.get(actor)?;
+            if !e.alive || e.lineage != *lineage { return None; }
+            self.for_member(session, saved, flows, actor)
+        })
+    }
+
+    fn for_member(self, session: &Session, saved: &crate::continuation::Continuation,
+        flows: &[Flow], actor: Id) -> Option<Need> {
+        let sim = &session.sim;
         let state = sim.state();
         let body = state.population.get(actor)?;
         if self.birth && ((body.born == state.tick && state.tick != 0) || saved.happenings.iter().any(|h|
@@ -251,7 +271,7 @@ fn pursuing(actor: Id, other: Id, target: Option<Id>, detected: impl Fn(Id) -> b
     target == Some(actor) && other != actor && detected(other)
 }
 
-fn targeted(session: &Session, actor: Id) -> bool {
+pub(super) fn targeted(session: &Session, actor: Id) -> bool {
     let sim = &session.sim;
     let state = sim.state();
     let detected = |other| sim.detects_body(actor, other);
@@ -294,6 +314,41 @@ fn a_threat_requires_both_detection_and_current_pursuit() {
     assert!(!pursuing(1, 2, Some(3), detected));
     assert!(!pursuing(1, 3, Some(1), detected));
     assert!(pursuing(1, 2, Some(1), detected));
+}
+
+#[test]
+fn only_the_focused_line_and_its_mesocosm_pins_can_interrupt_passage() {
+    use cosmograph::attention::{Target, WindowAttention};
+    let runtime = Runtime::bench(Founded::generated(9, 256).unwrap(), 1).unwrap();
+    let mut game = runtime.save_game().spatial;
+    let mut session = runtime.session().clone();
+    let actor = runtime.critter().unwrap();
+    let owner = game.continuation.as_ref().unwrap().participant;
+    let groups = &session.sim.state().population.groups;
+    let line = &session.sim.state().population.get(actor).unwrap().lineage;
+    let member = |same| groups.iter().find_map(|(&first, group)| {
+        let e = &group.entity;
+        let id = first + u64::from(first == actor);
+        (id < first + group.count && e.alive && (&e.lineage == line) == same
+            && !cosmograph::directing::is_participant(e)).then_some(id)
+    }).unwrap();
+    let (scout, other) = (member(true), member(false));
+    let stop = Stops { birth: true, threat: false, fight: false, meal: false, wound: false, hunger: false, request: false };
+    let birth = |game: &mut crate::spatial::Game, parent| {
+        game.continuation.as_mut().unwrap().happenings = vec![Happening::Born { parent, child: u64::MAX }];
+    };
+    birth(&mut game, scout);
+    assert_eq!(stop.read(&session, &game, &[]), None);
+    let attention = WindowAttention { examined: None,
+        pinned: [actor, scout, other].map(Target::Entity).into() };
+    session.attach_window(owner, "vtt".into(), attention.clone()).unwrap();
+    assert_eq!(stop.read(&session, &game, &[]), None);
+    session.attach_window(owner, "mesocosm".into(), attention).unwrap();
+    assert_eq!(stop.read(&session, &game, &[]), Some(Need::Birth));
+    birth(&mut game, other);
+    assert_eq!(stop.read(&session, &game, &[]), None);
+    birth(&mut game, actor);
+    assert_eq!(stop.read(&session, &game, &[]), Some(Need::Birth));
 }
 
 #[test]

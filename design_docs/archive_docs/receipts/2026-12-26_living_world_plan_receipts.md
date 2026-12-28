@@ -850,3 +850,162 @@ includes projections, not GPU presentation.
   cap for quiescence, then passed the GM and map assertions. These are
   presentation checks, not frame-time measurements. The presentation
   watchdog remained at 10 s.
+
+## 2026-12-28 · lineage entry and outstanding checks
+
+Local runs in `Code/testing/isocosm/w8-lineage-2026-12-28`. Before the
+entry change, with the rules of `6b15a6fd`:
+
+- **W8.** The generated census (`census.log`) examined the played
+  line's actual living members, stands and food search on starter seeds
+  1–24. Every line had at least one placed resident. On 6, 7, 22 and
+  23 the first member lacked a stand. Only 3 met the old first-member
+  food check; 3, 15, 18 and 22 had a qualifying meal near *some*
+  member. Seed 1 had 91 residents at 59 homes, 84 placed at 52 homes
+  and zero qualifying meals in range. This measures a snapshot, not
+  starvation or survival.
+- **W5, W6 and W7.** On 1, 3, 42 and 1403, eight attempts to move
+  the first member, at entry and just before its turn, produced no
+  crossing (`roads`, `timed`, `more`). On 1, the first member's
+  wait was 250 ticks against a 60-tick request. Given only staying and
+  the road to 60, its movement draw picked staying. For a positive
+  crossing we inspected alternatives (`select.log`), chose member 199 at
+  site 62 and actually requested the road to 2. This is a selected
+  positive control, not a rate. A learning rule choosing to stay is
+  distinct from another need taking the decision.
+- **W6.** In `wake.log`, before D22, on arrival at +162, all seven
+  previously mapped residents were present and none placed. At +163
+  both the simulation and the physical view had 113, 114, 228, 230 and
+  232 near their bands. Members 229 and 231 had bodies but the
+  placement retry reported "no supported unoccupied habitat stand
+  within placement budget". These were internal readings, not knowledge
+  automatically given to the played life. The short run reopened and
+  replayed to `f797c36f0ebb2a75`.
+- **W9.** Instrumented release, concurrent builds, before D14, bypassing
+  just the food preflight for the same first actors. The ordinary stop
+  settings found no need across 1,440 ticks. The background runtime,
+  excluding drawing, already missed the one-second reading. Each passed
+  reopen and replay. Each logged 2,880 scheduler and spatial preparation
+  calls before reopening. Times are inclusive, not additive.
+
+  | Seed | Member | Day, seconds | Spatial preparation | Scheduler | Hash |
+  | --- | --- | ---: | ---: | ---: | --- |
+  | 1 | 110 | 76.081 | 19.24 | 3.69 | `6ae0433252a8c1f3` |
+  | 42 | 132 | 174.489 | 42.47 | 4.78 | `6d3f784abbb154f4` |
+  | 1403 | 174 | 274.036 | 68.98 | 10.64 | `3fef809c5340405b` |
+
+  `days.log` is a diagnostic, not a rendered day or a measured year.
+- **W10.** Instrumented release portable campaign test, two seats,
+  Ars, seed 3, four regions, pause then resume (`vote.log`). One
+  test passed. Profile deltas exclude setup and earlier commands.
+  The 43,830-tick month took 444.768 s on the host, 221.290 s on
+  guest apply and 241.326 s on replay. The scheduler ran 87,660,
+  43,830 and 43,830 times respectively (443.45, 220.69 and 240.68 s).
+  Nested ripening ran 17,862,140 times on the host and 8,931,070 on
+  each guest pass. State agreed at `6708375571714315862`. Concurrent
+  load affects durations. Count ratios establish duplicated host
+  work independently of wall time.
+- **W5 baseline.** `cross.log`: starting in member 199 of site 62 with
+  a single Take, travel requested at +160, landed at 2 at +162. With
+  the seven automatic stops disabled for this diagnostic, 14,400 ticks
+  took 999.547 s. Save, reopen and replay agreed at `4fa76b3a9a8c2862`.
+  This used the old entry and template, not the new roster.
+- **W9 control.** On 1 with a three-tick cap, `trace3.log` has six
+  scheduler calls, six independent preparations and six product
+  `clock.total` rows. Attaching the foreground before advancing instead
+  of in the round gave three calls (`attached.log`). Both reopened and
+  replayed to `926b87bee8e8eec`. That isolates a redundant first pass,
+  not a factor of two to apply to every later day.
+
+### Checks on the revised path
+
+- **W8 and W9.** `page3.log`, four focused native library tests passed.
+  Seed 1's unplaced watch initially failed after switching homes:
+  refreshing existing physical bodies had not added the newly taken
+  resident (`page2.log`). The new transition binds the generated
+  positions again, refuses a missing subject, and reopens the new
+  deployment too. The other cases cover a two-resident selection with
+  one focus, stale rejection, reprojecting, starters 1, 3 and 6 and a
+  meal outside the site. `rcheck.log`: eight passage tests passed,
+  including the first camera change, a real fork of the native session,
+  the same-cut queue, cancellation, same-world replay, interruption by
+  a deployed member or explicit pin, and an unrelated lineage control.
+- **Native entry.** Mandrake, seed 1 (`entry.scenario`, `entry.png`,
+  `capture1.log`): project, Play, inspect 59 sites for 91 residents,
+  select site 0, add 110 and read the proposed focus and Begin expedition.
+  152 frames, one capture. The first capture read "1 residents".
+  After correction the same path asserted "1 resident · 1 available
+  to deploy" (`capture2.log`, `picker.png`, 154 frames). A separate
+  desktop run selected site 2, added 113 and 114, then moved the camera
+  focus from 113 to 114 without changing the pair (`multi.log`,
+  `party.png`, 197 frames). Launch and save checks use the shared
+  entry code, not a click into a second desktop process.
+- **W7 on a second physical machine.** Q-PC, Darwin x86_64, Node
+  v26.12.0, WASI preview 1, `qpc.log`. The same Cosmograph WASI test
+  module used on O-PC ran in memory with no preopened directories.
+  `an_ordered_record_teaches_turns_without_inventing_a_rival` passed
+  (one selected test). It fits 512 turns, checks the fixed record and
+  rule digests including `adb11260629f8beaa21bd97408f8d7766b13043bde02701d87bb058fd0576d02`,
+  and rejects a changed record. The movement code and test are unchanged
+  from the earlier Windows and same-host WebAssembly check. This is not
+  a native macOS build or human play.
+
+- **W8 census and fringe.** `matrix2.log`, release `placed_play`. All
+  24 seeds deployed one placed member at its actual home. The four
+  substitutions for a first member without a stand were 6: 101 at 6,
+  7: 17 at 5, 22: 233 at 58, 23: 104 at 7. Only 3 and 22 detected a
+  food target at entry. On 3 a separate explicit fringe request began
+  at a neighbouring home pending a decision, not at the destination.
+- **W9 day.** Same release test binary, after the attention fix and
+  before D23–D24. Each reached 1,440 ticks with ordinary stops on,
+  then reopened and replayed to the same hash. Times include simulation
+  and publication, exclude drawing, and were taken under concurrent
+  load. These are single-publication controls, not measurements of
+  the new one-second stretches.
+
+  | Seed | Member | Seconds | Hash |
+  | --- | ---: | ---: | --- |
+  | 1 | 110 | 47.459 | `c3d6d2850b3daaad` |
+  | 42 | 132 | 108.816 | `35ad2e443a2280b` |
+  | 1403 | 174 | 119.444 | `87a7076f4691e39b` |
+
+  The one-second **day** reading failed before drawing. Stop that
+  measurement here under the plan's rule. A played year and the cost of
+  the full presentation loop remain unmeasured.
+- **W9 publication.** `rfinal.log`: nine passage and worker tests
+  passed. The setting defaults to 1,000 ms. A zero budget forces a
+  deterministic publication every simulated minute, including on a
+  fast machine. Save and reopen at +1 of a five-tick pass. Interrupt
+  there and the nudge is logged at +1. Without interruption the pass
+  ends at +5 and agrees with five separate steps and with replay.
+- **W5–W7.** `cg3.log`: 38 Cosmograph tests passed, one ignored;
+  the minimap bands check passed too. Six seeds, 68 road choices per
+  clock with migration favoured. With only roads due, all three
+  distributions agreed by site. With food due as well, 12 stayed on
+  each of the two background clocks and zero by the minute. The
+  conservation and personal-history controls check matter, birth tick
+  and a member's recorded movement history on each clock. A first
+  attempt to put that history into the founding was correctly refused
+  (`cgagain.log`); set it after founding, before the comparison. These
+  controls do not measure long-run survival or disturbance response.
+- **W5 and W6 crossing.** `roads2.log`, release `placed_play`. Both
+  checks deploy seed 1's member 199 at site 62. One real request for 2
+  at entry was still awaiting a decision after 160 ticks. Acted on
+  at +161, resident at 2 at +162. Of seven previously mapped residents,
+  five had stands and two did not at +162. Physical and simulation
+  placement agreed for each ID. The test passes the prior seven IDs
+  as known to the count query, not as a sighting for 199. The separate
+  undisclosed control reports zero. The 164-tick check reopened and
+  replayed to `d05a1462816278`. Ten days (14,400 ticks) took 1,023.491 s
+  before reopen and replay, both matching `7c2f7304a237c755`; the
+  reopened deployment was still 199. This isolates crossing and waking:
+  ordinary need stops disabled, at most a day per pass, one publication
+  per pass. It is not a timing of ordinary play with D23–D24.
+- **Final runtime checks.** `checkfinal.log`: checked the runtime and
+  native application including tests. All 41 ordinary runtime library
+  tests passed, with two explicit profiling tests excluded.
+  `placedfinal.log`: the seven ordinary release placement tests
+  passed on the same pre-stretch binary as the separate four explicit
+  runs above, including the daily-form check on 0–47. The all-feature,
+  all-target root workspace check and whole-tree hooks passed
+  (`rootcheck.log`, `gates.log`).

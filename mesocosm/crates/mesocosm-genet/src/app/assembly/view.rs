@@ -250,7 +250,9 @@ pub(super) fn root(state: &State) -> Child {
                                 else { runtime.needs_you().map(|n| n.sentence()).unwrap_or("Play speed") };
                             let keys = if state.watching { "Watching · arrows pan · O overview" }
                                 else { "E attend · S speciate · Z / V turn · Y view" };
-                            format!("Year {} Day {} {:02}:{:02} · {speed} · ; hold speed · {keys}",
+                            let detail = runtime.travel_status().map(|v| format!("{v} · ")).unwrap_or_default();
+                            let keys = if state.observations.is_empty() { keys } else { state.observations.as_str() };
+                            format!("Year {} Day {} {:02}:{:02} · {detail}{speed} · ; hold speed · {keys}",
                                 1 + calendar / year, 1 + since / day, minute / 60, minute % 60)
                         } else if state.watching {
                             format!("Watching · tick {} · ← → / Shift ↑ ↓ pan · + / − zoom · O overview · Z / V turn", state.tick_reading)
