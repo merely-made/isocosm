@@ -8681,6 +8681,54 @@ draws_on = ["1053", "1058", "1242", "1243", "1509", "1512", "composition-and-beh
 amends = ["1053"]
 plans = ["biological-continuity", "composition-and-behavior", "lineage-rounds", "mesocosm-overlay"]
 
+[cases."1517"]
+title = "Care can motivate action"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care."
+draws_on = ["526", "527", "566", "1401", "1421", "1513", "composition-and-behavior D12"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1518"]
+title = "Coordination depends on the creatures involved"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind."
+draws_on = ["1201", "1220", "1421", "1444", "1445", "1513", "1517", "composition-and-behavior D13"]
+plans = ["composition-and-behavior", "cosmograph-simplification", "everyday-life", "mesocosm-overlay"]
+
+[cases."1519"]
+title = "Composing priorities for a way of working"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses."
+draws_on = ["1201", "1485", "1487", "1505", "1513", "1514", "composition-and-behavior D14"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
+[cases."1520"]
+title = "Learning to cover for a specialist"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning."
+draws_on = ["1053", "1400", "1421", "1512", "1515", "1518", "composition-and-behavior D15"]
+plans = ["composition-and-behavior", "everyday-life", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1521"]
+title = "Partial delegation"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities."
+draws_on = ["1400", "1513", "1514", "1519", "composition-and-behavior D16"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
+[cases."1522"]
+title = "Overlapping priorities compete by response"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable."
+draws_on = ["1482", "1485", "1486", "1514", "1519", "1521", "composition-and-behavior D17"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9003,6 +9051,48 @@ source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
 area = "Processes and rules"
 summary = "Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ."
 draws_on = ["1515"]
+
+[decisions."composition-and-behavior D12"]
+title = "care can motivate action (2026-12-28), refines directing.4 and applies bodies.9; promoted to case 1517"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care."
+draws_on = ["1517"]
+
+[decisions."composition-and-behavior D13"]
+title = "coordination depends on the creatures involved (2026-12-28), refines directing.4 and applies directing.9 and mesocosm.7; promoted to case 1518"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind."
+draws_on = ["1518"]
+
+[decisions."composition-and-behavior D14"]
+title = "composing priorities for a way of working (2026-12-28), refines mesocosm.2 and directing.4 and applies schema.8; promoted to case 1519"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Mesocosm"
+summary = "Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses."
+draws_on = ["1519"]
+
+[decisions."composition-and-behavior D15"]
+title = "learning to cover for a specialist (2026-12-28), refines processes.13 and mesocosm.2 and applies processes.14; promoted to case 1520"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning."
+draws_on = ["1520"]
+
+[decisions."composition-and-behavior D16"]
+title = "partial delegation (2026-12-28), refines mesocosm.2 and directing.4; promoted to case 1521"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Mesocosm"
+summary = "Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities."
+draws_on = ["1521"]
+
+[decisions."composition-and-behavior D17"]
+title = "overlapping priorities compete by response (2026-12-28), refines directing.4 and host.2; promoted to case 1522"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable."
+draws_on = ["1522"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -11883,8 +11973,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Paid personal structure and explicit or delegated recall affect readiness. A creature still weighs the feasible act."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "sim-execution D6"]
+summary = "Members can care about others, anticipate help and coordinate as their capabilities permit. Rank each response once across bundles."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "1517", "1518", "1519", "1521", "1522", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -12016,8 +12106,8 @@ draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081
 title = "Inspection is endpoints"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "Typed endpoints and player-facing panels respect disclosure. One priority table and node view edit the same triggers."
-draws_on = ["896", "900", "901", "903", "910", "920", "1083", "1495", "1514", "final-shape D7", "record.1"]
+summary = "Typed endpoints respect disclosure. Table and nodes edit one condition. Inspect and edit the combined order by response."
+draws_on = ["896", "900", "901", "903", "910", "920", "1083", "1495", "1514", "1522", "final-shape D7", "record.1"]
 
 [statements."host.3"]
 title = "Only world keys go through the core"
@@ -12072,8 +12162,8 @@ draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1
 title = "Nudges and standing priorities"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "Set advice and delegate recall priorities from a cleared or existing sheet. Roles reflect activity; the member decides."
-draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473", "1513"]
+summary = "Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise."
+draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473", "1513", "1519", "1520", "1521"]
 
 [statements."mesocosm.3"]
 title = "Starting, losing and going on"
@@ -12381,8 +12471,8 @@ draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "
 title = "Making and learning"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Value tracks scarcity, capability and need; acting is like crafting; skills rise four ways and decay to a floor; masters invent; items grow with maker and story."
-draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012", "schema.6"]
+summary = "Value and need are derived. Practice can build competence and substitutes. Members weigh requests for rotation, shared practice or apprenticeship."
+draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012", "1520", "schema.6"]
 
 [statements."processes.14"]
 title = "How culture moves"

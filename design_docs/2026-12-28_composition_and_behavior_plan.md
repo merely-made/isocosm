@@ -11,7 +11,8 @@ populations and subjects all act on the same world.
 [What survives a change of scale?](#s-behavior-across-scales)
 
 For the player controls: [the priority sheet](#l3-priorities-delegation-and-choice),
-[teaching](#l4-what-can-cross-lives) and [overlapping roles](#l5-learning-a-role).
+[teaching](#l4-what-can-cross-lives) and [overlapping roles](#l5-learning-a-role). See also [care and coordination](#concern-coordination-and-relief)
+and [rotation and apprenticeship](#how-others-learn-to-cover).
 
 A growth rule can add a branch. That can change where a sense reaches,
 which actions can be attempted, and how much coordination the creature
@@ -65,6 +66,30 @@ evidence that an action succeeded.
 - **D11, compatibility for teaching across lineages (2026-12-28), refines processes.14 and ecology.7 and amends case 1053; promoted to case 1515.** Mark: "(Recommended) Allow teaching across lineages when the learner can reproduce the required functions and connections. Teach the pattern, not the teacher’s weights; otherwise imitate the act." Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
 
   Links: area Processes and rules · draws on 1515 · summary Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
+
+- **D12, care can motivate action (2026-12-28), refines directing.4 and applies bodies.9; promoted to case 1517.** Mark: "(Recommended) Caring about particular others can itself be a drive. Lineage, temperament, bonds and experience shape whose outcomes matter, including partners of other species." A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
+
+  Links: area Directing and play · draws on 1517 · summary A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
+
+- **D13, coordination depends on the creatures involved (2026-12-28), refines directing.4 and applies directing.9 and mesocosm.7; promoted to case 1518.** Mark: "(Recommended) Let capacity vary. Some react to unmet need, some learn who usually helps, and some can signal intent, request relief or arrange a handoff." Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind.
+
+  Links: area Directing and play · draws on 1518 · summary Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind.
+
+- **D14, composing priorities for a way of working (2026-12-28), refines mesocosm.2 and directing.4 and applies schema.8; promoted to case 1519.** Mark: "Also let the player save, combine and delegate such bundles explicitly as parts of a priority sheet. Each recipient needs the abilities." Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses.
+
+  Links: area Mesocosm · draws on 1519 · summary Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses.
+
+- **D15, learning to cover for a specialist (2026-12-28), refines processes.13 and mesocosm.2 and applies processes.14; promoted to case 1520.** Mark: "Also let a player request rotation, shared practice or apprenticeship. Members still weigh those requests against actual needs." Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning.
+
+  Links: area Processes and rules · draws on 1520 · summary Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning.
+
+- **D16, partial delegation (2026-12-28), refines mesocosm.2 and directing.4; promoted to case 1521.** Mark: "(Recommended) Yes. I can keep selected rows or bundles under my control and delegate the others. A creature can suggest changes to mine, but not write them." Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities.
+
+  Links: area Mesocosm · draws on 1521 · summary Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities.
+
+- **D17, overlapping priorities compete by response (2026-12-28), refines directing.4 and host.2; promoted to case 1522.** Mark: "(Recommended) Rank individual responses together. The highest applicable priority for a shared response counts once. I can inspect and edit the combined order." Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
+
+  Links: area Directing and play · draws on 1522 · summary Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
 
 ## Phases
 
@@ -388,19 +413,20 @@ opaque IDs for execution. Distinguish absent, unobserved, remembered
 and reported cues. A copied player's omniscient view would train the
 wrong animal.
 
-**Recall is not action selection.** A priority sheet (D7, D9–10)
+**Recall is not action selection.** A priority sheet (D7, D9–10, D14, D16–17)
 governs competition for readiness. A standing preference about what to
 *do* is advice. A lock protects retention. These are separate controls.
 
 | Record | Required information |
 | --- | --- |
-| Sheet | Owner and addressed scope (lineage, subclade or member), revision, authority to edit, explicit or delegated mode, origin of the active priorities |
+| Sheet | Owner and addressed scope (lineage, subclade or member), revision, authority to edit, explicit or delegated control of each part, origin of the active priorities |
 | Row | Stable key, known response and ability, cue for recall, conditions for use, priority, author or learner and source revision. Show required senses, target or place, current match and reason for exclusion |
 | Delegation | Member, start and basis (cleared or a specific sheet revision), evolving personal changes, evidence and current revision. Two recipients of one sheet can diverge |
 | Suggestion | Proposed change, prior version, supporting and contrary observations, situations gained or lost. Distinct from an accepted edit |
 | Decision reading | Perceived inputs including unknowns, reachable responses, places available, competing ranks, ready set, applicable actions and declined or blocked alternatives |
 
-In **explicit** mode apply the player's ranking to recall. Learning can
+One sheet can mix the two modes (D16). For **explicit** rows and
+bundles apply the player's ranking to recall. Learning can
 suggest a change; it cannot silently rewrite a row. In **delegated**
 mode the member sets and revises priorities from its own needs, sensed
 conditions, temperament, practice and consequences. Delegate from a
@@ -418,6 +444,64 @@ propagate a member's changes to its siblings. Respect the existing scope
 and branch rules; present which actual learners an edit can reach (1487).
 A creature without assigned guidance can act on its own even if never
 given a sheet.
+
+**Compose a sheet (D14, D16–17).** A bundle is a reusable part of the
+sheet, not a job, memory slot or sequence of commands. An animal can
+learn that several priorities work well under recurring conditions.
+Repeatedly needing warmth, a call for relief and vigilance while brooding
+can make the three worth recalling together. Test their joint usefulness
+against the alternatives they displace. The member can change its own
+bundle, suggest one for player review or cease using it without forgetting
+the responses. A player can also save, combine and delegate bundles (G).
+
+| Record | Contents |
+| --- | --- |
+| Bundle definition | Key and revision, optional context, member rows, relative priorities, required response and ability references; include the typed cue definitions, not a copy of somebody's memories |
+| Use on a sheet | Source revision and occurrence, recipient scope, actual response bindings, retained or delegated control by bundle or row, basis and permitted local changes |
+| Combined reading | One entry per distinct known response with all contributing uses, matches and unknowns, highest applicable rank, current access, readiness and reasons. Derive it from the sheet and this member's state |
+
+**Resolution, proposed implementation.**
+
+1. Bind each occurrence to what this recipient knows and can support.
+   Distinguish a missing ability, a never-learned response, damage,
+   dormancy and temporary inability to act. Show partial applicability;
+   assigning a bundle cannot install a memory or create a teacher.
+2. Evaluate each contribution's context and recall cue with that member's
+   evidence. A shared response keeps its distinct paths to activation.
+   Alternative contexts need not both hold. Within one path every
+   required condition still applies. Never combine half the conditions of
+   one use with half of another to get a match.
+3. Group matching contributions by bound response identity, **not**
+   display name, bundle or merely the same act. Count the highest
+   applicable priority once. Keep all sources tied at that priority for
+   inspection. Rank these distinct responses together and fill at most
+   the supported ready capacity. A matching bundle cannot reserve a block
+   of places. Preserve the complete applicable conditions at action time;
+   a high recall rank does not waive a target test.
+4. The combined order is editable. Preview which underlying contributions
+   an edit would change, including a lower one that would become the
+   highest. Record the explicit edit against the selected sources and
+   revisions, not a cached sort position. A change of context can expose
+   a different source later. A delegated adjustment changes only its
+   authorized use. Applying a suggestion to a retained row takes an
+   explicit player edit. Show both when another bundle outranks it.
+
+Illustrative ordering, larger numbers first. The player retains brooding;
+defence is delegated. Assume both contexts apply and three ready places.
+
+| Response | Brooding | Defence | Effective |
+| --- | ---: | ---: | --- |
+| Warm young | 9 | | 9, ready |
+| Watch for danger | 6 | 8 | 8, ready once |
+| Call for relief | 7 | | 7, ready |
+| Intercept | | 5 | 5, dormant |
+| Retreat | | 4 | 4, dormant |
+
+If the member raises interception to 10, the call becomes dormant even
+though its 7 is unchanged. Retaining a row controls **who edits it**, not
+a guaranteed ready place. When the defence context ends, vigilance still
+has its brooding priority of 6. The table and graph must explain both
+changes. A locked call remains remembered in either state.
 
 **One editor, two views.** Show abilities against conditions and priority
 in the table. Open a row as a graph of typed tests on sensed facts,
@@ -504,7 +588,10 @@ from real consequences without inventing a player.
 
 #### L5. Learning a role
 
-**Reading, not ruled (D9, 1201, 1421).** Distinguish
+**Scope.** D12–15 refine care, coordination, bundles and practice;
+D16–17 specify how control and ranking work in [L3](#l3-priorities-delegation-and-choice).
+The mechanisms below are proposed under those decisions and 1201, 1421
+and 1513. Distinguish
 a role in a transaction (carrier, recipient), an ecological description
 (grazer, defender) and a commitment to particular work (feeding these
 young). A title can summarize a real specialization without becoming
@@ -532,11 +619,292 @@ leave future decisions unchanged.
   brooder or young. A title cannot transfer matter, make a stranger
   aware of hunger or manufacture a collective mind.
 
-When young mature, danger passes or local food fails, the same member
-can relinquish one activity without forgetting it. Keep actual promises
-and interrupted care distinct from a falling preference. At population
-scale (S) keep the overlap of contributors, recipients and dependent
-young. Count each body once and each actual delivery once.
+##### What difference would I make here?
+
+**Reading, not ruled.** A member can be the best at two things and
+still be the one who should stop doing one of them. Learn separately:
+
+1. *What can I accomplish, at what cost?* Condition this on the living
+   body, equipment, practice, route and current environment.
+2. *What tends to happen without me?* Condition this on what this member
+   can tell about other activity, the people or signals it recognizes,
+   their past reliability, and when help is likely to arrive.
+3. *Which differences matter to me?* A fact about someone else's welfare
+   is different from a reason to help. Use the member's actual drives
+   and relationships, not the global ledger.
+
+The group relevant to an act is not necessarily a roster. A brooder's
+dependents, the animals that can hear a call, the carriers able to reach
+a nest before nightfall and those eating from the same store can be
+different, overlapping sets. Derive these from relations and local
+conditions. A newcomer too far away to help is not relief. A familiar
+provider from a different lineage can be. Two separate groups can draw
+on one provider's time.
+
+| Reading | What it contains | What changes it |
+| --- | --- | --- |
+| Opportunity | Affected subject or place, process, possible change, amount or risk, time window, access and alternatives | Birth, weaning, weather, inventory, broken passage, predation, condition or a completed act |
+| Member's evidence | Sensed condition or report, source, age, uncertainty, known recipient and route, what else the member could observe | Contact, changes in the local signal, elapsed time or a conflicting report. A missed observation is not a failed delivery |
+| Expected contribution | For a feasible response in context: chance of completion, time, cost, expected effect by the deadline, what others might accomplish, uncertainty and evidence count | Experience with that response and with the alternatives. Distinguish confirmed absence, likely absence and unknown |
+| Undertaking | Actual participants, progress, outstanding claims, carried goods, release or interruption and any successor | An accepted act, not a priority change, title or predicted arrival |
+| Specialization | Opportunities, attempts, successful effects, time spent and recipients by context, with effort, skill and reasons for switching separately available | Real activity over time. Keep a recent reading and learned competence distinct |
+
+An opportunity is a query over the existing world. An estimate belongs to
+a particular observer. An undertaking is a fact. A specialization is a
+reading. Avoid allocating an object for every possible pairing.
+
+**How the choice changes.** For each feasible alternative estimate the
+outcomes this member values by the relevant time, after other likely work.
+Compare with the next feasible use of the same time and parts, including
+continuing, resting or abstaining. Charge delay, exposure, travel, effort,
+lost progress and obligations once. This is a comparison inside the
+member's policy, not a group total fed to each member. Simple organisms
+can approximate it with a threshold on a local cue. Richer policies can
+distinguish partners, routes, time and consequences.
+
+For interchangeable deliveries, additional benefit stops at the remaining
+need. For continuous guarding it is the added **interval covered**, not
+the number of guards. For a load requiring two bearers the second helper
+can make the *first* one's effort useful. For a supply chain, additional
+gathering can be worthless while transport is the bottleneck. Use the
+actual process to describe combinations. A universal penalty for another
+worker being present would suppress cooperation precisely when needed.
+
+**Worked contrast, illustrative units, not tuning or a simulation run.**
+One interval permits carrying or defending, not both. Six empty storage
+places can be filled before a spoilage deadline. A different stock of four
+is at risk. Assume equal effort and equal value per unit placed or saved.
+
+| Member | Can bring | Can protect |
+| --- | ---: | ---: |
+| A | 6 | 4 |
+| B | 5 | 1 |
+
+Alone, A brings six. With B carrying, A can add one by carrying or four
+by defending. A defending and B carrying secure nine. The reverse secures
+seven. Both carrying secure six. If the shortage grows to eleven, both
+carrying secure eleven. The better carrier changes activity twice without
+a change in skill or a new title.
+
+If B has set out and A thinks B has probability `p` of bringing five on
+time and otherwise brings nothing, the added benefit of A carrying is
+`6 − 5p`. At 80% reliability that is two; at 20% it is five. Compare with
+four for defence. This is why a blocked road can change A's work before
+anyone starves. The threshold in this arithmetic belongs only to these
+inputs. A does not get the true odds or know about a blockage it has
+not perceived.
+
+The seven-unit arrangement can persist too. With A carrying, B adds one
+by defending and nothing by also carrying. With B defending, A adds six
+by carrying and at most three more by defending. Neither individually
+benefits from switching first. Changes of company, interrupted routines,
+learning or a genuine coordinated exchange can reveal a better arrangement.
+Do not make the simulation silently pick nine.
+
+##### Concern, coordination and relief
+
+**Who matters (D12).** A creature can care about the condition of a
+particular other, including a partner of another species. Start with
+lineage and temperament; let recognition, bonds and experience change
+which outcomes matter and by how much. Concern can be unequal or
+one-sided. Do not equate it with the player's influence bond, shared
+lineage, a whole group's prosperity or an entitlement to anyone's time.
+
+**Reading, not ruled.** For a candidate act distinguish the actor's own
+expected consequences from the changes it cares about for each recognized
+other. Combine those with the actor's concern, risk and alternative uses
+of time. A hungry member can decline an expensive delivery. A member with
+a reason to help can learn from seeing distress relieved despite losing
+food. If it sees the handoff but cannot observe the recipient's later
+condition, it can learn the route worked, not that the recipient thrived.
+Use the actor's evidence even when mistaken. Keep the actual transfer and
+the truth of the effect in the world's accounts.
+
+For a provider feeding a brooder, evaluate the trip, acceptance and intake.
+For a brooder nursing young, separately apply existing parental care
+constraints (Bodies 9), including hunger, parentage, weaning and the
+actual form of provision. The provider's concern does not make it a
+parent. The brooder may be a non-parent able to warm or protect young
+without qualifying to nurse them. Two benefits can motivate a delivery;
+there is still only one debit of that food.
+
+**How much coordination is possible (D13).** These capabilities can
+coexist and vary by signal, partner and setting, not by a global
+intelligence level.
+
+| Available means | What can change the choice | What can go wrong |
+| --- | --- | --- |
+| Local response | Cold, distress, an empty store or a fading trace crosses this member's response threshold | Several members respond before the cue subsides |
+| Anticipation | Familiar activity or a reliable arrival pattern reduces expected shortage | An absent specialist is still expected for a while |
+| Signal | A call, trail or visible departure suggests help is needed or on its way, subject to range, reliability and delay | A call is missed, stale, mistaken or ignored |
+| Deliberate relief | One asks, another agrees, they cover a transition and the successor takes over | Agreement without arrival leaves a gap. Interrupted work and carried stock remain attributable |
+
+A signal of intent, an accepted obligation, actual presence, transfer of
+responsibility and successful performance are different events. Reuse the
+[request and agreement rules](2026-12-13_everyday_life_plan.md#from-a-purpose-to-a-request)
+where the parties can make agreements. An ordinary animal can respond to
+a call without entering a contract. No group-wide list of promises is
+silently available.
+
+##### How a difference becomes a specialization
+
+The lineage policy supplies predispositions and learning capacity.
+Variation in body, appetite, tolerance for danger, sensory access,
+temperament and early experience means two members need not encounter
+the same choice. Even twins can get different opportunities because
+one is nearer or acts first. Under exactly symmetric conditions expect
+some duplicated efforts or gaps. Break otherwise equal choices with the
+individual's established draws, never iteration order or a fixed rank
+assigned to a member ID.
+
+**Where that learning lives.** In the member's policy, keep observed
+features of likely help separate from the features of the member's own
+ability. For example, use time to need, usable load, journey duration,
+recent calls, expected arrivals before the deadline and reliability of
+those signals. Each has a known or missing indication. A simple form
+might have just a signal intensity and a response threshold. A richer
+one can retain predictions between observations.
+
+An illustrative update for a bounded prediction is
+`new = old + rate × (observed − old)`, with fixed-point rounding and a
+carried remainder. Update only the relevant output on new evidence.
+For timely help, observe whether the expected contribution arrived by
+the deadline. For amount, observe how much was usable. For effort, use
+the actual cost, even on failure. Keep the number and age of comparable
+cases. A prediction based on one occasion is less well supported than
+the same figure after many. Unseen outcomes remain unknown. The learner
+can use these differences to value a response *before* the next trip.
+
+The same expectations help determine what is worth **keeping ready**
+and what is worth **doing**, at different times. A brief opening for a
+rare, urgent rescue can justify readiness even when rescue is almost
+never chosen. Compare the benefit of being ready in time with the next
+response that would be displaced. Rank actions only when an opportunity
+arrives. In explicit mode a better forecast does not silently move a retained row.
+It can change the member's own delegated priorities. Neither
+operation rewrites the player's original sheet, prior deeds or a lock.
+
+**Proposed record of an attempt.** Keep the actor, occasion, intended
+effect and affected party, context known then, alternatives actually
+available, predicted effort and result, other help expected by when,
+commitment if any, and outstanding observations. Link later evidence by
+attempt and effect. A delivered unit of food has one transfer. Several
+participants can learn different things from it.
+
+| What this individual observed | Update | Do not infer |
+| --- | --- | --- |
+| It carried a load quickly but found the store full | Handling skill, cost estimate and evidence for leaving later or taking another route | That it is a bad carrier or gave anyone a meal |
+| A familiar provider signalled, then arrived too late at high water | Confidence in timely help on this route under these conditions | A global judgment that this partner is unreliable |
+| A different animal provided while it guarded | Expected coverage when it does something else | Its own delivery success |
+| A watcher detected an approach, called, and young took shelter | Link the observed threat, signal and response to the attempt | Every uneventful watch prevented a death |
+| It left, lost contact and heard nothing more | Its own effort; let forecasts age | That the others succeeded or failed |
+
+Learn separate predictions for own execution, consequences under
+different choices and likely actions of others. Fit the difference
+between expected and observed results only where the result is known.
+For example, track on-time arrivals among **observable opportunities**,
+conditioned on route and cue. Use comparable occasions when the member
+stayed away to learn what happens without it. The unchosen alternative
+has no observed outcome on this occasion. Keep uncertainty where the
+member only saw itself do the work. Distinguish the last delivery from
+three retellings of the same one. Delayed credit needs to identify its
+attempt; a later unrelated meal cannot reward an earlier failed rescue.
+
+Share context across recurring situations, not just named partners.
+An animal that recognizes calls but not individuals can learn a cue's
+reliability. Recognition and repeated contact can support a more specific
+expectation. A newcomer need not be treated as the missing expert.
+A helper can learn to exploit another's activity, avoid a competitor or
+free time for a third activity even when the other animal learns nothing
+and has a different aim.
+
+Where the skill or bodily process allows it, practice can lower the cost or improve the success of a particular
+response. Successful service changes local need, so others get fewer
+occasions to practise the same thing and more to practise something
+else. Those two effects together can produce specialization. The learned
+change is conditional: *with this route open and these calls answered,
+I can stay here*. A permanent bonus for taking one action cannot express it.
+Keep adaptation of coordination, acquired skill, learned preference and
+inherited capacity separate (M, L2, L4).
+
+##### What changes when membership or need changes?
+
+Separate response time, learning time and development. A call can
+change the current choice. One late arrival is evidence, not a new
+profession. Repeated experience changes a forecast or a delegated
+priority. Practice, lost use and bodily change affect competence and
+cost over their own spans. Descent or a review follows L4. These are
+dependencies on events and existing clocks, not five new schedulers.
+
+| Change | Immediate evidence and response | What may persist |
+| --- | --- | --- |
+| Birth, new dependent or seasonal scarcity | More calls, stock falling sooner, longer uncovered intervals. Additional helpers may be useful even if the first is excellent | More frequent readiness for carrying or vigilance; less time for growth, rest or other work |
+| Reliable specialist arrives | First observe activity or receive a credible report. A member freed from duplicate work can exploit another opportunity | A conditional preference for the new division, not automatic deference to a title |
+| Injury, departure or death | Some members see it. Others wait for a missing signal, a missed expected return or fresh distress. Track the coverage gap and actual interruption | A substitute can improve, a gap can remain or the group can disperse. The predecessor's competence is not transferred |
+| Route closes, shared resource fails | Reassess all help using that route or resource together. Three carriers relying on one crossing are not three independent backups | A detour, new food source or change of partner may be more valuable than another carrier |
+| Young mature, threat recedes, specialist returns | A need ends or is met earlier. Recheck remaining use before starting another trip. Honour existing obligations | Old expertise can go dormant. A trained substitute may now be better; the former division need not return |
+| Group splits or two groups meet | Separate actual locations, signals, accessible stocks and obligations. Predictions can remain stale on both sides | Local habits can diverge or compete. Reunion can require learning who still does what, not a redistribution by roster size |
+
+Limit synchronized reversals without forcing an efficient allocation. Evaluate from the same world cut with
+each member's own evidence. Honour travel and work already under way.
+Compare the remaining benefit of continuing with a switch, including
+*future* costs of interruption, not sunk effort. Urgent danger can
+outweigh those costs. An announced intention can change a prediction;
+only an accepted claim can reserve a resource, and only a resolved
+transfer fills a store. On interruption retain what was already spent,
+what is left to do and who has actually taken over.
+
+**Readout.** Beside a priority, let the player see what changed: “usually
+brings food; stayed to guard because the crossing was open and two loads
+were expected.” Distinguish expectation from actual arrivals, and use
+only evidence the seat may see. Compare times able to respond, times
+chosen, completions, effort and observed effects by relevant condition.
+A low count could mean blocked access, a shortage of opportunities,
+reliable alternatives or unwillingness. Describe multiple roles from
+those contributions. A highly skilled former provider and an available
+novice need not be the same animal.
+
+**At population scale.** Preserve the overlap between abilities,
+obligations and locations. If six members can carry and four can guard,
+and three can do both, only seven distinct members can offer either.
+If none overlaps there are ten. Equal skill totals do not imply the same
+response to loss. Split the eligible shares by actual use of time,
+shared failure sources and observed outcomes before updating them (S).
+Follow individual dependents, continuing commitments and consequential
+partnerships wherever the existing retention rules require it. A cohort
+does not observe its own census. A coordinated colony can pool resources
+and issue calls under Mesocosm 7; unrelated co-residents cannot do that
+merely because they share a place.
+
+##### How others learn to cover
+
+**D15.** A member can learn that a second capable helper is worth
+maintaining. A player can request rotation, shared practice or an
+apprenticeship. Each participant still weighs real needs and risks.
+The request itself neither reserves a worker nor teaches a response.
+
+**Reading, not ruled.** Compare the lost work and exposure of learning
+now with the value of covering a later absence. Use experienced delays,
+disruptions and credible warnings. A recurring shortage can also change
+how a member values spare skill. Where the world offers neither the
+capacity nor the incentive, the group can remain dependent on one
+expert. Two trained substitutes with the same blocked route cannot
+supply independent cover.
+
+| Request | What participants weigh | Evidence that it worked |
+| --- | --- | --- |
+| Rotation | Which duty and occasion, how long relief is needed, who can leave other work and the risk at the transition | The replacement actually takes responsibility, the original is relieved, and gaps and costs are visible |
+| Shared practice | Who can participate together, what each can attempt and what they must forgo | Each participant learns from their own participation. One carried load is not credited as two deliveries |
+| Apprenticeship | What the learner wants to acquire, a willing teacher, compatible functions and opportunities for demonstration and supervised work | Separate demonstration, practice, a lesson paid for under L4 and later independent performance |
+
+Keep request, addressees, responses, agreed scope if any, interval,
+participants, actual work and distinct learning evidence. On a missed
+handoff, preserve the incumbent's actual status; a creature can still
+be forced to abandon its post. On an interrupted lesson keep only what
+was learned. At a real opportunity after a teacher leaves, measure the
+substitute's performance and the cost elsewhere. Repeated practice may
+alter skill, future readiness and paid structure; it cannot award an
+offspring a role or turn one effective carrier into two.
 
 #### Acceptance for adaptive policies
 
@@ -561,6 +929,35 @@ as a birthright. Compare siblings, split branches, hybrids with reordered
 units, disabled culture, a second review without practice and fresh work
 afterward. The accounts must identify exactly what changed, for whom,
 what it cost, what was transmitted and why.
+
+With three ready places, combine two bundles of three sharing vigilance.
+Verify five distinct responses, one vigilant response at the higher
+matching priority and at most three ready. Change one cue to unknown.
+Reorder from the combined view. Let a creature adjust a delegated
+contribution and propose an edit to a retained one. Confirm the retained
+source is unchanged, even after save and re-entry. Assign to a member
+missing an ability; it cannot acquire it from the sheet.
+
+Compare concern for a particular other with indifference at equal cost.
+Vary kinship independently from learned attachment, including across
+species. Block observation of relief but retain the transfer. Compare
+simple response, anticipated help, missed calls and failed handoffs.
+Run requested rotation, joint practice and apprenticeship against
+refusal, mere presence and actual independent substitution. Check who
+learned and paid, what was left uncovered and what reached the recipient.
+
+For complementary work compare like bodies under the same choice rules.
+Vary partner ability and reliability separately from headcount, then
+vary urgency without changing the roster. Hide a departure from some
+observers. Check that only those with evidence can immediately act on it.
+Compare a second redundant delivery with a second necessary bearer.
+Keep a successful delivery and its later consumption separate. Give a
+helper an unrelated reward inside the learning horizon. It must not turn
+a failed delivery into a successful one. Compare equal skill totals
+with unequal overlap and remove the sole shared crossing. Inspect
+unmet need, time to relief, wasted trips, costs to neglected activities,
+individual skill and actual recipients across seeds, handoffs and replay.
+A forced optimal allocation or a fixed quota of titles is not the test.
 
 **Parameters still to specify in world rules:** how measured functions
 convert to supported work and memory, learning and retirement criteria,
@@ -659,6 +1056,26 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+- **2026-12-28 · Specialization.** In [choice](../shared/cosmograph/src/directing/choice.rs)
+  `wellbeing` reads the actor's pressing needs and held mass.
+  [Learning](../shared/cosmograph/src/directing/learn.rs) distinguishes
+  served from bettered. A transfer out with unchanged mood and lower
+  holdings does not by itself improve that comparison. The
+  [pending record](../shared/cosmograph/src/schema/learned.rs) is one
+  act and time. The [delayed-reward test](../shared/cosmograph/src/directing/learning_tests/tasks.rs)
+  concerns a move that pays its actor. It is not credit for helping a
+  particular recipient or forecasting whether someone else will act.
+  [Flows](../shared/cosmograph/src/flows.rs) identify actual transfers;
+  their existence does not give a creature knowledge of the result.
+- **2026-12-28 · Care.** The [body probe's nursing process](../shared/cosmograph/src/probe/found/body/life.rs)
+  requires a fed, provisioned parent, a child relation and a hungry
+  unweaned target in the same place, with transfer through digestive
+  capacity. Feeding the parent, nursing the young and learning from
+  either outcome need separate evidence. The
+  [everyday-life plan](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action)
+  already distinguishes getting a result, learning to provide it and
+  having someone else who can cover. L5 carries that distinction into
+  delegated behavior without assuming every creature can formulate a goal.
 - **2026-12-28 · Composition.** The [founding controls](../mesocosm/crates/mesocosm-genet/src/app/bench/founding/view/anatomy.rs)
   and [growth rules](../shared/cosmograph/src/rules/grammar.rs) work with
   native structures. [The inspection graph](../cosmograph-host/src/endpoint/graph.rs)
@@ -712,3 +1129,8 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 - **2026-12-28.** Specified the four contracts, reconciled their owning
   plans and preserved the distinction between existing mechanisms and
   proposed integration. This records design work only.
+- **2026-12-28.** Expanded L5 to distinguish competence from the value
+  of helping now, including changes of company, time, access, demand
+  and information. The comparison uses illustrative inputs, not
+  measured behavior in Cosmograph. D12–17 settle care, coordination,
+  composite priorities, requested practice and shared responses.

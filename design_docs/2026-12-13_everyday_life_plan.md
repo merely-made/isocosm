@@ -465,6 +465,19 @@ create a task per member. Clearing advice removes its current influence;
 it cannot unteach a habit, undo a deed or unmake a commitment. See
 [the automatic chooser](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
 
+[Delegation and changing roles](2026-12-28_composition_and_behavior_plan.md#l5-learning-a-role)
+distinguish raising skill from learning when somebody else can cover.
+A delegated member can change its own readiness without changing an
+agreement. An expected replacement is not a transfer of responsibility.
+For a managed subject, show willingness, an accepted handoff and actual
+performance as distinct events.
+
+For [rotation, shared practice and apprenticeship](2026-12-28_composition_and_behavior_plan.md#how-others-learn-to-cover)
+keep the request apart from each participant's decision. Show relief
+actually delivered, practice performed and ability to cover later as
+different outcomes. The teacher can finish the work without the pupil
+having done it. A joint attempt can teach both without doubling output.
+
 **Done when** two people sharing a skill can have opposite priorities.
 Change only one person, then only the shared preference. Check both the
 effective order and what actually happened. Interrupt by loss of access,

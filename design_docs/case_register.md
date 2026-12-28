@@ -261,6 +261,7 @@ three design docs that cite it. The record holds the words.
 | 1508 | Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1512 | A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1515 | Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1520 | Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 
 ## Ecology
 
@@ -813,6 +814,9 @@ three design docs that cite it. The record holds the words.
 | 1507 | Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1511 | Use explicit priorities and environmental triggers for recall. Learning may propose changes. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1513 | Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1517 | A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1518 | Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1522 | Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 
 ## Presentation
 
@@ -1085,6 +1089,8 @@ three design docs that cite it. The record holds the words.
 | 1477 | The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1478 | Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1483 | Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise. | [creature world](2026-12-28_creature_world_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1519 | Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1521 | Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 
 ## Eponym
 

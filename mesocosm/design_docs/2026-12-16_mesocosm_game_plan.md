@@ -279,9 +279,12 @@ or rewrite who parented an earlier birth.
 
 **Who sets the priorities?** In the [priority table](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
 inspect the ability, conditions, readiness and priority. Open any row
-as nodes to edit compound conditions. Keep your ranking and consider
-suggestions, or **delegate**. Hand over a cleared sheet to see how a
-member sets its own priorities, or an existing sheet it can change.
+as nodes to edit compound conditions. Save and combine bundles. Keep
+some rows or bundles explicit and **delegate** others. Inspect and edit
+the combined order: a shared response takes its highest applicable
+priority once. A creature may suggest changes to your rows, not rewrite
+them. Hand over a cleared sheet to see how a member sets its own
+priorities, or existing priorities it can change.
 Show what changed and on whose experience. Clearing the sheet leaves
 abilities, memories, locks and temperament intact. Leaving the site
 does not hand over control of the sheet. Ranking governs readiness;
@@ -321,6 +324,14 @@ surroundings. The same individual can do several of these or relinquish
 one. Being called a defender cannot confer fighting ability. Being called
 a brooder cannot summon food. Follow who knew of the need, who acted and
 what was received. Distinguish current work from retained expertise.
+
+[Who can cover?](../../design_docs/2026-12-28_composition_and_behavior_plan.md#how-others-learn-to-cover)
+Concern for a particular other, even across species, can motivate effort.
+Some members respond to distress, others anticipate a partner's arrival.
+Where they can signal or arrange relief, distinguish a call from a
+promise and both from actual cover. Ask for rotation, joint practice or
+an apprenticeship. A member can decline. Show what else went undone,
+who learned and whether a substitute can succeed when the expert leaves.
 
 **Open, not ruled: reuse across lineages.** Case 1265 already places
 the character's learned habits in the player's hands. Mark raised

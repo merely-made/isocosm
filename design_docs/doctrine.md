@@ -510,25 +510,26 @@ drafted").*
 
 ### Processes 13. Making and learning
 
-Value bears on scarcity, capability and material need, a reading at a place
-and a time, never stored, and money is an asserted claim; need is derived from
-alignment, acts and predilection. Taking an action is like crafting: an act's
-score is need times trust times approval, every factor derived, and what gets
-made follows the same score; a fungible act folds into its cohort and leaves
-no note, so grinding yields competence and never a legend, and a fey mood is a
-triggered need. In aggregate, exchange is flow along routes from cheap to
-dear. A skill rises by doing, teaching, study and breakthroughs and decays
-slowly to a floor (Schema 6). Techniques are found in the canon and invented
-by masters, invention driven by need, contact, temperament and mastery. An
-item improves as far as its maker's skill and its story allow, never capped
-by its material.
+Value follows scarcity, capability and material need at a place and time;
+read it, never store it. Money is an asserted claim. Need derives from
+alignment, acts and predilection. An act's score is need times trust times
+approval, every factor derived. Making follows the same score. A fungible
+act folds into its cohort, so grinding yields competence, not a legend.
+A fey mood is a triggered need. Aggregate exchange flows along routes
+from cheap to dear. A skill rises by doing, teaching, study and breakthroughs
+and decays slowly to a floor (Schema 6). Members can learn the value of
+keeping alternatives practised. Rotation, shared practice and apprenticeship
+are requests, not proof of skill. Actual learning takes time and resources.
+Techniques come from the canon or masters' inventions driven by need,
+contact, temperament and mastery. An item improves as far as its maker's
+skill and its story allow, never capped by its material.
 
-*Not yet built:* value, fey moods, skill decay, techniques, invention, item
-improvement. Skills are held on every entity.
+*Not yet built:* value, fey moods, skill decay, practice arrangements,
+techniques, invention and item improvement. Skills are held on every entity.
 
-Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012 · summary Value tracks scarcity, capability and need; acting is like crafting; skills rise four ways and decay to a floor; masters invent; items grow with maker and story.
+Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012, 1520 · summary Value and need are derived. Practice can build competence and substitutes. Members weigh requests for rotation, shared practice or apprenticeship.
 
-*Refined 2026-10-22 from cases 1005 and 1006 (Mark: "Both as drafted").*
+*Refined 2026-12-28 from case 1520. Mark: "Also let a player request rotation, shared practice or apprenticeship. Members still weigh those requests against actual needs."*
 
 ### Processes 14. How culture moves
 
@@ -1737,27 +1738,28 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-Choose one Choice process per tick for a deliberative critter. Reconsider
-an empty choice at most once at a later pass start. The integer recurrent
-policy weighs needs, drives, mood, senses, state and priorities. Without
-one use hand-written scores; non-choosers can grow by grammar. A bond
-weights a placeless participant's influence. Log nudges as native commands.
-A member can decline. Keep advice distinct from learning. Practice can
-change connections and create or retire personal units at bodily cost.
-Sensed cues recall responses within the body's limits. A lock prevents
-replacement, not dormancy or physical loss. A member can improvise.
-Explicit priorities govern readiness; learning may suggest changes.
-Delegate from a blank or existing sheet to let the member revise its own.
-Edit conditions for actual learners. All required cues, including place
-and target, must match to influence a feasible choice. Resolution settles
-the act. Helping need not imply a shared aim; collective acts require a
-collective. Keep deeds and earned options. Responses need transmission.
+Choose one Choice per tick for a deliberative critter; reconsider an empty
+choice at most once at a later pass start. The integer recurrent policy
+weighs needs, drives, mood, senses, state and priorities. Otherwise use
+hand-written scores; non-choosers can grow by grammar. Log nudges as
+native commands. Bonds weight placeless participants' influence. Advice
+can be declined. Practice can change connections and add or retire personal
+units at bodily cost. Concern for particular others can be a drive, even
+across species. Lineage, temperament, bonds and experience shape it.
+Capacity varies from reacting to need to anticipating help, signalling and
+handoffs. Help need not imply a shared aim. Collective acts need a collective.
+Sensed cues recall responses within bodily limits. Rank distinct responses
+by highest applicable priority once across bundles (Mesocosm 2). Locks
+protect against replacement, not dormancy or damage. Allow improvisation.
+Edit conditions for actual learners. All required cues including place and
+target must match. Weigh feasible acts; resolution settles them. Keep deeds
+and earned options. Responses need transmission.
 
-*Owed:* response bank, delegation, recurrent context and structural learning.
+*Owed:* response bank, delegation, social learning, recurrence and structural learning.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513 · summary Paid personal structure and explicit or delegated recall affect readiness. A creature still weighs the feasible act.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522 · summary Members can care about others, anticipate help and coordinate as their capabilities permit. Rank each response once across bundles.
 
-*Refined 2026-12-28 from case 1513. Mark: "let me delegate to the creature, so i can always get baseline behavior."*
+*Refined 2026-12-28 from case 1522. Mark: "Rank individual responses together. The highest applicable priority for a shared response counts once."*
 
 ### Directing 5. Attention
 
@@ -2220,13 +2222,15 @@ adaptation. Keep raw key-value drawers and JSON payload boxes out of play
 (1495). Snapshots check revision and state witness boundaries (Record 1).
 Outside play the endpoints and world-graph viewer form one workbench.
 The priority table and a row's node view edit the same environmental
-conditions per ability. An edit in either is visible in both.
+conditions per ability. An edit in either is visible in both. Inspect and
+edit the combined response order across bundles. Show the source of
+the effective priority and count each response once.
 
-*Owed:* bidirectional editing of response conditions.
+*Owed:* bidirectional condition editing and the combined priority order.
 
-Links: draws on 896, 900, 901, 903, 910, 920, 1083, 1495, record.1, final-shape D7, 1514 · summary Typed endpoints and player-facing panels respect disclosure. One priority table and node view edit the same triggers.
+Links: draws on 896, 900, 901, 903, 910, 920, 1083, 1495, record.1, final-shape D7, 1514, 1522 · summary Typed endpoints respect disclosure. Table and nodes edit one condition. Inspect and edit the combined order by response.
 
-*Refined 2026-12-28 from case 1514. Mark: "(Recommended) One editable priority table with environmental conditions per ability. Open a row as nodes for compound conditions; edits work both ways."*
+*Refined 2026-12-28 from case 1522. Mark: "I can inspect and edit the combined order."*
 
 ### Host 3. Only world keys go through the core
 
@@ -2305,24 +2309,26 @@ Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221
 ### Mesocosm 2. Nudges and standing priorities
 
 Click to point out a place or thing to one member or a local group.
-Right-click shows possible acts toward it. No gesture warns: avoidance
-comes from experience and stance. Set survival priorities for a lineage,
-subclade or member. Each weighs advice independently. Keep explicit
-recall priorities or delegate from a cleared or existing sheet. Clearing
-shows this creature's own priorities without erasing learning. Delegation
-does not depend on the camera. Overlapping roles describe contributions
-as circumstances change (1201, 1421). Ranges, homes and stances can
-develop from repeated choices. A bond starts from lineage regard for the
-player's persona, earned by synergy and heritable within a bound. It grows
-by how well nudges served the critter. Trust per direction (range, approach,
-act, also by target lineage) tracks results against expectation. Trusted
-kinds are taken faster, distrusted ones hesitated over and then refused.
-Trust fades as memory does. Carry bond and trust forward by world setting:
-fresh, seeded or whole; seeded by default.
+Right-click shows possible acts toward it. Avoidance comes from experience
+and stance, not a warning gesture. Set priorities for a lineage, subclade
+or member. Each weighs advice, including requests to rotate, practise
+together or apprentice. Members learn related priorities. Players can save,
+combine and delegate bundles on one sheet. Retain selected rows or bundles;
+learners can suggest edits but revise only their own. Delegate from an
+existing or cleared basis. Clearing shows personal priorities without
+erasing learning. The camera does not change delegation. Abilities must
+be present. Overlapping roles describe contributions (1201, 1421).
+Ranges, homes and stances can develop through choices. Bonds start from
+lineage regard for the player's persona, earned by synergy and heritable
+within a bound. They grow by how well nudges served the critter. Trust per
+direction (range, approach, act, also by target lineage) tracks results
+against expectation. Trusted kinds are taken faster, distrusted ones
+hesitated over then refused. Trust fades as memory does. Carry bond and
+trust forward by world setting: fresh, seeded or whole; seeded by default.
 
-Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473, 1513 · summary Set advice and delegate recall priorities from a cleared or existing sheet. Roles reflect activity; the member decides.
+Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473, 1513, 1519, 1520, 1521 · summary Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise.
 
-*Refined 2026-12-28 from case 1513. Mark: "that's a mode, and you can base it on a cleared priority sheet so they'll set their own, or off an existing one they'll modify as they go."*
+*Refined 2026-12-28 from case 1521. Mark: "I can keep selected rows or bundles under my control and delegate the others. A creature can suggest changes to mine, but not write them."*
 
 ### Mesocosm 3. Starting, losing and going on
 

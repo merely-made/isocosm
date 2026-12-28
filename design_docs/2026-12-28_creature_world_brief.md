@@ -297,16 +297,24 @@ contents lost in an injury.
 **Who sets readiness?** [The priority sheet](2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
 shows abilities, environmental cues and recall priorities. Open a row as
 nodes to edit compound conditions. Both views edit the same rule. Keep
-the ranking explicit with learned suggestions, or delegate it. Clear the
-sheet to see this individual's own priorities or let it revise a copy
-of the existing ones. Clearing priorities does not clear the individual.
-Delegation is a choice, not a side effect of moving the camera.
+some rows or bundles explicit while delegating others. Save and combine
+bundles; inspect and edit the combined order. The highest applicable
+priority for a shared response counts once. Start from blank to see this
+individual's own priorities or let it revise a copy of existing ones.
+Clearing priorities preserves learning. Moving the camera does not
+change who controls a priority.
 
 A grazer can also defend; a breeder can brood and another animal can
 bring food. Show actual contributions alongside changes of preference.
 Show an offered delivery, a blocked one and food received separately.
-These descriptions can come and go without assigning jobs or making
-anyone act. A compatible teacher from another lineage can pass on a
+[Specialization](2026-12-28_composition_and_behavior_plan.md#l5-learning-a-role)
+depends on what the member cares about, what it can do and how much
+it expects others to cover. That can include caring for another species.
+A reliable arrival can release a carrier to defend. More hungry young
+can make both carriers necessary again. The player may ask for rotation,
+shared practice or apprenticeship. Check that someone actually took over.
+
+A compatible teacher from another lineage can pass on a
 pattern for a learner to grow at its own expense, not the teacher's
 weights. Otherwise the learner can imitate an act.
 

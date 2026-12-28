@@ -260,9 +260,12 @@ not a demonstration. Preserve the same limits and eligibility when
 settling a population.
 
 **Priority sheets.** [L3](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
-governs recall. In explicit mode show learned suggestions separately;
-in delegated mode a member sets its own ranking from a cleared sheet
-or modifies an existing one. Retain the mode and each learner's changes
+governs recall. Members can learn bundles of priorities. Players can
+save and combine them. Keep selected rows or bundles explicit and show
+suggestions separately. Delegate others from blank or an existing
+ranking. Merge by response identity, using the highest applicable
+priority once. Inspect and edit the combined order without granting
+an ability. Retain control of each part and each learner's changes
 through absence and re-entry. Do not clear earlier learning to observe
 a baseline. Keep the original advice about actions distinct. Display
 one rule through the priority table and its node view, including when
@@ -328,6 +331,17 @@ levels of play:
   Keep explicit guidance as a separate influence so a policy can be
   evaluated with it removed. Do not train the same example again just
   because several observers, samples or replay passes read it.
+- [Complementary work](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l5-learning-a-role)
+  needs two different estimates: success with this body and how much
+  that success would change given other likely work. A carrier can get
+  better while becoming less necessary. Compare a shared shortage, a
+  watched interval and a two-bearer load. Vary who is present separately
+  from who the learner believes is present.
+- Read concern for an affected other separately from self-benefit,
+  including across species. Trace attempts to later observations, keeping
+  a recipient's actual intake separate from what the helper learned.
+  Compare unmet need, expected help and a confirmed handoff. Never reward
+  private knowledge the learner could not have had.
 - Use the resulting policy in autonomous choices. For population execution
   use [conditional estimates](../../design_docs/2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
   over eligible members. The outcomes and history matter; agreement with

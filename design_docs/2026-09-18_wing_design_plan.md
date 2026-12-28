@@ -16393,6 +16393,42 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 1053, 1058, 1242, 1243, 1509, 1512, composition-and-behavior D11 · amends 1053 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, lineage-rounds · summary Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
 
+1517. **Care can motivate action.**
+      2026-12-28. The learner checks the actor's mood and holdings. What can make a costly delivery worth learning? Mark: "(Recommended) Caring about particular others can itself be a drive. Lineage, temperament, bonds and experience shape whose outcomes matter, including partners of other species."
+      Outcome: refines directing.4 and applies bodies.9. A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
+
+      Links: area Directing and play · draws on 526, 527, 566, 1401, 1421, 1513, composition-and-behavior D12 · plans composition-and-behavior, mesocosm-overlay, mesocosm-game · summary A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
+
+1518. **Coordination depends on the creatures involved.**
+      2026-12-28. How can two potential providers avoid duplicating a trip when one delivery is already on its way? Mark: "(Recommended) Let capacity vary. Some react to unmet need, some learn who usually helps, and some can signal intent, request relief or arrange a handoff."
+      Outcome: refines directing.4 and applies directing.9 and mesocosm.7. Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind.
+
+      Links: area Directing and play · draws on 1201, 1220, 1421, 1444, 1445, 1513, 1517, composition-and-behavior D13 · plans composition-and-behavior, cosmograph-simplification, everyday-life, mesocosm-overlay · summary Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind.
+
+1519. **Composing priorities for a way of working.**
+      2026-12-28. Can a creature learn a set of priorities together, such as warming, calling and vigilance? Mark: "Also let the player save, combine and delegate such bundles explicitly as parts of a priority sheet. Each recipient needs the abilities."
+      Outcome: refines mesocosm.2 and directing.4 and applies schema.8. Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses.
+
+      Links: area Mesocosm · draws on 1201, 1485, 1487, 1505, 1513, 1514, composition-and-behavior D14 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses.
+
+1520. **Learning to cover for a specialist.**
+      2026-12-28. When one specialist takes nearly all the opportunities to practise, what can prepare substitutes? Mark: "Also let a player request rotation, shared practice or apprenticeship. Members still weigh those requests against actual needs."
+      Outcome: refines processes.13 and mesocosm.2 and applies processes.14. Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning.
+
+      Links: area Processes and rules · draws on 1053, 1400, 1421, 1512, 1515, 1518, composition-and-behavior D15 · plans composition-and-behavior, everyday-life, mesocosm-game, mesocosm-overlay · summary Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning.
+
+1521. **Partial delegation.**
+      2026-12-28. Can a player retain some priorities and delegate the rest of the same sheet? Mark: "(Recommended) Yes. I can keep selected rows or bundles under my control and delegate the others. A creature can suggest changes to mine, but not write them."
+      Outcome: refines mesocosm.2 and directing.4. Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities.
+
+      Links: area Mesocosm · draws on 1400, 1513, 1514, 1519, composition-and-behavior D16 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities.
+
+1522. **Overlapping priorities compete by response.**
+      2026-12-28. Brooding and defence each list three responses including vigilance. Which of the five distinct responses get three ready places? Mark: "(Recommended) Rank individual responses together. The highest applicable priority for a shared response counts once. I can inspect and edit the combined order."
+      Outcome: refines directing.4 and host.2. Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
+
+      Links: area Directing and play · draws on 1482, 1485, 1486, 1514, 1519, 1521, composition-and-behavior D17 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

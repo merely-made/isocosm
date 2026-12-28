@@ -282,6 +282,13 @@ and the stock actually received. Losing a provider can change both
 reproductive success and demand elsewhere. A label neither supplies
 another body nor discharges the care commitment.
 
+Preserve the overlap between potential substitutes, their actual
+assignments and the failures they share. Six potential carriers and
+four potential guards, with three able to do both, offer seven distinct
+bodies, not ten. A single bridge failure can disable several relief
+routes together. Only a participant actually practising can gain that
+practice; grouping cannot turn a rotation request into a completed lesson.
+
 | Interaction | Resolve together | What remains after this opportunity |
 | --- | --- | --- |
 | Occupy, shelter, expose | Reach, occupied space, cover and detectability | Accessible stock and the share exposed to each kind of contact |
