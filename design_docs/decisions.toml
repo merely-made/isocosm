@@ -8527,6 +8527,71 @@ summary = "Found movement rules for deciding lineages in new played starters and
 draws_on = ["living-world D10", "mordial D6", "mordial D7"]
 plans = ["living-world", "mordial"]
 
+[cases."1489"]
+title = "Three-layer locomotion: body capability, foreground motor circuit, and Handback stands"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Split locomotion into body-derived gait capability, a shared 60 Hz foreground motor circuit with 2-bone terrain IK, and Cosmograph Handback stand checks."
+draws_on = ["1084", "1085", "1088", "1123", "1263", "1300", "final-shape D1"]
+plans = ["bodies", "eponym-overlay", "final-shape", "sim-execution"]
+
+[cases."1490"]
+title = "Readable micro-voxel creature anatomy, inspection-only organ stripes, and 3D VTT wildlife"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Subdivide creature parts to micro-voxel grain with FormGenome and named shapes, gate diagnostic stripes behind inspection, and render VTT wildlife in 3D."
+draws_on = ["1263", "1296", "1313", "1466", "1468", "final-shape D2"]
+plans = ["bodies", "final-shape", "isometer-landscape", "living-world"]
+
+[cases."1491"]
+title = "Resumable state snapshots, save-boundary digests, and awake-site Shipyard indexing"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard."
+draws_on = ["607", "975", "1463", "final-shape D3"]
+plans = ["final-shape", "living-world", "session-network", "sim-execution"]
+
+[cases."1492"]
+title = "Retire duplicate hosts, body modes, UI drawers, Bayer terrain quantization, and dense BrickMap wrappers"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers."
+draws_on = ["1253", "1313", "1437", "1467", "1468", "final-shape D4"]
+plans = ["final-shape", "isometer-landscape", "one-product", "tabletop-application"]
+
+[cases."1493"]
+title = "Schema 9 snapshot retention and pre-snapshot migration boundary"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers."
+draws_on = ["975", "1438", "1491", "final-shape D5"]
+plans = ["final-shape", "session-network", "sim-execution"]
+
+[cases."1494"]
+title = "Population acceptance criteria and Places-grain minute foraging"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed."
+draws_on = ["1084", "1164", "1291", "1489", "1491", "final-shape D6"]
+plans = ["bodies", "daily-settlement", "final-shape", "sim-execution"]
+
+[cases."1495"]
+title = "Fold VTT sheets, forms, and campaign views into table_map panels"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards."
+draws_on = ["1433", "1437", "1492", "final-shape D7"]
+plans = ["final-shape", "tabletop-application"]
+
+[cases."1496"]
+title = "Single root Cargo workspace, seat modes in isocosm-genet, and slim mesocosm-genet CLI harness"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness."
+draws_on = ["442", "1253", "1268", "1285", "1492", "final-shape D8"]
+plans = ["final-shape", "one-product", "sim-host"]
+stack = true
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9090,6 +9155,64 @@ source = "design_docs/2026-12-13_everyday_life_plan.md"
 area = "Directing and play"
 summary = "Direct requests, word of mouth and public calls can carry different terms."
 draws_on = ["1445"]
+
+[decisions."final-shape D1"]
+title = "three-layer locomotion split at `Handback` (2026-12-28), refines bodies.16, eponym.2 and stack.12; promoted to case 1489"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Bodies and anatomy"
+summary = "Split locomotion into body-derived gait capability, a shared 60 Hz foreground motor circuit with 2-bone terrain IK, and Cosmograph Handback stand checks."
+draws_on = ["1084", "1123", "1263", "1300", "1489"]
+
+[decisions."final-shape D2"]
+title = "readable micro-voxel creature anatomy, inspection-only organ stripes, and 3D VTT wildlife (2026-12-28), refines bodies.2, bodies.4, world.8, presentation.1 and vtt.1; promoted to case 1490"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Presentation"
+summary = "Subdivide creature parts to micro-voxel grain with FormGenome and named shapes, gate diagnostic stripes behind inspection, and render VTT wildlife in 3D."
+draws_on = ["1263", "1296", "1313", "1466", "1468", "1490"]
+
+[decisions."final-shape D3"]
+title = "resumable state snapshots, save-boundary digests, and awake-site Shipyard indexing (2026-12-28), refines schema.9, processes.6, processes.7, record.5 and host.5; promoted to case 1491"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The sim's schema and saves"
+summary = "Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard."
+draws_on = ["607", "975", "1463", "1491"]
+
+[decisions."final-shape D4"]
+title = "retire duplicate hosts, body modes, UI drawers, Bayer terrain quantization, and dense `BrickMap` wrappers (2026-12-28), refines presentation.1, stack.8, stack.9, host.1 and vtt.1; promoted to case 1492"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Stack and engine"
+summary = "Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers."
+draws_on = ["1253", "1313", "1437", "1467", "1468", "1492"]
+stack = true
+
+[decisions."final-shape D5"]
+title = "`Schema 9` snapshot retention and pre-snapshot migration boundary (2026-12-28), refines schema.9 and record.5; promoted to case 1493"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The sim's schema and saves"
+summary = "Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers."
+draws_on = ["975", "1438", "1491", "1493"]
+
+[decisions."final-shape D6"]
+title = "population qualification and `Places`-grain minute foraging (2026-12-28), refines processes.6, bodies.16 and stack.12; promoted to case 1494"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Processes and rules"
+summary = "Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed."
+draws_on = ["1084", "1164", "1291", "1489", "1491", "1494"]
+
+[decisions."final-shape D7"]
+title = "fold VTT sheets, forms, and campaign views into `table_map` panels (2026-12-28), refines vtt.1 and host.2; promoted to case 1495"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards."
+draws_on = ["1433", "1437", "1492", "1495"]
+
+[decisions."final-shape D8"]
+title = "single root Cargo workspace, seat modes in `isocosm-genet`, and slim `mesocosm-genet` CLI harness (2026-12-28), refines stack.10 and host.1; promoted to case 1496"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Stack and engine"
+summary = "Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness."
+draws_on = ["442", "1253", "1268", "1285", "1492", "1496"]
+stack = true
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -11454,8 +11577,8 @@ draws_on = ["39", "58", "467", "480", "488", "497", "499", "500", "1201", "1207"
 title = "Geometry is isometer's, physiology the sim's"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Geometry is isometer's body document (glTF for animation and interchange, drawn by isometer's passes); physiology is the sim's, keyed by part id; measurements are named."
-draws_on = ["26", "405", "462", "674", "699", "706", "1313", "stack.5", "stack.8"]
+summary = "Geometry is isometer's micro-voxel body document over FormGenome and FORM_GRAMMAR_V2 (organ stripes inspection-only); physiology is the sim's by part id."
+draws_on = ["26", "405", "462", "674", "699", "706", "1313", "1468", "1490", "final-shape D2", "stack.5", "stack.8"]
 
 [statements."bodies.3"]
 title = "Functions"
@@ -11468,8 +11591,8 @@ draws_on = ["273", "277", "278", "338", "339", "407", "461", "466", "492", "493"
 title = "Shape names"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Eight shape names, read from the box and the tree or declared, name parts and never gate functions; part shapes have their own prefix."
-draws_on = ["276", "360", "494", "bodies.3"]
+summary = "Sixteen structural and anatomical FORM_GRAMMAR_V2 shape names describe parts under `part-shape:*` and never gate functions."
+draws_on = ["276", "360", "494", "1263", "1490", "final-shape D2", "bodies.3"]
 
 [statements."bodies.5"]
 title = "Matter in the body"
@@ -11552,8 +11675,8 @@ draws_on = ["1071", "bodies.1", "bodies.10", "world.4"]
 title = "Speed follows the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Speed is a world baseline times the root of leg over a reference leg, legless bodies at body lengths a second, stride capped by drawn joint ranges; it bounds handbacks and sets out-of-view travel."
-draws_on = ["1085", "1087", "1088", "1112", "bodies.1", "stack.12"]
+summary = "Grown anatomy sets Froude speed and gait capability; minute travel uses Places clearance while one 60 Hz foreground motor and 2-bone IK hand back balanced stands."
+draws_on = ["1085", "1087", "1088", "1112", "1123", "1489", "1494", "final-shape D1", "final-shape D6", "bodies.1", "stack.12"]
 
 [statements."bodies.17"]
 title = "Parasites and symbionts"
@@ -11685,8 +11808,8 @@ draws_on = ["185", "186", "234", "235", "238", "877", "1130"]
 title = "Fighting and motion"
 source = "design_docs/doctrine.md"
 area = "Eponym"
-summary = "Blows resolve in the foreground and hand back; motion and contact are game-side; bodies hold native poses and hand back once a minute."
-draws_on = ["233", "597", "943", "1095", "1096", "1097", "eponym-overlay D2", "processes.1"]
+summary = "Blows resolve in the foreground; motion runs over a persistent Conatus neighborhood and the shared 60 Hz motor circuit, handing back articulated Pose.feet once a minute."
+draws_on = ["233", "597", "943", "1095", "1096", "1097", "1489", "eponym-overlay D2", "final-shape D1", "processes.1"]
 
 [statements."eponym.3"]
 title = "Eponym's world is native Cosmograph"
@@ -11713,15 +11836,15 @@ draws_on = ["1443", "1444", "1445", "directing.1", "directing.7", "directing.9"]
 title = "One Isocosm host over the sim library"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "The Isocosm host serves module seats over one sim library, session and clock."
-draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1267", "1285"]
+summary = "isocosm-genet embeds all game modes over cosmograph-host and .cosm saves, alongside a slim single-process mesocosm-genet scenario CLI."
+draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1267", "1285", "1492", "1496", "final-shape D4", "final-shape D8"]
 
 [statements."host.2"]
 title = "Inspection is endpoints"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "Inspection is feature-gated Graphshell endpoints, one workbench outside games and embedded within play's limits in each; any change stales every endpoint's snapshot."
-draws_on = ["896", "900", "901", "903", "910", "920", "1083", "record.1"]
+summary = "Inspection uses feature-gated Graphshell endpoints; player UI renders typed panels in player words without raw card drawers or JSON boxes."
+draws_on = ["896", "900", "901", "903", "910", "920", "1083", "1495", "final-shape D7", "record.1"]
 
 [statements."host.3"]
 title = "Only world keys go through the core"
@@ -11741,8 +11864,8 @@ draws_on = ["443", "815"]
 title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier."
-draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "record.1"]
+summary = "One host sequences single-pass local commits and Stickleback replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts."
+draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "1491", "final-shape D3", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
@@ -11952,8 +12075,8 @@ draws_on = ["201", "673", "995"]
 title = "One default view"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "One shared micro-voxel 3D look with seeded sub-cell terrain relief and articulated FORM_GRAMMAR_V2 bodies across cameras and products; selectable styles and 2:1 default remain."
-draws_on = ["18", "382", "387", "1131", "1408", "1466", "1468", "isometer-landscape D4", "isometer-landscape D16", "isometer-landscape D18"]
+summary = "One principal micro-voxel 3D look across cameras and products for terrain, creatures, VTT wildlife and dressed figures, with a 2:1 overview sightline cut."
+draws_on = ["18", "382", "387", "1131", "1408", "1466", "1468", "1490", "1492", "final-shape D2", "final-shape D4", "isometer-landscape D4", "isometer-landscape D16", "isometer-landscape D18", "isometer-landscape D20"]
 
 [statements."presentation.2"]
 title = "The detail ladder"
@@ -12036,15 +12159,15 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1165", "1166", "1266", "1397", "1398", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "sim-execution D2", "sim-execution D24"]
+summary = "Attended sites index individuals in Shipyard while ring and far sites settle hourly and daily; populations qualify on conservation, multi-seed persistence, and draw-out/fold-back invariance."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
 
 [statements."processes.7"]
 title = "Time"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Periods and due events govern world time. Actual work sets the pace. A complete moment publishes once; draws ignore worker order."
-draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
+summary = "Periods, due events and awake-site indexes govern world time; minute ticks skip sleeping sites and verify digests at save and sync boundaries."
+draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
 
 [statements."processes.8"]
 title = "Competition"
@@ -12162,8 +12285,8 @@ draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279", "134
 title = "The witness"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "The state hash is an FNV-1a equality witness over labelled entries; SHA-256 for trust; epoch checkpoints, per-critter traces."
-draws_on = ["607", "610", "633", "636", "642", "649", "652", "653"]
+summary = "FNV-1a state witnesses and SHA-256 trust seals verify save, checkpoint and peer-sync boundaries while runtime steps use revision counters."
+draws_on = ["607", "610", "633", "636", "642", "649", "652", "653", "1491", "1493", "final-shape D3", "final-shape D5"]
 
 [statements."record.6"]
 title = "Ages"
@@ -12239,8 +12362,8 @@ draws_on = ["41", "114", "218", "538", "1014", "1259"]
 title = "Saves stay readable"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Older save versions stay readers checked by their own hashes; the flow record sits outside state; shared state never changes hashes."
-draws_on = ["270", "320", "345", "359", "371", "608", "634", "641", "651", "975", "sim-execution D5", "record.5"]
+summary = "Saves load directly from resumable state snapshots plus a configurable bounded log tail; pre-release v1..v5 readers retire behind a one-time v6/.cosm v1 migration reader."
+draws_on = ["270", "320", "345", "359", "371", "608", "634", "641", "651", "975", "1438", "1491", "1493", "final-shape D3", "final-shape D5", "sim-execution D5", "record.5"]
 
 [statements."schema.10"]
 title = "New rules are optional"
@@ -12311,33 +12434,33 @@ stack = true
 title = "Marched bodies and hunks over traced terrain"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Merged far faces bound a hierarchical classed-brick terrain trace; marched and skinned bodies join by depth under one light block and one voxel-silhouette occlusion volume."
-draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314", "1467", "1468", "isometer-landscape D17", "isometer-landscape D18"]
+summary = "Merged far faces bound a direct classed-page terrain trace; marched and skinned bodies share patterns, countershading, AO, lighting and zero-copy page picks."
+draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314", "1467", "1468", "1490", "1492", "final-shape D2", "final-shape D4", "isometer-landscape D17", "isometer-landscape D18"]
 stack = true
 
 [statements."stack.9"]
 title = "The atlas and residency"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "The atlas is sized by device limits the host fills; residency is an isometer helper; the CPU side pages; headroom avoids rebuilds."
-draws_on = ["289", "290", "291", "295", "302"]
+summary = "Terrain stages sparse bricks directly into classed modulus pages across charted horizons with zero-copy CPU picks; parts and hunks keep a ContentMap pool."
+draws_on = ["289", "290", "291", "295", "302", "1492", "final-shape D4", "isometer-landscape D19"]
 stack = true
 
 [statements."stack.10"]
 title = "Workspaces and builds"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "One product workspace is ruled and the three manifests still await integration."
-draws_on = ["442", "643", "644", "648", "969", "1253"]
-plans = ["one-product"]
+summary = "All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets."
+draws_on = ["442", "643", "644", "648", "969", "1253", "1496", "final-shape D8"]
+plans = ["final-shape", "one-product"]
 stack = true
 
 [statements."stack.12"]
 title = "Three tiers, and what the sim never does"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Runs unattended: the sim; needed by every game and deciding nothing: the stack; a way of playing: a game. The sim never renders, rolls or decides fun; it moves bodies at place grain."
-draws_on = ["10", "114", "1084", "processes.1"]
+summary = "Sim, stack and game stay distinct; minute travel routes over Places clearance and Froude speed while the 60 Hz foreground motor and 2-bone IK hand back balanced stands."
+draws_on = ["10", "114", "1084", "1489", "1494", "final-shape D1", "final-shape D6", "processes.1"]
 
 [statements."stack.13"]
 title = "The contract's discipline"
@@ -12366,8 +12489,8 @@ stack = true
 title = "The table runs over the sim, or without it"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The tabletop is complete without simulation. Preserve assertions, edits and fixed spacing. A wildlife pause freezes biological time, not calendar history."
-draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "1439", "1479", "1480", "processes.2", "schema.1", "schema.4"]
+summary = "One 3D table_map hosts typed sheets, forms, campaign tabs and 3D wildlife with or without simulation, retiring floating card drawers and duplicate boards."
+draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "1437", "1439", "1479", "1480", "1490", "1492", "1495", "final-shape D2", "final-shape D4", "final-shape D7", "processes.2", "schema.1", "schema.4"]
 
 [statements."vtt.2"]
 title = "Roles are traded seats; time at the table is consent"
@@ -12464,8 +12587,8 @@ draws_on = ["412", "413", "414", "415", "1312", "1316", "1427"]
 title = "Founded lineages are drawn within what bodies allow"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Find a locally supportable starting mix within the founder's settings. Habitat, dispersal and density govern established ranges."
-draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "1431", "sim-execution D46"]
+summary = "Seed locally supportable webs with established ranges and articulated head, sense and limb-chain fauna recipes over FormGenome."
+draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "1431", "1490", "final-shape D2", "sim-execution D46"]
 
 [statements."world.9"]
 title = "Places carry quality and alignment"

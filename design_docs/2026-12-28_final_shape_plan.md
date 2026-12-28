@@ -1,0 +1,161 @@
+# Final shape: unifying workspaces, hosts, simulation, locomotion, bodies and rendering
+
+**Status · 2026-12-28:** plan in progress across the root workspace, `shared/cosmograph`, `shared/isometer`, `shared/isomere`, `cosmograph-host`, `crates/*`, `mesocosm/*` and `eponym/*`. Cases 1489 to 1496 (`D1` to `D8`) settle the architectural cuts and unifications across all four pillars: one root Cargo workspace and one `isocosm-genet` player host over `.cosm` state-snapshot saves (retaining a slim single-process `mesocosm-genet` scenario CLI), awake-site Shipyard indexing and revision-counted runtime steps, readable subdivided `FORM_GRAMMAR_V2` micro-voxel creatures with 3D VTT wildlife and inspection-only organ stripes, one shared 60 Hz foreground motor circuit with 2-bone terrain-foothold IK handing back balanced stands to Cosmograph, and direct `modulus::pages::Pages` charted horizon rendering without dense `BrickMap` wrappers, per-frame texture churn or 5-step Bayer terrain quantization.
+
+**For:** executing the consolidation ruled on 2026-12-28 so parallel migration wrappers, duplicate UIs, redundant walkers and per-step serialization taxes are deleted rather than carried beside the principal spine. Coordinates and supersedes overlapping open items in [one-product](2026-11-28_one_product_plan.md) (`P1`, `P2`), [isometer-landscape](2026-12-20_isometer_landscape_plan.md) (§A, §C, §D, §G), [tabletop-application](2026-12-24_tabletop_application_plan.md), [sim-execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) (`E9`, `E10`, `D86`), and [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md).
+
+## Decisions
+
+- **D1, three-layer locomotion split at `Handback` (2026-12-28), refines bodies.16, eponym.2 and stack.12; promoted to case 1489.** Mark: "Yes, yes, yes, and yes." Grown anatomy determines gait capability and Froude speed bounds; Cosmograph checks end-of-tick `Pose { at, yaw, feet }` stands and coarse `Places` routes; one shared 60 Hz foreground motor circuit plus 2-bone terrain-foothold IK drives multi-leg gaits across Mesocosm, Eponym and the VTT table, retiring the six partial walkers and float arenas.
+
+  Links: area Bodies and anatomy · draws on 1489, 1084, 1123, 1263, 1300 · summary Split locomotion into body-derived gait capability, a shared 60 Hz foreground motor circuit with 2-bone terrain IK, and Cosmograph Handback stand checks.
+
+- **D2, readable micro-voxel creature anatomy, inspection-only organ stripes, and 3D VTT wildlife (2026-12-28), refines bodies.2, bodies.4, world.8, presentation.1 and vtt.1; promoted to case 1490.** Mark: "Yes, yes, yes, and yes." Move the 72% diagnostic organ stripes behind an explicit inspection toggle, subdivide grown part volumes to match VTT micro-voxel stature grain, populate `FormGenome` and grow distinct head, sense and limb-chain topologies using all eight named `FORM_GRAMMAR_V2` shapes (`snout`, `jaw`, `ear`, `horn`, `wing`, `fin`, `crest`, `pincer`), unify static and skinned body shading, and draw VTT living-world wildlife as 3D bodies in `isometer::Scene` instead of 2D DOM scanlines.
+
+  Links: area Presentation · draws on 1490, 1263, 1296, 1313, 1466, 1468 · summary Subdivide creature parts to micro-voxel grain with FormGenome and named shapes, gate diagnostic stripes behind inspection, and render VTT wildlife in 3D.
+
+- **D3, resumable state snapshots, save-boundary digests, and awake-site Shipyard indexing (2026-12-28), refines schema.9, processes.6, processes.7, record.5 and host.5; promoted to case 1491.** Mark: "Yes, yes, yes, and yes." Save resumable world state alongside a bounded log tail instead of replaying from founding on load, check cryptographic digests on save and peer sync rather than JSON-hashing seven times per step in Mesocosm or double-simulating every VTT commit, replace whole-world `site_geometry` JSON hashes with per-site revision counters, and index active minute-tier lives by awake site in Shipyard so one watched site stops scanning sleeping sites 1,440 times a day.
+
+  Links: area The sim's schema and saves · draws on 1491, 607, 975, 1463 · summary Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard.
+
+- **D4, retire duplicate hosts, body modes, UI drawers, Bayer terrain quantization, and dense `BrickMap` wrappers (2026-12-28), refines presentation.1, stack.8, stack.9, host.1 and vtt.1; promoted to case 1492.** Mark: "Yes, yes, yes, and yes." Delete Mesocosm's subprocess-spawning bench launcher and Vello raster `chrome.rs`, `BodyMode::{Smooth, Capsules, Boxes}`, `VOXEL_GRAMMAR_V1`, VTT's floating `.vtt-*` raw card and JSON drawer and duplicate `encounter.rs` 3D board, Mesocosm's `Grade::retro(3)` 5-step Bayer terrain quantizer, and the 8 MiB dense `BrickMap` sitting underneath `PageTracer`.
+
+  Links: area Stack and engine · draws on 1492, 1253, 1313, 1437, 1467, 1468 · stack · summary Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers.
+
+- **D5, `Schema 9` snapshot retention and pre-snapshot migration boundary (2026-12-28), refines schema.9 and record.5; promoted to case 1493.** Mark: "(Recommended) Rewrite Schema 9 to resumable state snapshots plus a configurable log tail (default 1,440 ticks / 4,096 records), dropping pre-snapshot v1..v5 readers while keeping a one-time v6 / .cosm v1 migration reader for repo fixtures".
+
+  Links: area The sim's schema and saves · draws on 1493, 975, 1438, 1491 · summary Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers.
+
+- **D6, population qualification and `Places`-grain minute foraging (2026-12-28), refines processes.6, bodies.16 and stack.12; promoted to case 1494.** Mark: "(Recommended) Consolidate Processes 6 (<=18 lines) to matter conservation, multi-seed survival, and draw-out/fold-back invariance; route minute/unwatched foraging over Places clearance + Froude speed (Stack 12) and reserve limb solving for the 60 Hz motor + end-of-tick Handback stands".
+
+  Links: area Processes and rules · draws on 1494, 1084, 1164, 1291, 1489, 1491 · summary Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed.
+
+- **D7, fold VTT sheets, forms, and campaign views into `table_map` panels (2026-12-28), refines vtt.1 and host.2; promoted to case 1495.** Mark: "(Recommended) Keep typed character sheets and schema forms (sheet.rs + form.rs) in table_map's panels, fold Overmap, Journeys, Knowledge, and World tools into clean table_map sidebar tabs in player words, and delete the floating .vtt-* drawer, raw JSON box, and duplicate encounter.rs boards".
+
+  Links: area The VTT · draws on 1495, 1433, 1437, 1492 · summary Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards.
+
+- **D8, single root Cargo workspace, seat modes in `isocosm-genet`, and slim `mesocosm-genet` CLI harness (2026-12-28), refines stack.10 and host.1; promoted to case 1496.** Mark: "(Recommended) Merge isocosm, mesocosm, eponym, cosmograph-host, and shared/* into the root Cargo workspace, embed Mesocosm and Eponym as seat modes in isocosm-genet over .cosm saves, and retain a slim single-process mesocosm-genet CLI harness for --scenario suites (deleting app::bench subprocesses, JSON world folders, chrome.rs, and timed_action)".
+
+  Links: area Stack and engine · draws on 1496, 442, 1253, 1268, 1285, 1492 · stack · summary Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness.
+
+## Phases
+
+### W1. Single root Cargo workspace and retired dead crates/binaries
+
+Merge `mesocosm/*`, `eponym/*`, `cosmograph-host`, `crates/campaign-records/authority-guest`, and `shared/*` into the root `Cargo.toml` `[workspace]` (`D8`, `Stack 10`), removing nested `[workspace]` tables and unifying `[patch.crates-io]` onto the single `wgpu 30.0.2` / `netrender-vello 0.11` graph while keeping per-crate licenses (`MIT OR Apache-2.0` on VTT crates, `MPL-2.0` on module and shared crates) and `[profile.dev.package]` opt-level 1 on `cosmograph`, `mesocosm-runtime`, and `isometer-space`.
+
+Delete dead and superseded subsystems in the same cut (`D1`, `D2`, `D4`, `D8`):
+- `shared/isometer/crates/isometer-mesh/src/content.rs` (`VOXEL_GRAMMAR_V1`, 445 lines).
+- `eponym/crates/eponym-motion/src/contact.rs` and `contact/*` (978 lines) plus `eponym/crates/eponym-client/src/bin/timed_action*` (1,199 lines).
+- `mesocosm/crates/mesocosm-genet/src/chrome.rs` and `chrome/*` (1,262 lines of Vello offscreen HUD panels), `app/bench.rs` and `app/bench/*` subprocess-spawning light-mode launcher and `~/Mesocosm/worlds` JSON folder handoffs, and `BodyMode::{Smooth, Capsules, Boxes}` (`section/tenant.rs`, `section/smooth*`, `section/capsules.rs`).
+- Stale `[package.metadata.packager]` `pf2e_table` entry in `crates/isocosm-genet/Cargo.toml` and unused `isocosm-campaign` `redb` `CampaignStore` (`src/store.rs`) if unreferenced.
+
+- **Done when:** one root `Cargo.toml` workspace compiles `cargo check --offline --workspace --all-features --all-targets` against `C:\t\cargo-targets\isocosm` with zero nested workspaces remaining; `Cargo.lock` stays untracked; `VOXEL_GRAMMAR_V1`, `eponym-motion::contact`, `timed_action`, `mesocosm-genet::chrome`, `app::bench` subprocesses, and `BodyMode::{Smooth, Capsules, Boxes}` are deleted; all touched files stay `< 600` lines; and `prek run --all-files` passes.
+
+### W2. Direct classed-page landscape rendering, texture recycling, hillside shading and charted horizons
+
+Replace the dense `BrickMap` wrapper and fix the four live rendering defects (`D4`):
+
+1. **Direct `modulus::pages::Directory` residency (`shared/isometer` + `isometer-lens`):**
+   - Retire `BrickTracer` (`tracer.rs`) and `8 MiB` dense `modulus::BrickMap` allocations from `Scene` and `Residency`.
+   - Store sparse `[i16; 3] -> Arc<modulus::pages::Cells>` in `Residency`, stage `modulus::pages::Directory` (`Arc<Pages>`) directly (passing `None` / `Encoding::Missing` for unloaded coordinates instead of `Some(&[0u8; 512])`, and suppressing outer boundary skirt faces against `Missing` neighbors in `FarFacePass` with backface culling enabled), upload only dirty/rebuilt page buffers to `PageTracer`, and switch `Scene::query_snapshot` (`query_terrain.rs`, `query/snapshot.rs`) to hold `Arc<Pages>` zero-copy and ray-pick via `Pages::trace_skip` instead of `8–9 MB` `BrickMap::clone()` calls.
+2. **Eliminate per-frame `wgpu::Device::create_texture` churn:**
+   - Double-buffer `(staging_target, presented_target)` in `mesocosm-genet`'s `borrowed_section/producer/staging.rs`, `shared/isometer/src/producer/staging.rs`, and `crates/isocosm-views/src/table_map/scene.rs` so steady-size frames allocate **zero** textures or views after initial setup (`target_textures_created <= 2` across the 42-draw `m4-7` scenario).
+3. **Fix sub-voxel self-shadowing and Bayer tread/riser banding:**
+   - In `tracer.wgsl` / `LIGHT_BLOCK_WGSL` (`shadow_lit`), start ground shadow rays from the exited base-voxel boundary (`clamp`/step outside the hit base cell `[vx, vy, vz]` along the sun ray or normal) so `4x4x4` micro-pits at `y = vy + 0.75` never self-intersect `(vx, vy, vz)` on step 0.
+   - Replace `Grade::retro(3)` in Mesocosm (`section.rs`) and Eponym (`borrowed/source.rs`) with coherent smooth `Grade::clay()` / principal 3D grading (`D4`), eliminating the 5-step Bayer `from_above` tread/riser quantizer flip, and move VTT's 5-ft grid cue from baked `slot + 32` material IDs (`table_map/palette.rs`) to shader evaluation so coplanar ground bricks merge as `Uniform` pages and greedy far quads.
+4. **Enable charted multi-site horizons in Play and VTT:**
+   - Build `Volume::charted_stored` (`volume.chart = Some(...)`) in Mesocosm Play (`played/scene.rs`) and supply surrounding site elevations/chart tiles to `table_map` so `HorizonResidency` projects continuous outer country instead of terminating at a 1-site shelf.
+
+- **Done when:** `BrickTracer` and `8 MiB` `BrickMap` clones are gone from `Scene`; `m4-7` creates at most 2 target textures across 42 draws; sunlit sloped hillsides in Mesocosm render smooth micro-voxel relief free of pitch-black self-shadow pits and 5-step zebra bands; both Mesocosm Play and VTT follow views show charted outer terrain beyond the active site window; and `isometer` + `isometer-lens` tests and live PNG captures verify the result.
+
+### W3. Readable micro-voxel creature anatomy, unified body shading and 3D VTT wildlife
+
+Unify creature and character appearance on `FORM_GRAMMAR_V2` and `LiveBodyRenderer` (`D2`):
+
+1. **Inspection-only organ stripes and unified `march.wgsl` / `skinned` fragment shading:**
+   - Pass `materials: &[]` in normal play (`mesocosm-genet/src/section/bodies/materials.rs`), enabling `function_marks` / `tissue_mark` only when part/dev inspection is toggled on, and replace whole-body flat trophic multiplication with a subtle accent/rim or palette ramp that preserves dorsal-ventral value groups.
+   - Carry `pattern_seed` through `skinned.wgsl` (`VertexOut`) into `live_body.wgsl`, sharing `body_pattern_factor` (dorsal-ventral countershading + bands/rosettes/saddle/spots) and vertex/local recess AO across both static marched and 4-joint skinned bodies.
+2. **Micro-voxel part subdivision, `FormGenome` defaults, and articulated founding topologies:**
+   - Subdivide `isometer::skin::form_v2` voxelization by a `3x` micro-voxel density factor (with matching `1/3` part render scale so physical `half_extent` envelopes stay identical while `[2,2,2]` parts sculpt at `12x12x12` voxels instead of `4x4x4` cubes).
+   - Populate default `FormCatalogue` schemas and seeded `FormGenome` instances on founded lineages (`WorldTraits::forms`, `Founding`), preserve all 16 `FORM_GRAMMAR_V2` shape names (`snout`, `jaw`, `ear`, `horn`, `wing`, `fin`, `crest`, `pincer` alongside structural blocks) through `repertoire/lower.rs`, `datasheet/native.rs`, and `anatomy.rs`, and update `bodied.rs` / `bodied/catalogue.rs` consumer templates to emit a distinct elevated/anterior head with stamped dark-pupil eyes (`BO18`, `form:lens > 0`), forward snout/jaw, and bilateral 3-link leg chains (`upper` -> `lower` -> `foot`) instead of horizontal flush T-bars.
+3. **3D VTT living-world wildlife:**
+   - Retire 2D HTML scanline wildlife (`crates/isocosm-views/src/table_map/page/living.rs::figures`) and project `Shown` wildlife records directly into `table_map/scene.rs` as 3D `FORM_GRAMMAR_V2` `SceneBody` instances (with `R0`/`R1` hybrid sprite caching at distance).
+
+- **Done when:** founded Mesocosm consumers develop living sense organs (`BO18`), distinct head/jaw/eye contrast, jointed legs, countershading and seeded surface markings at micro-voxel resolution without diagnostic stripe washout; `march.wgsl` and `skinned.wgsl` match in countershading and patterns; VTT living-world campaigns render wildlife in 3D `Scene`; and captured close-ups in Mesocosm and Isocosm verify clear front-to-back creature legibility.
+
+### W4. Shared 60 Hz motor-circuit locomotion, terrain-foothold IK and `Places`-grain minute foraging
+
+Unify the nine movement paths into the three-layer architecture (`D1`, `D6`):
+
+```rust
+// Compile-ready target contract in shared/isometer/src/bodies/motor.rs
+pub struct GaitRow {
+    pub duty_factor: f32,        // fraction of cycle each foot stays planted (0.35..0.85)
+    pub leg_phases: SmallVec<[f32; 8]>, // [0.0, 0.5] biped, [0.0, 0.5, 0.5, 0.0] trot, tripod, etc.
+    pub step_height: f32,
+    pub body_bob: f32,
+    pub spine_wave: f32,
+}
+
+pub struct MotorState {
+    pub phase: f32,              // wraps [0.0, 1.0) at cadence scaled by speed / leg_length
+    pub heading_rad: f32,
+    pub speed_cells_per_s: f32,
+    pub planted_soles: SmallVec<[[f32; 3]; 8]>,
+}
+```
+
+1. **Layer 1 (`cosmograph` capability & `Places`-grain minute routing):**
+   - Derive supported gait classes and Froude speed bounds from the grown `BodyDocument` (`legs::chains`, `Balance`).
+   - Route minute-tier and unwatched foraging (`shared/cosmograph/src/spatial/foraging/route`) over `Places` passage clearance and Froude reach (`Stack 12`) plus end-pose `check_pose` stand validation, removing 128-sample serial `plan_stride` capsule sweeps from A* edge trials.
+2. **Layer 2 (Shared 60 Hz foreground CPG motor + 2-bone terrain IK in `shared/isometer/src/bodies/motor.rs`):**
+   - Select gait row from leg-chain count and Froude ratio (`0`: serpentine/undulating spine wave from `critter.rs`, retiring standalone `critter.rs`; `2`: alternating biped walk/run; `4`: walk -> diagonal trot; `6+`: alternating tripod), modulated by `FormGenome.streams[3]` (`Motion`) and role-targeted `IdleChannel`s (breathing, head poise, tail sway without moving planted soles).
+   - Anchor planted soles to terrain height/footholds and solve `isometer_core::legs::Leg::solve` 2-bone IK into `Skeleton` bone matrices for `SkinnedMesh` (and rigid part transforms), feeding `Pose.feet` into Voxel and Hybrid draws alike.
+   - Fix `mesocosm-genet/src/app/foreground.rs` to preserve `walk.at(step).fraction` for smooth 60 Hz sub-cell root and limb motion, turn `foreground_walks` on for watched play, tick wall-clock walk/idle animation on VTT `table_map` token moves, and upgrade `eponym-motion::solver` to hold a persistent local Conatus terrain collider neighborhood and emit valid IK-solved `Pose.feet` on `Handback`.
+
+- **Done when:** minute-tier foraging routes without multi-second `plan_stride` stalls; watched creatures in Mesocosm, driven characters in Eponym, and walking tokens on the VTT table all animate smoothly at 60 Hz with planted non-skating IK feet and natural multi-leg gaits; `Handback` admits their end-of-minute `Pose { at, yaw, feet }`; and `critter.rs` + the old 6-joint hardcoded sine loop are retired into `bodies/motor.rs`.
+
+### W5. Awake-site Shipyard cast, revision-counted handoffs and resumable state snapshots
+
+Eliminate the per-tick scanning, hashing, cloning, and Genesis-replay taxes (`D3`, `D5`, `D6`):
+
+1. **Shipyard awake-site active cast (`shared/cosmograph`):**
+   - Add `shipyard = { version = "0.11", default-features = false, features = ["std"] }` to `shared/cosmograph/Cargo.toml`.
+   - Maintain a synchronized `shipyard::World` + per-`SiteId` awake entity index for realized individuals and cohorts on `SiteTier::Minute` (`minute_places`), so `awake_births`, `Targets::awake`, `far_food_table`, `Filed::reconcile`, `Journeys`, and `Simulation::kept` visit **only awake sites and in-transit travelers** in `O(awake)` instead of scanning all sleeping world groups 1,440 times per day.
+   - Key `SiteGeometry` (`site_geometry.rs`) by `(site, window, site_terrain_revision: u64)` bumped on site-local `stores`/`edits`/`hunks` mutations, and make `journal::Space::of` and `hunks::work::Worked` copy-on-write per touched `SiteId`.
+2. **Revision counters in `mesocosm-runtime` and single-pass VTT commits in `isonetry`:**
+   - Replace per-step `Continuation::seal` / `validate_session` JSON+SHA-256 digests and in-memory `put_section("mesocosm")` JSON round-trips with integer `(native_revision, physical_revision)` checks and reuse `cosmograph-host`'s persistent `Ticker` worker instead of spawning an OS thread per step, computing SHA-256 seals lazily on save/checkpoint/export.
+   - In `crates/isonetry/src/family/journal.rs` (`before_publish`), remove synchronous `replay_suffix` double-simulation on trusted local host commits and compute the candidate witness once instead of five times.
+3. **Resumable state snapshots (`Saved` v7 and `.cosm` checkpoints, `Schema 9`):**
+   - Extend `cosmograph::history::Saved` (`SAVE_VERSION = 7`) and `isonetry` `.cosm` checkpoints with an optional postcard/serde `State` snapshot (`snapshot: Option<Box<State>>`, `tail_start_tick: u64`, configurable `max_tail_ticks = 1_440` / `max_tail_records = 4_096`).
+   - `Session::load` restores directly from `snapshot` and replays only trailing `entries` after `tail_start_tick` (`O(state + tail)`), verifying the FNV-1a witness on save/sync. Drop `v1..v5` replay-only code paths and retain a one-time `v6` / `.cosm` v1 replay-and-upgrade fallback for repository fixtures.
+
+- **Done when:** 1 followed site in a 135-site world runs a world day within `3x` of an unfollowed day rather than `30x–70x` slower; `mesocosm-runtime` executes zero JSON+SHA-256 seals during ordinary ticks; VTT commits simulate once and hash once; saving and cold-loading a 1-month living campaign completes in `< 1 s` with identical `state_hash` to pre-save state; and draw-out / fold-back round-trip tests pass with exact matter conservation.
+
+### W6. Unified `isocosm-genet` host modes and `isomere`-styled UI panels
+
+Finish the user-facing consolidation across VTT, Mesocosm, and Eponym (`D4`, `D7`, `D8`):
+
+1. **Clean `table_map` UI on `shared/isomere` (`crates/isocosm-views`):**
+   - Wire `shared/isomere` palette/chrome tokens into `isocosm-views`.
+   - Move typed character sheet and schema-driven action form rendering (`sheet.rs` + `form.rs`) cleanly into `table_map/page/`, add concise player-word sidebar tabs for `Overmap`, `Journeys`, `Knowledge`, and `World tools` (plus `Drafts` when authoring is active), and delete `vtt_page.rs`'s floating `.vtt-*` raw key-value drawer, raw JSON `"Advanced"` payload box, `vtt_page/board.rs`, and `encounter.rs`'s duplicate 3D fight board.
+   - Remove the dummy 4x3 `LocalMapProposal` and `(0, 0)` `MapDocument` shims between `isocosm-native` and `isocosm-system`.
+2. **In-window Mesocosm and Eponym seat modes in `isocosm-genet` + slim `mesocosm-genet` CLI:**
+   - Expose seat-mode switching in `isocosm-genet` over any living `.cosm` campaign: **Table** (`table_map`), **Lineage** (Mesocosm lineage priorities, expedition/deployment roster, pinned-member attention, inspectable response conditions, and round-boundary template/ability review), and **Character** (Eponym embodied third/first-person control, paper-doll part/technique bar, and journal leads).
+   - Keep `mesocosm-genet` as a slim single-process `Assembly<Mesocosm>` CLI runner reading/writing `.cosm` saves and executing `--play --scenario` verification suites without `app::bench` or child-process spawning.
+
+- **Done when:** `isocosm-genet` opens, founds, saves, and switches cleanly in-window between Table, Lineage, and Character seat modes on one `.cosm` file without spawning subprocesses or showing raw IDs, hashes, or JSON boxes; `a-settled-place.scenario` and `m4-7.scenario` pass; live screenshots confirm cohesive `isomere` UI and crisp 3D landscape/creature presentation across modes; all files stay `< 600` lines; and `prek run --all-files` and `responsa check` pass.
+
+## Findings
+
+- **2026-12-28 · Plan-vs-code consolidation audit.**
+  1. *Rendering:* `PageTracer` and `FarFacePass` were layered over two `8 MiB` dense `modulus::BrickMap`s; `page_tracer/upload.rs` re-allocated and re-classified the entire `modulus::pages::Directory` on the UI thread on single-slot changes, `query_terrain.rs` deep-cloned `8–9 MB` `BrickMap`s on edits/pans, `SectionProducer::stage_candidate` (`staging.rs:68`), `SceneProducer::render_scene_staged` (`producer/staging.rs:40`), and `table_map::Pass::draw` (`table_map/scene.rs:390`) allocated new fullscreen `wgpu::Texture`s on every draw (`42` textures in `42` draws), Mesocosm Play set `volume.chart = None` (disabling `HorizonResidency`), and `shadow_lit`'s `0.01` normal offset self-intersected carved `4x4x4` sub-voxels alongside `Grade::retro(3)`'s tread/riser quantizer flip.
+  2. *Bodies & readability:* Six body pipelines coexisted while `WorldTraits::forms` was empty in all founded worlds, `repertoire/lower.rs::boxed()` stripped all 8 named `FORM_GRAMMAR_V2` anatomical shapes, `bodied/catalogue.rs` emitted horizontal flush `[4,1,1]` T-bars at `1:1` sim-cell voxelization (`4x4x4` voxels), `function_marks` overwrote 72% of Mesocosm creature surfaces with diagnostic stripes, `skinned.wgsl` dropped `pattern_seed`/countershading/AO, `HostBodies` dropped `Pose.feet`, and VTT `W10` wildlife drew as 2D HTML `<div>` scanlines.
+  3. *Locomotion:* Nine movement systems coexisted; `Simulation::check_handback` (`spatial/handback.rs:43-105`) already validates speed bounds and balanced `Pose { at, yaw, feet }` stands without requiring a 1-foot serial `Stride` witness, while `mesocosm-genet/src/app/foreground.rs:38` discarded sub-cell `.fraction` and `eponym-motion/src/solver.rs` rebuilt 441 terrain cubes every `1/60 s` with empty `Handback` feet.
+  4. *Simulation & storage:* Shipyard (`case 1463`) and `isometer-fields` had zero `cosmograph` callers; 1 followed site triggered 6 whole-world `state.population.groups` linear scans on all 1,440 ticks/day (`30x–70x` slowdown); `Continuation::seal` JSON-serialized and SHA-256 hashed the full command log and `spatial::Game` 7–8 times/step (`383 ms/call`); `FamilyJournal::before_publish` double-simulated every VTT commit and hashed `State` 5 times; `site_geometry::Key::of` JSON-hashed all sites/edits/hunks globally; and `Session::load` replayed 100% of history from `Genesis` (`5,798 s` on 1 month of `W10` downtime).
+  5. *Workspaces & UI:* 14 Cargo workspaces, 21 binaries, and 5 founding paths remained; `mesocosm-genet` bundled a cream light-mode bench and dark-green play host that launched each other via `Command::new(current_exe()).spawn()` over JSON folders plus `1,262` lines of Vello `chrome.rs`; and `isocosm-views` bypassed `shared/isomere` while layering `.vtt-*` floating raw card drawers, raw JSON inputs, and a duplicate `encounter.rs` 3D board over `table_map`.
+
+## Progress
+
+- **2026-12-28:** Recorded `D1`–`D8` (cases `1489`–`1496`), consolidated `doctrine.md` (`Schema 9`, `Processes 6`, `Processes 7`, `Bodies 2`, `Bodies 4`, `Bodies 16`, `Record 5`, `World 8`, `Presentation 1`, `Stack 8`, `Stack 9`, `Stack 10`, `Stack 12`, `Host 1`, `Host 2`, `Host 5`, `Eponym 2`, `VTT 1`, bringing all statements within the 18-line budget), and opened execution across `W1`–`W6`.

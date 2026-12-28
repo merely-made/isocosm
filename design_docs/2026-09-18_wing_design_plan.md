@@ -16279,6 +16279,54 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on mordial D6, mordial D7, living-world D10 · plans living-world, mordial · summary Found movement rules for deciding lineages in new played starters and Mordial. Keep the original draw in unplayed campaigns and the W4 comparison.
 
+1489. **Three-layer locomotion: body capability, foreground motor circuit, and Handback stands.**
+      2026-12-28. Asked whether to split locomotion at `Simulation::check_handback` so grown anatomy sets gait tables and speed bounds, Cosmograph checks end-of-tick stands and coarse routes, and one shared 60 Hz foreground motor circuit plus 2-bone terrain-foothold IK drives multi-leg gaits across Mesocosm, Eponym and the VTT table (retiring the six partial walkers and float arenas). Mark: "Yes, yes, yes, and yes."
+      Outcome: refines bodies.16, eponym.2 and stack.12. One shared 60 Hz foreground motor circuit and 2-bone terrain IK drive watched locomotion across all three games and hand back balanced stands to Cosmograph.
+
+      Links: area Bodies and anatomy · draws on 1084, 1085, 1088, 1123, 1263, 1300, final-shape D1 · plans final-shape, bodies, sim-execution, eponym-overlay · summary Split locomotion into body-derived gait capability, a shared 60 Hz foreground motor circuit with 2-bone terrain IK, and Cosmograph Handback stand checks.
+
+1490. **Readable micro-voxel creature anatomy, inspection-only organ stripes, and 3D VTT wildlife.**
+      2026-12-28. Asked whether to move the 72% diagnostic organ stripes behind an explicit inspection toggle, subdivide grown part volumes to the VTT figures' finer micro-voxel grain, grow distinct head, sense and limb-chain topologies using the eight named `FORM_GRAMMAR_V2` shapes, and draw VTT living-world wildlife in the 3D scene instead of 2D DOM scanlines. Mark: "Yes, yes, yes, and yes."
+      Outcome: refines bodies.2, bodies.4, world.8, presentation.1 and vtt.1. Subdivide grown parts to micro-voxel grain with `FormGenome` and named anatomical shapes, gate organ stripes behind inspection, and draw VTT wildlife in 3D `Scene`.
+
+      Links: area Presentation · draws on 1263, 1296, 1313, 1466, 1468, final-shape D2 · plans final-shape, bodies, isometer-landscape, living-world · summary Subdivide creature parts to micro-voxel grain with FormGenome and named shapes, gate diagnostic stripes behind inspection, and render VTT wildlife in 3D.
+
+1491. **Resumable state snapshots, save-boundary digests, and awake-site Shipyard indexing.**
+      2026-12-28. Asked whether to save resumable world state alongside a bounded log tail instead of replaying from founding on load, check digests on save and sync rather than JSON-hashing seven times a step in Mesocosm or double-simulating every VTT commit, and index active minute-tier lives by awake site in Shipyard so one watched site stops scanning sleeping sites 1,440 times a day. Mark: "Yes, yes, yes, and yes."
+      Outcome: refines schema.9, processes.6, processes.7, record.5 and host.5. Load from resumable state snapshots, check cryptographic digests on save and peer sync, and index active minute-tier lives by awake site in Shipyard.
+
+      Links: area The sim's schema and saves · draws on 607, 975, 1463, final-shape D3 · plans final-shape, sim-execution, session-network, living-world · summary Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard.
+
+1492. **Retire duplicate hosts, body modes, UI drawers, Bayer terrain quantization, and dense BrickMap wrappers.**
+      2026-12-28. Asked whether to delete Mesocosm's subprocess-spawning bench launcher and Vello raster `chrome.rs`, `BodyMode::{Smooth, Capsules, Boxes}`, VTT's floating `.vtt-*` raw card and JSON drawer and duplicate `encounter.rs` 3D board, Mesocosm's `Grade::retro(3)` 5-step Bayer terrain quantizer, and the 8 MiB dense `BrickMap` sitting underneath `PageTracer`. Mark: "Yes, yes, yes, and yes."
+      Outcome: refines presentation.1, stack.8, stack.9, host.1 and vtt.1. Remove the parallel hosts, legacy body modes, raw card drawer, duplicate encounter board, 5-step Bayer terrain quantizer, and dense `BrickMap` terrain intermediate.
+
+      Links: area Stack and engine · draws on 1253, 1313, 1437, 1467, 1468, final-shape D4 · plans final-shape, isometer-landscape, one-product, tabletop-application · summary Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers.
+
+1493. **Schema 9 snapshot retention and pre-snapshot migration boundary.**
+      2026-12-28. Schema 9 required every older save version to remain loadable via Genesis replay (`5,798 s` on one month of W10 downtime). Mark: "(Recommended) Rewrite Schema 9 to resumable state snapshots plus a configurable log tail (default 1,440 ticks / 4,096 records), dropping pre-snapshot v1..v5 readers while keeping a one-time v6 / .cosm v1 migration reader for repo fixtures"
+      Outcome: refines schema.9 and record.5. Current saves load directly from resumable state snapshots and carry a configurable log tail; `v1..v5` replay readers are dropped while a one-time `v6` / `.cosm` v1 migration reader upgrades repo fixtures.
+
+      Links: area The sim's schema and saves · draws on 975, 1438, 1491, final-shape D5 · plans final-shape, sim-execution, session-network · summary Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers.
+
+1494. **Population acceptance criteria and Places-grain minute foraging.**
+      2026-12-28. Processes 6 mandated a `0.2` match against unattended individual runs and minute-tier foraging A* ran 128-sample serial `plan_stride` sweeps (`~18.7 ms` per edge). Mark: "(Recommended) Consolidate Processes 6 (<=18 lines) to matter conservation, multi-seed survival, and draw-out/fold-back invariance; route minute/unwatched foraging over Places clearance + Froude speed (Stack 12) and reserve limb solving for the 60 Hz motor + end-of-tick Handback stands"
+      Outcome: refines processes.6, bodies.16 and stack.12. Populations qualify on matter conservation, multi-seed survival, disturbance response, and draw-out/fold-back invariance; minute and unwatched foraging route over `Places` clearance and Froude speed.
+
+      Links: area Processes and rules · draws on 1084, 1164, 1291, 1489, 1491, final-shape D6 · plans final-shape, sim-execution, daily-settlement, bodies · summary Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed.
+
+1495. **Fold VTT sheets, forms, and campaign views into table_map panels.**
+      2026-12-28. Where should Characters, Overmap, Journeys, Knowledge, and World tools live once `vtt_page.rs` and `encounter.rs` are removed? Mark: "(Recommended) Keep typed character sheets and schema forms (sheet.rs + form.rs) in table_map's panels, fold Overmap, Journeys, Knowledge, and World tools into clean table_map sidebar tabs in player words, and delete the floating .vtt-* drawer, raw JSON box, and duplicate encounter.rs boards"
+      Outcome: refines vtt.1 and host.2. `table_map` hosts typed sheets, schema forms, and player-word campaign tabs (`Overmap`, `Journeys`, `Knowledge`, `World tools`) over the one 3D map, retiring `.vtt-*` floating drawers and `encounter.rs`.
+
+      Links: area The VTT · draws on 1433, 1437, 1492, final-shape D7 · plans final-shape, tabletop-application · summary Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards.
+
+1496. **Single root Cargo workspace, seat modes in isocosm-genet, and slim mesocosm-genet CLI harness.**
+      2026-12-28. How should the 14 Cargo workspaces and 6 GUI binaries consolidate while keeping `--play --scenario` suites runnable? Mark: "(Recommended) Merge isocosm, mesocosm, eponym, cosmograph-host, and shared/* into the root Cargo workspace, embed Mesocosm and Eponym as seat modes in isocosm-genet over .cosm saves, and retain a slim single-process mesocosm-genet CLI harness for --scenario suites (deleting app::bench subprocesses, JSON world folders, chrome.rs, and timed_action)"
+      Outcome: refines stack.10 and host.1. One root Cargo workspace resolves all crates; `isocosm-genet` hosts Mesocosm and Eponym seat modes over `.cosm` saves alongside a slim single-process `mesocosm-genet` CLI harness.
+
+      Links: area Stack and engine · draws on 442, 1253, 1268, 1285, 1492, final-shape D8 · plans final-shape, one-product, sim-host · stack · summary Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -88,6 +88,8 @@ three design docs that cite it. The record holds the words.
 | 1460 | A form can read before the story is known. A commission can request a depiction. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1461 | Combine art-directed possibilities with learned differences of taste, including awkward results. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1491 | Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1493 | Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Processes and rules
 
@@ -254,6 +256,7 @@ three design docs that cite it. The record holds the words.
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1432 | Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1494 | Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Ecology
 
@@ -534,6 +537,7 @@ three design docs that cite it. The record holds the words.
 | 1419 | Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1465 | Wounds in generated worlds come from events. Keep agentless random wounds for tests. | [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
 | 1484 | Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep. | [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1489 | Split locomotion into body-derived gait capability, a shared 60 Hz foreground motor circuit with 2-bone terrain IK, and Cosmograph Handback stand checks. | [final shape](2026-12-28_final_shape_plan.md), [DOC README](DOC_README.md) |
 
 ## Record and history
 
@@ -855,6 +859,7 @@ three design docs that cite it. The record holds the words.
 | 1442 | Keep the landscape to scale and use map or minimap drawings for landmarks too small to read. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md) |
 | 1466 | Physical base cells remain authoritative while near-camera tracing resolves deterministic seeded sub-cell micro-voxel geometry inside declared envelopes. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [creature world](2026-12-28_creature_world_brief.md), [DOC README](DOC_README.md) |
 | 1468 | Unified micro-voxel engine across Isocosm and Mesocosm: optical water, physical sky, voxel AO on ground and bodies, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with seeded pattern streams. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
+| 1490 | Subdivide creature parts to micro-voxel grain with FormGenome and named shapes, gate diagnostic stripes behind inspection, and render VTT wildlife in 3D. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Stack and engine
 
@@ -949,6 +954,8 @@ three design docs that cite it. The record holds the words.
 | 1459 | D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1463 | Realized individuals live in shipyard, as storage only, behind the boundary crate; D42 still governs the record. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
 | 1467 | Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1492 | Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1496 | Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Host and network
 
@@ -1214,6 +1221,7 @@ three design docs that cite it. The record holds the words.
 | 1439 | A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 | 1464 | Preserve player choices over appearance suggestions. The picture does not change reach or stats. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1480 | Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
+| 1495 | Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Naming
 

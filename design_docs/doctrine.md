@@ -184,17 +184,19 @@ Links: draws on 41, 114, 218, 538, 1014, 1259 · summary World rules and ruleset
 
 ### Schema 9. Saves stay readable
 
-Every save stays loadable: older versions remain readers, each checked by its
-own hashes at every epoch checkpoint (Record 5), and saving again writes the
-current version (v4). The flow record sits outside state: every matter move
-when asked, each naming the process that moved it, handed over tick by tick;
-the core keeps an observation hook. Sharing state (cohorts copied on write)
-never changes serialisation or hashes.
+Saves write a resumable world-state snapshot alongside a configurable bounded
+command-log tail (default 1,440 ticks or 4,096 records) for causes, undo and
+peer sync. Loading restores directly from the verified snapshot and replays
+only any uncheckpointed tail, keeping full Genesis replay as an opt-in test
+oracle. Pre-release `v1..v5` replay-only readers are retired; a one-time
+`v6` and `.cosm` v1 migration reader upgrades repo fixtures on open. The flow
+record sits outside state, and copy-on-write sharing never changes digests.
 
-Links: draws on 270, 320, 345, 359, 371, 608, 634, 641, 651, 975, record.5, sim-execution D5 · summary Older save versions stay readers checked by their own hashes; the flow record sits outside state; shared state never changes hashes.
+*Owed:* snapshot serialization in `Saved` v7 and `.cosm` checkpoints (`final-shape`).
 
-*Reviewed 2026-10-22, new; checked built (saves at v4, v3's entries plus
-exact movement semantics). Mark: "Split saves and rules".*
+Links: draws on 270, 320, 345, 359, 371, 608, 634, 641, 651, 975, 1438, 1491, 1493, record.5, sim-execution D5, final-shape D3, final-shape D5 · summary Saves load directly from resumable state snapshots plus a configurable bounded log tail; pre-release v1..v5 readers retire behind a one-time v6/.cosm v1 migration reader.
+
+*Refined 2026-12-28 from cases 1491 and 1493. Mark: "(Recommended) Rewrite Schema 9 to resumable state snapshots plus a configurable log tail (default 1,440 ticks / 4,096 records), dropping pre-snapshot v1..v5 readers while keeping a one-time v6 / .cosm v1 migration reader for repo fixtures"*
 
 ### Schema 10. New rules are optional
 
@@ -364,69 +366,46 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs 
 
 ### Processes 6. Similitude and the crowd
 
-Populations act without representative bodies or IDs for every member.
-Track habitat, lineage, subclade, form, stage, stocks and joint variation.
-In played lines preserve the actual participants and outcomes that shape
-the distribution, sampling the remainder. Unplayed lines keep consequential
-differences, rare viable combinations and distinguished encounters.
-Respect established facts, kin, dependent young, learning and commitments.
-Draw by seed, record attention, restore accounts once. Replay deterministically.
-Managed assignments keep their individual; allow configurable priorities.
-Aggregate opportunities follow actual eligibility, not prescribed jobs.
-Mass sets births, deaths and upkeep. Overlap, activity, detectability and
-abundance set encounters. Use interacting traits and mass-scaled responses.
-Derive rates from processes. Sample eligible learned or complex choices;
-run scripted hooks in foreground. Fit by web shape only after failed checks.
-Fine individual execution is a bounded comparison. Compare every later
-threshold against unattended fine runs within world bounds (initially 0.2
-per reading). Include controls, odd states and fold-lift crossings. Fail
-arms above 1% refused draws. Certify each reading at uncorrected alpha;
-Holm-correct the difference family.
-Everyone in a followed life's site is an individual; the sites around it are
-a tier between, and more tiers may follow; elsewhere is population. An
-unfollowed population acts on what its line knows and learns by evolving;
-nothing stands in for a player's teaching.
+Populations act without representative bodies or IDs for every member. Track
+habitat, lineage, subclade, form, stage, stocks and joint variation under a
+configurable per-place group cap that merges the closest pair first so rare
+traits survive. Everyone in an attended site is an individual indexed by awake
+site in Shipyard (1463, 1491), alongside managed assignments, kin and
+commitments; surrounding ring sites settle by the hour and distant sites by
+the day, acting on what their line knows without standing in for player
+teaching. Derive rates from mass, interacting traits, overlap and actual
+eligibility. Draw by seed, restore accounts once and replay deterministically.
+Populations qualify when matter balances, lineages persist across seeded
+draws, disturbances move stocks in the expected direction, and drawing members
+out into the active cast and folding them back preserves valley totals.
 
-*Implementation status.* A1 ecology can band populations and
-[count eligible reactive births](../shared/cosmograph/src/schedule/births.rs)
-without creating personal histories. Unfollowed sites
-[settle by the hour and the day](2026-12-24_daily_settlement_plan.md), off by
-default; certifying their rates remains open in execution E4 and E6. The speed and
-two-year ecology gates are cases 1164 and 1166.
+*Owed:* awake-site Shipyard indexing in `cosmograph` (`final-shape`).
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1165, 1166, 1266, 1397, 1398, sim-execution D2, sim-execution D24, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5 · summary Played outcomes shape retention. Unplayed populations keep consequential variation. Managed assignments are individual.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6 · summary Attended sites index individuals in Shipyard while ring and far sites settle hourly and daily; populations qualify on conservation, multi-seed persistence, and draw-out/fold-back invariance.
 
-*Refined 2026-12-24 from daily-settlement D3 and D5. Mark: "the stuff in the site really is the stuff that should be individuals, because that's the stuff that you can interact with".*
+*Refined 2026-12-28 from cases 1491 and 1494. Mark: "(Recommended) Consolidate Processes 6 (<=18 lines) to matter conservation, multi-seed survival, and draw-out/fold-back invariance"*
 
 ### Processes 7. Time
 
-A world sets its tick (default one minute), periods per process and
-decision periods per lineage for choices and moves. Finer time belongs
-to the foreground. Read bodily rates on demand. Index required traits
-and due events per member, including rate crossings. Skip idle time.
-Wake on changed inputs or due events. Count lives separately from work.
-Schedule by work. A busy moment takes longer. Publish it only when
-complete. Explicit runaway guards still apply.
-Match single ticks: settle spatial changes after each relevant tick and recount
-competing foragers for the next. Foreground phases run per group, the
-background on a shared grid. Epochs and deep time belong to Record 7.
-Worlds keep their own clocks and sync at crossings. A pass reads its start,
-evaluates in parallel and commits in order. Draws, including ties, depend
-on actor, tick and process, never commit order or thread count. Shard by
-the place graph: each shard an armillary actor with a due-event queue and
-data-parallel field passes. Define the ordered merge before sharding:
-one shard and N yield the same hash. Use one web Worker with fewer shards.
+A world sets its tick (default one minute), periods per process and decision
+periods per lineage for choices and moves. Finer time belongs to the
+foreground. Read bodily rates on demand. Index active individuals and due
+events by awake site so minute ticks never scan sleeping sites (1491). Skip
+idle time and wake on changed inputs or due events. Count lives separately
+from work and schedule by work; publish a complete moment once under explicit
+runaway guards, verifying digests at save and sync boundaries rather than per
+step. Settle spatial changes after each relevant tick. Foreground phases run
+per group, the background on a shared grid; epochs belong to Record 7. Worlds
+keep their own clocks and sync at crossings. A pass reads its start, evaluates
+in parallel and commits in order; draws depend on actor, tick and process,
+never thread count. Shard by the place graph with an ordered merge so one
+shard and N yield the same hash.
 
-*Open:* [finishing a moment across callbacks](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#pacing-and-runaway-protection),
-parallel evaluation, order-free draws, shards and clocks synced at crossings.
+*Open:* awake-site indexing, parallel evaluation, shards and crossing sync.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16 · summary Periods and due events govern world time. Actual work sets the pace. A complete moment publishes once; draws ignore worker order.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3 · summary Periods, due events and awake-site indexes govern world time; minute ticks skip sleeping sites and verify digests at save and sync boundaries.
 
-*Refined 2026-12-22 from case 1432. Mark: "Keep counting lives, but use actual computation to schedule work."*
-
-*Refined 2026-10-28 from the execution plan's D15 and D16: a lineage's
-decision period, bodily rates worked out when read ("On the lineage
-(Recommended)", "Choices and moves (Recommended)").*
+*Refined 2026-12-28 from case 1491. Mark: "Yes, yes, yes, and yes."*
 
 ### Processes 8. Competition
 
@@ -857,18 +836,17 @@ Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 12
 ### Bodies 2. Geometry is isometer's, physiology the sim's
 
 A body's geometry is isometer's body document, one for every game and the
-lens, animated and exchanged as glTF generated from the part tree and drawn
-by isometer's own passes (Stack 8). The sim
-keeps physiology keyed by isometer's part ids; the body document carries situs
-and the shape name, and its mass is a reading of the sim's ledger (Stack 5).
-Construction declares function and geometry measures what a mechanic needs,
-each reading naming its measurement: the sim keeps where each part attaches,
-for reach, clearance and contact, and physiology never writes geometry.
+lens, subdivided into fine micro-voxel part volumes from `FormGenome` and
+`FORM_GRAMMAR_V2`, animated and exchanged as glTF from the part tree, and
+drawn by isometer's marched and skinned passes with diagnostic organ stripes
+gated behind an explicit inspection toggle (Stack 8). The sim keeps physiology
+keyed by isometer's part ids; the body document carries situs and shape name,
+and mass reads the sim's ledger (Stack 5). Construction declares function and
+geometry measures reach, clearance and contact; physiology never writes geometry.
 
-Links: draws on 26, 405, 462, 674, 699, 706, 1313, stack.5, stack.8 · summary Geometry is isometer's body document (glTF for animation and interchange, drawn by isometer's passes); physiology is the sim's, keyed by part id; measurements are named.
+Links: draws on 26, 405, 462, 674, 699, 706, 1313, 1468, 1490, stack.5, stack.8, final-shape D2 · summary Geometry is isometer's micro-voxel body document over FormGenome and FORM_GRAMMAR_V2 (organ stripes inspection-only); physiology is the sim's by part id.
 
-*Refined 2026-12-06 from case 1313. Mark: "Retire it, native skinned
-pass".*
+*Refined 2026-12-28 from case 1490. Mark: "Yes, yes, yes, and yes."*
 
 ### Bodies 3. Functions
 
@@ -900,15 +878,15 @@ drafted without a card round at his word: "Brief, cases, doctrine
 
 ### Bodies 4. Shape names
 
-Eight names (lump, rod, sheet and point read from a part's box; branch and
-joint from the tree; tube and shell declared at construction from the body's
-voxels) name parts and never gate a function (Bodies 3). Part shapes take
-their own key prefix, `part-shape:*`.
+Sixteen `FORM_GRAMMAR_V2` shape blocks name parts without gating any function
+(Bodies 3): eight structural names (`lump`, `rod`, `sheet`, `point`, `branch`,
+`joint`, `tube`, `shell`) and eight named anatomical blocks (`snout`, `jaw`,
+`ear`, `horn`, `wing`, `fin`, `crest`, `pincer`), preserved through catalog
+lowering and founding under `part-shape:*`.
 
-Links: draws on 276, 360, 494, bodies.3 · summary Eight shape names, read from the box and the tree or declared, name parts and never gate functions; part shapes have their own prefix.
+Links: draws on 276, 360, 494, 1263, 1490, bodies.3, final-shape D2 · summary Sixteen structural and anatomical FORM_GRAMMAR_V2 shape names describe parts under `part-shape:*` and never gate functions.
 
-*Reviewed 2026-10-22, new: split from functions at Mark's word ("Split the
-shape names").*
+*Refined 2026-12-28 from case 1490. Mark: "Yes, yes, yes, and yes."*
 
 ### Bodies 5. Matter in the body
 
@@ -1118,28 +1096,20 @@ Links: draws on 1071, bodies.1, bodies.10, world.4 · summary Sensing separates 
 
 ### Bodies 16. Speed follows the body
 
-A legged body's speed is the world's baseline, the speed in cells per world
-second of a body whose leg is the world's reference, times the square root
-of its own leg over that reference: the Froude rule (walking near 0.25, a
-gait change near 0.5), so size enters through leg length. Bodies without legs
-move a world rate in body lengths per world second. Joints carry an axis and
-an angle range, drawn per lineage within what the form allows, and
-animation, stride and foot placement keep within them; stride is capped by
-each joint's swing. Travel is relative to the route's difficulty. The same
-speed bounds a round's handback and sets travel time out of view (Stack 12).
+A legged body's speed is the world's baseline times the square root of its own
+leg over the reference leg (the Froude rule: walk near 0.25, gait change near
+0.5); legless bodies move at a world rate in body lengths per second. Grown
+anatomy, balance and drawn joint ranges determine which gait rows and top
+speed a body can coordinate. Minute and unwatched travel route over `Places`
+clearance and Froude speed, while watched locomotion runs one shared 60 Hz
+foreground motor circuit with 2-bone terrain-foothold IK across all products
+and submits balanced `Pose { at, yaw, feet }` stands at `Handback` (Stack 12).
 
-*Built:* the speed (`cosmograph::speed`), a founding's default baseline from
-its stated cell size, and travel time out of view (the execution plan's
-E10), and the handback's reach check (case 1123). *Not yet built:* joint
-ranges and the swing cap (case 1088), and the route's difficulty beyond its
-length.
+*Owed:* joint swing caps (1088), unified 60 Hz motor circuit and `Places`-grain minute foraging (`final-shape`).
 
-Links: draws on 1085, 1087, 1088, 1112, bodies.1, stack.12 · summary Speed is a world baseline times the root of leg over a reference leg, legless bodies at body lengths a second, stride capped by drawn joint ranges; it bounds handbacks and sets out-of-view travel.
+Links: draws on 1085, 1087, 1088, 1112, 1123, 1489, 1494, bodies.1, stack.12, final-shape D1, final-shape D6 · summary Grown anatomy sets Froude speed and gait capability; minute travel uses Places clearance while one 60 Hz foreground motor and 2-bone IK hand back balanced stands.
 
-*Reviewed 2026-11-02, new, from cases 1085, 1087 and 1088 (Mark: "1, +2 as
-a factor on the baseline of 1", "Froude × joint swing (Recommended)", "Yes,
-drawn per lineage (Recommended)"); refined the same day by case 1112
-("Relative Froude (Recommended)").*
+*Refined 2026-12-28 from cases 1489 and 1494. Mark: "Yes, yes, yes, and yes."*
 
 ### Bodies 17. Parasites and symbionts
 
@@ -1280,13 +1250,14 @@ Allow a deliberate, one-way guest copy with selected history."*
 
 The state hash is the family's 64-bit FNV-1a witness over labelled per-field
 entries of postcard bytes: an equality check for replay, never a content
-address. SHA-256 stays for content addresses, draws and anything peers must
-trust. Saves keep a labelled checkpoint per epoch; on-demand traces carry one
-entry per critter; a mismatch names the first divergence.
+address. SHA-256 stays for content addresses, draws and peer trust. Runtime
+ticks track integer revision counters and compute full state witnesses and
+SHA-256 seals at save, checkpoint and peer-sync boundaries rather than per
+step. On-demand traces carry one entry per critter and name the first divergence.
 
-Links: draws on 607, 610, 633, 636, 642, 649, 652, 653 · summary The state hash is an FNV-1a equality witness over labelled entries; SHA-256 for trust; epoch checkpoints, per-critter traces.
+Links: draws on 607, 610, 633, 636, 642, 649, 652, 653, 1491, 1493, final-shape D3, final-shape D5 · summary FNV-1a state witnesses and SHA-256 trust seals verify save, checkpoint and peer-sync boundaries while runtime steps use revision counters.
 
-*Reviewed 2026-10-22, new. Mark: "Both as drafted".*
+*Refined 2026-12-28 from cases 1491 and 1493. Mark: "Yes, yes, yes, and yes."*
 
 ### Record 6. Ages
 
@@ -1505,28 +1476,23 @@ Links: draws on 412, 413, 414, 415, 1312, 1316, 1427 · summary Earth is matter:
 
 ### World 8. Founded lineages are drawn within what bodies allow
 
-Basic play seeds a living web from traits under the world's conditions.
-Find a locally supportable mix. Vary optional kinds, ranges and proportions
-within the founder's settings. Check access to inputs and renewal. Relationships
-develop in play. Earth-like catalogues and bestiaries offer other starts
-(World 11). Neither chemical origins nor Mordial is required.
-At the chosen date populations have established ranges, even at zero
-elapsed history. Isolated places can have distinct natives and good
-dispersers can be widespread. Do not invent events to explain the ranges.
-Density follows suitable area. A lineage without habitat can be absent.
-The floor is six per founded line, down to one for a player's designed
-rarity. In bodied worlds flora and fauna draw recipes by kingdom, reproduce
-in one root cell and draw a life history the body supports. Myco and micro
-become territories and surfaces. The world can widen the bounds on variance,
-absence and riff odds. Generated consumers graze and carry living sense
-tissue. Extentless bodies remain a scale control.
+Basic play seeds a locally supportable living web from traits under the
+world's conditions, varying optional kinds, ranges and proportions within the
+founder's settings and checking inputs and renewal. Catalogues and bestiaries
+offer other starts (World 11); neither chemical origins nor Mordial is
+required. Populations start with established ranges by habitat, dispersal and
+density without invented past events (floor six per line, one for designed
+rarity). Flora and fauna draw kingdom recipes, `FormGenome` defaults and
+supported life histories; generated fauna express distinct head, living sense
+and jointed limb-chain topologies with `FORM_GRAMMAR_V2` named anatomical
+shapes rather than flush box bars. Myco and micro become territories and
+surfaces, and extentless bodies remain a scale control.
 
-*Open:* the generator's web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
-and the consumer sensing requirement in D46 and BO18.
+*Open:* generator web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies) and articulated consumer founding recipes (`final-shape`).
 
-Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, sim-execution D46 · summary Find a locally supportable starting mix within the founder's settings. Habitat, dispersal and density govern established ranges.
+Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2 · summary Seed locally supportable webs with established ranges and articulated head, sense and limb-chain fauna recipes over FormGenome.
 
-*Refined 2026-12-22 from case 1431. Mark: "Find a locally supportable starting mix."*
+*Refined 2026-12-28 from case 1490. Mark: "Yes, yes, yes, and yes."*
 
 ### World 9. Places carry quality and alignment
 
@@ -1899,24 +1865,19 @@ Links: draws on 63, 67, 1349, 1352, 1444, 1445, directing.7, processes.12, proce
 ### Presentation 1. One default view
 
 The wing's default view is the 2:1 dimetric at 30°, turned in quarter steps,
-in every product, Mesocosm included. It precludes no other view (true and
-free-yaw isometric, first person, over the shoulder, Mesocosm's terrarium
-section). First person and over the shoulder use perspective in the shared
-renderer, switchable live against the overview. One principal micro-voxel 3D
-look spans the cameras and products: near terrain traces deterministic seeded
-sub-cell relief inside declared envelopes while physical base cells stay
-authoritative for topology, cover, reach and picks, and creatures and figures
-express articulated `FORM_GRAMMAR_V2` parts with body-space seeded patterns.
-Alternative styles (smooth capsules, section views) stay selectable, and
-Bonsai remains a reference rather than a mandate. A game's grid is a
-projection over the cubic volume. In the 2:1 overview a small cut along the
-sightline follows the tracked creature without changing cover or disclosure.
+in every product, alongside isometric, first-person, over-the-shoulder and
+terrarium section cameras. One principal micro-voxel 3D look spans every
+camera and product: near terrain traces seeded sub-cell relief inside declared
+envelopes without harsh 5-step Bayer tread/riser flips while physical base
+cells stay authoritative, and all creatures, VTT wildlife and dressed figures
+draw as subdivided `FORM_GRAMMAR_V2` micro-voxel bodies in the 3D scene
+(`BodyMode::{Smooth, Capsules, Boxes}` and 2D DOM wildlife overlays retire).
+In the 2:1 overview a crisp voxel-aligned cut along the sightline follows the
+disclosed subject without changing cover or knowledge.
 
-*Still due:* the local follow cut in the 2:1 overview.
+Links: draws on 18, 382, 387, 1131, 1408, 1466, 1468, 1490, 1492, isometer-landscape D4, isometer-landscape D16, isometer-landscape D18, isometer-landscape D20, final-shape D2, final-shape D4 · summary One principal micro-voxel 3D look across cameras and products for terrain, creatures, VTT wildlife and dressed figures, with a 2:1 overview sightline cut.
 
-Links: draws on 18, 382, 387, 1131, 1408, 1466, 1468, isometer-landscape D4, isometer-landscape D16, isometer-landscape D18 · summary One shared micro-voxel 3D look with seeded sub-cell terrain relief and articulated FORM_GRAMMAR_V2 bodies across cameras and products; selectable styles and 2:1 default remain.
-
-*Refined 2026-12-27 from cases 1466 and 1468. Mark: "Subdivide visual micro-voxels over physical base cells" and "Unified micro-voxel engine".*
+*Refined 2026-12-28 from cases 1490 and 1492. Mark: "Yes, yes, yes, and yes."*
 
 ### Presentation 2. The detail ladder
 
@@ -2118,71 +2079,65 @@ admission".*
 
 Stable coarse terrain pages compile merged coplanar directional faces into a
 cost-gated depth and hit prepass that bounds grazing rays; near, edited and
-sub-cell terrain pages trace classed bricks (`Empty`, `Uniform`, `Packed`,
-`Dense`) hierarchically with empty-brick macro-steps and sub-brick occupancy
-masks. Voxel bodies and hunks (Stack 15) draw as boxes in isometer's shared
-body pass whose fragment march joins terrain by depth and evaluates
-body-space seeded pattern streams. The host owns the device and targets;
-one plain `tenant::LightBlock` feeds far faces, tracer, march and native
-skinned pass alike, and one one-bit occlusion volume with exact part voxel
-silhouettes (CPU and CubeCL cache) serves shadows and ambient occlusion on
-ground and bodies. A body's soft look is the implicit lens; `kiss3d` is
-retired. Raster shaders are WGSL/WESL, compute is CubeCL, vello draws
-documents, and Isometer calls modulus's exact CPU walk.
+sub-cell terrain pages trace classed `modulus::pages::Pages` (`Empty`,
+`Uniform`, `Packed`, `Dense`) directly without a dense `BrickMap` or 3D-texture
+`BrickTracer` intermediate. Voxel bodies and hunks (Stack 15) draw in
+isometer's shared body pass (`LiveBodyRenderer` march and native 4-joint
+skinned pass), sharing countershading, body-space seeded pattern domains and
+recess AO while `kiss3d`, `VOXEL_GRAMMAR_V1` and `BodyMode::{Smooth, Capsules,
+Boxes}` are retired. The host recycles persistent render targets; one
+`tenant::LightBlock` and one voxel-silhouette occlusion volume light ground
+and bodies, and CPU picks trace `Arc<Pages>` zero-copy.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314, 1467, 1468, isometer-landscape D17, isometer-landscape D18 · stack · summary Merged far faces bound a hierarchical classed-brick terrain trace; marched and skinned bodies join by depth under one light block and one voxel-silhouette occlusion volume.
+Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314, 1467, 1468, 1490, 1492, isometer-landscape D17, isometer-landscape D18, final-shape D2, final-shape D4 · stack · summary Merged far faces bound a direct classed-page terrain trace; marched and skinned bodies share patterns, countershading, AO, lighting and zero-copy page picks.
 
-*Refined 2026-12-27 from cases 1467 and 1468. Mark: "Cost-gated far faces + hierarchical near raymarch" and "Unified micro-voxel engine".*
+*Refined 2026-12-28 from cases 1490 and 1492. Mark: "Yes, yes, yes, and yes."*
 
 ### Stack 9. The atlas and residency
 
-Seiche's modulus stays GPU-free. The host supplies device limits as data.
-The tracer pages terrain through a BrickMap; the march keeps a separate
-ContentMap for parts and hunks, with its own atlas and pointer pool. The
-march's byte budget is configurable within the device limit. Residency
-mechanics are a product-neutral isometer helper, each product's rule its own. The CPU side pages too, computing bricks
-from the map on demand, and the pointer volume keeps spare layers above the
-tallest point, so only an edit past them rebuilds.
+Seiche's modulus stays GPU-free and the host supplies device limits as data.
+Terrain stages sparse bricks directly into classed `modulus::pages::Directory`
+snapshots (`Arc<Pages>`) across charted multi-site horizons (`HorizonResidency`),
+retiring `8 MiB` dense `BrickMap` atlases and deep-cloned query maps; body
+parts and hunks keep their separate `ContentMap` pool within a configurable
+byte budget. Spare vertical pointer headroom avoids unnecessary directory
+rebuilds, and `Pages::trace_skip` serves exact CPU picks without copying voxel
+payloads.
 
-Links: draws on 289, 290, 291, 295, 302 · stack · summary The atlas is sized by device limits the host fills; residency is an isometer helper; the CPU side pages; headroom avoids rebuilds.
+Links: draws on 289, 290, 291, 295, 302, 1492, isometer-landscape D19, final-shape D4 · stack · summary Terrain stages sparse bricks directly into classed modulus pages across charted horizons with zero-copy CPU picks; parts and hunks keep a ContentMap pool.
 
-*Reviewed 2026-10-22, new; checked built. 296, the 8 MiB default, is cited by
-Presentation 5, which states it. Mark: "Both, 296 to Pres. 5".*
+*Refined 2026-12-28 from case 1492. Mark: "Yes, yes, yes, and yes."*
 
 ### Stack 10. Workspaces and builds
 
-The Isocosm, Mesocosm and Eponym product crates are to share the root Cargo
-workspace, resolution and patch set (one-product P1). Today they still have
-three workspace manifests. Each checkout reuses its stable build target.
-Every workspace that builds Cosmograph sets its dev optimization to level 1.
-Line endings are pinned narrowly where a test depends on them.
+The `isocosm`, `mesocosm`, `eponym`, `cosmograph-host` and `shared/*` crates
+merge into the single root Cargo workspace with one dependency resolution and
+patch set, preserving per-crate licenses. Each checkout reuses its stable
+build target under `C:\t\cargo-targets\`, sets Cosmograph and spatial dev
+optimization to level 1, keeps `Cargo.lock` untracked with resolved versions
+recorded as git notes, and pins line endings narrowly where tests require them.
 
-Links: draws on 442, 643, 644, 648, 969, 1253 · plans one-product · stack · summary One product workspace is ruled and the three manifests still await integration.
+*Owed:* merging the nested workspace manifests into root `Cargo.toml` (`final-shape`).
 
-*Refined 2026-11-29 in one-product Q-B. Mark: "all three merge".*
+Links: draws on 442, 643, 644, 648, 969, 1253, 1496, final-shape D8 · plans final-shape, one-product · stack · summary All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets.
+
+*Refined 2026-12-28 from case 1496. Mark: "(Recommended) Merge isocosm, mesocosm, eponym, cosmograph-host, and shared/* into the root Cargo workspace"*
 
 ### Stack 12. Three tiers, and what the sim never does
 
-What runs with nobody playing is the sim; what every game needs and decides
-nothing about the world is the stack; a way of playing is a game. The sim
-never renders, takes input, runs a camera or a turn order; never knows a hit
-point, a dice roll, a system's rules, a loot table, a dialogue line or a
-quest; never pathfinds an individual, checks line of sight or resolves a
-single blow; and never decides what is fun. It records outcomes, resolved by
-the foreground game's rules or by the background's outcome model
-(Processes 1). Movement splits by grain: the sim chooses which place, which
-meal and whether a route exists, from the place graph; in view a game's
-foreground finds the path, poses the body and places the feet, and the sim
-commits the arrival it accepts; out of view a body arrives after its route's
-travel time, with no per-step walking.
+What runs unattended is the sim; what every game shares without world policy
+is the stack; a way of playing is a game. The sim never renders, takes input,
+runs a camera or turn order, or knows hit points, dice, loot, dialogue or
+fun; it records outcomes from the foreground or background outcome model
+(Processes 1). Movement splits by grain: on minute and unwatched tiers the sim
+routes over `Places` clearance, `MovementRule` choices and Froude speed
+without per-step limb sweeps; in view one shared 60 Hz foreground motor
+circuit and 2-bone terrain-foothold IK step the limbs and submit a balanced
+end-of-tick `Pose { at, yaw, feet }` through `Handback`.
 
-Links: draws on 10, 114, 1084, processes.1 · summary Runs unattended: the sim; needed by every game and deciding nothing: the stack; a way of playing: a game. The sim never renders, rolls or decides fun; it moves bodies at place grain.
+Links: draws on 10, 114, 1084, 1489, 1494, processes.1, final-shape D1, final-shape D6 · summary Sim, stack and game stay distinct; minute travel routes over Places clearance and Froude speed while the 60 Hz foreground motor and 2-bone IK hand back balanced stands.
 
-*Reviewed 2026-10-22, new: from the design record's §2 and §3.8 (Mark, on
-§3.8: "sounds pretty right to me"), then "One Stack statement".*
-
-*Refined 2026-11-02 from case 1084, movement by grain (Mark: "Split by grain
-(Recommended)").*
+*Refined 2026-12-28 from cases 1489 and 1494. Mark: "(Recommended) route minute/unwatched foraging over Places clearance + Froude speed (Stack 12) and reserve limb solving for the 60 Hz motor + end-of-tick Handback stands"*
 
 ### Stack 13. The contract's discipline
 
@@ -2239,38 +2194,34 @@ Links: draws on 414, 670, 696, 1306, 1310, 1370, 1371, 1388, stack.5, stack.7, w
 
 ### Host 1. One Isocosm host over the sim library
 
-The Isocosm host uses isomere's Assembly over the embeddable
-`cosmograph-host`. The library holds the world, session, clock and typed
-driver. The table selects the pace for the shared world (VTT 8).
-The minute tick runs off the frame thread by default. The foreground
-continues toward accepted targets while it waits. In-step execution is
-available for debugging and exact-frame captures.
+`isocosm-genet` is the single player-facing desktop host over `isomere`'s
+Assembly and `cosmograph-host`, embedding Tabletop, Mesocosm, Eponym and
+Mordial as seat-granted modes over `.cosm` saves while a slim single-process
+`mesocosm-genet` CLI runner serves `--scenario` suites (`app::bench`
+subprocesses, JSON world folders, Vello `chrome.rs` and `timed_action`
+retire). A persistent background worker runs ticks off the frame thread while
+the 60 Hz foreground motor advances watched bodies; in-step execution stays
+available for deterministic captures.
 
-*Owed:* the VTT, Mesocosm and Eponym still have separate foreground hosts.
-The one-product plan owns integration in `isocosm-genet`.
+*Owed:* embedding Mesocosm and Eponym seat modes in `isocosm-genet` (`final-shape`).
 
-Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1285, 1267 · summary The Isocosm host serves module seats over one sim library, session and clock.
+Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1267, 1285, 1492, 1496, final-shape D4, final-shape D8 · summary isocosm-genet embeds all game modes over cosmograph-host and .cosm saves, alongside a slim single-process mesocosm-genet scenario CLI.
 
-*Refined 2026-12-02. Cases 1285 and 1267 apply to the host chosen in 1253.*
+*Refined 2026-12-28 from cases 1492 and 1496. Mark: "(Recommended) embed Mesocosm and Eponym as seat modes in isocosm-genet over .cosm saves, and retain a slim single-process mesocosm-genet CLI harness"*
 
 ### Host 2. Inspection is endpoints
 
-The core's inspection is a Graphshell endpoint behind a feature in
-`cosmograph-host`; each product's panels are an endpoint module behind a feature
-in an existing crate. No new crate names are made for it. Every snapshot
-records tick, entry count and state hash, and an intent checks it, so a
-change through any endpoint stales every endpoint (Record 1). The endpoints
-and the world-graph viewer are one workbench: outside any game it reads,
-analyses and edits entities and worlds' data and generation, and each game
-embeds the same, limited by play to what its subject may know. The
-adaptation phase is seen and done there.
+The core's inspection is a feature-gated Graphshell endpoint in
+`cosmograph-host`, and product panels project typed endpoints inside existing
+crates without inventing new crate names or exposing raw key-value drawers or
+JSON payload boxes in player UI (1495). Snapshots check revision and state
+witness boundaries so changes stale outdated views (Record 1). Outside play,
+the endpoints and world-graph viewer form one workbench; inside play, views
+stay in player words within the seat's disclosure, including the adaptation phase.
 
-Links: draws on 896, 900, 901, 903, 910, 920, 1083, record.1 · summary Inspection is feature-gated Graphshell endpoints, one workbench outside games and embedded within play's limits in each; any change stales every endpoint's snapshot.
+Links: draws on 896, 900, 901, 903, 910, 920, 1083, 1495, record.1, final-shape D7 · summary Inspection uses feature-gated Graphshell endpoints; player UI renders typed panels in player words without raw card drawers or JSON boxes.
 
-*Reviewed 2026-10-22, new. Mark: "All four as drafted"; checked against the code first, each is built.*
-
-*Refined 2026-11-02 from case 1083 (Mark: "That just makes sense to me as
-the place to see and do the adaptation phase").*
+*Refined 2026-12-28 from case 1495. Mark: "(Recommended) fold Overmap, Journeys, Knowledge, and World tools into clean table_map sidebar tabs in player words, and delete the floating .vtt-* drawer, raw JSON box"*
 
 ### Host 3. Only world keys go through the core
 
@@ -2300,29 +2251,22 @@ Links: draws on 443, 815 · summary A window plays one mode and switches in plac
 
 ### Host 5. The family session
 
-`isonetry` is the family session layer. One host sequences each world (Record
-1). Peers send admitted Graphshell requests, then replay the accepted native
-log and opaque section changes over Stickleback without redeciding intent.
-Full replication is a separate grant from seeing a projection or holding a
-seat. The host resolves exact pack pins and discloses only each seat's
-content. The Djinn identity signs for a shared table and the app keeps no keys
-of its own; building, playing alone and files need no identity. Whoever is
-hosting may invite. An explicit transfer names the new host at the last accepted record
-and freezes the old host. Its signed card redirects live and offline guests.
-The willing replica replays that record and hosts on its original carrier.
-Ownership, private saves and replica grants stay separate.
-Freeze a secret channel's Gemot readers and signed revision, excluding Pull;
-recheck before disclosure. Confirm `.cosm` publication on each platform;
-uncertain publication freezes the host until verified reopen.
-Drafts disclose only to scoped Read, Write and Manage; losing access closes
-live sync. At removal or loss of Write, sign the exact accepted author cut.
-Isocosm stages each draft list locally. The authorized Gemot manager signs
-the membership change and its digest; Isocosm verifies the returned change.
-Staging leaves the existing grant in force.
+`isonetry` sequences each world on one host (Record 1): local host commits
+publish in a single simulation pass without re-simulating the advance (1491),
+while peers send admitted Graphshell requests and apply accepted records or
+resumable snapshots over Stickleback. Full replication, seat projections,
+private saves and ownership stay separate grants; the host resolves exact pack
+pins, discloses per seat, confirms `.cosm` publication (freezing on uncertain
+writes), and uses Djinn only for shared tables. A signed transfer names the
+new host at the last accepted record, freezes the old host and redirects
+guests. Secret channels freeze Gemot readers and signed revisions (excluding
+Pull) and recheck before disclosure; drafts disclose only to Read, Write and
+Manage, closing live sync and signing the accepted author cut on revocation
+while Gemot signs membership changes.
 
-Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, record.1 · summary A signed transfer preserves ownership; scoped draft reads rejudge live connections, and revocation preserves only the Gemot-signed acknowledged author frontier.
+Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, 1491, record.1, final-shape D3 · summary One host sequences single-pass local commits and Stickleback replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts.
 
-*Refined 2026-12-24 from cases 1435 and 1436 (Mark: "it should, you know, work with the stack and use the stack's capabilities"; "Djinn only now, personae later").*
+*Refined 2026-12-28 from case 1491. Mark: "Yes, yes, yes, and yes."*
 
 ## Mesocosm
 
@@ -2506,22 +2450,19 @@ Links: draws on 185, 186, 234, 235, 238, 877, 1130 · summary Each player lives 
 
 ### Eponym 2. Fighting and motion
 
-Eponym's strike system resolves each blow in the foreground and hands it
-back in the sim's terms (Processes 1), preserving the struck part. Motion and contact run game-side
-(`eponym-motion` over conatus); the sim keeps motion's data and admission and
-never depends on Rapier. Eponym's bodies hold native poses, and a round hands
-them back once a minute through the shared contract, the sim admitting each
-handed-back pose against its invariants; round speed runs the fixed solver
-steps as substeps. The standalone client and the borrowed mode share that
-path. Worn items on a severed part drop through the sim's handoff, which
-carries no participant.
+Eponym resolves blows in the foreground and hands outcomes back in the sim's
+terms (Processes 1), preserving the struck part and dropping worn items on
+severed parts through the sim's handoff. Motion and contact run game-side over
+a persistent Conatus terrain neighborhood (retiring `eponym-motion::contact`
+and per-step 441-cube rebuilds), driving limbs through the shared 60 Hz
+foreground motor circuit and 2-bone terrain-foothold IK to hand back balanced
+articulated `Pose { at, yaw, feet }` stands once a minute (`1489`).
 
-*Not yet built:* native poses, the client's rewiring and the round path;
-borrowed mode still records a patch per step.
+*Owed:* persistent Conatus neighborhood and shared motor-circuit `Handback` feet (`final-shape`).
 
-Links: draws on 233, 597, 943, 1095, 1096, 1097, processes.1, eponym-overlay D2 · summary Blows resolve in the foreground and hand back; motion and contact are game-side; bodies hold native poses and hand back once a minute.
+Links: draws on 233, 597, 943, 1095, 1096, 1097, 1489, processes.1, eponym-overlay D2, final-shape D1 · summary Blows resolve in the foreground; motion runs over a persistent Conatus neighborhood and the shared 60 Hz motor circuit, handing back articulated Pose.feet once a minute.
 
-*Applied 2026-12-20, eponym-overlay D2. Mark: "this all feels overly complex." No additional wound scale was selected.*
+*Refined 2026-12-28 from case 1489. Mark: "Yes, yes, yes, and yes."*
 
 ### Eponym 3. Eponym's world is native Cosmograph
 
@@ -2575,26 +2516,22 @@ Links: draws on 1443, 1444, 1445, directing.1, directing.7, directing.9 · summa
 
 ### VTT 1. The table runs over the sim, or without it
 
-Isocosm is a complete voxel tabletop that friends share: they build the
-world, make characters, play and run the campaign together. Generated
-pieces keep recipes and edits. Reshaping previews conflicts for resolution
-or detachment. Mesocosm, Eponym and the running sim are optional. Character
-identity and history survive changes of control or game. The table keeps
-the state its rules need. Even a plain board writes assertions (Schema 1)
-so the sim can start later over the same history. Optional living campaigns
-require a joint check (Method 9). Stopping wildlife freezes biological age
-and deadlines; actual calendar dates stay in history.
-With the sim on, the battlemap projects the generated volume. The DM's map
-edits it. Moves reach the sim in per-tick batches, not per token. Squares
-form a fixed lattice: spells, acts and tools edit the volume, changing a
-square's reading but never its spacing. Destroying owned matter is a deed
-against its owners. Map cell and owner are metadata that grant no control
-and move no body. Founding declares note kinds (reveal, narration, history).
-An event handle is one shared, checked adapter reading of its native key.
+Isocosm is a complete voxel tabletop over one 3D `table_map` surface: typed
+character sheets, schema forms, combat strips and player-word campaign tabs
+(`Overmap`, `Journeys`, `Knowledge`, `World tools`) live inside `table_map`
+panels over shared `isomere` styling, retiring floating `.vtt-*` drawers, raw
+JSON boxes and duplicate `encounter.rs` boards (1492, 1495). Generated pieces
+keep recipes and edits. Mesocosm, Eponym and the sim remain optional; plain
+boards still write assertions (Schema 1) and character identity survives across
+games. Opt-in living campaigns check their opening (Method 9), draw wildlife
+as 3D micro-voxel bodies in `Scene` (1490), and freeze biological age on pause
+while preserving calendar dates. With the sim on, `table_map` projects
+charted multi-site ground, batches moves per tick, and holds a fixed square
+lattice as tools and spells edit the volume.
 
-Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1439, 1479, 1480, schema.1, processes.2, schema.4 · summary The tabletop is complete without simulation. Preserve assertions, edits and fixed spacing. A wildlife pause freezes biological time, not calendar history.
+Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1437, 1439, 1479, 1480, 1490, 1492, 1495, schema.1, processes.2, schema.4, final-shape D2, final-shape D4, final-shape D7 · summary One 3D table_map hosts typed sheets, forms, campaign tabs and 3D wildlife with or without simulation, retiring floating card drawers and duplicate boards.
 
-*Refined 2026-12-28 from case 1480. Mark: "Keep 2 biological days to maturity. Freeze age and biological deadlines, and keep the actual calendar dates in history. (Recommended)"*
+*Refined 2026-12-28 from cases 1490, 1492 and 1495. Mark: "(Recommended) Keep typed character sheets and schema forms (sheet.rs + form.rs) in table_map's panels, fold Overmap, Journeys, Knowledge, and World tools into clean table_map sidebar tabs in player words, and delete the floating .vtt-* drawer, raw JSON box, and duplicate encounter.rs boards"*
 
 ### VTT 2. Roles are traded seats; time at the table is consent
 
