@@ -349,6 +349,11 @@ loads and joints. Refresh dirty matter and topology before any query, including
 a zero-time pick. Refuse or extend an uncovered sweep before committing it.
 Keep the sim free of Rapier and keep the existing handback authority.
 
+Nothing in Eponym steps a loose piece yet, so what a player cuts free hangs
+where it was cut (found 2026-12-28). The bodies, hits and wounds of
+[falling debris](../../design_docs/2026-12-28_falling_debris_plan.md) are what
+a collapse here should call.
+
 **Done when** a stair, doorway, collapse underfoot, cooperative carry and fast
 cross-border strike agree across rebases, split/merge, cold and retained
 queries. Include two viewers and independent actors in the same neighbourhood.

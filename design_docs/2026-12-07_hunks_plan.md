@@ -467,6 +467,10 @@ extend coverage and solve in detail. Re-evaluate on an intervening edit.
 Make authority record what it admitted, not a peer's interpolated path.
 A rendering lease cannot pin an island into physical activity.
 
+Creatures are not in the islands yet, so the hidden victim below cannot be hit.
+[Falling debris](2026-12-28_falling_debris_plan.md) puts them there, on the
+solver as it stands or on these islands, whichever lands first.
+
 **Done when** the same requests with zero, one and several spectators yield
 the same admitted records, including a viewer arriving during collapse.
 Check bridge, hidden victim, deflected rubble, unsupported tower, isolated

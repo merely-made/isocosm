@@ -347,7 +347,9 @@ them. Pointer picks on a drawn frame stay isometer's (347).
 
 #### BO15. The VTT adopts the module
 When its first conatus consumer opens: tokens as conatus bodies, tiles lowered
-through `BoardWorld::stand`.
+through `BoardWorld::stand`. That consumer is now planned: F6 of
+[falling debris](../../design_docs/2026-12-28_falling_debris_plan.md) stands
+characters in the solver through BO14's adapter, keyed by the sim's entity.
 - Done when: "the retired profile's four tests (`lib.rs:366-469`), ported to the board's lowering, pass against the module, and a token's conatus body and its drawn body stand at the same world point for every tile and elevation of a seeded draw of maps."
 - Needs: BO13; a VTT conatus consumer; the key question below
 - Rulings: 243, 299, 346
@@ -410,7 +412,8 @@ One merged list; each names the phase that owns it.
 - **2026-12-28.** Only tests put a creature into a Conatus world
   (`set_critter` has no other caller). Loose pieces are solved against ground
   and other pieces (`cosmograph-host/src/drive/hunks/region.rs`), so a falling
-  piece passes through a creature.
+  piece passes through a creature. Connecting the two is planned in
+  [falling debris](../../design_docs/2026-12-28_falling_debris_plan.md).
 - **2026-12-28.** [Carriage](../../shared/cosmograph/src/systems/carry.rs)
   measures tissue throughput. [Joining](../../shared/cosmograph/src/systems/nerves.rs)
   counts the share of cells reached through living connections.

@@ -9156,6 +9156,13 @@ area = "Directing and play"
 summary = "Direct requests, word of mouth and public calls can carry different terms."
 draws_on = ["1445"]
 
+[decisions."falling-debris D1"]
+title = "plan creatures into the physics world (2026-12-28)"
+source = "design_docs/2026-12-28_falling_debris_plan.md"
+area = "Bodies and anatomy"
+summary = "Creatures stand in the physics world loose pieces fall through, so debris strikes them."
+draws_on = ["1084", "1388", "1465", "1489", "bodies D1"]
+
 [decisions."final-shape D1"]
 title = "three-layer locomotion split at `Handback` (2026-12-28), refines bodies.16, eponym.2 and stack.12; promoted to case 1489"
 source = "design_docs/2026-12-28_final_shape_plan.md"
