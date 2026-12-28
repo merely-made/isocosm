@@ -4,6 +4,7 @@ use cambium::{
     PointerPhase, graph_canvas,
 };
 use cosmograph::{rules::Facing, schema::Entity};
+use sceno::{Size2, Vec2};
 
 pub(in crate::app::bench) const LEAF: u64 = 0x4d435f424f4459;
 pub(in crate::app::bench) type Diagram = GraphCanvasSwatch<usize, bool>;
@@ -144,35 +145,29 @@ impl Panel {
                 ("Developed specimen", self.part_id, points)
             },
         };
-        if points.is_empty() {
-            return None;
-        }
-        let coords: Vec<_> = points.iter().map(|n| flat(n.at)).collect();
-        let bounds = coords.iter().fold(
-            ([f32::INFINITY; 2], [f32::NEG_INFINITY; 2]),
-            |(mut lo, mut hi), xy| {
-                for k in 0..2 {
-                    lo[k] = lo[k].min(xy[k]);
-                    hi[k] = hi[k].max(xy[k]);
-                }
-                (lo, hi)
-            },
-        );
-        let (lo, hi) = bounds;
-        let scale = (350. / (hi[0] - lo[0]).max(1.)).min(95. / (hi[1] - lo[1]).max(1.));
+        let coords: Vec<_> = points
+            .iter()
+            .map(|n| {
+                let [x, y] = flat(n.at);
+                Vec2::new(x, y)
+            })
+            .collect();
+        let project = scenery::fit::centred_units(
+            coords.iter().copied(),
+            Size2::new(420., 150.),
+            Vec2::new(35., 27.5),
+            Size2::new(1., 1.),
+        )?;
         let mut graph = GraphCanvasSubgraph {
             nodes: Vec::new(),
             edges: Vec::new(),
         };
-        for (n, xy) in points.into_iter().zip(coords) {
-            let position = (
-                0.5 + (xy[0] - (lo[0] + hi[0]) * 0.5) * scale / 420.,
-                0.5 + (xy[1] - (lo[1] + hi[1]) * 0.5) * scale / 150.,
-            );
+        for (n, &xy) in points.into_iter().zip(&coords) {
+            let at = project(xy);
             graph.nodes.push(GraphCanvasNode {
                 id: n.id,
                 kind: n.tissue,
-                position,
+                position: (at.x, at.y),
                 label: n.label,
                 key: Some(format!("joint-{}", n.id)),
             });
