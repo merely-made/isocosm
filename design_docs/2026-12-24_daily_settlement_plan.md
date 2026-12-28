@@ -291,6 +291,13 @@ from the tree.
 
 ### S5. Tiers, addresses and learned roads
 
+**Qualification (2026-12-28).** Equal hashes here compare execution
+of the same schedule, not a minute site against a daily one. For the
+latter use [behavior across scales](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales).
+Separate road preference given departure from the choice to depart.
+Keep committed journeys, claims and personal changes through a tier
+change even when a different model estimates the other departures.
+
 **Done when** the sites round a followed one step by the ring and the
 rest by the day, with matter held, one hash however the clock is cut and
 in both execution modes, a rollback and a replay that agree, and no tick
@@ -357,12 +364,11 @@ To rule:
 - **A followed life inside a settled place** (answered, D3): its whole
   site stays on the minute scheduler. Off-screen parts of that site are
   individuals too; Mark mentioned culling there and nothing is built.
-- **Acceptance (to ask).** Case 1165 compares against unattended fine
-  runs within 0.2 a reading. The 2026-12-23 review proposes matter held,
-  lines lasting across seeds, disturbances moving the right way, and the
-  fine comparison only at the handoff. One seed cannot meet 0.2 for a
-  line at a tipping point (Findings, line 7), so a fine comparison would
-  have to be across seeds.
+- **Acceptance (answered, 1494 and [S4](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare)).**
+  Require conservation, persistence across seeds, response to disturbance
+  and preservation of totals and histories across handoff. Keep the
+  unattended fine comparisons as diagnostics. The former 0.2 threshold
+  and matching individual decision distributions are not gates.
 - **Real lifespans.** `real_time` stretches the A1 rules. It is on for
   starters and off in a default draft. The other route is to lift `Rates::WorldTime`'s refusals.
   Under these rates a starter world loses lines in both engines, and by
@@ -371,8 +377,8 @@ To rule:
   `Founding::starter` and Mesocosm now turn `daily` and `real_time`
   on under living-world D1. Removing random wounds (D7) ended the
   universal loss but did not eliminate starvation. [W4 and D10](2026-12-26_living_world_plan.md#w4-births-keep-pace-with-real-lifespans)
-  keep the three comparisons as measurements. This does not settle
-  acceptance of the daily approximation against individual play.
+  keep the three comparisons as measurements. These are not by themselves
+  evidence for all of S5's controls.
 - **What a hosted stock gives back.** In a world without reserves a
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,

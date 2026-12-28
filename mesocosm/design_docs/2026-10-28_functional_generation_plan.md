@@ -47,7 +47,7 @@ Strongly escalating cost with deeper or stronger combinations; the exact curve i
 
 ### F3. Effect scripts connected to the world
 A script has a fundamental character plus characteristics that vary with the sim (nearby fire makes fire hotter and cheaper; ice spreads until sunlight stops it; world size influences gravity). These are admitted alternatives a world may generate, not defaults. Mark: "basically hook other generators of the sim into the effect's script calculation." Proposed execution contract, not a selected runtime: an effect definition names its revision, parameters, world inputs, targets, operations, costs, ongoing behaviour and explanation, and the facts it reads and may change. Open: "How to bound script work without silently changing world outcomes remains an execution-design question, not a balancing rule."
-- Done when: not stated; owed
+- Done when: an authored and a generated use of one [composition](../../design_docs/2026-12-28_composition_and_behavior_plan.md#g-procedural-composition) read the declared world conditions, resolve through native claims and effects, charge the actual payer once and explain a changed result. Recheck expiry, a denied target and a broken unit binding. This specifies the interface; the runtime, cost curve and parked status are unchanged.
 - Needs: `sim` process definitions (lowering); `sim-execution` for any cost bar on script work
 - Rulings: 404
 - From: `archive_docs/2026-10-28/2026-09-09_functional_generation_plan.md:72-98`

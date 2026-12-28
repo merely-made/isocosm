@@ -16327,6 +16327,72 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · draws on 442, 1253, 1268, 1285, 1492, final-shape D8 · plans final-shape, one-product, sim-host · stack · summary Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness.
 
+1505. **A common composition language.**
+      2026-12-28. What can an author save and exchange with a generator, given native body recipes and proposed tabletop nodes? Mark: "(Recommended) One composition language with domain-specific operations. Authors and generators can exchange reusable subgraphs; each domain compiles its own native rules."
+      Outcome: refines schema.8 and applies host.2. Use the same reusable definitions for authored and generated content. Each domain compiles its own operations.
+
+      Links: area The sim's schema and saves · draws on 41, 114, 1014, 1259, 1495, composition-and-behavior D1 · plans composition-and-behavior, sim, sim-host, tabletop-application, functional-generation · summary Use the same reusable definitions for authored and generated content. Each domain compiles its own operations.
+
+1506. **Local controllers grow with the body.**
+      2026-12-28. W4 has starting patterns for zero, two, four and six or more legs. What controls other bodies? Mark: "(Recommended) Growth produces local controllers and their connections. Gaits are inherited starting patterns; feedback and practice can change coordination. Keep mechanical limits and foot placement in the shared motor."
+      Outcome: refines bodies.16 and applies stack.12. Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits.
+
+      Links: area Bodies and anatomy · draws on 1079, 1088, 1123, 1489, 1494, composition-and-behavior D2 · plans composition-and-behavior, final-shape, bodies, wing-phenotype-contract, lineage-rounds, eponym-overlay · summary Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits.
+
+1507. **Practice changes the structure of a personal policy.**
+      2026-12-28. The founding scorer starts with eight hidden units. Can a member change its own structure? Mark: "Practice can also create and retire processing units during life, paid for by the body. Keep acquired changes distinct from inheritance."
+      Outcome: refines directing.4 and bodies.10. Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit.
+
+      Links: area Directing and play · draws on 1051, 1079, 1302, 1399, 1484, 1485, composition-and-behavior D3 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, bodies, mordial · summary Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit.
+
+1508. **Different choices at different scales.**
+      2026-12-28. In a forced comparison each background clock kept 12 of 68 home when meals were due; the minute kept zero. How closely must they agree? Mark: "3, 1 for inspiration if that works (or broad similarity with differences is ok too!), but three is totally fine!" Option 3 was “Allow different behavior models by scale. Qualify them on ecological outcomes and preserved personal history rather than matching decision distributions.” Option 1 was “Keep the same competing options and eligibility rules. Allow grouped estimates of choices, checked against individual behavior across seeds, with exact accounting.”
+      Outcome: refines processes.6 and applies processes.1. Option 3 governs: qualify different choice models by ecological outcomes and preserved histories. Option 1, common options and eligibility with grouped choices compared to individuals across seeds, is inspiration. Choice distributions need not match.
+
+      Links: area Processes and rules · draws on 232, 1163, 1165, 1463, 1494, composition-and-behavior D4 · plans composition-and-behavior, cosmograph-simplification, daily-settlement, sim-execution, living-world, mordial · summary Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions.
+
+1509. **Practice-induced growth varies by lineage.**
+      2026-12-28. If a creature remembers six responses and keeps three ready, how can it fund a new unit? Mark: "Let each lineage regulate whether, when and how much practice can induce growth, within physical and resource limits."
+      Outcome: refines bodies.10. Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources.
+
+      Links: area Bodies and anatomy · draws on 1079, 1484, 1485, 1507, composition-and-behavior D5 · plans composition-and-behavior, bodies, lineage-rounds, biological-continuity · summary Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources.
+
+1510. **A lock protects against replacement, not injury.**
+      2026-12-28. The body loses support for two of six memories. Which survive? Mark: "(Recommended) Follow the damage. A broken signal path can leave a memory unreachable; destruction of its physical support can erase it, even if locked."
+      Outcome: refines bodies.10 and directing.4. Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock.
+
+      Links: area Bodies and anatomy · draws on 1484, 1485, 1486, 1509, composition-and-behavior D6 · plans composition-and-behavior, bodies, mesocosm-overlay, mesocosm-game · summary Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock.
+
+1511. **Explicit recall priorities and environmental cues.**
+      2026-12-28. Which of six remembered responses should occupy three ready places? Mark: "3, until the suggestions are good enough, then perhaps 2, 1 for creatures the player isn't directing? i pictured environmental triggers that you could tie to abilities, which would also work off a prioritization system like a rimworld work tab. but that might be naive! a node based editor would probably work just as well, idk"
+      Outcome: refines directing.4. Option 3: explicit priorities govern recall. Learning can suggest changes. Option 2, learned ranking influenced by standing advice, is a possibility, not an automatic transition. Option 1 is autonomous learned ranking.
+
+      Links: area Directing and play · draws on 1400, 1401, 1482, 1485, 1486, 1487, composition-and-behavior D7 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, lineage-rounds · summary Use explicit priorities and environmental triggers for recall. Learning may propose changes.
+
+1512. **Teaching can convey a construction pattern.**
+      2026-12-28. What can a learner receive when it lacks the teacher's newly grown circuit? Mark: "Also let teaching convey a construction pattern within compatible lineages. The receiver must pay to grow it and the pattern stays acquired."
+      Outcome: refines processes.14 and applies bodies.10. A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired.
+
+      Links: area Processes and rules · draws on 1053, 1058, 1302, 1354, 1507, 1509, composition-and-behavior D8 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, lineage-rounds · summary A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired.
+
+1513. **Delegate a priority sheet to the creature.**
+      2026-12-28. When do explicit priorities stop governing, especially when a player leaves a group unattended? Mark: "let me delegate to the creature, so i can always get baseline behavior. that's a mode, and you can base it on a cleared priority sheet so they'll set their own, or off an existing one they'll modify as they go. that's something I always wanted from rimworld: colonists that learn their job (making those titles they have actually useful). here, i could see separate individuals assuming composable ecological roles (or, i guess, like character traits that they assume and release as their internal conditions change w/rt the external conditions?) within their abilities and temperaments, like a bigger than average one might be a grazer / defender, or a fertile one that manages young might be a breeder / brooder that gets food brought to it from others...? idk!"
+      Outcome: refines directing.4 and mesocosm.2 and applies bodies.1. Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421.
+
+      Links: area Directing and play · draws on 1201, 1400, 1401, 1421, 1511, composition-and-behavior D9 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, cosmograph-simplification · summary Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421.
+
+1514. **One table and node view for recall.**
+      2026-12-28. How should a player edit an environmental trigger? Mark: "(Recommended) One editable priority table with environmental conditions per ability. Open a row as nodes for compound conditions; edits work both ways."
+      Outcome: refines host.2 and applies directing.4. The priority table and the node view edit the same condition, in both directions.
+
+      Links: area Host and network · draws on 1482, 1487, 1495, 1505, 1511, 1513, composition-and-behavior D10 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host, final-shape · summary The priority table and the node view edit the same condition, in both directions.
+
+1515. **Compatibility for teaching across lineages.**
+      2026-12-28. Case 1053 limited cross-lineage teaching to acts. When can a learner receive a construction pattern? Mark: "(Recommended) Allow teaching across lineages when the learner can reproduce the required functions and connections. Teach the pattern, not the teacher’s weights; otherwise imitate the act."
+      Outcome: refines processes.14 and ecology.7 and amends case 1053. Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
+
+      Links: area Processes and rules · draws on 1053, 1058, 1242, 1243, 1509, 1512, composition-and-behavior D11 · amends 1053 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, lineage-rounds · summary Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

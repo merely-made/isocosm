@@ -90,6 +90,12 @@ through the existing ordered authority.
   split, join, death, new life and descendant remain distinguishable on replay.
 
 ### P3. Revision invalidation for derived consumers
+[Developmental control](../../design_docs/2026-12-28_composition_and_behavior_plan.md#m-developmental-control)
+needs P1's correspondence across P2 revisions. Follow each repeated
+occurrence, including disappearance and regrowth, separately from the
+origin of the design. Verify that swapping storage order leaves a
+learned adjustment on its actual bearer, not its mirror.
+
 Geometry, collision, animation and functional readings identify the source revision they reflect, and a consumer learns when it is stale.
 - Needs: P1
 - Rulings: 405
@@ -108,6 +114,7 @@ still match. A missed revision forces a fresh read of the affected scope.
 | Door swing or wall cut | Occupied and swept spans, clearance, adjoining places, [room uses](2026-10-28_sim_plan.md#rooms-and-facilities), access, affected cover and pictures | Unrelated buildings, unchanged materials |
 | Lost supply connection | Downstream availability and dependent operations | Unchanged contact geometry |
 | Growth, displacement or lost support | Affected frames, loads, movement, exposure and dependent parts, including earlier bounds | Unchanged source identities |
+| Signal cut, graft or new branch | Local control bindings, delay, reach, pending commands, effective capability and memory support | Unaffected occurrences and history on surviving support |
 | Palette, camera or presentation budget | Relevant [appearance and draw products](../../design_docs/2026-12-20_isometer_landscape_plan.md#procedural-appearance) | Physical revision, holdings, measurements and random streams |
 
 - Done when: incremental and cold results agree on either side of a site

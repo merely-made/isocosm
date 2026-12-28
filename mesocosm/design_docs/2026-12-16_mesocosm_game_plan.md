@@ -170,7 +170,9 @@ reasoning.
 3. **See who learns and who helps.** Read how many responses the body
    can remember and how many it can keep ready. Lock a memory against
    replacement, even while dormant. Edit the conditions for members who
-   already know the response. Each still chooses how to act. A tactic
+   already know the response. Rank what to keep ready, or delegate the
+   sheet from blank or from an existing ranking. Each still chooses how
+   to act. A tactic
    can emerge from several choices. A line your creatures feed or help
    regards you better, one they harm regards you worse. Individuals can
    become precious for what they do for the rest.
@@ -275,6 +277,16 @@ Show what would change for which descendants before applying an edit.
 Changing inherited development must not reconstruct an adult, heal a wound
 or rewrite who parented an earlier birth.
 
+**Who sets the priorities?** In the [priority table](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+inspect the ability, conditions, readiness and priority. Open any row
+as nodes to edit compound conditions. Keep your ranking and consider
+suggestions, or **delegate**. Hand over a cleared sheet to see how a
+member sets its own priorities, or an existing sheet it can change.
+Show what changed and on whose experience. Clearing the sheet leaves
+abilities, memories, locks and temperament intact. Leaving the site
+does not hand over control of the sheet. Ranking governs readiness;
+standing advice on which act to take remains advice.
+
 **When two subclades of the same lineage interbreed (D7),** show both
 parents in the family history and **shared** in the editor. The child's
 inherited variation is real. It follows shared template changes and
@@ -301,6 +313,14 @@ An ordinary animal acts on its own priorities, perceptions and experience
 without requiring colony management. A lineage organized as a collective
 can have collective controls. Advice, practice and inherited ability remain
 distinct even when they produce similar behaviour.
+
+**Roles can overlap (1201, 1421).** Read a grazer's contributions to
+defence, a breeder's care of young and a provider's actual deliveries.
+Show how a member's preferences and work changed with its condition and
+surroundings. The same individual can do several of these or relinquish
+one. Being called a defender cannot confer fighting ability. Being called
+a brooder cannot summon food. Follow who knew of the need, who acted and
+what was received. Distinguish current work from retained expertise.
 
 **Open, not ruled: reuse across lineages.** Case 1265 already places
 the character's learned habits in the player's hands. Mark raised
@@ -450,7 +470,13 @@ the accounts. Confirm that an autonomous body can still decline a request.
 - Compare a migrant with six remembered responses and three ready with
   a specialist supporting three of each. Verify the cost in the grown
   body. Recall a dormant locked response on a sensed cue. A full locked
-  bank can improvise but cannot add a memory. See [M3.6](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
+  bank can improvise but needs more support to keep another response.
+  Disconnect a locked memory and restore access, then destroy its support
+  and verify that regrowth alone cannot restore it. See [M3.6](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
+- Compare explicit ranking with both delegation bases. Edit a compound
+  cue from both views. Preserve it on a change of attention. Interrupt
+  provisioning, check the consequences for both parties, and verify
+  that a role description alone changes neither choices nor intake.
 - With two competing requests for five and resources for six, show one
   whole party and a refusal with one available. See [LR9](2026-11-09_lineage_rounds_plan.md#lr9-shared-lineages-and-adopt-or-branch).
 

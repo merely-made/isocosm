@@ -287,6 +287,29 @@ three memories and all three locked, a creature can improvise a fourth
 maneuver but cannot retain it until there is room. The event can still
 be remembered in the world's history.
 
+**Access and loss.** A cut connection can isolate a stored response;
+repairing that path can restore access. Destruction of its support can
+erase even a locked memory. Practice can create and retire processing
+units at bodily cost. Whether it induces more supporting tissue, when
+and how much depends on the lineage. New capacity does not recreate the
+contents lost in an injury.
+
+**Who sets readiness?** [The priority sheet](2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+shows abilities, environmental cues and recall priorities. Open a row as
+nodes to edit compound conditions. Both views edit the same rule. Keep
+the ranking explicit with learned suggestions, or delegate it. Clear the
+sheet to see this individual's own priorities or let it revise a copy
+of the existing ones. Clearing priorities does not clear the individual.
+Delegation is a choice, not a side effect of moving the camera.
+
+A grazer can also defend; a breeder can brood and another animal can
+bring food. Show actual contributions alongside changes of preference.
+Show an offered delivery, a blocked one and food received separately.
+These descriptions can come and go without assigning jobs or making
+anyone act. A compatible teacher from another lineage can pass on a
+pattern for a learner to grow at its own expense, not the teacher's
+weights. Otherwise the learner can imitate an act.
+
 The [body plan](../mesocosm/design_docs/2026-10-28_bodies_plan.md#response-capacity)
 owns the cost and limits. The [chooser](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
 owns recall and use. Compare a return to the jungle after two seasons
@@ -295,8 +318,9 @@ with the same journey by an animal that never learned the response.
 For a learned scorer, compare a small feedforward function of current cues
 with the same inputs plus recurrent state. Hold the menu, history and
 action costs fixed. Test short-term recall by clearing only the recurrent
-state, lifelong change by clearing only personal weights. Neither reset
-may erase a named witness or a bodily injury. That makes the cost of
+state, learned preferences by masking personal adjustments and structural
+learning by separately masking personal units and connections on a test
+copy. None of these controls may erase a witness or repair an injury. That makes the cost of
 forgetting testable without requiring the player to read weights.
 
 A useful test of the terrarium is to withdraw direction, then compare the
@@ -626,9 +650,11 @@ part of the check, not an admitted table.
 
 Cases 1481–1487 separate editing a trigger, keeping a memory, having it
 ready, acting on it and passing it on. The examples illustrate limits,
-not fixed slot counts or biome lists. The conversion from grown functions
-to capacity and the ranking of competing responses remain to be specified
-and tested. The existing movement scorer does not supply either.
+not fixed slot counts or biome lists. [Composition and behavior](2026-12-28_composition_and_behavior_plan.md)
+settles the ownership of ranking and teaching, with distinct checks for
+the motor, chooser and unattended decisions. Conversion from functions
+to capacity and the numerical learning rules remain open. The existing
+movement scorer is not a response bank.
 
 **Completion test for the whole design.** Found a world from the chosen
 rules; trace a changed habitat into a changed opportunity; account for

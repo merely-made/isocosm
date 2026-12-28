@@ -98,6 +98,10 @@ identical occupied ground with simulation off and immediately after enabling it.
 
 #### Arranging shells
 
+The saved construction is a [reusable definition](2026-12-28_composition_and_behavior_plan.md#g-procedural-composition).
+The map tools and generator exchange the same outlines, bindings,
+overrides and placement operations. The interface below is a proposal.
+
 **Reading, not ruled.** A small node editor could expose the same
 [placement rules](../mesocosm/design_docs/2026-10-28_sim_plan.md#placing-related-shells)
 on this map. A node has a stable key, typed inputs and outputs, parameters
@@ -117,8 +121,9 @@ for a single piece without requiring graph editing. A placement can choose
 among several saved outlines, mirror an instance where allowed, face a
 guide, step with the ground or return around a corner. A change to the
 family previews its effect on bound instances; a local override belongs
-to one occurrence. Keep recursion inside bounded rules. Refuse a cycle
-between graph nodes and show the offending connection.
+to one occurrence. Keep recursion inside bounded rules. Refuse a same-evaluation dependency
+cycle and show the offending connection. The resulting street or
+support network can contain loops.
 
 Compile to the same versioned request as a direct action. Highlight the
 conflicting wall, opening or gap on the map and its source in the graph

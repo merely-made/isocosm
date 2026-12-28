@@ -207,6 +207,16 @@ an old change fresh. Preserve the individual's response. Commit the result
 before forward scoring (1292); retain fractional progress (1301).
 See the creature lineages brief §6 for the policy and unit marks.
 
+[Adaptive policies L](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies)
+distinguishes the inherited mark, a developed copy and a processing unit
+added during life. Review can offer a heritable design; it cannot treat
+a member's newly grown circuit as an inherited weight. Check a hybrid
+whose parents share an origin but have different acquired structures.
+A lesson can carry a pattern even between unrelated lines with compatible
+functions and connections. Record it as acquired, not an ancestry
+link. Crossing inherited units, teaching a pattern and absorbing fresh
+practice must produce distinguishable histories.
+
 Done when a repeated boundary with unchanged evidence contributes nothing
 again, a later successful act contributes anew, and a rejected candidate or
 read-only preview cannot spend the evidence. Compare opposite signs, an
@@ -603,6 +613,13 @@ the actor when expressing drives, adding act bonuses, choosing, counting
 and showing decisions. Keep own practice, seeded expression and the share
 handed down at birth distinct. Never read a later unassigned drift as if
 it were a subclade's own result.
+
+Apply this to movement as well. The current `directing/movement/roads.rs`
+falls back to the lineage; `movement/session.rs` can absorb directly
+there. A personal fit, read, demonstration and adoption must agree on
+scope. Two subclades with opposite practice must not overwrite one
+another. Check birth, replay and a second adoption without fresh credit.
+This extends P1's target, not the status of the paused integrations.
 
 Distinguish deliberate shared policy edits from local adoption (1365).
 Keep an authored source and an explicit set of specialized inherited

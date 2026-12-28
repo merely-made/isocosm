@@ -89,7 +89,8 @@ Unify creature and character appearance on `FORM_GRAMMAR_V2` and `LiveBodyRender
 Unify the nine movement paths into the three-layer architecture (`D1`, `D6`):
 
 ```rust
-// Compile-ready target contract in shared/isometer/src/bodies/motor.rs
+// Illustrative cyclic preset and pose cache in shared/isometer/src/bodies/motor.rs.
+// Partial view: per-occurrence bindings, signal delays and feedback live in M.
 pub struct GaitRow {
     pub duty_factor: f32,        // fraction of cycle each foot stays planted (0.35..0.85)
     pub leg_phases: SmallVec<[f32; 8]>, // [0.0, 0.5] biped, [0.0, 0.5, 0.5, 0.0] trot, tripod, etc.
@@ -110,7 +111,8 @@ pub struct MotorState {
    - Derive supported gait classes and Froude speed bounds from the grown `BodyDocument` (`legs::chains`, `Balance`).
    - Route minute-tier and unwatched foraging (`shared/cosmograph/src/spatial/foraging/route`) over `Places` passage clearance and Froude reach (`Stack 12`) plus end-pose `check_pose` stand validation, removing 128-sample serial `plan_stride` capsule sweeps from A* edge trials.
 2. **Layer 2 (Shared 60 Hz foreground CPG motor + 2-bone terrain IK in `shared/isometer/src/bodies/motor.rs`):**
-   - Select gait row from leg-chain count and Froude ratio (`0`: serpentine/undulating spine wave from `critter.rs`, retiring standalone `critter.rs`; `2`: alternating biped walk/run; `4`: walk -> diagonal trot; `6+`: alternating tripod), modulated by `FormGenome.streams[3]` (`Motion`) and role-targeted `IdleChannel`s (breathing, head poise, tail sway without moving planted soles).
+   - Run [the developed circuit](2026-12-28_composition_and_behavior_plan.md#m-developmental-control). Growth binds local controllers, their neighbors, real senses and available actuators. Gait rows are inherited starting patterns where the parts fit: a spine wave for a propulsive trunk, alternating steps for two legs, walk or diagonal trot for four, alternating tripods for suitable six-legged forms. Count and Froude ratio alone cannot select a solution. Keep `FormGenome.streams[3]` (`Motion`) and role-targeted `IdleChannel`s; let feedback and practice adjust coordination within mechanical limits.
+   - Keep force limits and placement here, including when a local controller asks for too much. Exercise odd counts, injury, non-foot contacts and forms that cannot move themselves. A drawing or an idle channel cannot establish traction.
    - Anchor planted soles to terrain height/footholds and solve `isometer_core::legs::Leg::solve` 2-bone IK into `Skeleton` bone matrices for `SkinnedMesh` (and rigid part transforms), feeding `Pose.feet` into Voxel and Hybrid draws alike.
    - Fix `mesocosm-genet/src/app/foreground.rs` to preserve `walk.at(step).fraction` for smooth 60 Hz sub-cell root and limb motion, turn `foreground_walks` on for watched play, tick wall-clock walk/idle animation on VTT `table_map` token moves, and upgrade `eponym-motion::solver` to hold a persistent local Conatus terrain collider neighborhood and emit valid IK-solved `Pose.feet` on `Handback`.
 
@@ -128,6 +130,7 @@ Eliminate the per-tick scanning, hashing, cloning, and Genesis-replay taxes (`D3
    - Replace per-step `Continuation::seal` / `validate_session` JSON+SHA-256 digests and in-memory `put_section("mesocosm")` JSON round-trips with integer `(native_revision, physical_revision)` checks and reuse `cosmograph-host`'s persistent `Ticker` worker instead of spawning an OS thread per step, computing SHA-256 seals lazily on save/checkpoint/export.
    - In `crates/isonetry/src/family/journal.rs` (`before_publish`), remove synchronous `replay_suffix` double-simulation on trusted local host commits and compute the candidate witness once instead of five times.
 3. **Resumable state snapshots (`Saved` v7 and `.cosm` checkpoints, `Schema 9`):**
+   - [Across scales](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales) specifies which acquired structures, support bindings, outstanding credit and personal histories must remain resumable when their causal records age out of the tail.
    - Extend `cosmograph::history::Saved` (`SAVE_VERSION = 7`) and `isonetry` `.cosm` checkpoints with an optional postcard/serde `State` snapshot (`snapshot: Option<Box<State>>`, `tail_start_tick: u64`, configurable `max_tail_ticks = 1_440` / `max_tail_records = 4_096`).
    - `Session::load` restores directly from `snapshot` and replays only trailing `entries` after `tail_start_tick` (`O(state + tail)`), verifying the FNV-1a witness on save/sync. Drop `v1..v5` replay-only code paths and retain a one-time `v6` / `.cosm` v1 replay-and-upgrade fallback for repository fixtures.
 
@@ -136,6 +139,11 @@ Eliminate the per-tick scanning, hashing, cloning, and Genesis-replay taxes (`D3
 ### W6. Unified `isocosm-genet` host modes and `isomere`-styled UI panels
 
 Finish the user-facing consolidation across VTT, Mesocosm, and Eponym (`D4`, `D7`, `D8`):
+
+Use the same typed panels for the [priority table and its node view](2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+where a seat can direct a creature. The two views edit one condition.
+Seat disclosure and control of that sheet remain distinct from global
+access to the world-authoring tools.
 
 1. **Clean `table_map` UI on `shared/isomere` (`crates/isocosm-views`):**
    - Wire `shared/isomere` palette/chrome tokens into `isocosm-views`.
