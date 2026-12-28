@@ -1,5 +1,7 @@
 # Everyday lives: what an act means, and why do it again?
 
+**Status · 2026-12-28:** [How a group acquires authority](#how-a-group-acquires-authority) specifies collective founding, offices, sources of law and disputed succession (D13–16). The [checks](#how-to-check-institutional-continuity) are proposed; [Findings](#findings) separates them from today's institutional operations.
+
 **Status · 2026-12-28:** Cases 1524 and 1525 distinguish valuing a custom and teaching successors from knowing how the work is done. The mechanism is proposed.
 
 **Status · 2026-12-24:** Cases 1444 and 1445 govern what agreements mean and how requests circulate. The mechanism below is proposed; Eponym's journal is case 1443.
@@ -412,6 +414,279 @@ without making each a terminal enum value. Whether the native ending wire
 type changes is open. Keep old saves honest. A successor must accept a
 responsibility; one person's change of heart cannot adopt another's goal.
 
+## How a group acquires authority
+
+A practice can outlive everyone who started it. That explains persistence.
+It does not yet explain why someone who disagrees would recognize another
+person's right to decide. [Local practice](2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+and [collective action](doctrine.md#processes-12-collective-action) answer
+different questions about the same events.
+
+| What we see | What would distinguish it |
+| --- | --- |
+| Role | A member often divides the food. Ask who did the work, how well and on which occasions. |
+| Influence | Others follow this member's division because they trust, need or fear this particular individual. Change the individual. |
+| Custom | Successors learn the same routine from their partners. Change who teaches the newcomer. |
+| Norm | A member believes this is how division ought to work and might pay to correct a departure. Hold the material outcome fixed. |
+| Agreement | Particular parties undertake to use this division or accept a judge. Check the terms and who is bound. |
+| Office | Members recognize a position with responsibilities that can pass to a successor. Ask who fills it and whose consent or authority it rests on. |
+| Law | The polity has grounds for treating a rule as binding within a scope. Ask who can apply it to a disputed case and on what authority. |
+
+These are independent distinctions. A respected worker may lack an
+office. An officeholder may be inept. A law can prohibit a widespread
+custom. A new law can precede any corresponding habit. A group can
+keep a practice alive after losing the means of enforcing it.
+
+### Factions and polities
+
+A faction is the relation among people acting together. Members cooperate
+on the basis of actual consent, motives, ties and standing. Where they
+disagree the world's general protocols let them use their preferred
+method for this occasion (63, 133, 985). That does not give a victor a
+continuing right over dissenters. A party can follow the same scout for
+years and still be a faction.
+
+A polity has a continuing way of making decisions in its own name. It
+can act through one qualified individual or several. Where authority
+is collective, disagreement can block that act without disabling the
+others (138). A polity can be as narrow as the group responsible for
+the common store. The same members can hunt by consent and belong to
+two different polities concerned with food and land. The faction does
+not disappear when some of its members found a polity.
+
+An institution need not be a sovereign polity. A guild can rely on the
+town to uphold its decisions. A durable arrangement under town authority
+can also be just an agreement: if it never acquires a decision method of
+its own, keep its actual parties, judge and host (64, 992). Independent
+polities deal with one another as a faction, including by treaty (67).
+
+**D13.** Alignment can give rise to a faction spontaneously. The group
+must establish a way of deciding in its own name. Distinguish agreement
+on this division of food, a promise to deliver a fixed ration each day,
+and a decision establishing *who has authority to settle future claims
+and by what method*. Only the last can found a polity. The constitution
+is the standing method established by that collective process. The same
+people can use the same method before and after founding, but its basis
+has changed. Repeated compliance, a population threshold, private
+preferences and the passage of time cannot make this transition.
+
+**Reading, not ruled.** A quarrel, scarcity, a costly need to keep
+assembling everyone, or the opportunity to make an undertaking others
+can rely on can motivate a proposal. People must still form the support
+and carry out the group process. Use the faction's means of acting
+together to found it; requiring authority from the not-yet-founded
+polity would be circular. Preserve the participating bodies or groups,
+issue, alternatives, actual deciding acts, result, focus, means of
+support and effective date. A failed attempt leaves its own history.
+A single body can execute the group's decision. Its presence in the
+founding event cannot by itself prove the collective process happened.
+An authored founding can supply an initial fact under Schema 1; do
+not fabricate a history of consent behind it.
+
+**How different constitutions can grow from the same work.** Who
+keeps getting invited shapes access to practice (1525). It also shapes
+whose judgment is known and whose support matters. After shortages,
+one group might trust the brooder who knows the young. Another may have
+learned to distrust a monopoly over stores. A third accepts the same
+person as a competent distributor but insists several parties decide
+entitlements. Care, expertise, trust, influence and authorization must
+remain distinguishable.
+
+Case 987 ranks available methods by alignment weighted by influence at
+founding. This is the simulation's account of which form emerges. It
+need not be an election the inhabitants witnessed. Use the corresponding
+distributions for anonymous groups and seeded ties. A method cannot
+supply its own physical means of enforcement by winning.
+
+**Illustrative transfer, not a prescribed voting system.** Suppose
+four parts of influence favor the current carer deciding, three a
+council and two an elder. If the weakest alternative drops out and
+its supporters next favor the carer, the result is six to three. If
+they next favor the council, it is four to five. Same people, same
+first choices. Those later preferences could reflect experience of
+whose rulings still worked under scarcity. Compare the two without
+changing the lineage policy. Never rerun the founding calculation as
+an automatic replacement for a constitution already in force. With
+the same rankings and no act of founding, both groups remain factions.
+
+### When a role becomes an office
+
+**D14.** Doing the work makes a role visible. An office exists when
+people recognize a continuing position, what its holder may or must
+do, and how someone can take their place. It can be vacant. A faction
+may already fill that office by consent. A provisioning group might accept
+a different distributor every season, expecting each to hear the same
+requests. Others can withdraw their cooperation. The position and the
+sequence of holders have a history even before a polity exists.
+
+A polity can recognize that office through its own process. Link the
+earlier practice and terms to a dated grant. For example, the holder
+can now issue allocations against the common store, but still cannot
+decide who qualifies as a member. Earlier distributions remain acts by
+consent. The polity can instead create a new office. A recognized office
+is part of rank (56), distinct from ability and reputation. Changing
+the holder need not amend the constitution.
+
+**Reading, not ruled.** Apply the existing qualification and deciding
+act (986) to filling a post. Distinguish eligibility, selection, acceptance
+where required, tenure, actual work, suspension and removal. A rule
+may designate the currently responsible carer or require a separate
+choice among candidates. A change of care can affect tenure only if
+the recognized method makes it relevant. A title inferred from frequent
+work, a player's priority sheet or training with the previous holder
+cannot confer powers on its own.
+
+### When a custom becomes law
+
+**D15.** A custom becomes a source of law for this polity on this
+matter when its institutions recognize the practice as a reason that
+can bind a decision. It need not be written down or reenacted as a
+statute. Distinguish the authority to recognize a kind of source from
+the finding about a particular practice. A polity might recognize
+local feeding custom but refuse to let custom determine succession.
+
+| Source the polity accepts | What a judgment must be able to cite |
+| --- | --- |
+| Enactment | Authorized decision, version in effect, subjects, place, period, exceptions and applicable power |
+| Prior judgment | Deciding body and authority, earlier issue and facts, finding, which part governs and why the present case fits or differs |
+| Living custom | Whose practice counts, where and when, evidence of alternatives, expectations and dissent, and the interpretation accepted for this matter |
+
+**Reading, not ruled.** Apply the polity's own way of resolving conflict
+between sources. Retain competing readings if it cannot settle them.
+“Feed the young first” could mean before adults, before visitors, or
+until a minimum is met. The old distribution totals might fit all
+three. In a shortage, record which meaning was applied, to whom and
+against which competing claims. A judgment about one shortage becomes
+a precedent only where the polity gives judgments that weight.
+
+A living practice can change while an enactment based on it stays
+fixed. Resolve the source at the time relevant under the rule. Preserve
+the actual evidence used even if later inhabitants learn something
+different. Absence of witnesses is not proof of absence. What the
+polity decides, what reached those affected, what was done, what could
+be challenged and what was enforced belong to separate events.
+
+### Disputed succession
+
+**D16.** A predecessor named an apprentice. The storekeepers recognize
+the apprentice; a district recognizes the new carer under an older
+understanding of the office. Keep both claims, their grounds, who
+recognized or rejected each, the decisions each issued, and which
+people honored them. A rival claim is a fact about a dispute, not a
+second copy of the office, its treasury or its means of acting.
+
+**Reading, not ruled.** Keep an attempted order, a storekeeper acting
+on it, and an accepted exercise of polity authority separate. A person
+can part with grain on the strength of a disputed order, even if a
+later judgment finds it invalid. Settle the real transfer once against
+its source. The other claimant can still issue a conflicting order
+but cannot spend the same grain. A ruling may recognize, reject or
+remedy earlier actions through the polity's procedures. Preserve what
+happened and any outstanding remedy. If the polity cannot resolve the
+claims, different constituencies can continue to honor different acts.
+Do not pick a winner by storage order or let a contested position
+disable unrelated powers.
+
+### The decision and what happens afterwards
+
+**Reading, not ruled.** Reuse the typed conditions of
+[composition G](2026-12-28_composition_and_behavior_plan.md#g-procedural-composition).
+A form says who qualifies and what act decides (986), with scope,
+cost and evidence. The procedure can require an ordinary process such
+as accepting a nomination, drawing lots or winning a contest. The
+person who proposes, the people entitled to decide, the person who
+executes and the subjects of an act are separate bindings. A chooser
+can propose or refuse. Only native admission can establish what was
+exercised.
+
+1. **Identify authority at the time.** Bind the proposed act to a
+   particular polity, constitutional revision, matter and scope. Resolve
+   the relevant qualifications, standing and source revisions using
+   the prescribed evidence. Who knows of the rule, who it addresses
+   and who can decide under it can be three different sets.
+2. **Decide.** Collect the actual approvals or deciding acts. Preserve
+   the offered terms and witness for each. Keep proposed, ready and
+   applied distinct. Recheck the mandate, electorate, support and
+   required resources at use. If the facts authorizing a pending act
+   changed, require a fresh decision rather than transferring a vote
+   to a successor. A valid completed act retains its original witness.
+3. **Publish and perform.** A decision may establish an entitlement or
+   obligation. Transmission takes actual routes. A grant to distribute
+   grain does not move grain. Use the title, custody, reservation and
+   exact debit paths for what is held. A member can disobey. A person
+   may exercise force or deliver grain without holding office; resolve
+   the physical act without certifying it as a polity decision.
+4. **Judge and enforce.** A claim, the evidence that reached the
+   judge, a finding, its remedy, the attempt to carry it out and actual
+   compliance differ. A polity can withhold provision or revoke what
+   it has authority over (988). Charge its real means or those of a
+   host that undertook to act. A false report can lead to a mistaken
+   finding. A correction or reversal is another act. It cannot unspend
+   food or erase the first judgment.
+5. **Learn.** Individuals can learn whom to trust, how to press a
+   claim, when others will comply and which methods they approve of.
+   Derive a polity's alignment from its own acts, including founding.
+   Compare its constitution with the methods its members now prefer
+   (legitimacy), and enforcement attempts with observed compliance
+   (efficacy, 989). Neither changes the constitution automatically.
+   An influential faction can capture a deciding body while the same
+   constitutional method continues to run.
+
+A general permission or prohibition is not a world physics rule. A rule
+against taking grain cannot make reaching for it mechanically impossible.
+A locked store or a guard actually stopping someone can. Conversely,
+access alone cannot grant the authority to transfer title.
+
+### Continuity without permanent members
+
+The constitution, office, appointment, rule and particular judgment
+need separate identities and histories. Resolve them at the date of
+the action, not by looking up today's holder. What survives a death
+depends on what it belonged to. A personal promise follows its own
+terms. A duty attached to a continuing office can still be due while
+it is vacant. The successor does not acquire the predecessor's skills,
+relationships, private knowledge, deeds or personal property by taking
+the position. The duty to feed the young can survive even when nobody
+remembers how to preserve the food.
+
+Distinguish a single blocked decision from an **inactive** polity
+without operating support, a **suppressed** one prevented from acting
+by another, a **superseded** one whose focus another effectively binds
+and a **subordinated** one whose methods serve a faction (990). Test
+loss of a host by tracing which decisions depended on its backing.
+Members can find other means or continue by consent. An inactive
+polity can revive. Its constitution changes through its own methods,
+including amendments (134). Secession is the seceders' act (135).
+Force outside the constitution can found another polity, not silently
+change the old one. A polity ends by dissolution or when nothing
+holds it any more (136). A surviving charter can preserve the record
+but cannot undo dissolution or supply a living officer.
+
+### Records and boundaries
+
+**Reading, not ruled.** Use one world history. These are the identities
+and links needed, not new top-level agent kinds. A participant's
+knowledge of a claim is a separate, sourced observation. The simulator
+being able to trace an authority is not evidence that every member has
+heard of it.
+
+| Owner | Identity and links |
+| --- | --- |
+| Collective processes and Cosmograph institutions | Founding event to polity and constitutional revision. Keep the originating group and methods used distinct from the methods the decision creates. Resolve the polity independently of any founder's life. |
+| Position and tenure | Office identity, scope, duties, appointment and removal method, terms by holder and interval. Link earlier consensual service to any subsequent polity recognition, the granting act and the exact powers granted. |
+| Claims and responses | Office, claimant, grounds, interval, supporting or opposing act and its actor. Multiple claims can coexist. Preserve evidence of who actually acted on each order. |
+| Sources and judgments | Polity, competent body, subject matter, effective interval, accepted source and revision or dated evidence, interpretation, facts, decision, appeal and remedy. Distinguish authority to decide from evidence about the case. |
+| Existing proposals and operations | Constitutional basis, relevant office and tenure, authorized operation, exact target, voters or deciding act, support, executor, application event. Preserve the source of each approval. |
+| Commitments, custody and projects | Bind a duty to a person, office or polity as the terms require. Link the accepted operation to each exercise, transfer and outstanding quantity. Keep authorization separate from performance (D11). |
+| Observers and interfaces | Show what the occupant has done, what the position permits, who recognizes it, the basis of the last ruling and its result, each filtered to the observer. A player controlling the holder has only the powers that holder can actually exercise. |
+
+For example, follow a ration claim to the accepted source, the judgment
+interpreting it and the remedy. Follow the judge separately to the
+tenure, office and constitutional grant in force then. Follow the grain
+to the actual debit and recipient. One of these chains may be complete
+while the other two are missing or disputed. Do not fill the missing
+links from the successful outcome.
+
 ## Integration and done-conditions
 
 - **Cosmograph.** Use the same action and evidence rules for backstory,
@@ -443,6 +718,50 @@ responsibility; one person's change of heart cannot adopt another's goal.
   of a lost opportunity and verify that the world blocks the impossible
   result while permitting an honest mistake. Check a stale reason, a
   corrected account, duplicate delivery and a disclosure by inference.
+
+### How to check institutional continuity
+
+**Done when:** hold membership and practice fixed. Run with an aligned
+faction, a failed attempt to found, and a completed group process. Leave
+the most popular decision method unchanged across all three. Only the
+last produces a new constitution. Compare a group forming by consent
+with an authored faction record that has no members.
+
+Compare the same distribution under a respected individual, a party's
+agreement for one occasion and an office. Keep stock, skill and the
+physical transfer constant. Vary who is present, whether a member
+disagrees and which decision is authorized. Re-run with a different
+occupant who has less prestige. Trace what the new occupant can decide,
+who knows, who complies and what reaches the young.
+
+Recognize an existing office. Verify that its earlier acts do not gain
+polity authority. Decide the same shortage under a custom, an enacted
+version and a precedent. Vary the accepted source independently of the
+actual behavior. Change the practice afterwards. Recover the original
+basis and interpretation, including dissent and limited notice.
+
+Give rival successors support from different districts. Let one district
+honor an order, the other refuse, and a storekeeper act on a claim that
+is later rejected. Compare a settlement under the polity's procedure
+with a dispute still open. Check that the stock, the claim and the
+later remedy each have their own history.
+
+Test one institution with two powers: block a disputed allocation while
+an unrelated repair can still be decided. Change a representative after
+approval but before application. Refuse a stale pending authority; keep a
+completed decision attributed to its original actors. Transfer contested
+stock only once. Test a dependent guild and a separately financed guild
+when town enforcement fails. Compare inactivity and revival with actual
+dissolution, and an ordinary amendment with an outside seizure.
+
+Across a save, replay and a change of detail keep particular titles,
+holdings, powers, terms, outstanding disputes, effective intervals and
+admitted acts. Estimate anonymous support from the joint distribution
+of eligibility, preference, influence and access. Do not turn aggregate
+popularity into a particular person's vote, consent, testimony or
+succession. Preserve differences in who recognizes, knows and can
+enforce which decision. Distinguish each observer's account from the
+simulation's record.
 
 ### When someone is actually being managed
 
@@ -518,8 +837,9 @@ Give the player access to those contradictions through play.
 Use the same distinctions at polity scale. Title, occupation, supply,
 legitimacy and enforcement have different holders. A ruler's order to
 deliver grain is neither universal knowledge nor proof of dispatch.
-Represent an office separately from its current occupant. A vacancy, a
-rival claimant, coercion or a blocked route can interrupt execution.
+Follow the [office and tenure](#when-a-role-becomes-an-office)
+separately. A vacancy, rival claimant, coercion or a blocked route can
+interrupt execution.
 A story opportunity reads the resulting conditions. Introducing a new
 event is a declared exercise of authority, not a retrospective change
 to make a sentence true.
@@ -602,7 +922,54 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
 
   Links: area Directing and play · draws on 1445 · summary Direct requests, word of mouth and public calls can carry different terms.
 
+- **D13, a group must found its polity (2026-12-28), refines schema.2 and processes.12 and applies schema.5; promoted to case 1529.**
+  Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction" Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding.
+
+  Links: area Processes and rules · draws on 1529 · summary Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding.
+
+- **D14, recognizing a faction’s office (2026-12-28), refines schema.4 and applies schema.5 and processes.12; promoted to case 1530.**
+  Mark: "Also allow a polity to recognize a recurring office that a faction already fills by consent, preserving its prior history without backdating authority." An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on.
+
+  Links: area The sim's schema and saves · draws on 1530 · summary An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on.
+
+- **D15, what can count as law (2026-12-28), refines schema.5 and applies schema.1 and processes.12; promoted to case 1531.**
+  Mark: "(Recommended) Each polity can recognize enactments, prior judgments or living custom as sources. Record which source and interpretation governed each case." Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case.
+
+  Links: area The sim's schema and saves · draws on 1531 · summary Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case.
+
+- **D16, rival claims to an office (2026-12-28), refines processes.12 and applies schema.4 and schema.5; promoted to case 1532.**
+  Mark: "(Recommended) Let rival claims attract different recognition. Keep contested acts and who honored them. Use the polity’s own means to settle them, if it can." Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
+
+  Links: area Processes and rules · draws on 1532 · summary Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
+
 ## Findings
+
+- **2026-12-28 · Institutions.** [Constitution and Polity](../shared/cosmograph/src/schema.rs)
+  carry members, a governance key, focus, support account, host,
+  founding cause, accounts and ending. [FoundPolity](../shared/cosmograph/src/stage/staged/mod.rs)
+  uses the actor and optional target as initial members, keys the polity
+  by the actor and takes governance from the effect. Distinguish the
+  [asserted faction](../shared/cosmograph/src/asserted/apply.rs) stored
+  as a polity with empty constitutional membership (760) from a faction
+  acting by consent. [Polity readings](../shared/cosmograph/src/polities.rs)
+  distinguish relations from constitutional membership. Neither a relation
+  nor an authored label is by itself an appointment.
+- **2026-12-28 · Decisions.** [Institution requests](../shared/cosmograph/src/institutions/types.rs)
+  cover operations, amendment and dissolution. [Policy](../shared/cosmograph/src/institutions/policy.rs)
+  resolves unanimous members, specified representatives or a governance
+  process. [Admission](../shared/cosmograph/src/institutions/admission.rs)
+  and [scheduled action](../shared/cosmograph/src/institutions/producer.rs)
+  check the deciding parties and current support. The former refuses
+  changes of host by ordinary amendment. [Institution tests](../shared/cosmograph/tests/society_institutions/constitution.rs)
+  refuse the old proposal after a death. [Project consent](../shared/cosmograph/src/projects/consent.rs)
+  separately checks the owner and grant. Neither a list of representative
+  IDs nor the identity of a founder is a succession rule.
+- **2026-12-28 · Law.** The [asserted law](../shared/cosmograph/src/asserted.rs)
+  holds a key, name, text, tags and parameters. [Story requirements](../crates/isocosm-native/src/native/reading/storylets.rs)
+  can check its presence. That does not establish enactment, jurisdiction,
+  notice, historical interpretation or enforcement. The mechanisms
+  proposed here extend ordinary acts and records rather than treating
+  authored text as executable commands.
 
 - **2026-12-24.** [Goals](../shared/cosmograph/src/goals.rs) keep a set of retained event IDs at each adoption. The native link from a [staged process](../shared/cosmograph/src/stage/goals.rs) requires an individual event. [Offers and agreement endings](../shared/cosmograph/src/social/asks.rs) use the deed list for standing, without checking that the actor knows each contributing deed. Exercise records a deed and a history entry. The [stock project](../shared/cosmograph/src/projects/mod.rs) separately knows reserved inputs, progress and outputs. The [Mill Ford checks](archive_docs/receipts/2026-12-13_everyday_life_plan_receipts.md#2026-12-24) distinguish agreement actions from changes to production records. Establishing which work fulfilled a particular promise remains open.
 
@@ -635,6 +1002,8 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- **2026-12-28.** D13–16 distinguish a faction emerging from alignment from a group founding a polity. Specified recognition without backdating, customary law, contested acts, succession and enforcement. Design only.
 
 - **2026-12-24.** Cases 1444 and 1445 connect purposes to direct asks, reports, public calls, agreement tests and judgments. Specified observer and settlement checks for Eponym's journal (1443).
 

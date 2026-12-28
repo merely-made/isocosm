@@ -8761,6 +8761,38 @@ summary = "A capable reader can revive what a surviving record conveys. Reconstr
 draws_on = ["129", "165", "171", "1476", "1487", "1523", "1525", "composition-and-behavior D21", "eponym-overlay D1"]
 plans = ["composition-and-behavior", "eponym-overlay", "mesocosm-overlay", "sim"]
 
+[cases."1529"]
+title = "A group must found its polity"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding."
+draws_on = ["8", "63", "81", "133", "985", "986", "987", "1024", "1523", "1524", "everyday-life D13"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1530"]
+title = "Recognizing a faction’s office"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on."
+draws_on = ["56", "63", "986", "988", "1523", "1525", "1529", "everyday-life D14"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1531"]
+title = "What can count as law"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case."
+draws_on = ["64", "81", "134", "769", "988", "989", "1444", "1524", "1529", "everyday-life D15"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1532"]
+title = "Rival claims to an office"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled."
+draws_on = ["65", "134", "135", "136", "138", "990", "992", "1530", "1531", "everyday-life D16"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9471,6 +9503,34 @@ source = "design_docs/2026-12-13_everyday_life_plan.md"
 area = "Directing and play"
 summary = "Direct requests, word of mouth and public calls can carry different terms."
 draws_on = ["1445"]
+
+[decisions."everyday-life D13"]
+title = "a group must found its polity (2026-12-28), refines schema.2 and processes.12 and applies schema.5; promoted to case 1529"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Processes and rules"
+summary = "Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding."
+draws_on = ["1529"]
+
+[decisions."everyday-life D14"]
+title = "recognizing a faction’s office (2026-12-28), refines schema.4 and applies schema.5 and processes.12; promoted to case 1530"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on."
+draws_on = ["1530"]
+
+[decisions."everyday-life D15"]
+title = "what can count as law (2026-12-28), refines schema.5 and applies schema.1 and processes.12; promoted to case 1531"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case."
+draws_on = ["1531"]
+
+[decisions."everyday-life D16"]
+title = "rival claims to an office (2026-12-28), refines processes.12 and applies schema.4 and schema.5; promoted to case 1532"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Processes and rules"
+summary = "Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled."
+draws_on = ["1532"]
 
 [decisions."falling-debris D1"]
 title = "plan creatures into the physics world (2026-12-28)"
@@ -12524,8 +12584,8 @@ draws_on = ["87", "117", "118", "119", "241", "1001", "1295", "1352", "processes
 title = "Collective action"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Factions act by consent, never gated; a group-vested polity is gated per act; constitutions change by their own way; force founds anew."
-draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "986", "987", "990", "schema.5"]
+summary = "Only a group process can found a polity. Disputed claims can persist. Collective deadlock affects one act. Force outside the constitution founds anew."
+draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "986", "987", "990", "1529", "1532", "schema.5"]
 
 [statements."processes.13"]
 title = "Making and learning"
@@ -12636,8 +12696,8 @@ draws_on = ["757", "760", "769", "834", "867"]
 title = "State follows methodology"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Own state exactly where there is own method; agent kinds are compositions; method by tier; one ledger read coarser up the levels."
-draws_on = ["8", "9", "37", "38"]
+summary = "State follows method. Alignment can produce a faction. A polity requires a collective process establishing its method."
+draws_on = ["8", "9", "37", "38", "1529"]
 
 [statements."schema.3"]
 title = "Provenance and identity"
@@ -12650,15 +12710,15 @@ draws_on = ["36", "42", "43", "45", "144", "145", "146", "organs.1"]
 title = "Tenets, alignment and standing"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Tenets distinguish expectation and approval. A practice can matter for itself. Alignment follows acts; standing is alignment, reputation and rank."
-draws_on = ["50", "51", "56", "79", "151", "1271", "1524"]
+summary = "Alignment follows acts. Reputation and political rank differ. Recognizing a faction's office preserves its history without backdating authority."
+draws_on = ["50", "51", "56", "79", "151", "1271", "1524", "1530"]
 
 [statements."schema.5"]
 title = "Polities"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "A polity enforces with what it provides and asserts; efficacy is read; a focus not a size; contingency borrows enforcement; no will to continue."
-draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024"]
+summary = "A polity determines the sources of law and can borrow enforcement. Keep interpretation, efficacy and legitimacy distinct."
+draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024", "1531"]
 
 [statements."schema.6"]
 title = "Minds"

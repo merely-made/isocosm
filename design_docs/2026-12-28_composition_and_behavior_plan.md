@@ -1070,9 +1070,13 @@ a practice the actor values with time, risk and competing work. Charge
 the effort even if the correction goes unheard. A recipient may disagree.
 Watch for voluntary use in private, effort spent correcting, or dropping
 the practice when pressure lifts. None alone proves a motive.
-Only an actual agreement or authorized decision creates the corresponding
-formal obligation. [Everyday life](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action)
-and [polities](doctrine.md#schema-5-polities) own those distinctions.
+A group can already fill a recurring office by consent. Alignment
+alone can yield a faction. A group process must establish a polity.
+Even a widely valued custom binds as law only where a polity recognizes
+it as a source. See [how a group acquires authority](2026-12-13_everyday_life_plan.md#how-a-group-acquires-authority)
+for recognition of earlier offices, decisions under living custom
+and rival claims. Learned priorities and the player's authority over
+a sheet are not powers of office.
 
 ##### What survives a loss
 
@@ -1375,3 +1379,5 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 - **2026-12-28.** D18–21 specify local customs, approval, training
   successors and learning from records. L6 and S2 distinguish continuity
   through turnover from reconstruction and shared ancestry.
+- **2026-12-28.** Linked L6 to collective founding and recognition of
+  faction offices. A practice can pass on without conferring authority.

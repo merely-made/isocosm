@@ -42,19 +42,20 @@ situation into an action; everything else is a relation, a record or a field
 over the things that do. The agent kinds are compositions: a creature; a
 faction, a relation acting through its members (one a person defines is a
 party); a polity, factions with a collective methodology and so a state; a
-lineage, kith and kin. A settlement is a faction until it has a methodology;
-a region is terrain. Method goes by tier: reactive creatures,
-belief-desire-intention denizens, normative characters; a creature becomes a
-denizen when the record keeps it, names it or relates it. State is one ledger
-read more coarsely up the levels, the collective providing the coarsening:
-body needs matter less as factions and polities grow.
+lineage, kith and kin. Alignment can spontaneously produce a faction.
+Only a group decision or process can establish a polity's own method.
+A settlement is a faction until then; a region is terrain.
+Method goes by tier: reactive creatures, belief-desire-intention denizens,
+normative characters; a creature becomes a denizen when the record keeps
+it, names it or relates it. State is one ledger read more coarsely up the
+levels, the collective providing the coarsening: body needs matter less
+as factions and polities grow.
 
 *Not each verified:* the tiers' agent methods.
 
-Links: draws on 8, 9, 37, 38 · summary Own state exactly where there is own method; agent kinds are compositions; method by tier; one ledger read coarser up the levels.
+Links: draws on 8, 9, 37, 38, 1529 · summary State follows method. Alignment can produce a faction. A polity requires a collective process establishing its method.
 
-*Refined 2026-10-22: the founding record's five nouns open it, from the
-design record's §3.1 (Mark: "Cite the founding record").*
+*Refined 2026-12-28 from case 1529. Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction"*
 
 ### Schema 3. Provenance and identity
 
@@ -86,43 +87,48 @@ it and the trust placed in it; whether a person may be owned is one, held or
 rejected like any other. Every agent's alignment comes from its acts: a
 sophont's; a faction's, weighting its members' by their influence; a
 polity's, from its decisions. Standing is alignment, reputation (the reach of
-one's deeds among those who know of them) and rank a polity asserts. A person's
-opinion follows the character. Direct dealings, reports, kinship and faction
-ties count insofar as the observer knows them. Lineage regard for a player's
-persona enters the creature bond under Mesocosm 2.
+one's deeds among those who know of them) and rank a polity asserts.
+A faction may fill a recurring office by consent. A polity can recognize
+that office. Preserve its history; polity authority starts at recognition.
+A person's opinion follows the character. Direct dealings, reports, kinship
+and faction ties count insofar as the observer knows them. Lineage regard
+for a player's persona enters the creature bond under Mesocosm 2.
 Some learn to value a practice for itself. Expecting it, approving of it
 and spending effort to correct others differ. Temperament, ties and
 experience matter. Approval grants no authority over another.
 
 *Status:* the sim folds direct deeds between two subjects into standing.
-Learning to value a practice, opinion from reports and known ties, and
-its use by sapient peers are owed.
+Office recognition, learning to value a practice, opinion from reports
+and known ties and its use by sapient peers are owed.
 
-Links: draws on 50, 51, 56, 79, 151, 1271, 1524 · summary Tenets distinguish expectation and approval. A practice can matter for itself. Alignment follows acts; standing is alignment, reputation and rank.
+Links: draws on 50, 51, 56, 79, 151, 1271, 1524, 1530 · summary Alignment follows acts. Reputation and political rank differ. Recognizing a faction's office preserves its history without backdating authority.
 
-*Refined 2026-12-28 from case 1524. Mark: "(Recommended) Some can learn that the practice itself matters. They may approve, object or spend effort correcting others, depending on temperament, ties and experience."*
+*Refined 2026-12-28 from case 1530. Mark: "Also allow a polity to recognize a recurring office that a faction already fills by consent, preserving its prior history without backdating authority."*
 
 ### Schema 5. Polities
 
-A polity enforces with what it provides and asserts, withholding provision or
-revoking rank, office, membership, property, home or borders; force is one
-means among any, and its way of deciding suggests its means. Efficacy is read
-as a track record, never asserted, and the gap between the constitution and
-its members' preference is its legitimacy. A polity has a focus, not a size (a
-smiths' guild is one); a contingent one borrows its host's enforcement, so it
-is cheap to found, and a host's failure cascades through what rests on it.
-Polities under no host are a faction among themselves, a treaty their standing
-agreement. Asserting its constitution is a polity's definitive act. Its goals
-derive from its alignment, and no will to continue is built in: an institution
-seen clinging on is subordinated to its own officers, and an inactive one can
-be revived by whoever brings it support.
+Asserting its constitution is a polity's definitive act. It decides which
+enactments, prior judgments or living customs supply law. Preserve the
+source and interpretation used in each case. A polity enforces with what
+it provides and asserts, withholding provision or revoking rank, office,
+membership, property, home or borders. Force is one means among any; its
+way of deciding suggests its means. Read efficacy from the track record,
+never assert it. The gap between the constitution and members' preference
+is its legitimacy. A polity has a focus, not a size (a smiths' guild is
+one). A contingent polity borrows its host's enforcement, so it is cheap
+to found and the host's failure cascades through what rests on it.
+Polities under no host are a faction among themselves, a treaty their
+standing agreement. A polity's goals derive from its alignment. It has
+no built-in will to continue. An institution seen clinging on is
+subordinated to its officers. An inactive one can be revived by whoever
+brings it support.
 
-*Not verified:* enforcement. Polities are built behind the society feature.
+*Status:* polities are built behind the society feature. Sources of law
+and their application are owed. Enforcement is unverified.
 
-Links: draws on 64, 67, 68, 81, 988, 989, 991, 992, 1024 · summary A polity enforces with what it provides and asserts; efficacy is read; a focus not a size; contingency borrows enforcement; no will to continue.
+Links: draws on 64, 67, 68, 81, 988, 989, 991, 992, 1024, 1531 · summary A polity determines the sources of law and can borrow enforcement. Keep interpretation, efficacy and legitimacy distinct.
 
-*Applied 2026-10-30, case 1024: "any group decision-making" covers faction
-and polity (Mark: "Keep the split").*
+*Refined 2026-12-28 from case 1531. Mark: "(Recommended) Each polity can recognize enactments, prior judgments or living custom as sources. Record which source and interpretation governed each case."*
 
 ### Schema 6. Minds
 
@@ -495,28 +501,29 @@ Links: draws on 87, 117, 118, 119, 241, 1001, 1295, 1352, processes.19 · summar
 
 ### Processes 12. Collective action
 
-A faction acts by consent, peer to peer, and is never gated by disagreement:
-its members fall back on the way of deciding their alignments rank highest,
-and its general protocols belong to the world's ruleset. A polity adds a
-constitution (Schema 5). A form of governance is who qualifies to decide and
-by what act, data and never an enum, and the form a polity takes is chosen at
-its founding by ranked preference over its members' alignments, weighted by
-influence, ties on the seed. Where a polity vests ultimate authority in a
-group, disagreement gates its acts, one act at a time. A constitution changes
-by the polity's own way or its amendment rule; force outside it founds a new
-polity and never takes over the old; secession is the seceders' own act.
-Short of death a polity may be inactive (lacking support), suppressed (stopped
-by another's enforcement), superseded (another binding its focus) or
-subordinated (one faction's will running its methods), each read from the
-record; it dies by its own dissolution or when nothing holds it any more.
+A faction acts by consent, peer to peer. Disagreement does not gate it:
+for that act use the method its members' alignments rank highest under
+general world protocols. Founding a polity requires a group decision or
+process asserting a constitution (Schema 5), never drift. The form is who
+qualifies and what act decides, data rather than an enum. At founding rank
+forms by members' alignment preferences weighted by influence, seeded
+ties. Group authority can deadlock one act at a time. Rival claims to
+office can attract different recognition. Keep contested acts and who
+honored them. The polity may settle them by its own methods.
+Change a constitution by its own way or amendment rule. Force outside
+it founds a new polity; secession is the seceders' act. Read inactivity
+(lacking support), suppression (another's enforcement), supersession
+(another binding its focus) or subordination (a faction's will running
+its methods) from the record. A polity ends by dissolution or when
+nothing holds it any more.
 
-*Not yet built:* secession, the four polity conditions, death when nothing
-holds a polity. Constitutions are built behind the society feature.
+*Status:* constitutions are built behind the society feature. Group
+founding from preferences, rival claims, secession, the four conditions
+and death when nothing holds a polity are owed.
 
-Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990 · summary Factions act by consent, never gated; a group-vested polity is gated per act; constitutions change by their own way; force founds anew.
+Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532 · summary Only a group process can found a polity. Disputed claims can persist. Collective deadlock affects one act. Force outside the constitution founds anew.
 
-*Refined 2026-10-22 from cases 985, 986, 987 and 990 (Mark: "Both refined as
-drafted").*
+*Refined 2026-12-28 from case 1532. Mark: "(Recommended) Let rival claims attract different recognition. Keep contested acts and who honored them. Use the polity’s own means to settle them, if it can."*
 
 ### Processes 13. Making and learning
 

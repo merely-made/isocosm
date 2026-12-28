@@ -16453,6 +16453,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The sim's schema and saves · draws on 129, 165, 171, 1476, 1487, 1523, 1525, eponym-overlay D1, composition-and-behavior D21 · plans composition-and-behavior, sim, mesocosm-overlay, eponym-overlay · summary A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
 
+1529. **A group must found its polity.**
+      2026-12-28. Can a group found a polity without anyone setting out to do it? Cases 81 and 987 require a constitutional act and choose the method by members’ preferences. Today FoundPolity takes a specified method and 1 or 2 initial members. Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction"
+      Outcome: refines schema.2 and processes.12 and applies schema.5. Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding.
+
+      Links: area Processes and rules · draws on 8, 63, 81, 133, 985, 986, 987, 1024, 1523, 1524, everyday-life D13 · plans everyday-life, composition-and-behavior, sim · summary Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding.
+
+1530. **Recognizing a faction’s office.**
+      2026-12-28. How does an office get its holder? The 3 current decision policies use constitutional members, named representatives or an authored deciding act. Case 56 makes office a rank the polity asserts. Mark: "Also allow a polity to recognize a recurring office that a faction already fills by consent, preserving its prior history without backdating authority."
+      Outcome: refines schema.4 and applies schema.5 and processes.12. An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on.
+
+      Links: area The sim's schema and saves · draws on 56, 63, 986, 988, 1523, 1525, 1529, everyday-life D14 · plans everyday-life, composition-and-behavior, sim · summary An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on.
+
+1531. **What can count as law.**
+      2026-12-28. Can custom itself supply law? Cosmograph stores a law’s text and parameters, but its 3 institutional requests are act, amend and end. A rationing dispute could turn on what ‘the young eat first’ has meant in practice. Mark: "(Recommended) Each polity can recognize enactments, prior judgments or living custom as sources. Record which source and interpretation governed each case."
+      Outcome: refines schema.5 and applies schema.1 and processes.12. Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case.
+
+      Links: area The sim's schema and saves · draws on 64, 81, 134, 769, 988, 989, 1444, 1524, 1529, everyday-life D15 · plans everyday-life, composition-and-behavior, sim · summary Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case.
+
+1532. **Rival claims to an office.**
+      2026-12-28. Who settles a disputed succession? The current code rejects a changed electorate and asks for a fresh proposal. Case 134 says force outside the constitution founds a new polity. What if 2 claimants each have a plausible case under the same rules? Mark: "(Recommended) Let rival claims attract different recognition. Keep contested acts and who honored them. Use the polity’s own means to settle them, if it can."
+      Outcome: refines processes.12 and applies schema.4 and schema.5. Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
+
+      Links: area Processes and rules · draws on 65, 134, 135, 136, 138, 990, 992, 1530, 1531, everyday-life D16 · plans everyday-life, sim, composition-and-behavior · summary Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

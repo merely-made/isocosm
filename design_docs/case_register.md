@@ -19,10 +19,10 @@ three design docs that cite it. The record holds the words.
 | 45 | Provenance (lineage, maker, intrinsic) and identity (unnamed, named and sapient, factional) are two axes; constructs are made, divine is intrinsic. | none |
 | 50 | A tenet is the relation that a process yields an effect, with an opinion of that and the trust people place in it. | none |
 | 51 | Factions align with multiple tenets by weighting each sophont's alignments by faction influence; polities align constitutionally in addition to their factions. (amended by 79) | none |
-| 56 | Standing is three things: alignment derived from acts, reputation as reach of deeds, and rank asserted by a polity. | none |
+| 56 | Standing is three things: alignment derived from acts, reputation as reach of deeds, and rank asserted by a polity. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 62 | Significant dead go to the planes after life, and summoning them back is a possible, costly act. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
-| 64 | A polity's state needs efficacious, not necessarily violent, enforcement; a polity has a focus, not a size, and may be contingent on other polities. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [mordial](2026-12-20_mordial_plan.md) |
-| 67 | Polities under no host are a faction among themselves; a treaty is Paredros's standing agreement at scale. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
+| 64 | A polity's state needs efficacious, not necessarily violent, enforcement; a polity has a focus, not a size, and may be contingent on other polities. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [mordial](2026-12-20_mordial_plan.md) |
+| 67 | Polities under no host are a faction among themselves; a treaty is Paredros's standing agreement at scale. | [everyday life](2026-12-13_everyday_life_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 68 | A polity's goals derive from its own alignment, as an individual's do; it has no will to continue beyond a new use; inactive polities revive. | none |
 | 79 | A polity has its own alignment from its acts, as factions and individuals do. | none |
 | 81 | Asserting a constitution is itself an act, the definitive one. | none |
@@ -60,7 +60,7 @@ three design docs that cite it. The record holds the words.
 | 651 | Save version becomes 3 with per-field entries required; v2 and v1 stay as kept readers checked by their own hashes. | none |
 | 740 | Entity gains an optional patch field, set only for members split out of their cohort. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 757 | Authored content enters by Command::Assert with the record family; the campaign world becomes a reading of native state. | none |
-| 760 | An authored faction is a polity with no members yet, asserted with authored name, tags, claims, governance and focus as facts. | none |
+| 760 | An authored faction is a polity with no members yet, asserted with authored name, tags, claims, governance and focus as facts. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 769 | Authored places, characters, laws and history lines are native nouns (Site, placeless Entity, rule record, Event) with authored attribute fills. | none |
 | 834 | A sim-on VTT character develops its own native body from a selected recipe and keeps its ID; placement and control are admitted separately. | none |
 | 867 | Authored polity attributes and member-derived readings are both kept and their disagreement shown until an explicit native change. | none |
@@ -68,10 +68,10 @@ three design docs that cite it. The record holds the words.
 | 893 | The society feature gates operations, not state: State fields stay and are empty by default, so every build reads one save format. | [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 975 | The core's tick cost is cut by sharing cohorts behind an Arc, copying on write, with serialisation and hashes unchanged. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 979 | The sun's parameters are an optional Rules.sun: Option<SunRules>, set by presets at founding; absent means the default. | none |
-| 988 | A polity enforces with what it provides and asserts, withholding or revoking; force is one means; the way of deciding suggests the means. | [DOC README](DOC_README.md) |
+| 988 | A polity enforces with what it provides and asserts, withholding or revoking; force is one means; the way of deciding suggests the means. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
 | 989 | Whether a means is efficacious is a track record, never asserted; the gap between a constitution and its members' preference is read at any time. | [DOC README](DOC_README.md) |
 | 991 | No will to continue is built into a polity; an institution seen clinging on is subordinated to its own officers' faction. | [DOC README](DOC_README.md) |
-| 992 | A contingent polity borrows its host's enforcement, so it is cheap to found, and a host's failure cascades through what is contingent on it. | [DOC README](DOC_README.md) |
+| 992 | A contingent polity borrows its host's enforcement, so it is cheap to found, and a host's failure cascades through what is contingent on it. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
 | 1014 | A VTT campaign defaults to ruleset-led; sim-led is a founding choice; calibration binds only sim-led worlds. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md) |
 | 1024 | "Any group decision-making" covers faction and polity; a constitution makes a faction a polity. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1259 | Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick. | [one product](2026-11-28_one_product_brief.md) |
@@ -94,6 +94,8 @@ three design docs that cite it. The record holds the words.
 | 1523 | Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole. | [biological continuity](2026-12-13_biological_continuity_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1524 | Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 | 1526 | A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
+| 1530 | An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1531 | Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case. | [everyday life](2026-12-13_everyday_life_plan.md) |
 
 ## Processes and rules
 
@@ -107,7 +109,7 @@ three design docs that cite it. The record holds the words.
 | 32 | The sim's process definition is founded from Paredros's world-conditions schema with its stop rule lifted and Law A record fields added. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [mordial](2026-12-20_mordial_plan.md), [wing plan evaluations](../mesocosm/design_docs/2026-09-18_wing_plan_evaluations.md) |
 | 53 | Critters gather and hold by biology with limited capacity; sophonts carry gear; mechs are borgs holding pilots; any sophont, faction or polity can have possessions. | none |
 | 54 | A critter has habitats, habits and memories but no home it owns; being named lets a sapient assert a home one-sidedly. | none |
-| 63 | A faction acts by consent, peer to peer; a polity adds a constitution; all governance forms are considered and ranked by alignment. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 63 | A faction acts by consent, peer to peer; a polity adds a constitution; all governance forms are considered and ranked by alignment. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 65 | A polity without support does nothing and dies only when people agree it has. (amended by 136) | none |
 | 66 | Any means may stand behind a constitution; short of death a polity may automatically become suppressed, inactive, superseded or subordinated to a faction. | none |
 | 75 | Background and foreground agree; the background is cheaper by aggregation; transition losses preserve similitude; things of no note are fungible behind a configurable buffer. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
@@ -125,12 +127,12 @@ three design docs that cite it. The record holds the words.
 | 118 | Whether a belief takes depends on all four: what the receiver can check, who is telling, what it wants to hear, how it is told. | none |
 | 119 | Each entity's disposition shifts a world baseline for weighing beliefs; the baseline is drawn from the world entity's disposition, a neutral median by default. | none |
 | 132 | An unpractised skill decays slowly, to a floor it never drops below. | none |
-| 133 | Factions are never gated by disagreement; a polity is, where its ultimate authority is vested in a group. | none |
-| 134 | A constitution changes by the polity's own way or its amendment rule; force outside it founds a new polity and never takes over the old. | none |
-| 135 | Secession is the seceders' own act; they found their own polity and the old one may accept or contest. | none |
-| 136 | A polity dies by either route: its own dissolution, or when nothing holds it any more. | none |
+| 133 | Factions are never gated by disagreement; a polity is, where its ultimate authority is vested in a group. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 134 | A constitution changes by the polity's own way or its amendment rule; force outside it founds a new polity and never takes over the old. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 135 | Secession is the seceders' own act; they found their own polity and the old one may accept or contest. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 136 | A polity dies by either route: its own dissolution, or when nothing holds it any more. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 137 | The way of deciding suggests the means of enforcing by default and never binds them. | none |
-| 138 | Deadlock is per act, not a polity condition; conditions stay four. | none |
+| 138 | Deadlock is per act, not a polity condition; conditions stay four. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 141 | A skill rises by doing, being taught, studying, and breakthroughs. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 142 | Techniques are both discovered in the world's canon and invented by masters, spreading by teaching and bearers. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 143 | An item's improvement is limited by its maker's skill and its story, not its material. | [campaign retirement](2026-10-28_campaign_retirement_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
@@ -217,10 +219,10 @@ three design docs that cite it. The record holds the words.
 | 863 | A later process selects a future produced lot by an explicit authored reference naming the producing operation, output and exact quantity. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 881 | The crowd implements its own chooser for autonomous (un-nudged) territories and refuses live nudges; nudged directing keeps native tests. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 958 | Equal best movement choices use a deterministic seeded draw keyed by world seed, creature and tick; scores and eligibility are unchanged. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 985 | Where peer agreement cannot emerge, a faction's general protocols belong to the world's ruleset, keeping the faction stateless. | [DOC README](DOC_README.md) |
-| 986 | A form of governance is a pair, who qualifies to decide and by what deciding act; forms are data, never an enum. | [DOC README](DOC_README.md) |
-| 987 | Which form of governance emerges is ranked preference derived from alignment, weighted by influence, run at founding; ties break on the seed. | [DOC README](DOC_README.md) |
-| 990 | A polity's conditions short of death (inactive, suppressed, superseded, subordinated) are each read from the record, not exclusive, reversible. | [DOC README](DOC_README.md) |
+| 985 | Where peer agreement cannot emerge, a faction's general protocols belong to the world's ruleset, keeping the faction stateless. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
+| 986 | A form of governance is a pair, who qualifies to decide and by what deciding act; forms are data, never an enum. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
+| 987 | Which form of governance emerges is ranked preference derived from alignment, weighted by influence, run at founding; ties break on the seed. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
+| 990 | A polity's conditions short of death (inactive, suppressed, superseded, subordinated) are each read from the record, not exclusive, reversible. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md) |
 | 999 | Lifting samples individuals from an aggregate by seed; restriction conserves accounts back; processes are declarative so their aggregate derives, scripts foreground-only. | [DOC README](DOC_README.md) |
 | 1001 | A secret is a taboo on telling (a norm with reputational sanction); its value is what release would do to standing; telling is a choice; it ends by leaking. | [DOC README](DOC_README.md) |
 | 1005 | Value is a reading over supply, capability and need, never stored; money is an asserted claim; acting is by tier; trade trends are flow along routes. | [DOC README](DOC_README.md) |
@@ -266,6 +268,8 @@ three design docs that cite it. The record holds the words.
 | 1515 | Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1520 | Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1525 | Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
+| 1529 | Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1532 | Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled. | [everyday life](2026-12-13_everyday_life_plan.md) |
 
 ## Ecology
 
