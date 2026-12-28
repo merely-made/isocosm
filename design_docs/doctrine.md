@@ -2117,8 +2117,6 @@ build target under `C:\t\cargo-targets\`, sets Cosmograph and spatial dev
 optimization to level 1, keeps `Cargo.lock` untracked with resolved versions
 recorded as git notes, and pins line endings narrowly where tests require them.
 
-*Owed:* merging the nested workspace manifests into root `Cargo.toml` (`final-shape`).
-
 Links: draws on 442, 643, 644, 648, 969, 1253, 1496, final-shape D8 · plans final-shape, one-product · stack · summary All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets.
 
 *Refined 2026-12-28 from case 1496. Mark: "(Recommended) Merge isocosm, mesocosm, eponym, cosmograph-host, and shared/* into the root Cargo workspace"*
