@@ -1,36 +1,37 @@
 # New worlds that live on their own
 
-**Status:** 2026-12-27, in progress from D1. W1 passed the starter
-census. W8 passed the daily save and replay check. With compressed
-places the non-daily 24-seed entry and replay sweep also passed.
-W2 admitted every placed starter tested. The five-seed direct wound
-count met the sampling comparison after D6. It does not establish
-agreement on survival. W3 passed the paired stock checks. D7 removes generated
-wounding. W4 now loses one starter and misses the population floor. W5 defaults are on; the ten-day
-crossing check is open. Standalone Play presented intermittently.
-W6 has native map captures, disclosure, address and wake checks.
-W9 passed the runtime cut and interruption tests. The three timing
-seeds failed Play's food check. On seed 3 a 120-minute trip request
-replayed but the animal stayed put. W7's movement and paid pulse tests
-passed. D10 leaves the ecology as measured. W10 is local: the campaign
-host refused the generated candidate. See Findings.
-See the [order](#order).
-[Run evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md).
+**Status:** 2026-12-28, in progress. W1 passed the census. W8 joined
+the two entrances, bounded the cache and passed entry and replay on both
+clocks. A living roster does not necessarily put food within reach of the
+played member. W2 admitted all placed starters tested. Its fixture passed
+the direct wound comparison, not a comparison of survival. W3 passed
+the paired stock checks. D7 removed random wounds from new worlds. W4
+missed two proposed comparisons. D10 keeps reporting losses without
+tuning to the comparisons or withholding the campaign switch.
 
-**For:** whoever implements the next stretch, written for a Codex handoff.
-The population day step, the tiers and the addresses were built and off by
-default when the work began. This plan gives every way into Mesocosm the same new world, turns
-the day step on in it, lets time pass quickly when nothing needs the player,
-makes the world hold its life for years, shows it on the map, and offers it
-to an Isocosm campaign as a choice. It ends with the movement rule that
-Mordial and the populations share. **Not here:** the store for realized
-individuals (case 1463, sim-execution D86), saved state in place of replay,
-the tabletop's generated pieces, Mordial's epoch conversion (its section D),
-and Eponym, whose first job when it resumes is to start from this same new
-world.
+W5 defaults are on. W6 has native map captures, disclosure, address and wake
+checks. A played crossing remains open for both. W9 passes time and stops
+on need or input; the timing seeds failed Play's food check. W10 is local:
+the generated candidate advanced and replayed but the campaign host refused
+it. D11 and D12 now specify campaign admission and pause semantics;
+both await implementation and verification. W7's movement and paid pulse
+tests passed; see the remaining checks in
+[W7](#w7-a-lineages-movement-rule).
+[Order](#order) · [Findings](#findings) · [Run evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md).
 
-It serves the [vision](vision.md): populations act in their own right, and
-the world goes on without the player.
+**Scope.** One starter for all Mesocosm entrances, daily populations and
+real lifespans, automatic passage, an account of renewal and loss, map
+addresses and tiers, optional living campaigns and the movement rule
+Mordial shares with populations. The [creature world brief](2026-12-28_creature_world_brief.md#how-this-fits-the-living-world-plan)
+maps these checks to the [vision](vision.md) and the larger game. A followed
+life is a unit of attention here. It does not define the player's whole
+lineage or the extent of an expedition. Party direction, succession and
+ability bindings belong to the [Mesocosm game plan](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md).
+
+**Outside this plan:** the store for realized individuals (case 1463,
+sim-execution D86), saved state in place of replay, the tabletop's
+generated pieces, Mordial's epoch conversion (its section D) and Eponym,
+whose first job when it resumes is to start from this same new world.
 
 Paths are relative to the repository. `cg/` is `shared/cosmograph/src/`.
 Code samples are illustrative, not compile-ready.
@@ -76,6 +77,14 @@ Code samples are illustrative, not compile-ready.
 - **D10, report losses without gating campaigns (2026-12-27), refines W4 and W10.** After the D7 runs gave 27 occupied worlds and 16 holding half their members with return, Mark chose "Treat these as measurements, leave the ecology alone and build the opt-in campaign switch. Keep reporting losses." An ordinary campaign still founds empty ground.
 
   Links: area World generation · draws on living-world D1, living-world D7, 1433 · governs isocosm_native::founding::blank · summary Keep reporting survival counts without making an opt-in living campaign wait for a target count.
+
+- **D11, joint campaign witness (2026-12-28), refines method.9; promoted to case 1479.** Mark: "Require a joint check that this exact campaign founds, settles, advances and replays. Report biological outcomes, but keep the four-event rule for other offers. (Recommended)" The same admitted candidate must pass every check. This narrows what the witness must show for a living campaign, not which other generated offers need a witness.
+
+  Links: area Method and documents · draws on 1479, living-world D10 · plans tabletop-application · governs cosmograph_host::founding · summary Witness the exact living campaign founding, settling, advancing and replaying. Report biological outcomes. Other ecology offers keep the four-event test.
+
+- **D12, the GM's wildlife pause (2026-12-28), refines vtt.1 and applies vtt.2; promoted to case 1480.** Mark: "Keep 2 biological days to maturity. Freeze age and biological deadlines, and keep the actual calendar dates in history. (Recommended)"
+
+  Links: area The VTT · draws on 1480 · plans tabletop-application · summary A stopped ecology neither ages nor consumes biological deadlines. Preserve real event dates.
 
 ## Before starting
 
@@ -126,6 +135,10 @@ daily form: any world with `continuity` set makes the day step refuse
 
 ## Phases
 
+These sections retain the original problems, changes and checks. Read the
+dated status and findings for what now works. Earlier stops in Findings
+and Progress describe the runs at the time; D7 and D10 govern new worlds.
+
 ### W1. Every starter world has life in it
 
 **The sea is not the fault.** The report was that five of 24 trial worlds
@@ -165,14 +178,10 @@ already held a bodied kingdom keep their roster; and the suite passes.
 
 ### W8. One new world for every way into Mesocosm
 
-Mesocosm founds two worlds. With no arguments it opens the New World page,
-which founds `Founding::starter`: six to 180 sites, the full food rules, an
-epoch of a year. `--play` founds `Founded::generated_with_affinity`: six sites
-and 60 members, fewer food rules, an epoch of 60 ticks. Only `--play` lets a
-person play. "Enter this world" on the page joins as a watcher
-(`enter_founding_at`, `LoopPhase::Watching`). The page's world has no wounds
-or lineage regard, and `--play`'s has no guard, spoilage, detritus, nutrients
-or mutualism.
+Before W8, New World used `Founding::starter` and entered as a
+watcher. Only `--play` gave control, starting a different six-site,
+60-member world with fewer food rules and a 60-tick epoch. A seed did
+not suffice to move between the two.
 
 **Build.**
 
@@ -219,11 +228,10 @@ site and one with a played life keeps one by the minute.
 
 ### W2. The day step can read a world that is played
 
-Setting `daily` on a world that is played settles nothing. `daily_refusal`
-returns `body:hazard has no daily form`, then `body:rest`, and in most worlds
-`body:walk:`, the choice to step toward food, which is declared when bodies
-are placed. The bare starter has none of the three, so the earlier runs did
-not meet them (Findings).
+Before W2, placing bodies for play exposed processes the day step
+could not read: `body:hazard`, `body:rest` and, in most worlds,
+`body:walk:`. A refusal kept the whole world on the minute clock.
+D7 leaves the hazard form for fixtures and old declarations.
 
 **Build**, in `cg/population/dynamics/`:
 
@@ -289,9 +297,9 @@ measured on seed 1.
 Case 1249: time runs at play speed only while something needs the player,
 and passes quickly otherwise, aiming at a round of an hour or two. With real
 lifespans it stops being optional. At ten ticks a second a world year is
-about 15 hours, and hours can go by with no meal due. With the day step on,
-the simulator does a year with one life followed in a few minutes. Mesocosm's
-own loop does not: it hashes and copies the world on every step.
+about 15 hours, and hours can go by with no meal due. Measure the
+player's whole loop, including publication and drawing, separately from
+the simulator. Passing now works; the time it saves remains to measure.
 
 **Build.**
 
@@ -303,6 +311,12 @@ own loop does not: it hashes and copies the world on every step.
   food; the player gave input within a settable time (two seconds, D9). Each is a case of
   `Need` with a plain sentence for the screen. A watcher has only the open
   questions and the input.
+- *Expedition scope (1477).* The single-life tests below stay in force.
+  For [party play](2026-12-28_creature_world_brief.md#sharing-the-world),
+  evaluate the played deployment and explicitly pinned members, by ID
+  once each. Apply D8 to each observer and its own attacker. An unpinned
+  scout elsewhere can keep the expedition alive without slowing passage.
+  Compare the same detected attack before and after pinning the scout.
 - *Passing.* With no need, advance up to one day by default (D9) on
   the background worker and stop at the first tick where a need appears.
   The span ends early and never overshoots: test the need after each tick at
@@ -333,10 +347,12 @@ reading, not ruled.*
 
 ### W4. Births keep pace with real lifespans
 
-The microbes are one of two causes of the thinning. Seed 99 has none and
-still falls from 57 members to one. `real_time` stretches upkeep to a day and
-breeding to ninety, about 64 times fewer chances to breed for each upkeep
-paid, and one chance bears one young.
+The original thinning occurred even without microbes. Real-time upkeep
+and reproduction changed the ratio of opportunities to breed per upkeep
+payment. The brood change below addresses that ratio. The crossed runs
+traced the universal loss to the old random wound generator; after D7
+some worlds still starved. Neither a particular cause for every loss nor
+a target population follows from the brood calculation.
 
 **Build.**
 
@@ -362,10 +378,9 @@ three comparisons with the microbe rule on: across all 28 worlds,
 none is empty, at least 21 hold half or more of their founding members at
 the end of year three, and at least 21 still hold half or more of the lines
 they had at the end of year one. These thresholds are this plan's proposal
-in place of case 1165's comparison, which one seed cannot meet. The tried
-microbe rule alone does not reach them: 281 of 811, 38 of 240, 269 of 726
-and 109 of 584. If this phase does not reach them either, record which roles
-fail and by which account, and report before W10.
+in place of case 1165's comparison, which one seed cannot meet. Record
+which roles fail and by which account. D10 leaves the ecology alone;
+these comparisons do not decide W10 admission.
 
 ### W3. Microbes die back into the soil
 
@@ -461,12 +476,21 @@ more (1433). A host who wants a living world has no way to ask for one.
   `process:cycle-` processes that a blank campaign strips. Members come from
   the starter's density over the regions chosen. Everything the table adds
   (`table_genesis`, seats, materials) is the same either way.
+- *Admission (D11).* The [host](../cosmograph-host/src/founding.rs)
+  must check one actual run of the exact campaign being offered. Bind
+  the witness to that genesis, execution and rules. Found with the real
+  table setup, demonstrate settlement without refusal, advance and
+  replay to the same state. Report biological outcomes, including loss.
+  Exercise a copy: opening the campaign must not silently age it. A
+  bench run, a different seed, or separate successes do not suffice.
+  Keep the four-event joint check on other generated ecology offers.
 - *Who is by the minute.* A region is followed while a seat's character
   stands in it or the GM is looking at it. Each seat holds one attention
-  window (`Session::attach_window`), replaced when its region changes and
-  not when it pans. No Isocosm code opens one today. Windows are accepted
-  records, so every seat settles the same places. This rests on W8's placing
-  rule: without it every wild creature holds its region by the minute.
+  window. [VttEndpoint](../crates/isocosm-native/src/endpoint.rs) already
+  attaches or restores the seat's [window](../cosmograph-host/src/window.rs).
+  Reuse it. Record changes to the region under the seat's grant, never a
+  camera pan. The seats must agree which regions settle. This rests on
+  W8's placing rule: otherwise every wild creature holds its region awake.
 - *Seeing them.* The map's projection
   (`crates/isocosm-native/src/map/view.rs`) lists only the campaign's
   characters. Add the wild lives of the region in view, from their poses, and
@@ -478,9 +502,14 @@ more (1433). A host who wants a living world has no way to ask for one.
   are in `crates/isocosm-native/src/table.rs`). Put "Let time pass" on the
   map page over those proposals. Nothing else moves the clock, and the world
   does not run while people talk.
-- *Turning it off.* A GM can stop the wild world for a campaign: the regions
-  settle and stay settled, unstepped, and nothing is deleted. Starting it
-  again resumes from there. This is one accepted command.
+- *Turning it off (D12).* A GM's accepted command stops the wild
+  world without deleting it. The table can advance by consent while
+  biological time stands still. On resume, preserve biological age,
+  remaining durations and the time to each biological deadline. Do
+  not backfill activity or rewrite the dates of earlier events. Keep
+  the pause across save, transfer, reopen and replay. Check repeated
+  pauses. A month stopped with two days to maturity leaves two days
+  to maturity, even when the calendar crossed a breeding date.
 
 **Not here.** Edition statistics for wild creatures (case 1276 covers them),
 hunting and harvesting by the rules of an edition, and item custody. The day
@@ -497,7 +526,12 @@ downtime agreed at the table reaches the same hash on host and guest, with
 its time on each in the receipts; the campaign saves, reopens and is exported
 and imported with its living world; and a fight in the presence of wild
 lives runs its rounds without a pause a player would notice, with the time
-per round recorded.
+per round recorded. Reject an absent, mismatched, non-settling or
+divergent campaign witness; admit an exact passing candidate even if a
+biological event did not occur. Check that the same missing event still
+blocks a non-campaign ecology offer. Compare active biological time
+across a pause and an otherwise identical uninterrupted run, keeping
+different calendar dates. Check host, guest and replay after resuming.
 
 ### W7. A lineage's movement rule
 
@@ -543,6 +577,15 @@ Paying for an offer needs Mordial's section D, so the habit and its offer
 are produced here and the price is not.
 
 ## Findings
+
+- **2026-12-28 · What a successful replay covers.** The local W10
+  candidate replayed a month with one region awake. This is neither
+  a [generated head](../cosmograph-host/src/founding.rs) admitted under
+  D11 nor agreement with a guest. W9's [publication](../mesocosm/crates/mesocosm-runtime/src/runtime.rs)
+  still calls `loop_game`; [the native seal](../mesocosm/crates/mesocosm-runtime/src/continuation.rs)
+  fingerprints branch, genesis, entries and tick. Measure that work
+  separately from geometry, settlement and draw time.
+  [Scale and replay](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--scale-and-replay).
 
 - **2026-12-27 · W10, host admission.** All three sizes settled and
   replayed as simulation candidates. A generated head requires a joint
@@ -859,3 +902,9 @@ are produced here and the price is not.
 - **2026-12-27, W7.** Implemented F's recorder, fitted and written rules,
   movement ties on both clocks and standard boards for verification.
   Human identification and paying for a growth offer stay open as above.
+- **2026-12-28.** Reconciled the [whole-game inventory](2026-12-28_creature_world_brief.md)
+  with W1–W10. Clarified what W9 and the W10 month check establish.
+  The order and earlier checks stand.
+- **2026-12-28.** Recorded D11–D12 and the expedition scope of W9
+  (1477). A campaign needs its own joint witness. Older findings and
+  the local prototype predate these decisions. They do not close W10.

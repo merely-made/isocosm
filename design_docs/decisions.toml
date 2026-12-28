@@ -8367,6 +8367,102 @@ summary = "Unified micro-voxel engine across Isocosm and Mesocosm: optical water
 draws_on = ["22", "736", "749", "1179", "1263", "1299", "1300", "1313", "isometer-landscape D4", "bodies.2", "presentation.1", "presentation.6", "stack.8"]
 plans = ["isometer-landscape", "orthographic-voxel-presentation"]
 
+[cases."1469"]
+title = "The player manages the whole lineage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "The lineage is the scope of care and direction. Play where it lives, drawing a party locally or spawning at round start. A member may be irreplaceable."
+draws_on = ["155", "671", "1211", "1268", "1397", "1398"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1470"]
+title = "The last expedition death ends the run"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "An absent expedition member still counts. Kin outside the expedition cannot keep its run going. The epoch and the lineage have their own ends."
+draws_on = ["1204", "1217", "1469", "record.7"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1471"]
+title = "Biological abilities belong on the template"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Equip biological abilities on the lineage template. Actual parts constrain use. A living individual can change gear without editing inherited anatomy."
+draws_on = ["1233", "1240", "1241", "1242", "1243", "1402"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1472"]
+title = "Traits limit remembered responses"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script."
+draws_on = ["1400", "1401", "1421"]
+plans = ["living-world", "mesocosm-game"]
+
+[cases."1473"]
+title = "Local requests and lineage priorities"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Priorities can address a whole lineage. Local suggestions can address individuals or groups. The grant expands who can be directed, not what distant members know."
+draws_on = ["1142", "1400", "1421", "1469"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1474"]
+title = "A new party costs the lineage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Charge a lineage reserve once to grow new members at round start, subject to local support. Recruitment draws existing residents."
+draws_on = ["1211", "1221", "1431", "1469"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1475"]
+title = "An expedition can restart within an epoch"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "After a wipe keep watching and managing. Recruit survivors into a new run in the same epoch. Only round start permits spawning."
+draws_on = ["1217", "1470", "1474"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1476"]
+title = "Remembering is not transmission"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission."
+draws_on = ["1399", "1401", "1421", "1472", "daily-settlement D5"]
+plans = ["living-world", "mesocosm-game"]
+
+[cases."1477"]
+title = "Which lives slow time"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time."
+draws_on = ["1249", "1470", "living-world D8", "living-world D9"]
+plans = ["living-world", "mesocosm-game"]
+
+[cases."1478"]
+title = "The reserve is local matter"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate."
+draws_on = ["1385", "1474"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
+[cases."1479"]
+title = "What admits a living campaign"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Method and documents"
+summary = "Witness the exact living campaign founding, settling, advancing and replaying together. Report biology. Other generated ecology offers still require capture, return, birth and counterplay."
+draws_on = ["875", "1433", "living-world D10"]
+plans = ["living-world", "tabletop-application"]
+
+[cases."1480"]
+title = "A paused ecology keeps its biological time"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts."
+draws_on = ["1433", "living-world D1", "processes.7"]
+plans = ["living-world", "tabletop-application"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9897,6 +9993,23 @@ summary = "Keep reporting survival counts without making an opt-in living campai
 draws_on = ["1433", "living-world D1", "living-world D7"]
 governs = ["isocosm_native::founding::blank"]
 
+[decisions."living-world D11"]
+title = "joint campaign witness (2026-12-28), refines method.9; promoted to case 1479"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Method and documents"
+summary = "Witness the exact living campaign founding, settling, advancing and replaying. Report biological outcomes. Other ecology offers keep the four-event test."
+draws_on = ["1479", "living-world D10"]
+plans = ["tabletop-application"]
+governs = ["cosmograph_host::founding"]
+
+[decisions."living-world D12"]
+title = "the GM's wildlife pause (2026-12-28), refines vtt.1 and applies vtt.2; promoted to case 1480"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "The VTT"
+summary = "A stopped ecology neither ages nor consumes biological deadlines. Preserve real event dates."
+draws_on = ["1480"]
+plans = ["tabletop-application"]
+
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
 source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
@@ -9980,6 +10093,76 @@ source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
 area = "World generation"
 summary = "A starting range is a fact of the world even at zero elapsed history."
 draws_on = ["1425"]
+
+[decisions."mesocosm-game D13"]
+title = "the player manages the whole lineage (2026-12-28), refines mesocosm.1 and mesocosm.3; promoted to case 1469"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "The lineage is the scope of care and direction. Play where it lives, drawing a party locally or spawning at round start. A member may be irreplaceable."
+draws_on = ["1469"]
+
+[decisions."mesocosm-game D14"]
+title = "the last expedition death ends the run (2026-12-28), refines mesocosm.1 and mesocosm.3; promoted to case 1470"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "An absent expedition member still counts. Kin outside the expedition cannot keep its run going. The epoch and the lineage have their own ends."
+draws_on = ["1470"]
+
+[decisions."mesocosm-game D15"]
+title = "biological abilities belong on the template (2026-12-28), refines mesocosm.6 and applies ecology.7; promoted to case 1471"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "Equip biological abilities on the lineage template. Actual parts constrain use. A living individual can change gear without editing inherited anatomy."
+draws_on = ["1471"]
+
+[decisions."mesocosm-game D16"]
+title = "traits limit remembered responses (2026-12-28), refines directing.4; promoted to case 1472"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script."
+draws_on = ["1472"]
+
+[decisions."mesocosm-game D17"]
+title = "local requests and lineage priorities (2026-12-28), refines mesocosm.1, mesocosm.2 and directing.1; promoted to case 1473"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "Priorities can address a whole lineage. Local suggestions can address individuals or groups. The grant expands who can be directed, not what distant members know."
+draws_on = ["1473"]
+
+[decisions."mesocosm-game D18"]
+title = "a new party costs the lineage (2026-12-28), refines mesocosm.3; promoted to case 1474"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "Charge a lineage reserve once to grow new members at round start, subject to local support. Recruitment draws existing residents."
+draws_on = ["1474"]
+
+[decisions."mesocosm-game D19"]
+title = "an expedition can restart within an epoch (2026-12-28), refines mesocosm.1 and mesocosm.3; promoted to case 1475"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "After a wipe keep watching and managing. Recruit survivors into a new run in the same epoch. Only round start permits spawning."
+draws_on = ["1475"]
+
+[decisions."mesocosm-game D20"]
+title = "remembering is not transmission (2026-12-28), refines directing.4 and applies record.2 and ecology.7; promoted to case 1476"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission."
+draws_on = ["1476"]
+
+[decisions."mesocosm-game D21"]
+title = "which lives slow time (2026-12-28), refines mesocosm.5; promoted to case 1477"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time."
+draws_on = ["1477"]
+
+[decisions."mesocosm-game D22"]
+title = "the reserve is local matter (2026-12-28), refines mesocosm.3; promoted to case 1478"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate."
+draws_on = ["1478"]
 
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
@@ -11225,8 +11408,8 @@ draws_on = ["1220", "1236", "1237", "1238", "1239", "bodies.3", "bodies.10"]
 title = "Surfaces derive from knowledge and control"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Every surface derives from the participant's knowledge and control; other bodies are asked in the world, and driven only by recorded agreement, one at a time."
-draws_on = ["180", "184", "187", "432", "445", "847", "868", "869", "870", "1142", "1144"]
+summary = "Knowledge and grants govern every surface. Local lineage requests do not pool senses. Driving another body requires recorded agreement."
+draws_on = ["180", "184", "187", "432", "445", "847", "868", "869", "870", "1142", "1144", "1473"]
 
 [statements."directing.2"]
 title = "Seats foreground different subjects in one campaign"
@@ -11246,8 +11429,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Choices use lineage policy, individual learning, priorities and bond. An apparent joint tactic can emerge from independent choices."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "sim-execution D6"]
+summary = "Choices weigh priorities and personal learning. Traits bound responses, tactics emerge, and a deed is not a transmission."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -11428,22 +11611,22 @@ draws_on = ["919", "1064"]
 title = "What the player plays"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "The player is the lineage's continuity, one critter at a time and otherwise acting through regard, learning and selection; a critter lives by instinct under the nudge until sapient; succession runs offspring, kin, nearest member; world-class lines, the world the top one, are held by regard and played between rounds; a microbe by switches and plasmids; speciating is the player's act."
-draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268"]
+summary = "Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage."
+draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268", "1469", "1470", "1473", "1475"]
 
 [statements."mesocosm.2"]
 title = "Nudges and standing priorities"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "Nudges and optional individual or subclade priorities are advice; a critter's bond starts from its lineage's regard, earned by synergy, and grows from served nudges; trust is kept per kind of direction; bond and trust carry by world setting."
-draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400"]
+summary = "Lineage, subclade and member priorities are advice. Local requests are weighed by each recipient under bond and trust."
+draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473"]
 
 [statements."mesocosm.3"]
 title = "Starting, losing and going on"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "A round is an epoch: pick a known lineage and a start in or one hop past its range; it ends by an agreed span or a verified condition; a player with no member left waits it out and may offer to forfeit or end it; the edit lands on survivors."
-draws_on = ["179", "181", "229", "230", "751", "753", "1199", "1210", "1211", "1212", "1213", "1217"]
+summary = "Recruit residents or pay local stocks for growth at round start. Relaunch from residents after a wipe without ending the epoch."
+draws_on = ["179", "181", "229", "230", "751", "753", "1199", "1210", "1211", "1212", "1213", "1217", "1469", "1470", "1474", "1475", "1478"]
 
 [statements."mesocosm.4"]
 title = "Physical space is the game's"
@@ -11456,15 +11639,15 @@ draws_on = ["833", "841", "842", "848", "method.8"]
 title = "Defaults"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "Mesocosm defaults to A1 and statistical agreement at 10 ticks a second; time runs at play speed only while the foreground needs it, aiming at a round of an hour or two."
-draws_on = ["961", "978", "1249", "sim-execution D2", "sim-execution D21"]
+summary = "Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two."
+draws_on = ["961", "978", "1249", "1477", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D21"]
 
 [statements."mesocosm.6"]
 title = "The edit and its sheet"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "At review the player maintains a lineage's templates from the options earned in play. Preview the grown body's differences and costs."
-draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "1399", "1402", "bodies.6", "ecology.1"]
+summary = "Equip biological abilities on the template at review. Preview what grows and what it costs. Individuals choose uses and equipment."
+draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "1399", "1402", "1471", "bodies.6", "ecology.1"]
 
 [statements."mesocosm.7"]
 title = "Colonies"
@@ -11526,8 +11709,8 @@ draws_on = ["833", "842", "848", "962"]
 title = "Offered only once it works"
 source = "design_docs/doctrine.md"
 area = "Method and documents"
-summary = "Generated things are offered only after a joint witness; the generator supplies its needs; seeds search boundedly or stay exact."
-draws_on = ["875", "889", "890", "891", "932", "963"]
+summary = "Generated offers need a joint witness. A living campaign must found, settle, advance and replay. The four biological events remain mandatory for other ecology offers."
+draws_on = ["875", "889", "890", "891", "932", "963", "1479"]
 
 [statements."method.10"]
 title = "Rosters are datasheets"
@@ -12025,8 +12208,8 @@ stack = true
 title = "The table runs over the sim, or without it"
 source = "design_docs/doctrine.md"
 area = "The VTT"
-summary = "The tabletop is complete without the sim. Preserve recipes and hand edits through reshaping. A campaign still writes assertions. With simulation, maps edit the volume, moves batch per tick, the lattice is fixed and destroying owned matter is a deed."
-draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "1439", "processes.2", "schema.1", "schema.4"]
+summary = "The tabletop is complete without simulation. Preserve assertions, edits and fixed spacing. A wildlife pause freezes biological time, not calendar history."
+draws_on = ["188", "243", "244", "248", "768", "807", "809", "814", "1308", "1433", "1439", "1479", "1480", "processes.2", "schema.1", "schema.4"]
 
 [statements."vtt.2"]
 title = "Roles are traded seats; time at the table is consent"

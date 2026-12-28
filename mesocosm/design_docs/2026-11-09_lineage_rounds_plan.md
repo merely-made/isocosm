@@ -1,6 +1,9 @@
 # Lineage rounds: the loop, kingdoms and their play
 
-**Status · 2026-12-20:** in progress. The original [brief](2026-11-09_lineage_rounds_brief.md)
+**Status · 2026-12-28:** in progress. [Mesocosm's game decisions](2026-12-16_mesocosm_game_plan.md#decisions)
+replace worldwide succession for expeditions (LR1) and distinguish
+biological bindings from equipment (LR7). The old heirs list alone
+does not meet LR1. The original [brief](2026-11-09_lineage_rounds_brief.md)
 and November decisions are historical where superseded. LR2, LR3 and LR9
 now follow [what a lineage keeps](2026-12-16_mesocosm_game_plan.md#what-a-lineage-keeps)
 and [population decisions D7, D10 and D13](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#decisions).
@@ -372,12 +375,18 @@ is distinct from the per-offer price and budget in D11.
 ## Phases
 
 ### LR1. Rounds: start, succession, end
-A round over the interim loop (M4i.1) with the brief's rules. A player picks
-a lineage they know and a start where it has members or one route step
-beyond (1211). At a death the next life is the critter's offspring, else its
-nearest kin left in the round, else the nearest living member of the line
-however far (1204, 1217). A round ends when the players call it after a span
-of world time agreed beforehand, or when a condition is met (1199); a player
+A round can contain more than one expedition. Guide the lineage and
+choose a place where it lives. The older one-step fringe (1211) is a
+journey paid from the occupied range, not free placement. Choose existing
+residents or grow supported new members at round start, debiting the
+lineage reserve once from actual stocks there (1478). Distant supplies
+must arrive first. LR9's edit credits cannot supply tissue. A death
+removes one expedition member. D4's heir
+order can help find surviving kin; a living relative outside this
+expedition cannot extend it. After the last expedition death keep
+watching and directing; another run in this epoch recruits residents.
+A round ends when the players call it after a span of world time
+agreed beforehand, or when a condition is met (1199); a player
 whose line has no living member waits, and may offer to forfeit or end it
 (1217). The edit lands on what survives (1213). The first cut offers one
 condition: to hold more matter than the lineage's own forward copy, left to
@@ -385,12 +394,14 @@ itself, peaks at over the span (D8; 1212, EB3's stop rule). A round runs past
 its span in one of three modes: waiting for the call, continuous, or capped
 (D7). Solo, the agreement is the player's own call.
 It is built in four steps:
-- **LR1.1, succession.** One reading of heirs in the order D4 gives, shared by
-  the sim's loop and Mesocosm's checkpoint, which today each keep their own
-  (lowest id at the same site, then anywhere).
-- **LR1.2, the start.** A pick of lineage and place, refused outside the
-  range and its one-step fringe; the body is D5's. Today the lineage is fixed
-  at founding and the first life is whichever member a habitable site holds.
+- **LR1.1, expedition membership.** Keep one roster across deployment,
+  travel, separation and reunion. Filter the candidates in both the
+  interim loop and saved checkpoint by this expedition. End a run once
+  after all its deaths at a tick. Offer new recruitment separately.
+- **LR1.2, the start.** Validate the lineage, occupancy, available
+  members and local support. A recruitment transfers existing members
+  once. A round-start spawn funds their growth once. Refuse a stale or
+  unaffordable application without changing either account.
 - **LR1.3, the round's end.** The call after an agreed span, the first
   condition, waiting out with a forfeit, and D7's three modes. Today the
   boundary fires on the epoch's tick count and nothing else ends one, which is
@@ -399,18 +410,19 @@ It is built in four steps:
 - **LR1.4, the edit on survivors.** Controls only: a revision already changes
   the lineage's recipe, not its members, and is refused when no body of the
   line is left.
-- Done when, headless, by draws: a start outside the lineage's range and its
-  one-step fringe is refused with a reason; a planted death hands on to
-  offspring, to kin and to a far member in that order, one control each; a
-  round ends at the call after the span and at a met condition, and does not
-  end when near kin are gone while a far member lives; with no member left
-  the player waits and a forfeit ends the round; an edit after local loss
-  commits to a planted far population and to a dormant propagule, and with
-  neither is refused; receipts replay.
+- Done when, headless, by draws: refuse free placement outside the range;
+  keep a detached scout in the expedition after the deployment dies;
+  close it on the scout's death even with distant relatives; resume
+  management and recruit a new roster without a spawn or a free review.
+  Compare replay across a split, the last death and a duplicate request.
+  A round ends at the call after the span or at a met condition. With
+  none of the line left, wait and test forfeiture. After a local loss
+  apply a supported edit to surviving kin or a dormant propagule. Reject
+  an edit with nothing to carry it.
 - Needs: `mesocosm-overlay` M4i.1; `sim` S10.2 propagules (1197) for the
   dormant control; the known-lineage reading comes with LR5, so until then
   every lineage is known.
-- Rulings: 1199, 1204, 1211, 1212, 1213, 1217, D4 to D8; Mesocosm 1, Mesocosm 3
+- Rulings: 1199, 1204, 1211, 1212, 1213, 1217, D4 to D8 as refined by 1469–1470 and 1473–1475; Mesocosm 1–3
 
 ### LR2. Inheritance by actual reproduction
 
@@ -642,7 +654,11 @@ templates and drawn ones.
   interacting traits belongs in that reading.
 
 ### LR7. Abilities and their routes
-An active move exists where the body's functions and systems can perform it
+Equip biological abilities on the template at review (1471). Check
+compatibility with the grown parts, separately from an individual's
+equipment. A joint binding uses all required parts or none. An injury
+can block one adult's use without editing its lineage. An active move
+exists where the body's functions and systems can perform it
 (1233). Ordinary activity is paid inside upkeep, and exertion past a
 threshold the body sets spends matter or energy (1234). The ten routes to an
 ability keep in three tiers: grown, borrowed and learned (1240 to 1243).
@@ -654,7 +670,7 @@ ability keep in three tiers: grown, borrowed and learned (1240 to 1243).
   share 1058 sets.
 - Needs: LR6 for grown routes; `mesocosm-overlay` M3.6 for imitation; LR5 for
   symbiosis held by regard
-- Rulings: 1233, 1234, 1240, 1241, 1242, 1243; Bodies 3, Ecology 7
+- Rulings: 1233, 1234, 1240, 1241, 1242, 1243, 1471, 1476; Bodies 3, Ecology 7, Mesocosm 6
 
 ### LR8. Microbe and world-class play
 A microbe lineage is played by gene switches its population carries out and a
@@ -969,6 +985,10 @@ and the next conditions (D31) are answered. Left:
 
 ## Findings
 
+- **2026-12-28.** The [heirs reading](../../shared/cosmograph/src/directing/readings/heirs.rs)
+  and [checkpoint check](../crates/mesocosm-runtime/src/continuation/restore.rs)
+  use lineage-wide succession. Neither identifies an expedition roster.
+
 - **2026-12-20.** `shared/cosmograph/src/lineage/branch.rs::inherit_birth`
   carries descent. `lineage/continuity.rs::EffectiveDevelopment` already
   distinguishes a source and local overrides. In contrast,
@@ -1066,6 +1086,9 @@ and the next conditions (D31) are answered. Left:
   the line is left". No dormant or propagule state exists in code.
 
 ## Progress
+
+- **2026-12-28.** Revised LR1 and LR7 for the lineage, expedition and
+  ability rulings. Implementation and new checks are open.
 
 - 2026-12-20: Replaced LR2 and LR3 acceptance and widened LR9 to deliberate single-player branching. Implementation remains open.
 

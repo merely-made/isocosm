@@ -1,5 +1,10 @@
 # Lineage rounds: classes, recipes and the edit between rounds
 
+**2026-12-28:** The November answers below are historical. For current
+starts, expedition loss and succession see [LR1](2026-11-09_lineage_rounds_plan.md#lr1-rounds-start-succession-end)
+and [the game plan](2026-12-16_mesocosm_game_plan.md#what-you-do).
+Living relatives outside an expedition do not keep that run alive.
+
 **Status:** 2026-11-09: put to Mark as five card rounds on 2026-11-09, opened
 by his roguelike framing (§1). Its eighteen answers are cases 1198 to 1215
 (§7). Doctrine refined from them the same day: Bodies 1, Bodies 6, Ecology 1

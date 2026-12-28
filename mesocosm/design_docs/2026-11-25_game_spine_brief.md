@@ -1,5 +1,10 @@
 # Mesocosm's spine: one game over four timescales
 
+**2026-12-28:** The [current game plan](2026-12-16_mesocosm_game_plan.md)
+and [whole-game brief](../../design_docs/2026-12-28_creature_world_brief.md)
+distinguish the lineage, expedition and epoch. November's implementation
+readings and flag names below are historical.
+
 **Status:** 2026-11-25: design brief, asked for by Mark ("Yes, draft it")
 after he named four games as Mesocosm's inspirations. It is not a plan and
 changes no code. It holds no rules of its own: it reads the doctrine as one
@@ -41,18 +46,14 @@ glued at their seams), which the founding record's §2 forbids.
 
 ## 2. The game in a sentence
 
-You are a participant whose persona the world's lineages come to regard; you
-live as one critter of a line at a time, steering it only by attention, and
-everything else you come to hold (kin that heed you, the line's next form,
-other lineages, the world's own cycles) is earned by what your lines did for
-the world and what survived selection.
+You guide a whole lineage, lead expeditions from places it inhabits,
+learn which individuals the others depend on, and change the next
+generation through what the living and the dead made possible.
 
-Each piece is ruled: the placeless participant and its bond (Directing 4),
-the nudge as the only directive (Mesocosm 2), regard keyed to the persona
-(Mesocosm 2, case 1214), succession (Mesocosm 1 and 3), the edit between
-rounds (Mesocosm 6, Ecology 1), world-class holding gated by regard
-(lineage-rounds D18). PROJECT_DESCRIPTION's pillars stand; §11 notes where
-the description and the doctrine have drifted.
+The bond, the choices a member weighs, the expedition's loss and the
+lineage edit have different scopes (Directing 4, Mesocosm 1–3 and 6).
+World-class play still depends on regard. §11 names the differences
+from the maintainer's description.
 
 ## 3. Four timescales, one lineage
 
@@ -63,7 +64,7 @@ three.
 
 | Timescale | Influence | The player's seat | Sim grain | View rung (Presentation 2) |
 |---|---|---|---|---|
-| A moment: a meal, a chase, a birth | SimAnt | One critter, nudging; kin near it as a cohort | Individuals in the near tier (Directing 5) | Live parts, sprites |
+| A moment: a meal, a chase, a birth | SimAnt | Point things out to a member or local group; each decides | Individuals in the near tier (Directing 5) | Live parts, sprites |
 | A life, a round | Black & White | The line through its living members; nudges teach, trust grows per kind of direction | Individuals near, crowd far (Processes 6) | Sprites, marks per individual |
 | The epoch boundary | SimLife | The line's next form: the draft and the scored candidates | The forward copy, coarse (EB7, case 1094) | The sheet; aggregate marks |
 | Deep time | SimEarth | A world-class lineage, the world's cycles and events, worlds offered by persistence | The coarse step (coarse-step brief), the aggregate | The world map |
@@ -97,8 +98,10 @@ menu over a body (pillar 1). A finite list, by timescale:
 
 **A life, a round** (Mesocosm 1, 3 and 7):
 
-- *Choose a start*: a known lineage, where it lives or one step beyond.
-- *Continue*: at a death, an heir from the list (lineage-rounds D4).
+- *Choose a start*: recruit residents where the line lives or spend a
+  reserve on supported growth at round start. Travel to the fringe.
+- *Continue*: follow surviving expedition members. After a wipe watch,
+  manage and recruit another expedition; the epoch continues.
 - *Speciate*: split the line and name it; *fork* with a plan to compete or
   cooperate with its origin (Ecology 1).
 - *End or forfeit*: agree a span, pick a verified condition, offer to end.
@@ -130,25 +133,21 @@ Deep-time forecasts can inform the review. Advancing the played world
 through that review follows VTT 2, including disconnected players' holds.
 
 
-What an evening of play is, read from the doctrine. Most steps exist behind
-host options (named in brackets, from `mesocosm/README.md`) rather than in
-the ordinary New World founding; † marks what is not built.
+The following combines the current design and historical references
+to options; † marks work that was open in November.
 
-1. The player opens a world and picks a known lineage and a start
-   (Mesocosm 3). A first world offers its founded lines.
-2. They live as one critter: it forages by its own choice, they nudge it
-   toward food, away from a predator it does not yet fear, toward kin.
-   Nudges that serve it grow its bond and its trust in that kind of
-   direction.
-3. It breeds; they stay or take the young. It dies; they continue as an
-   heir. What the critter learned fades, and a third passes to its young
-   [`--learning`]; kin heeding sooner by kind of direction †(trust per
-   kind).
+1. The player chooses a known lineage, a site where it lives and an
+   expedition (Mesocosm 3).
+2. They advise the lineage and guide local members. Each chooses whether
+   to follow a suggestion. Distant groups act on their own knowledge.
+3. An individual learns, reproduces or dies. Its contribution can be
+   remembered without transmitting its responses. Expedition loss is
+   distinct from the end of the round.
 4. The round ends by the span agreed or the condition picked [`--rounds`,
    `--condition`]; goals offered and verified †(EB3).
-5. At the boundary they see what prospered, read the sheet, draft from what
-   the line ate, and pick among scored candidates [`--rounds-rules`: the
-   drift, the draft, the sheet]. Every other lineage drifts beside theirs.
+5. At the boundary review reproduction, contributions and earned edits.
+   Equip biological abilities on the template. Check the grown form.
+   Every other lineage drifts beside theirs.
 6. Between rounds, if a world-class lineage regards them [`--regard`], they
    shape its conditions [`--turn`, temperature only] and cycles †.
 7. The next round starts on the new world. Over many rounds lines speciate,
@@ -159,17 +158,16 @@ the ordinary New World founding; † marks what is not built.
 default (Record 7). The default tick is a minute of world time
 (`rules::DEFAULT_TICK_MICROSECONDS`), so a year is 525,960 ticks
 (`rules::year_ticks`): about 14.6 hours of play at the head's 10 ticks a
-second (sim-execution D21), 73 hours at Mesocosm 5's 2. Nothing in the
-records said what a round takes in wall time or how time passes when
-nothing attended needs the foreground. Case 1249: time runs at play speed
-only while the foreground needs it, aiming at a round of an hour or two.
+second (sim-execution D21). [W9](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you)
+now passes quiet time automatically; the played year remains to measure.
 
 ## 6. Goals and failure
 
 | Timescale | What is at stake | Failure | Ruled by |
 |---|---|---|---|
-| A moment | The critter's needs, its safety | Death; the trick is the cohort's extra lives | Directing 6 |
-| A round | Keeping the line played: young, kin | No heir left in the round: wait it out, offer to end | Mesocosm 3 |
+| A moment | The critter's needs and safety | Death is final for this individual | Directing 6 |
+| An expedition | Keep some of the roster alive | Lose the last member, including detached scouts | Mesocosm 1 and 3 |
+| A round | Continue managing the lineage | With none of the line left, wait or offer to end | Mesocosm 3 |
 | The boundary | The line's next form | A pick the copy scores badly; the edit lost with nothing surviving | Ecology 1, Mesocosm 3 |
 | Deep time | The world's web, the lines you made | Regional collapse (migration), total collapse (watchable, not playable) | Mesocosm 3, Ecology 3 |
 
@@ -305,8 +303,9 @@ where a recommendation was offered:
 
 PROJECT_DESCRIPTION is the maintainer's (DOC_POLICY §7). Two drifts:
 
-- It describes play as living as a critter; Mesocosm 1 and 7 add play from
-  aggregate views (world-class, microbe, colony), which it does not mention.
+- It describes play as living as a critter. Mesocosm 1 now makes the
+  whole lineage the player's charge (1469, 1473), with local direction
+  and autonomous distant groups. The body remains a perspective.
 - Its "unlock the ability to play as other lineages as you outpace them" is
   now one of four routes to discovery, and directing needs a bond (already
   surfaced in the lineage-rounds brief §8).

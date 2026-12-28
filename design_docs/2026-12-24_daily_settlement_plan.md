@@ -369,9 +369,10 @@ To rule:
   the day, with hosted stocks stepped, three of five fall to five
   members or fewer in three years and a fourth to 63 (Findings, years, births against upkeep);
   `Founding::starter` and Mesocosm now turn `daily` and `real_time`
-  on under living-world D1. W4's first paired run lost every bodied
-  line in every world. Its repeat after D6 still misses the survival
-  conditions (Findings).
+  on under living-world D1. Removing random wounds (D7) ended the
+  universal loss but did not eliminate starvation. [W4 and D10](2026-12-26_living_world_plan.md#w4-births-keep-pace-with-real-lifespans)
+  keep the three comparisons as measurements. This does not settle
+  acceptance of the daily approximation against individual play.
 - **What a hosted stock gives back.** In a world without reserves a
   stock only takes, and in three of five starter worlds the stocks hold
   48 to 64 percent of the world's matter after three years (Findings,

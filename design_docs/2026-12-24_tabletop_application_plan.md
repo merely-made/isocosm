@@ -1,5 +1,8 @@
 # The tabletop as an application
 
+**Status · 2026-12-28:** in progress. A1 now specifies the optional
+campaign witness and wildlife pause. Both await host verification.
+
 **Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open. A2 now covers shell inputs and extensions (1446 to 1448). The proposed graph follows connections between streets and shells (1449 to 1451).
 
 **For:** Isocosm as a complete voxel tabletop that friends share (case 1433): making a campaign, building its world, making characters, playing, running the campaign together, playing over a network, and moving things in and out as files.
@@ -18,7 +21,7 @@ Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over
 ### A1. Start, open and leave a campaign
 The start screen makes a campaign from a name, an edition, a kind of land and a size, opens, renames or puts away a saved one, or joins a friend's table. `founding/blank.rs` makes the empty world.
 - Done when: a new player reaches a map they can build on without a command line, and leaves and reopens it.
-- Open: a campaign put away is kept in a side folder; the app never deletes one. A living world as a choice on this screen is W10 of the [living world plan](2026-12-26_living_world_plan.md#w10-a-living-world-as-a-choice-for-an-isocosm-campaign), in progress under D10. The switch defaults off. Counts of surviving worlds are measurements, not a reason to tune the founding.
+- Open: a campaign put away is kept in a side folder; the app never deletes one. The optional [living campaign](2026-12-26_living_world_plan.md#w10-a-living-world-as-a-choice-for-an-isocosm-campaign) defaults off and remains a local prototype. The candidate replayed but the existing host refused it. Under living-world D10–D12, require the exact campaign to found, settle, advance and replay together. Report biological outcomes. A GM pause freezes wildlife age and deadlines, not calendar dates. Ordinary campaigns remain unchanged.
 
 ### A2. The world editor
 `vtt:map` and the map screen: blocks, floors, walls and rooms by size, painting, land shaping, water, ready-made pieces with chosen sizes and materials, copies saved and placed again, catalog items as loose objects, undo and redo by whoever made the change, and building rights by player and region.

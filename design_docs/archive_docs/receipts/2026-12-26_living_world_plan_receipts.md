@@ -674,6 +674,36 @@ passed with Scenograph 3d74c329. This resolves the earlier compile
 block above; it was a check, not a rerun of the combined test suite.
 The local W10 switch, windows, map and pause work are not in the
 published changes. The generated admission test still prevents starting
-a table through that path. Open decisions: what witnesses a living
-campaign under Method 9, and whether age and breeding count the time
-the GM kept the wild world stopped.
+a table through that path. At the time, campaign admission and the
+treatment of biological deadlines during a pause were open. See
+living-world D11–D12 for the subsequent rulings.
+
+## 2026-12-28 · Scale and replay
+
+Readings from the local 2026-12-27 runs. Different builds and workloads;
+these are not extrapolations of one another. Local evidence under
+`Code/testing/isocosm/living-world-2026-12-27/`:
+
+- **W4, unattended.** The 28 D7 runs with microbial return
+  (`events-years-*-1.log`, release, period-derived broods, nobody
+  followed) took a median 17.867 s per 1,095 days, or 16.32 ms per
+  simulated day within that median. Longest: 130.545 s on seed 14,
+  180 sites, 1,080 members at founding and 1,633 at the end. These are
+  whole runs, not per-frame or worst-tick measurements.
+- **W9, one native Play trace.** In `native-play6.log` ten
+  `seal.native` spans totalled 3,834,240 µs. The 53 `geometry.build`
+  spans totalled 41,978 µs. The former covers the continuation's native
+  fingerprint, the latter only one part of geometry work. Spans can
+  nest. This is a reason to profile publication, not attribution of a
+  whole frame or a played-day result.
+- **W10, isolated candidate.** The seed 3 debug Flat case above ran
+  43,830 ticks of downtime with one of four regions awake, three
+  settled and 23 initial poses. `campaign_check.rs` against
+  `Blank::genesis` recorded 1,562,745 evaluations in 1,250.79 s.
+  `Session::load` and the state hash comparison succeeded in
+  5,798.61 s (`living-month.log`). Other work was running. This was
+  neither an admitted table nor a host/guest exercise.
+- **Cosmograph.** `cargo test --release --offline -j 2` in
+  `shared/cosmograph` (`events-full.log`): 114 results, 1,655 passed,
+  zero failed, 77 ignored. The build preceded the final W7 automatic
+  lesson boundary; its separate checks above still apply.

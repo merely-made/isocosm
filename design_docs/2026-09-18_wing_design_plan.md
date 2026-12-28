@@ -16159,6 +16159,78 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Presentation · draws on 22, 736, 749, 1179, 1263, 1299, 1300, 1313, bodies.2, presentation.1, presentation.6, stack.8, isometer-landscape D4 · plans isometer-landscape, orthographic-voxel-presentation · summary Unified micro-voxel engine across Isocosm and Mesocosm: optical water, physical sky, voxel AO on ground and bodies, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with seeded pattern streams.
 
+1469. **The player manages the whole lineage.**
+      2026-12-28. Who is the player directing? Mark: "think of a lineage as a defacto faction that you are directing. all of them. you are the squirreldog manager. you guide the legendary ulyips. you can pick anywhere to play that they live. and your party, you can draw from the population there, or you can spawn new one(s) at the start of the round. does that make sense? like, you're more concerned with how the species does than individuals, but individuals can distinguish themselves, even become precious and irreplaceable for what they do for the rest of 'em. the inheriting/mimicking of strategies and the remembering of those who distinguish themselves shapes the lineage."
+      Outcome: refines mesocosm.1 and mesocosm.3. The lineage is the scope of care and direction. Play where it lives, drawing a party locally or spawning at round start. A member may be irreplaceable.
+
+      Links: area Mesocosm · draws on 155, 671, 1211, 1268, 1397, 1398 · plans mesocosm-game, lineage-rounds · summary The lineage is the scope of care and direction. Play where it lives, drawing a party locally or spawning at round start. A member may be irreplaceable.
+
+1470. **The last expedition death ends the run.**
+      2026-12-28. Five deployed foragers die. Two scouts from the expedition are away and 40 other relatives live elsewhere. What ends the run? Mark: "The 2 scouts keep the expedition alive. Losing the last expedition member ends that run; the 40 relatives and world continue. Keep the epoch separate. (Recommended)"
+      Outcome: refines mesocosm.1 and mesocosm.3. An absent expedition member still counts. Kin outside the expedition cannot keep its run going. The epoch and the lineage have their own ends.
+
+      Links: area Mesocosm · draws on 1204, 1217, 1469, record.7 · plans mesocosm-game, lineage-rounds · summary An absent expedition member still counts. Kin outside the expedition cannot keep its run going. The epoch and the lineage have their own ends.
+
+1471. **Biological abilities belong on the template.**
+      2026-12-28. What can be equipped on the paper doll? Mark: "The lineage equips biological abilities on its template. Individuals express what grew, choose uses and change equipment. (Recommended)"
+      Outcome: refines mesocosm.6 and applies ecology.7. Equip biological abilities on the lineage template. Actual parts constrain use. A living individual can change gear without editing inherited anatomy.
+
+      Links: area Mesocosm · draws on 1233, 1240, 1241, 1242, 1243, 1402 · plans mesocosm-game, lineage-rounds · summary Equip biological abilities on the lineage template. Actual parts constrain use. A living individual can change gear without editing inherited anatomy.
+
+1472. **Traits limit remembered responses.**
+      2026-12-28. What do strategy slots hold? Mark: "A trait-limited bank of learned responses to cues. The creature can still improvise; tactics emerge. (Recommended)"
+      Outcome: refines directing.4. Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script.
+
+      Links: area Directing and play · draws on 1400, 1401, 1421 · plans mesocosm-game, living-world · summary Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script.
+
+1473. **Local requests and lineage priorities.**
+      2026-12-28. Does management replace the one-critter limit, and what can reach distant sites? Mark: "Replace the one-critter limit. Set priorities for the whole lineage, and point things out to individuals or groups where you’re playing. Distant groups act on their own knowledge. (Recommended)"
+      Outcome: refines mesocosm.1, mesocosm.2 and directing.1. Priorities can address a whole lineage. Local suggestions can address individuals or groups. The grant expands who can be directed, not what distant members know.
+
+      Links: area Mesocosm · draws on 1469, 1400, 1421, 1142 · plans mesocosm-game, lineage-rounds · summary Priorities can address a whole lineage. Local suggestions can address individuals or groups. The grant expands who can be directed, not what distant members know.
+
+1474. **A new party costs the lineage.**
+      2026-12-28. What pays for spawning rather than recruiting five of twenty residents? Mark: "Spend a lineage reserve to grow the new members. Admit the party only where it can be supported; charge the cost once. (Recommended)"
+      Outcome: refines mesocosm.3. Charge a lineage reserve once to grow new members at round start, subject to local support. Recruitment draws existing residents.
+
+      Links: area Mesocosm · draws on 1211, 1221, 1431, 1469 · plans mesocosm-game, lineage-rounds · summary Charge a lineage reserve once to grow new members at round start, subject to local support. Recruitment draws existing residents.
+
+1475. **An expedition can restart within an epoch.**
+      2026-12-28. After the expedition’s last death, what can the player do before the epoch ends? Mark: "Keep managing the lineage and watching it. Launch another expedition from surviving residents in the same epoch; spawning stays at round start. (Recommended)"
+      Outcome: refines mesocosm.1 and mesocosm.3. After a wipe keep watching and managing. Recruit survivors into a new run in the same epoch. Only round start permits spawning.
+
+      Links: area Mesocosm · draws on 1217, 1470, 1474 · plans mesocosm-game, lineage-rounds · summary After a wipe keep watching and managing. Recruit survivors into a new run in the same epoch. Only round start permits spawning.
+
+1476. **Remembering is not transmission.**
+      2026-12-28. What remains when the only bat that knew a maneuver dies without teaching it? Mark: "Keep its history and any options earned for review. Others need an actual route of transmission to use the response. (Recommended)"
+      Outcome: refines directing.4 and applies record.2 and ecology.7. Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission.
+
+      Links: area Directing and play · draws on 1399, 1401, 1421, 1472, daily-settlement D5 · plans mesocosm-game, living-world · summary Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission.
+
+1477. **Which lives slow time.**
+      2026-12-28. Five foragers and two scouts are apart. Whose needs interrupt automatic passage? Mark: "Follow the deployment you’re playing and any explicitly pinned members. Distant groups stay autonomous. (Recommended)"
+      Outcome: refines mesocosm.5. The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time.
+
+      Links: area Mesocosm · draws on 1249, 1470, living-world D8, living-world D9 · plans mesocosm-game, living-world · summary The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time.
+
+1478. **The reserve is local matter.**
+      2026-12-28. Can a rich colony pay to spawn a party at a depleted site? Mark: "Use real stocks at the starting site. Distant resources must get there first. Keep edit credits separate. (Recommended)"
+      Outcome: refines mesocosm.3. Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate.
+
+      Links: area Mesocosm · draws on 1385, 1474 · plans mesocosm-game, lineage-rounds · summary Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate.
+
+1479. **What admits a living campaign.**
+      2026-12-28. What must the joint witness establish for the optional living campaign? Mark: "Require a joint check that this exact campaign founds, settles, advances and replays. Report biological outcomes, but keep the four-event rule for other offers. (Recommended)"
+      Outcome: refines method.9. Witness the exact living campaign founding, settling, advancing and replaying together. Report biology. Other generated ecology offers still require capture, return, birth and counterplay.
+
+      Links: area Method and documents · draws on 875, 1433, living-world D10 · plans living-world, tabletop-application · summary Witness the exact living campaign founding, settling, advancing and replaying together. Report biology. Other generated ecology offers still require capture, return, birth and counterplay.
+
+1480. **A paused ecology keeps its biological time.**
+      2026-12-28. A month passes at the table while wildlife is stopped. What happens with two days to maturity? Mark: "Keep 2 biological days to maturity. Freeze age and biological deadlines, and keep the actual calendar dates in history. (Recommended)"
+      Outcome: refines vtt.1 and applies vtt.2. Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts.
+
+      Links: area The VTT · draws on 1433, processes.7, living-world D1 · plans living-world, tabletop-application · summary Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

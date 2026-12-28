@@ -1,5 +1,10 @@
 # Mesocosm overlay: directing, the played loop and the epoch boundary
 
+**Status · 2026-12-28:** in progress. The [game plan](2026-12-16_mesocosm_game_plan.md#decisions)
+now governs whole-lineage priorities, group requests, responses to cues
+and expedition loss. The single-life path below describes the current
+implementation, not a limit on the player.
+
 **Status:** 2026-10-30: cut on 2026-10-28 from `2026-09-25_mesocosm_overlay_plan.md`,
 `2026-10-08_directing_interim_m4_plan.md` and `2026-08-01_epoch_boundary_plan.md`,
 which are archived in `archive_docs/2026-10-28/`. Built: `mesocosm-core` and its
@@ -210,11 +215,16 @@ measures), faster in youth (EB2) and fading as memory does (Record 3). Culture's
 
 ### Learning a strategy from play
 
-Cases 1400–1401 extend M3.5–M3.6. A nudge concerns this occasion. A
-priority guides many occasions. A learned response can remain after both
-are gone. The player may set a priority for one member or its subclade.
-The creature tries to apply it where appropriate, rather than obeying
-a work order. Keep the family's existing rule for immediate nudges.
+Cases 1400–1401 and 1472–1476 extend M3.5–M3.6. A nudge addresses
+one local occasion, for a member or group. A priority can guide the
+lineage, subclade or member across occasions. Neither is a command to
+obey. Resolve the recipients, then weigh the request individually. An
+unobserved target cannot enter a distant member's knowledge by priority.
+
+Traits limit the bank of learned responses to cues. Members can improvise.
+Keep the history and earned review options of a distinguished member
+without granting the response to its relatives. Require an actual route
+of transmission. A deed can remain after the last teacher is gone.
 
 **Reading, not ruled.** Give the same chooser usable evidence at both
 levels of play:
@@ -264,7 +274,8 @@ An accepted priority (`functional-generation` D11, Mark 2026-11-12). Today a mem
 
 ### M4i.1. The interim loop, headless (was D4)
 Certify founding from a seed, a start the player picks (179), rounds and epochs, a birth
-keeping the parent by default (183), death handing the next life from the cohort (61), the
+keeping the parent by default (183), expedition loss and restart under
+[LR1](2026-11-09_lineage_rounds_plan.md#lr1-rounds-start-succession-end), the
 boundary where every lineage adapts by grow-a-copy scoring over `fork_at` (684), a regional
 collapse (225) played on elsewhere, and survival and creative modes.
 - Done when: "Done headless, by draws: three epochs end to end from seeds nobody chose,
@@ -618,6 +629,11 @@ Epoch boundary (record: open, the record does not decide).
 
 ## Findings
 
+- **2026-12-28.** [Learning](../../shared/cosmograph/src/directing/learn.rs)
+  credits weights and act keys. The [movement rule](../../shared/cosmograph/src/directing/movement/mod.rs)
+  scores a menu of steps. They do not yet represent a trait-bounded
+  set of cue-dependent responses or a path from a teacher to a listener.
+
 - **2026-12-20.** In `shared/cosmograph/src/directing/`,
   `infeasible.rs::aim` selects a target before `choice.rs::consider`
   scores an action. In isolated calls to `terms` and `LineagePolicy::score`,
@@ -719,6 +735,9 @@ Epoch boundary (record: open, the record does not decide).
   namespaces that reuse these labels; this plan's M labels are the overlay plan's only.
 
 ## Progress
+
+- **2026-12-28.** Aligned M3.6 and M4i.1 with the [creature world brief](../../design_docs/2026-12-28_creature_world_brief.md).
+  These are design obligations, not new runtime behavior.
 
 - 2026-12-20: Cases 1400–1401 distinguish suggestions, standing priorities
   and learned responses. The transfer test is planned, not a passing result.

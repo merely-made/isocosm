@@ -1697,42 +1697,22 @@ organs; the Stack and engine round will cite it.*
 
 ### Directing 1. Surfaces derive from knowledge and control
 
-Every surface a participant meets (views, maps, menus, lookups, sounds) is
-derived from that participant's knowledge and control: it shows what the
-participant knows (the admitted facts and the disclosed map) and offers to act
-only on what the participant controls. What a participant may know follows its
-seat (player, creative observer, DM), the entity it plays and awareness
-granted in play, never its mode. Mesocosm's and Eponym's survival is the
-player's seat, showing what the played creature knows; their creative mode is
-the creative observer's, showing the truth and never editing (the world editor
-edits), and in Eponym it is also where tag-in lives; a mode switch changes only how the known is
-shown. Settings choose how the known is presented, never what is known. The
-sim and the host hold the whole world, so a surface reads through the
-participant's knowledge, never from host state directly. Another body is
-offered only as an ask through the played creature: an order to a companion
-(go, hold, fight, carry) is an in-world ask under its agreement, weighed by
-its willingness, and accepted it becomes the companion's own goal. In
-survival a player drives another body only where its agreement allows, a
-recorded act, one body at a time; the creature left acts by its own mind, and
-the driven one may end it.
+Every surface (including maps, actions, menus and sound) reads through
+the participant's admitted knowledge and grants, not host state or mode.
+Settings choose how to show what is known. A survival seat sees through
+its played subjects and disclosures. In Mesocosm it can guide a lineage
+(Mesocosm 1–2). Local group requests do not pool senses. Creative
+observation in Mesocosm and Eponym shows the truth without editing it;
+editing belongs to the world editor. Eponym's tag-in is creative's.
+An Eponym companion receives an in-world ask (go, hold, fight, carry)
+through the played creature. It weighs the request and makes an accepted
+goal its own. Driving another in survival requires recorded agreement,
+one body at a time; the one left acts by its own mind. The companion
+may end the agreement.
 
-Links: draws on 445, 180, 184, 187, 432, 847, 868, 869, 870, 1142, 1144 · summary Every surface derives from the participant's knowledge and control; other bodies are asked in the world, and driven only by recorded agreement, one at a time.
+Links: draws on 180, 184, 187, 432, 445, 847, 868, 869, 870, 1142, 1144, 1473 · summary Knowledge and grants govern every surface. Local lineage requests do not pool senses. Driving another body requires recorded agreement.
 
-*Reviewed 2026-10-22, new. Drafted as a Presentation rule that "the view grants
-nothing". Mark: "maybe it's more like presentation is contingent upon
-knowledge and control? a rule about how things aren't related is less
-interesting than one that describes a relation", asking why a view would be
-presumed to grant knowledge (answer: views read from a host that holds the
-whole world, the leak cases 868 to 870 guard against); then "Widen it beyond
-views". Refined 2026-10-22 in the area's own review with case 445, the
-original rule that knowledge follows seat and subject, never mode. Mark: "All
-as drafted". Mesocosm's survival and creative (180, 184) folded in at Mark's
-word ("M3 into Directing 1") in the Mesocosm review, and Eponym's (187, with
-tag-in) in the Eponym review ("As drafted, 187 into Directing 1").*
-
-*Refined 2026-11-02 from cases 1142 and 1144 (Mark: "In-world asks
-(Recommended)", "Agreed, recorded, one at a time (Recommended)"): orders are
-asks, and driving in survival is agreed and recorded; tag-in stays creative's.*
+*Refined 2026-12-28 from case 1473. Mark: "Replace the one-critter limit. Set priorities for the whole lineage, and point things out to individuals or groups where you’re playing. Distant groups act on their own knowledge. (Recommended)"*
 
 ### Directing 2. Seats foreground different subjects in one campaign
 
@@ -1787,25 +1767,25 @@ can rewrite".*
 
 A deliberative critter chooses one Choice process per tick. It may reconsider
 an empty choice once at a later pass start. The lineage's small integer
-recurrent policy weighs needs scaled by drives, mood, senses, its own state,
-bond-weighted nudges and optional priorities. Each member learns its own
-delta. Worlds without policies keep the hand-written score; non-choosers
-grow by developmental grammar. Choice proposes a feasible act; resolution
-settles it. The runtime logs a nudge as a native command. Each bond links a
-placeless participant to the critter with its own weight. A suggestion uses
-what the chooser knew and weighed. An approved journey offers a goal under
-the bond, followed when the chooser allows. Distinguish standing advice to
-a member or subclade from automatic play generalizing demonstrations and
-outcomes to similar circumstances. A pursuit can present another hunter
-with an opportunity. Apparent teamwork grants neither a common goal nor
-a joint tactic at review. Collective direction requires a collective.
+recurrent policy weighs needs by drives, mood, senses, state, bond-weighted
+nudges and priorities. Each member learns its own delta. Worlds without
+policies use hand-written scores; non-choosers grow by developmental grammar.
+Choice proposes a feasible act; resolution settles it. Log nudges as native
+commands. Each bond weights a placeless participant's influence on one
+critter. Suggestions use what the chooser knew and weighed. An approved
+journey is a goal under the bond, followed when the chooser allows.
+Distinguish standing advice from generalizing demonstrations and outcomes.
+Traits bound a bank of learned responses to cues, not a script. Members
+improvise. One pursuit can help another without a shared aim or joint tactic
+at review. A collective act requires a collective. Keep distinguished deeds
+and earned options. A response needs actual transmission to pass on.
 
-*Status:* an integer policy and personal act bonuses exist. Recurrent
-context and generalization from demonstrations remain distinct targets.
+*Status:* Integer scores and act bonuses exist. The response bank,
+recurrent context and generalization across circumstances remain open.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, sim-execution D6 · summary Choices use lineage policy, individual learning, priorities and bond. An apparent joint tactic can emerge from independent choices.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, sim-execution D6 · summary Choices weigh priorities and personal learning. Traits bound responses, tactics emerge, and a deed is not a transmission.
 
-*Refined 2026-12-21 from case 1421. Mark: "I think that it should just be something that happens as a result of factors."*
+*Refined 2026-12-28 from case 1476. Mark: "Keep its history and any options earned for review. Others need an actual route of transmission to use the response. (Recommended)"*
 
 ### Directing 5. Attention
 
@@ -2344,80 +2324,74 @@ its play at different scales.*
 
 ### Mesocosm 1. What the player plays
 
-A granted seat plays one critter at a time and reviews its lineage. At
-larger scales it acts through regard, learning and selection. Traits
-determine whether members compete, form a cohort or extend one organism.
-The critter follows its instinct under the nudge until sapient (Directing 3).
-At birth the player can switch between parent and offspring. At death they
-continue as offspring, nearest kin in the round, or nearest living member
-at any distance, in that order (Mesocosm 3). Players can share a lineage or each play their own.
-Regard grants play of a world-class lineage between rounds, through its
-cycles and events in the aggregate view. The world itself is the top such
-lineage and its regard is read from the health of its web. Microbes use
-gene switches and one-shot plasmids from contact. Any strain can decompose,
-infect, aid, join or leave a host. Choices fall at host and patch events
-and spread can be watched between them. The player splits and names a line
+A granted seat manages a whole lineage. A player can guide a party, follow
+individuals or watch. Priorities reach the lineage; direct suggestions reach
+individuals or groups where the player is playing. Distant members act on
+their own knowledge. Traits determine competition, cohorts or one organism.
+Members weigh nudges until sapient (Directing 3). A player can follow a
+parent or offspring after a birth. The last expedition member
+dying ends that run, even with relatives elsewhere (Mesocosm 3). Remember
+individuals who distinguish themselves and how responses passed on.
+Players may share a lineage or each play their own. Regard grants play
+of a world-class line between rounds through its cycles and events in the
+aggregate view. The world is the top such lineage; web health sets its regard.
+Microbes use gene switches and one-shot plasmids from contact. Any strain
+can decompose, infect, aid, join or leave a host. Choose at host and patch
+events and watch spread between them. The player splits and names a line
 to speciate it. The critter develops the chosen candidate. A seat reviews
-the current state and advances world time through table consent (VTT 2).
+current state and advances world time through table consent (VTT 2).
 
-Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268 · summary The player is the lineage's continuity, one critter at a time and otherwise acting through regard, learning and selection; a critter lives by instinct under the nudge until sapient; succession runs offspring, kin, nearest member; world-class lines, the world the top one, are held by regard and played between rounds; a microbe by switches and plasmids; speciating is the player's act.
+Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268, 1469, 1470, 1473, 1475 · summary Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage.
 
-*Refined 2026-12-02 from case 1268. Mark chose "3a".*
+*Refined 2026-12-28 from case 1475. Mark: "Keep managing the lineage and watching it. Launch another expedition from surviving residents in the same epoch; spawning stays at round start. (Recommended)"*
 
 ### Mesocosm 2. Nudges and standing priorities
 
-A click draws the critter's attention to a place (a place-graph handle) or a
-thing, which it answers by its own lights, weighed by its bond; a right click
-shows a ring of its possible acts toward the target. No gesture warns:
-avoidance comes from experience and stance. Set optional survival priorities
-for a member or subclade. The animals try, not necessarily obey. Ranges,
-homes and stances can develop from repeated choices. A critter's bond starts
-from its lineage's regard for the player, which rises when the player's
-lineages benefit it (pollinating, dispersing, cleaning, feeding), is keyed to
-the player's persona and is heritable within a bound; it grows from how well
-the nudges served the critter. Under it the critter keeps trust per kind of
-direction (a place to range, a thing to approach, an act toward a target,
-keyed also by the target's lineage), learned from how following it turned
-out against what it expected: trusted kinds are taken faster, distrusted ones
-hesitated over and then refused, and trust fades as memory does. Whether bond
-and trust carry to the next generation is a world setting (fresh, seeded,
-whole), seeded by default.
+Click to point out a place (a place-graph handle) or a thing to one member
+or a local group. Right-click shows possible acts toward it. No gesture
+warns: avoidance comes from experience and stance. Set optional survival
+priorities for a lineage, subclade or member. Each critter weighs advice
+independently. Ranges, homes and stances can develop from repeated choices.
+A bond starts from its lineage's regard for the player's persona, earned
+by synergy (pollinating, dispersing, cleaning, feeding) and heritable
+within a bound. It grows from how well nudges served the critter.
+Trust per direction (range, approach, act, keyed also by target lineage)
+tracks how following it turned out against expectation. Trusted kinds
+are taken faster, distrusted ones hesitated over and then refused. Trust
+fades as memory does. Carry bond and trust forward by world setting:
+fresh, seeded or whole; seeded by default.
 
-*Status:* the game exposes regard. Subclade priorities and the full
-direction-specific trust path remain to connect.
+*Status:* Regard is visible. Group requests, shared priorities and
+direction-specific trust remain to connect.
 
-Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400 · summary Nudges and optional individual or subclade priorities are advice; a critter's bond starts from its lineage's regard, earned by synergy, and grows from served nudges; trust is kept per kind of direction; bond and trust carry by world setting.
+Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473 · summary Lineage, subclade and member priorities are advice. Local requests are weighed by each recipient under bond and trust.
 
-*Refined 2026-12-20 from case 1400. Mark: "I think a player, if they want, can assign priorities to individuals or subclades of the lineage."*
+*Refined 2026-12-28 from case 1473. Mark: "Replace the one-critter limit. Set priorities for the whole lineage, and point things out to individuals or groups where you’re playing. Distant groups act on their own knowledge. (Recommended)"*
 
 ### Mesocosm 3. Starting, losing and going on
 
-A round is an epoch (Record 7). A player picks a lineage they know (one they
-outpaced in biomass, incorporated, forked from their own or met: any known
-lineage may be watched, but only a bond makes its critters heed) and a start
-where it has members or one dispersal step beyond. A line's first round may
-start at the world's habitability for it (the first epoch boundary where a
-site meets its conditions and a member lives there), or with as much added
-time as they like. A round ends when players agree once a span of world time
-agreed beforehand has passed, when a condition picked from verified offers is
-met. A player whose line has no living member anywhere waits out the round,
-and may offer to forfeit it or to end it where it can be ended; the others
-agree, or play on. The edit lands on what survives (members, dormant
-propagules, the nearest living fork), and with nothing left it is lost. After a regional collapse members migrate along routes;
-when a lineage ends the player picks another here or a new world, their
-call. A total collapse ends the world as a game, still watchable.
+A round is an epoch (Record 7). Pick a known lineage (outpaced in biomass,
+incorporated, forked or met). Watch any known line; only a bond sways it.
+Start where it lives; one step beyond its range requires actual travel.
+The first round can start at habitability (first suitable boundary with a
+member) or later. Recruit local residents. Only at round start can a
+supported party grow new members, paying once from real local stocks.
+Remote supplies must arrive first. Edit credits stay separate.
+The expedition lasts while any member lives, including detached scouts.
+After a wipe keep managing and watching. Recruit survivors for another
+run in the same epoch. Other relatives never extend the lost run.
+End the round by agreement after a span set beforehand or by a condition
+from verified offers. With no members anywhere, wait it out or offer to
+forfeit or end it where allowed. Others agree or play on. Apply edits to
+survivors, dormant propagules or the nearest living fork; else lose them.
+Regional collapse can cause migration along routes. After extinction pick
+another line here or a new world. A total collapse remains watchable.
 
-*Not yet built:* rounds as such: picking a known lineage and a start,
-agreed spans and verified conditions, forfeiting, and landing an edit on
-survivors.
+*Open:* Expedition membership, paid starts and relaunch within a round.
 
-Links: draws on 179, 181, 229, 230, 751, 753, 1199, 1210, 1211, 1212, 1213, 1217 · summary A round is an epoch: pick a known lineage and a start in or one hop past its range; it ends by an agreed span or a verified condition; a player with no member left waits it out and may offer to forfeit or end it; the edit lands on survivors.
+Links: draws on 179, 181, 229, 230, 751, 753, 1199, 1210, 1211, 1212, 1213, 1217, 1469, 1470, 1474, 1475, 1478 · summary Recruit residents or pay local stocks for growth at round start. Relaunch from residents after a wipe without ending the epoch.
 
-*Refined 2026-11-09 from cases 1199, 1210 to 1213 and 1217 (Mark: "if they
-truly have nothing, yeah, they're dead until the round ends, but the option to
-forfeit the round or end it if it can be should exist for the rest to agree
-to, or let 'em finish it out"), drafted without a card round at his word:
-"Brief, cases, doctrine (Recommended)".*
+*Refined 2026-12-28 from case 1478. Mark: "Use real stocks at the starting site. Distant resources must get there first. Keep edit credits separate. (Recommended)"*
 
 
 ### Mesocosm 4. Physical space is the game's
@@ -2435,47 +2409,45 @@ Links: draws on 833, 841, 842, 848, method.8 · summary Mesocosm owns its spatia
 ### Mesocosm 5. Defaults
 
 Mesocosm defaults to the named A1 preset (the shared generator stays Stock)
-and to statistical agreement: far sites run as the crowd, the played critter
-and every noted member as individuals (Processes 6). Its tempo is 10 ticks a
-second at the head (sim-execution D21), and time runs at that speed only while
-something attended needs the foreground (an encounter, a meal, a birth, a
-nudge under way); otherwise it passes faster over the coarse step, aiming at a
-round of an hour or two, a measured bar beside the speed bars.
+and to statistical agreement: far sites run as the crowd, attended sites
+as individuals (Processes 6). At the head play runs at 10 ticks a second.
+Pass faster while nothing needs attention, aiming at a measured round of
+an hour or two. For expeditions test the played deployment and explicitly
+pinned members for needs, not every member of the expedition or lineage.
+An attacker must be detected and targeting the member. Recent input holds
+play speed. Both the quiet interval and maximum pass are settings.
 
-*Not yet built:* the crowd in the core (the execution plan's E4), so far sites
-still run exactly; the faster passage and its bar.
+*Status:* Daily settlement and automatic passage exist. Expedition stops,
+played day and round timings remain open.
 
-Links: draws on 961, 978, 1249, sim-execution D2, sim-execution D21 · summary Mesocosm defaults to A1 and statistical agreement at 10 ticks a second; time runs at play speed only while the foreground needs it, aiming at a round of an hour or two.
+Links: draws on 961, 978, 1249, 1477, sim-execution D2, sim-execution D21, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
 
-*Refined 2026-11-25 from case 1249 (Mark: "Fast when unattended
-(Recommended)"), the tempo corrected to sim-execution D21's 10 ticks a
-second; rewritten at his word: "Yes, rewrite them".*
+*Refined 2026-12-28 from case 1477. Mark: "Follow the deployment you’re playing and any explicitly pinned members. Distant groups stay autonomous. (Recommended)"*
 
 ### Mesocosm 6. The edit and its sheet
 
-Between rounds edit the last-played lineage. What the player did supplies
-the choices, including remaps from actual acquisitions. Start from one
-template with variation. Maintain distinct templates by branching into
-subclades (Ecology 1). Creative mode allows free edits within kingdom
-bounds. Players sharing a line contribute edits to its gene pool; personal
-specialization draws on the lineage's budget.
-Critters are generated from the recipe (Bodies 6), never assembled by hand. The edit reads against
-a systems sheet derived from the grown body, never summed from the recipe:
-needs (upkeep by body size, nutrients), abilities (speed, reach, force,
-senses, fecundity, dispersal) and tolerance curves (temperature, moisture,
-light, salinity). It shows as a diff, upkeep and mass its caps, and each
-ingredient previews its expected contribution before the player commits.
-The player reviews shared and local choices and may explicitly delegate
-local choices to the normal scorer. Deliberate specialization spends
-explicitly funded, persistent shared lineage credits: added weighted mass
-with a configurable minimum (one by default). Natural splits are free.
+Between rounds edit the last-played lineage from options earned in play,
+including remaps from actual acquisitions. One template varies; branching
+maintains distinct subclades (Ecology 1). Creative edits stay inside
+kingdom bounds. Players sharing a line add edits to its gene pool.
+Equip biological abilities on the template. Critters grow from the recipe
+(Bodies 6), not hand assembly. Individuals express what grew, choose uses
+and change equipment. Read the systems sheet from the grown body, not a
+recipe sum: needs (size-based upkeep, nutrients), abilities (speed, reach,
+force, senses, fecundity, dispersal) and tolerance curves (temperature,
+moisture, light, salinity). Show a diff capped by upkeep and mass. Preview
+each ingredient's expected contribution. Review shared and local choices;
+allow explicit delegation of local choices to the usual scorer. Deliberate
+specialization costs persistent, funded shared lineage credits by added
+weighted mass with a configurable minimum (one by default). Natural splits
+are free.
 
-*Status:* the game exposes draft and sheet. Deed-based options across
-multiple maintained templates remain to connect.
+*Status:* Draft and sheet exist. Ability bindings and deed-based options
+across maintained templates remain to connect.
 
-Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, 1399, 1402, ecology.1, bodies.6 · summary At review the player maintains a lineage's templates from the options earned in play. Preview the grown body's differences and costs.
+Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, 1399, 1402, 1471, ecology.1, bodies.6 · summary Equip biological abilities on the template at review. Preview what grows and what it costs. Individuals choose uses and equipment.
 
-*Refined 2026-12-20 from cases 1399 and 1402. Mark: "But if you want, you can branch the lineage, right? Maintain two templates, three templates, four templates."*
+*Refined 2026-12-28 from case 1471. Mark: "The lineage equips biological abilities on its template. Individuals express what grew, choose uses and change equipment. (Recommended)"*
 
 
 ### Mesocosm 7. Colonies
@@ -2594,34 +2566,26 @@ Links: draws on 1443, 1444, 1445, directing.1, directing.7, directing.9 · summa
 
 ### VTT 1. The table runs over the sim, or without it
 
-Isocosm is first a complete voxel tabletop that friends share: they build
-the world, make characters, play and run the campaign together. Generated
-pieces keep their recipe and hand edits. Reshaping previews conflicts for
-resolution or detachment. Mesocosm, Eponym and the running sim are optional.
-The table keeps the state its rules need. Character identity and history survive a
-change of control or a move between games.
-A campaign may run with the sim off, as a plain board. Its session still
-carries its facts as assertions (Schema 1), so the sim can be switched on
-later over the same history. With the sim on, a battlemap is projected from
-the generated volume and the DM's map is an edit over it; moves within it
-reach the sim as per-tick batches, never a call per token. The battlemap's
-squares are a fixed lattice over the volume: spells, acts and the DM's tools
-edit the volume, so a square's reading changes and its spacing never does,
-and destroying owned matter is a deed against its owners. A character's map
-cell and owner are table metadata that grant no control and move no body; the
-table's note kinds (reveal, narration, history) are declared in its world's
-founding rules; an event's handle is the adapter's reading of its native key,
-one mapping shared and checked.
+Isocosm is a complete voxel tabletop that friends share: they build the
+world, make characters, play and run the campaign together. Generated
+pieces keep recipes and edits. Reshaping previews conflicts for resolution
+or detachment. Mesocosm, Eponym and the running sim are optional. Character
+identity and history survive changes of control or game. The table keeps
+the state its rules need. Even a plain board writes assertions (Schema 1)
+so the sim can start later over the same history. Optional living campaigns
+require a joint check (Method 9). Stopping wildlife freezes biological age
+and deadlines; actual calendar dates stay in history.
+With the sim on, the battlemap projects the generated volume. The DM's map
+edits it. Moves reach the sim in per-tick batches, not per token. Squares
+form a fixed lattice: spells, acts and tools edit the volume, changing a
+square's reading but never its spacing. Destroying owned matter is a deed
+against its owners. Map cell and owner are metadata that grant no control
+and move no body. Founding declares note kinds (reveal, narration, history).
+An event handle is one shared, checked adapter reading of its native key.
 
-Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1439, schema.1, processes.2, schema.4 · summary The tabletop is complete without the sim. Preserve recipes and hand edits through reshaping. A campaign still writes assertions. With simulation, maps edit the volume, moves batch per tick, the lattice is fixed and destroying owned matter is a deed.
+Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1439, 1479, 1480, schema.1, processes.2, schema.4 · summary The tabletop is complete without simulation. Preserve assertions, edits and fixed spacing. A wildlife pause freezes biological time, not calendar history.
 
-*Refined 2026-12-24 from case 1439. Mark: "Keep the recipe and hand edits."*
-
-*Refined 2026-12-23 from case 1433. Mark: "a lightweight, collaborative
-voxel-based virtual tabletop that can work over Reticulum". Refined
-2026-12-06 from case 1308. Mark: "understanding that spacing would
-remain the same, so we could determine relative movement across a
-destructible environment".*
+*Refined 2026-12-28 from case 1480. Mark: "Keep 2 biological days to maturity. Freeze age and biological deadlines, and keep the actual calendar dates in history. (Recommended)"*
 
 ### VTT 2. Roles are traded seats; time at the table is consent
 
@@ -2952,18 +2916,21 @@ invent'".*
 
 ### Method 9. Offered only once it works
 
-Anything generated (a world, a body, a recipe) is offered only after one
-joint witness that it works over a finite horizon; separate demonstrations or
-reachability alone do not count. The generator supplies what the witness
-needs (for worlds: spawn and arrival templates, a real capture path, a
-declared collapse predicate) rather than leaving it to packs. An unchosen
-seed may search a bounded, disclosed set of candidates; an explicit seed is
-exact; a failed witness never quietly tries another.
+Offer a generated world, body or recipe only after one joint witness over
+a finite horizon. Separate demonstrations or reachability do not count.
+The generator supplies spawn and arrival templates, a real capture path
+and a declared collapse predicate rather than leaving them to packs.
+For an optional living tabletop campaign, witness its exact founding,
+settlement, advance and replay together. Report biological outcomes.
+Other generated ecology offers require capture, matter return, reproduction
+and counterplay together. An unchosen seed may search a bounded, disclosed
+set of candidates; an explicit seed is exact. Never silently swap it.
 
-Links: draws on 875, 889, 890, 891, 932, 963 · summary Generated things are offered only after a joint witness; the generator supplies its needs; seeds search boundedly or stay exact.
+*Open:* The campaign-specific witness is not yet accepted by the host.
 
-*Reviewed 2026-10-22, new: drafted as World 6 and moved up at Mark's word
-("World 6 to Method"), then "Method 9 as drafted".*
+Links: draws on 875, 889, 890, 891, 932, 963, 1479 · summary Generated offers need a joint witness. A living campaign must found, settle, advance and replay. The four biological events remain mandatory for other ecology offers.
+
+*Refined 2026-12-28 from case 1479. Mark: "Require a joint check that this exact campaign founds, settles, advances and replays. Report biological outcomes, but keep the four-event rule for other offers. (Recommended)"*
 
 ### Method 10. Rosters are datasheets
 

@@ -1,5 +1,10 @@
 # Mesocosm: what you do, and what must be on
 
+**Status · 2026-12-28:** in progress. D13–D22 describe play of a whole
+lineage and its expeditions, not today's single-critter runtime. See
+[what you do](#what-you-do). The earlier start, succession and review
+rules are historical where these answers replace them.
+
 **Status · 2026-12-27:** New World and `--play` use one founding path.
 Play joins the projected session; Watch enters at the selected site.
 Seed 3 resumed and replayed with daily populations on and off.
@@ -78,28 +83,82 @@ reasoning.
 
   Links: area World generation · draws on 1425 · summary A starting range is a fact of the world even at zero elapsed history.
 
+- **D13, the player manages the whole lineage (2026-12-28), refines mesocosm.1 and mesocosm.3; promoted to case 1469.** Mark: "think of a lineage as a defacto faction that you are directing. all of them. you are the squirreldog manager. you guide the legendary ulyips. you can pick anywhere to play that they live. and your party, you can draw from the population there, or you can spawn new one(s) at the start of the round. does that make sense? like, you're more concerned with how the species does than individuals, but individuals can distinguish themselves, even become precious and irreplaceable for what they do for the rest of 'em. the inheriting/mimicking of strategies and the remembering of those who distinguish themselves shapes the lineage."
+
+  Links: area Mesocosm · draws on 1469 · summary The lineage is the scope of care and direction. Play where it lives, drawing a party locally or spawning at round start. A member may be irreplaceable.
+
+- **D14, the last expedition death ends the run (2026-12-28), refines mesocosm.1 and mesocosm.3; promoted to case 1470.** Mark: "The 2 scouts keep the expedition alive. Losing the last expedition member ends that run; the 40 relatives and world continue. Keep the epoch separate. (Recommended)"
+
+  Links: area Mesocosm · draws on 1470 · summary An absent expedition member still counts. Kin outside the expedition cannot keep its run going. The epoch and the lineage have their own ends.
+
+- **D15, biological abilities belong on the template (2026-12-28), refines mesocosm.6 and applies ecology.7; promoted to case 1471.** Mark: "The lineage equips biological abilities on its template. Individuals express what grew, choose uses and change equipment. (Recommended)"
+
+  Links: area Mesocosm · draws on 1471 · summary Equip biological abilities on the lineage template. Actual parts constrain use. A living individual can change gear without editing inherited anatomy.
+
+- **D16, traits limit remembered responses (2026-12-28), refines directing.4; promoted to case 1472.** Mark: "A trait-limited bank of learned responses to cues. The creature can still improvise; tactics emerge. (Recommended)"
+
+  Links: area Directing and play · draws on 1472 · summary Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script.
+
+- **D17, local requests and lineage priorities (2026-12-28), refines mesocosm.1, mesocosm.2 and directing.1; promoted to case 1473.** Mark: "Replace the one-critter limit. Set priorities for the whole lineage, and point things out to individuals or groups where you’re playing. Distant groups act on their own knowledge. (Recommended)"
+
+  Links: area Mesocosm · draws on 1473 · summary Priorities can address a whole lineage. Local suggestions can address individuals or groups. The grant expands who can be directed, not what distant members know.
+
+- **D18, a new party costs the lineage (2026-12-28), refines mesocosm.3; promoted to case 1474.** Mark: "Spend a lineage reserve to grow the new members. Admit the party only where it can be supported; charge the cost once. (Recommended)"
+
+  Links: area Mesocosm · draws on 1474 · summary Charge a lineage reserve once to grow new members at round start, subject to local support. Recruitment draws existing residents.
+
+- **D19, an expedition can restart within an epoch (2026-12-28), refines mesocosm.1 and mesocosm.3; promoted to case 1475.** Mark: "Keep managing the lineage and watching it. Launch another expedition from surviving residents in the same epoch; spawning stays at round start. (Recommended)"
+
+  Links: area Mesocosm · draws on 1475 · summary After a wipe keep watching and managing. Recruit survivors into a new run in the same epoch. Only round start permits spawning.
+
+- **D20, remembering is not transmission (2026-12-28), refines directing.4 and applies record.2 and ecology.7; promoted to case 1476.** Mark: "Keep its history and any options earned for review. Others need an actual route of transmission to use the response. (Recommended)"
+
+  Links: area Directing and play · draws on 1476 · summary Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission.
+
+- **D21, which lives slow time (2026-12-28), refines mesocosm.5; promoted to case 1477.** Mark: "Follow the deployment you’re playing and any explicitly pinned members. Distant groups stay autonomous. (Recommended)"
+
+  Links: area Mesocosm · draws on 1477 · summary The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time.
+
+- **D22, the reserve is local matter (2026-12-28), refines mesocosm.3; promoted to case 1478.** Mark: "Use real stocks at the starting site. Distant resources must get there first. Keep edit credits separate. (Recommended)"
+
+  Links: area Mesocosm · draws on 1478 · summary Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate.
+
 ## What you do
 
-You carry a family line through a living world. You never drive an animal. You
-draw its attention to things and it decides, by its own needs, what it has
-learned, and how far it trusts you.
-
-1. **Live as one creature.** Click something to point it out. Right-click to ask
-   it toward, away from or near a thing, or to suggest an act. It eats, moves,
-   fights and breeds by its own choice.
-2. **It learns.** Offer a standing priority to one member or its subclade
-   if you like. Members weigh it against their own circumstances. Through
-   play they can learn when a strategy works and use it without prompting.
-3. **Others come to know you.** A line your creatures feed or help regards you
-   better, one they harm regards you worse, and its young start out trusting you
-   to that degree.
-4. **It dies and you go on** as its offspring, its nearest kin, or the nearest
-   living member of the line.
-5. **The round ends.** See what actually reproduced, what you did and what
-   those deeds let you choose. Review the shared template and any subclades.
-   Keep a form, change it or branch it. Preview the resulting animal, what it
-   can do and what it costs before committing.
+1. **Manage a lineage.** Choose a place where it lives. Recruit a party
+   from local residents or, at round start, spend lineage reserves to grow
+   new members where they can be supported. Use real stocks at that site.
+   Supplies elsewhere must arrive first. Edit credits cannot pay. Show the
+   cost before committing.
+2. **Guide the animals.** Set priorities for the lineage, a subclade or
+   a member. Where you play, point something out to an individual or a
+   group. Right-click for possible acts. Each weighs the request against
+   its own needs, experience and trust. Distant groups act on their own
+   knowledge. Watch them when they are acting without your help. The
+   deployment you're playing and any pinned members can interrupt
+   automatic passage. Other groups need not wait for you.
+3. **See who learns and who helps.** Traits limit remembered responses to
+   cues. A tactic can emerge from several choices. A line your creatures
+   feed or help regards you better, one they harm regards you worse.
+   Individuals can become precious for what they do for the rest.
+4. **Lose an expedition.** The last member's death ends that run. Scouts
+   away from the deployment still count. Other relatives do not. Keep
+   watching and managing. A new run in this epoch recruits survivors,
+   without another spawn.
+5. **Review at the round boundary.** See what reproduced, what was learned
+   and what deeds earned options. Keep a form, change it or branch it.
+   Equip biological abilities on the template. Preview the grown body,
+   what it can do and what it costs. Individuals use what grew and change
+   equipment; they cannot refit innate abilities during life.
 6. **The next round starts in the world you changed.**
+
+The [whole-game brief](../../design_docs/2026-12-28_creature_world_brief.md)
+gives the records, ownership and checks. A grant to play a lineage is
+different from permission to drive another body. The VTT's voluntary
+party still grants neither control nor extra knowledge (VTT 2). The
+maintainer's [description](PROJECT_DESCRIPTION.md) still says "You are
+this body". D17 replaces that as an exclusive control limit. It can
+describe a perspective on play.
 
 ## What starts a world
 
@@ -266,10 +325,12 @@ An ordinary New World, with no options given:
 
 | Built | What is missing |
 |---|---|
-| Starting a world from a seed you name | Seeds 1 to 8 all refuse, so a seed passed between people will usually not start |
+| Starting a world from a seed you name | W8 joined Play and Watch on one recipe. A stand or reachable food may still be missing. An occupied lineage alone is insufficient. |
+| Individual requests, lineage-wide heirs and party membership | Track one expedition across sites, accept group requests locally and priorities at lineage scale, and keep relaunch separate from review. |
+| Draft, systems sheet, movement scorer and act bonuses | Check template ability bindings against developed parts. Bound learned responses by traits. Keep a deed when its last teacher dies without transmitting the response. |
 | Shadows on far terrain and on sprite images | The coarse outer ground and the images `--bodies hybrid` draws far away take no shadow |
-| Time that runs at play speed only when something needs you (case 1249) | `foreground_walks` is off, and nothing passes the rest quickly. The day step is that coarse step; joining them is W9 of the [living world plan](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you) (2026-12-26). Reviews no longer stall: scoring an offer replayed the world's whole history first, 11 s at tick 120 and 23 s near tick 240 on one seed; it now grows a copy of the world in hand, with the same world at tick 241 (35 s for the run, from 94 s). What is left on that seed: a pass takes 37 ms at the median, 115 ms at the 90th percentile and 1.2 s at worst, about 8 ticks a second overall |
-| Climate, hosting, exertion, the mass law, and the food and defence rules | Each works alone. Whether the web holds with them together on ordinary seeds is not known |
+| [Automatic passage](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you) | W9 passes and interrupts on need or input. The three played timing seeds failed the food check. Measure a played day and round; an unattended run is a different workload. |
+| Climate, hosting, exertion, the mass law, and the food and defence rules | W4 measured unattended starters with and without microbial return. Losses persist. This is not a test of all these rules together. |
 | The sim's regard for world-scale lines | Holding one needs climate on to change anything |
 
 Not built at all: trust for each kind of request, and goals offered for a
@@ -334,6 +395,17 @@ the accounts. Confirm that an autonomous body can still decline a request.
 
 ## Done when
 
+- Guide a lineage across multiple sites without sharing a hidden sighting.
+  Compare the same local request accepted by one member and declined by
+  another. Retain membership, location and obligations across a save.
+- Check supported growth and a declined debit, ordinary recruitment, a
+  detached scout, a wipe and a new run before the epoch boundary. Account
+  for each member and all matter exactly once. See [LR1](2026-11-09_lineage_rounds_plan.md#lr1-rounds-start-succession-end).
+- Show a two-part biological ability blocked by a lost part. Changing gear
+  cannot rewrite the recipe. Fill the response bank, withdraw advice,
+  compare a trained group with an isolated one, and show what remains at
+  review when the only witness dies. A historical event is not a teacher.
+
 - A New World founded with no options has every rule in the table, on seeds
   nobody chose, and the played line survives its first round.
 - A player can read in the window what their creature learned and who regards
@@ -343,6 +415,18 @@ the accounts. Confirm that an autonomous body can still decline a request.
   (lineage-rounds LR4h).
 
 ## Findings
+
+- **2026-12-28.** [Nudge](../../shared/cosmograph/src/directing/mod.rs)
+  targets one critter. [Membership](../../shared/cosmograph/src/party.rs)
+  links participant and member. [Succession](../crates/mesocosm-runtime/src/succession.rs)
+  can find heirs across the lineage. None defines the expedition.
+  [Movement demonstrations](../../shared/cosmograph/src/directing/movement/fit.rs)
+  record a choice from a menu, not a stored tactic. [Eponym techniques](../../eponym/crates/eponym-play/src/technique.rs)
+  check one explicit technique against a body; that does not equip a template.
+- **2026-12-28.** W4 with return left 27 of 28 starters occupied at year
+  three and 16 with half their founding headcount. That says neither
+  whether the played line survived its first round nor whether play can
+  start. Keep the game's checks separate from D10's campaign decision.
 
 - **2026-12-27.** `mesocosm-runtime/src/runtime.rs` takes a complete
   founding through `Founded::of` or its configured form, including the
@@ -402,6 +486,8 @@ the accounts. Confirm that an autonomous body can still decline a request.
   undisclosed.
 
 - **2026-12-20.** Added player-facing continuity and comparison obligations. Natural selection and the review remain separate under cosmograph-simplification D7.
-- **2026-12-27.** Living-world W8 passed entry and replay. The starter carries
-  hazard and wound rules; food and defence switches now remove starter
-  rules. Long-run viability and time passing remain open.
+- **2026-12-27.** Living-world W8 passed entry and replay. D7 removed
+  random wounds from new starters. Food and defence switches now remove
+  starter rules. Passage runs; played timings remain open.
+- **2026-12-28.** Recorded D13–D22 and reconciled the game loop, W checks
+  and expedition requirements. The new rules are design, not built play.
