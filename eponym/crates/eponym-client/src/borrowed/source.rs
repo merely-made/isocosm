@@ -1,8 +1,11 @@
 use super::*;
 use cambium_rootstock::{ProducedTexture,ProducerContext,TextureProducer};
-use isometer::{BodySignature,DeclaredExtentVolumes,FrameRequest,GroundTerrain,Scene,SceneBody,
-    SceneFrame,SceneProducer,SceneSignature,SceneSource,SceneVolumes,SubjectKey,TerrainSource};
-use isometer::lens::{BrickMap,Grade};
+use isometer::{
+    BodySignature, DeclaredExtentVolumes, FrameRequest, HorizonResidency, PagedTerrain, Residency,
+    ResidencySettings, Scene, SceneBody, SceneFrame, SceneProducer, SceneSignature, SceneSource,
+    SceneVolumes, SubjectKey, TerrainSource,
+};
+use isometer::lens::Grade;
 use crate::producer::{BODY_BUDGET,PALETTE};
 
 pub struct Producer {handle:SceneHandle,inner:SceneProducer<Source>}
@@ -28,12 +31,23 @@ impl TextureProducer for Producer {
 struct Source {
     handle:SceneHandle,scene:Option<Scene>,size:[u32;2],
     gpu:Option<(wgpu::Device,wgpu::Queue)>,terrain:Option<[u64;4]>,
+    horizon:Option<HorizonResidency<isometer::GroundBacking>>,
+    near_residency:std::cell::RefCell<Residency>,
+    outer_residency:std::cell::RefCell<Residency>,
+    last_horizon:isometer::HorizonStats,
     blank:Option<(wgpu::Texture,wgpu::TextureView,[u32;2])>,presented:Option<SlabCamera>,
 }
 
 impl Source {
     fn new(handle:SceneHandle) -> Self {
-        Self {handle,scene:None,size:[0;2],gpu:None,terrain:None,blank:None,presented:None}
+        let limits = isometer::lens::AtlasLimits::DEFAULT;
+        Self {
+            handle,scene:None,size:[0;2],gpu:None,terrain:None,horizon:None,
+            near_residency:std::cell::RefCell::new(Residency::new(ResidencySettings::default(), limits)),
+            outer_residency:std::cell::RefCell::new(Residency::new(ResidencySettings::default(), limits)),
+            last_horizon:Default::default(),
+            blank:None,presented:None,
+        }
     }
     fn ensure(&mut self,r:&FrameRequest<'_>) -> Result<(),String> {
         if let Some((device,queue)) = &self.gpu {
@@ -105,22 +119,54 @@ impl SceneSource for Source {
             let picture=&input.picture;
             let p=&picture.presentation;
             let scene=self.scene.as_mut().ok_or("Eponym picture scene is absent")?;
+            let limits = scene.atlas_limits();
             if self.terrain!=Some(picture.fingerprint) {
-                scene.set_terrain_map(BrickMap::from_ground(picture.volume.ground()).map_err(|e|format!("Eponym terrain: {e}"))?);
+                let ground = std::sync::Arc::new(picture.volume.ground().clone());
+                match &mut self.horizon {
+                    Some(h) => h.update_ground(ground),
+                    None => self.horizon = Some(HorizonResidency::for_ground(ground)),
+                }
+                self.near_residency.borrow_mut().rebuild();
+                self.outer_residency.borrow_mut().rebuild();
                 self.terrain=Some(picture.fingerprint);
             }
+            let horizon = self.horizon.as_mut().ok_or("Eponym horizon residency absent")?;
+            let (bands, frames, stats) = horizon.frame(camera, 1, limits)?;
+            for (pool, max_atlas_bytes) in [&self.near_residency, &self.outer_residency].into_iter().zip(stats.atlas_bytes) {
+                if max_atlas_bytes > 0 {
+                    pool.borrow_mut().set_limits(isometer::lens::AtlasLimits { max_atlas_bytes, ..limits });
+                }
+            }
+            if stats.cell != self.last_horizon.cell || stats.anchor != self.last_horizon.anchor {
+                self.near_residency.borrow_mut().rebuild();
+                self.outer_residency.borrow_mut().rebuild();
+            } else if (stats.examined_radius, stats.examined_centre)
+                != (self.last_horizon.examined_radius, self.last_horizon.examined_centre)
+            {
+                self.outer_residency.borrow_mut().rebuild();
+            }
+            self.last_horizon = stats;
+            let revision = picture.volume.ground().revision();
+            let near = PagedTerrain::new(&self.near_residency, &bands[0], &frames[0], revision);
+            let outer = (!frames[1].keys.is_empty())
+                .then(|| PagedTerrain::new(&self.outer_residency, &bands[1], &frames[1], revision));
+            let rebased_camera = bands[0].rebased_camera(camera);
             let volumes=DeclaredExtentVolumes::from_documents(picture.bodies.iter().map(|body|&body.document),p.material);
             let bodies:Vec<_>=picture.bodies.iter().map(|body|SceneBody {
                 subject:SubjectKey(body.entity),document:&body.document,pose:feet_pose(body,p.scale),
                 scale:p.scale,grounded:true,tint:if Some(body.entity)==picture.played {p.played_tint}else{p.other_tint},
                 materials:&[],always_visible:Some(body.entity)==picture.played,damage:&[],
             }).collect();
-            let ground=GroundTerrain(picture.volume.ground());
             let mut encoder=r.device.create_command_encoder(&wgpu::CommandEncoderDescriptor {label:Some("borrowed Eponym scene")});
             let mut body_presentation = self.handle.bodies.get();
-            scene.render(&mut encoder,SceneFrame {camera,bodies:&bodies,volumes:SceneVolumes::DeclaredSolid(&volumes),
-                terrain:Some(&ground as &dyn TerrainSource),dirty:&[],grade:Grade::retro(PALETTE),
-                terrain_appearance:None,body_budget:BODY_BUDGET,capsules:None},&mut body_presentation)?;
+            scene.render_with_outer(
+                &mut encoder,
+                SceneFrame {camera:rebased_camera,bodies:&bodies,volumes:SceneVolumes::DeclaredSolid(&volumes),
+                    terrain:Some(&near as &dyn TerrainSource),dirty:&[],grade:Grade::retro(PALETTE),
+                    terrain_appearance:None,body_budget:BODY_BUDGET,capsules:None},
+                &mut body_presentation,
+                outer.as_ref().map(|s| s as &dyn TerrainSource),
+            )?;
             r.queue.submit(Some(encoder.finish()));
             self.presented=Some(camera);
             Ok::<_,String>(scene.encoded_view().clone())
@@ -132,7 +178,7 @@ impl SceneSource for Source {
     }
     fn presented_camera(&self)->Option<SlabCamera> {self.presented}
     fn cached_bodies(&self)->usize {self.scene.as_ref().map_or(0,Scene::cached_bodies)}
-    fn retire(&mut self) {self.scene=None;self.gpu=None;self.terrain=None;self.blank=None;self.presented=None;self.size=[0;2];}
+    fn retire(&mut self) {self.scene=None;self.gpu=None;self.terrain=None;self.horizon=None;self.last_horizon=Default::default();self.blank=None;self.presented=None;self.size=[0;2];}
 }
 
 fn feet_pose(body:&eponym_play::contract::mode::PictureBody,scale:f32)->isometer::Pose {

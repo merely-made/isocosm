@@ -1,11 +1,13 @@
 use cubecl::client::Client;
 use cubecl::prelude::*;
 use cubecl::server::Handle;
-use cubecl::wgpu::WgpuDevice;
+use cubecl::wgpu::{RuntimeOptions, WgpuDevice, WgpuSetup, try_init_device};
 
 use super::{Packed, RECORD, SUB, TURN, WORDS};
 
 const CUBE: u32 = 64;
+/// Minimum dirty occlusion words before dispatching the CubeCL kernel over CPU.
+pub const MIN_WORDS_FOR_GPU: usize = 16 * WORDS;
 
 #[cube(launch_unchecked)]
 fn compose_words(
@@ -77,6 +79,14 @@ impl Cache {
         Self {
             client: cubecl::Device::from(device).client(),
         }
+    }
+
+    /// Attach CubeCL to an existing `wgpu::Device`/`Queue` setup (register each
+    /// setup once so no duplicate device is created).
+    pub fn from_setup(setup: WgpuSetup) -> Result<Self, String> {
+        let device = try_init_device(setup, RuntimeOptions::default())
+            .map_err(|error| format!("cubecl shared wgpu device: {error:?}"))?;
+        Ok(Self::new(device))
     }
 
     pub fn compose(&self, packed: &Packed) -> Option<Handle> {

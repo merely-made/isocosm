@@ -27,7 +27,7 @@ pub use light::{
 };
 pub use types::{
     BrickCapture, BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision, BrickTraceError,
-    SlabWall, TraceCamera,
+    SightlineCut, SlabWall, TraceCamera,
 };
 
 pub const ATLAS_BUDGET_BYTES: u64 = 8 * 1024 * 1024;
@@ -134,6 +134,8 @@ impl BrickTracer {
                 include_str!("surface.wgsl"),
                 "\n",
                 include_str!("tracer.wgsl"),
+                "\n",
+                include_str!("tracer_water.wgsl"),
                 "\n",
                 include_str!("tracer_roster.wgsl")
             )

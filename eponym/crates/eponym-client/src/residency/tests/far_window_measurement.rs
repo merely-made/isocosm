@@ -28,8 +28,8 @@ fn measure_v1_near_and_far_first_hit_brick_unions() {
     let high = max.map(|key| (key + 1) * BRICK);
 
     for (name, distance, page) in [
-        ("near", CLOSE_DISTANCE, PAGE_RANGES[0]),
-        ("far", FAR_DISTANCE, PAGE_RANGES[2]),
+        ("near", CLOSE_DISTANCE, 40),
+        ("far", FAR_DISTANCE, 128),
     ] {
         let camera = scene.camera(distance, V1_SIZE[0] as f32 / V1_SIZE[1] as f32);
         let began = Instant::now();
@@ -140,8 +140,8 @@ fn measure_v1_shared_source_map_trace_parity() {
     let min_voxel = min.map(|key| key * BRICK);
     let high_voxel = max.map(|key| (key + 1) * BRICK);
     for (name, distance, page) in [
-        ("near", CLOSE_DISTANCE, PAGE_RANGES[0]),
-        ("far", FAR_DISTANCE, PAGE_RANGES[2]),
+        ("near", CLOSE_DISTANCE, 40),
+        ("far", FAR_DISTANCE, 128),
     ] {
         let camera = scene.camera(distance, V1_SIZE[0] as f32 / V1_SIZE[1] as f32);
         let native_started = Instant::now();

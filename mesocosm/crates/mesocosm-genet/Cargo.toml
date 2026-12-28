@@ -9,6 +9,10 @@ description = "Mesocosm's windowed host: a winit window and wgpu surface over a 
 repository = "https://github.com/merely-made/isocosm"
 publish = false
 
+[features]
+default = []
+cubecl = ["isometer/cubecl"]
+
 [dependencies]
 cosmograph-host = { path = "../../../cosmograph-host" }
 tenant = { workspace = true }

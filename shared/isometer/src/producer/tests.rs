@@ -67,6 +67,7 @@ impl Specimen {
             aspect,
             depth: 32.0,
             cutaway: None,
+            sightline: None,
         }
     }
 

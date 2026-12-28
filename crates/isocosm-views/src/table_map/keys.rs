@@ -59,6 +59,7 @@ impl UiState {
             ("y" | "Z", true) => self.request_map("vtt.map-redo", serde_json::Value::Null),
             (_, true) => return false,
             ("f" | "F", _) => self.toggle_follow(),
+            ("g" | "G", _) => self.table_map.sightline_cut = !self.table_map.sightline_cut,
             ("c", _) => self.toggle_cutaway(),
             ("[", _) => self.move_cutaway(-2),
             ("]", _) => self.move_cutaway(2),

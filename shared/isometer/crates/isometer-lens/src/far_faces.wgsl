@@ -18,6 +18,7 @@ struct TraceParams {
     terrain: array<vec4<f32>, TERRAIN_ENTRIES>,
     clip_from_world: mat4x4<f32>,
     light: LightBlock,
+    sightline: vec4<f32>,
     critter: CritterParams,
 };
 
@@ -129,6 +130,19 @@ fn fs_far(in: FarVsOut) -> @location(0) vec4<f32> {
     let face = in.normal_mat & 7u;
     let material = (in.normal_mat >> 8u) & 255u;
     let normal = decode_normal(face);
+    if (params.sightline.w > 0.0) {
+        let voxel = vec3<i32>(floor(in.world_pos - normal * 0.01));
+        let centre = vec3<f32>(voxel) + vec3<f32>(0.5);
+        let to_voxel = centre - params.sightline.xyz;
+        let fwd = normalize(params.camera.forward);
+        let along = dot(to_voxel, fwd);
+        if (along < -0.5) {
+            let perp = to_voxel - fwd * along;
+            if (dot(perp, perp) <= params.sightline.w * params.sightline.w) {
+                discard;
+            }
+        }
+    }
     let pixel = vec2<u32>(u32(in.clip_pos.x), u32(in.clip_pos.y));
     let footprint = max(length(dpdx(in.world_pos)), length(dpdy(in.world_pos)));
     let ray_vec = in.world_pos - params.camera.origin;

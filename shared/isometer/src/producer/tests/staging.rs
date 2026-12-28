@@ -18,6 +18,7 @@ impl Solid {
             aspect: 1.0,
             depth: 4.0,
             cutaway: None,
+            sightline: None,
         }
     }
     fn draw(&mut self, request: &FrameRequest<'_>) -> wgpu::TextureView {

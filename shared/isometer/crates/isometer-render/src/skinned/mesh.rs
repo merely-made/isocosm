@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use bytemuck::{Pod, Zeroable};
 use isometer_core::{PartId, Yaw};
 use isometer_mesh::{BodyMesh, Quad};
@@ -103,6 +105,20 @@ fn cuts(lo: f32, hi: f32, axis: usize, boxes: &[Box3], band: f32) -> Vec<f32> {
     out
 }
 
+/// Classifies rigid gear, weapons, armor plates, shells, and held items that
+/// stay pinned to a single parent joint (`weight = 1.0`) under skinned bending.
+pub fn is_rigid_shape(shape: &str) -> bool {
+    let bare = shape.strip_prefix("part-shape:").unwrap_or(shape);
+    let lower = bare.to_ascii_lowercase();
+    [
+        "plate", "shell", "carapace", "shield", "blade", "sword", "axe", "spear",
+        "bow", "staff", "weapon", "helm", "helmet", "armor", "armour", "gear",
+        "tool", "clasp", "buckle", "rigid", "horn", "antler", "beak", "claw",
+    ]
+    .iter()
+    .any(|token| lower == *token || lower.contains(token))
+}
+
 impl SkinnedMesh {
     pub fn new(vertices: Vec<SkinnedVertex>, indices: Vec<u32>, parts: Vec<PartId>) -> Self {
         let mut hash = Sha256::new();
@@ -123,6 +139,18 @@ impl SkinnedMesh {
         skeleton: &Skeleton,
         mesh: &BodyMesh,
         settings: SkinSettings,
+    ) -> Result<Self, SkinError> {
+        Self::build_with_rigid(skeleton, mesh, settings, &BTreeSet::new())
+    }
+
+    /// Builds a 4-joint skinned voxel mesh where organic skeletal pairs blend
+    /// across `settings.band` while parts in `rigid_parts` stay pinned to a
+    /// single joint (`weight = 1.0`, zero bending).
+    pub fn build_with_rigid(
+        skeleton: &Skeleton,
+        mesh: &BodyMesh,
+        settings: SkinSettings,
+        rigid_parts: &BTreeSet<PartId>,
     ) -> Result<Self, SkinError> {
         let band = settings.band;
         if !band.is_finite() || band < 0.0 {
@@ -162,20 +190,26 @@ impl SkinnedMesh {
         let (mut vertices, mut indices) = (Vec::new(), Vec::new());
         for (i, placement) in mesh.placements.iter().enumerate() {
             let (at, pivot, yaw) = (placement.pivot_at, placement.pivot, placement.yaw);
-            let joined: Vec<(u16, Box3)> = skeleton.joints[i]
-                .parent
-                .into_iter()
-                .chain(children[i].iter().copied())
-                .filter_map(|j| {
-                    let [lo, hi] = boxes[j]?;
-                    let local = bounds((0..8).map(|corner: u8| {
-                        let pick =
-                            [0, 1, 2].map(|k| if corner >> k & 1 == 1 { hi[k] } else { lo[k] });
-                        to_local(at, pivot, yaw, pick)
-                    }))?;
-                    Some((j as u16, local))
-                })
-                .collect();
+            let self_rigid = rigid_parts.contains(&placement.part);
+            let joined: Vec<(u16, Box3)> = if self_rigid {
+                Vec::new()
+            } else {
+                skeleton.joints[i]
+                    .parent
+                    .into_iter()
+                    .chain(children[i].iter().copied())
+                    .filter(|&j| !rigid_parts.contains(&skeleton.joints[j].part))
+                    .filter_map(|j| {
+                        let [lo, hi] = boxes[j]?;
+                        let local = bounds((0..8).map(|corner: u8| {
+                            let pick = [0, 1, 2]
+                                .map(|k| if corner >> k & 1 == 1 { hi[k] } else { lo[k] });
+                            to_local(at, pivot, yaw, pick)
+                        }))?;
+                        Some((j as u16, local))
+                    })
+                    .collect()
+            };
             let near: Vec<Box3> = joined.iter().map(|j| j.1).collect();
             for quad in quads[i] {
                 let [u, v] = quad.plane_axes();

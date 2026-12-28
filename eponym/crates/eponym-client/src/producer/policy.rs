@@ -149,7 +149,7 @@ mod tests {
             for camera in [overview].into_iter().chain(views) {
                 let range = crate::residency::camera_visible_range(camera);
                 eprintln!("{:?} aspect {aspect}: range {range}", camera.projection);
-                assert!(range <= crate::residency::PAGE_RANGES[0], "{:?}: {range}", camera.projection);
+                assert!(range > 0 && range <= 128, "{:?}: {range}", camera.projection);
             }
         }
     }

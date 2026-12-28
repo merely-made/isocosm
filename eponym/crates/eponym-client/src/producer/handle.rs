@@ -48,7 +48,7 @@ pub struct SceneModel {
     pub(super) scene: Option<isometer::Scene>,
     pub(super) scene_size: [u32; 2],
     #[cfg(feature = "r1-proof")]
-    pub(super) terrain_residency: Option<crate::residency::StableResidency>,
+    pub(super) terrain_residency: Option<crate::residency::HorizonPool>,
     pub(super) terrain_generation: u64,
     pub(crate) round: Option<crate::round::Round>,
 }

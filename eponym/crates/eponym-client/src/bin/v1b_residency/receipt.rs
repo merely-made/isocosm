@@ -75,7 +75,7 @@ pub(super) fn report(
     master: &wgpu::Texture,
     adapter: &str,
     scene: &ResidencyScene,
-    stable: &StableResidency,
+    stable: &HorizonPool,
     samples: &[FrameSample],
     allocator_after_first: Option<u64>,
     allocator_after_last: Option<u64>,

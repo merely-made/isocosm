@@ -162,6 +162,37 @@ impl super::Section {
             if layer.pattern_seed(subject) != (pat != 0).then_some(pat) {
                 layer.set_pattern_seed(subject, (pat != 0).then_some(pat));
             }
+            let lineage_motion = body
+                .parts
+                .iter()
+                .find_map(|p| (p.motion_seed != 0).then_some(p.motion_seed))
+                .unwrap_or(0);
+            let motion_seed = if lineage_motion != 0 {
+                lineage_motion ^ body.id.wrapping_mul(0x9e37_79b9_7f4a_7c15)
+            } else {
+                body.id
+            };
+            if layer.motion_seed(subject) != (motion_seed != 0).then_some(motion_seed) {
+                layer.set_motion_seed(subject, (motion_seed != 0).then_some(motion_seed));
+            }
+            let (walk_phase, walk_amplitude) = match body.walks.last() {
+                Some(walk) => {
+                    let phase = walk.stride.as_ref().map_or(0.25, |s| {
+                        (s.stages.len() as f32 * 0.25).fract()
+                    });
+                    (Some(phase), 1.0)
+                }
+                None => (None, 0.0),
+            };
+            layer.set_body_motion(
+                subject,
+                Some(isometer::BodyMotion {
+                    motion_seed,
+                    time_seconds: 0.0,
+                    walk_phase,
+                    walk_amplitude,
+                }),
+            );
         }
     }
 

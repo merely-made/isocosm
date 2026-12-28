@@ -14,8 +14,27 @@ impl UiState {
         let camera = self.table_map.camera;
         match self.follow_from() {
             Some((target, away)) => camera.third_person(target, away, width / height),
-            None => camera.slab(width / height),
+            None => camera
+                .slab(width / height)
+                .map(|c| c.with_sightline(self.map_sightline())),
         }
+    }
+
+    pub(crate) fn map_sightline(&self) -> Option<isometer::SightlineCut> {
+        if !self.table_map.sightline_cut || self.follow_from().is_some() {
+            return None;
+        }
+        let shown = self.table_map.shown.as_ref()?;
+        let body = self.table_map.selected?;
+        let person = shown.person(body)?;
+        let at = person.at.filter(|at| shown.seen(*at))?;
+        let [x, y, z] = shown.local(at).map(|v| v as f32);
+        let feet = shown.feet() as f32;
+        Some(isometer::SightlineCut {
+            target: [x + 0.5, y + 3.0 * feet, z + 0.5],
+            // Subject radius (~1.0 cell) + 2 cells margin per D20.
+            radius: 3.0 * feet,
+        })
     }
 
     fn follow_from(&self) -> Option<([f32; 3], f32)> {
@@ -44,8 +63,9 @@ impl UiState {
         let (width, height) = self.map_size();
         let ndc = [x * 2. / width - 1., 1. - y * 2. / height];
         let shown = self.table_map.shown.as_ref()?;
-        let (from, along) = self.map_view()?.trace()?.ray_at(ndc)?;
-        camera::strike(shown, from, along)
+        let view = self.map_view()?;
+        let (from, along) = view.trace()?.ray_at(ndc)?;
+        camera::strike_with_sightline(shown, from, along, view.sightline, view.forward)
     }
 
     fn map_person_at(&self, (x, y): (f32, f32)) -> Option<u64> {

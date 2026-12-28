@@ -140,6 +140,7 @@ mod tests {
                         aspect: 1.0,
                         depth: 64.0,
                         cutaway: None,
+                        sightline: None,
                     },
                     bodies: &bodies,
                     volumes: scene_volumes(&token),

@@ -61,6 +61,7 @@ impl SlabCamera {
             aspect,
             depth: far,
             cutaway: None,
+            sightline: None,
             projection: Projection::Perspective { vertical_fov, near },
         };
         camera.framable().then_some(camera)

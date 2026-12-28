@@ -5,19 +5,21 @@ use crate::{
 };
 use isocosm_core::{TokenId, table_map::Cell};
 use isometer::{
-    BodyGeometry, FrameRequest, GroundTerrain, Pose, Scene, SceneBody, SceneFrame, SceneHost,
-    SceneSignature, SceneVolumes, SlabCamera, SubjectKey, TerrainSource,
+    BodyGeometry, FrameRequest, GroundBacking, HorizonResidency, HorizonStats, PagedTerrain, Pose,
+    Residency, ResidencySettings, Scene, SceneBody, SceneFrame, SceneHost, SceneSignature,
+    SceneVolumes, SlabCamera, SubjectKey, TerrainSource,
+    hybrid::{BodyDetail, HybridPolicy, HybridSettings, HybridStats},
 };
 use isometer_core::BodyDocument;
-use isometer_core::ground::Ground;
-use isometer_lens::{
-    Ambient, AtlasLimits, BrickMap, BrickProjectionRevision, Grade, LightBlock, Sun, TerrainAppearance,
-};
+use isometer_lens::{Ambient, Grade, LightBlock, Sun, TerrainAppearance};
 use isometer_mesh::Volume;
 use std::{
-    collections::BTreeMap,
+    cell::RefCell,
+    collections::{BTreeMap, BTreeSet},
     hash::{DefaultHasher, Hash, Hasher},
+    num::NonZeroU64,
     rc::Rc,
+    sync::Arc,
 };
 
 pub(super) const PERSON_HEIGHT: f32 = 6.;
@@ -25,6 +27,7 @@ const GHOST: u64 = 1 << 40;
 const GHOST_SWELL: f32 = 1.004;
 const GHOST_BRICK: i32 = 32;
 const SKY: [f32; 3] = [0.60, 0.74, 0.88];
+const TABLE_LIGHT_STEP: f32 = 1.0 / 32.0;
 
 struct Ghost {
     document: BodyDocument,
@@ -35,7 +38,8 @@ pub(crate) struct Pass {
     shown: Rc<Shown>,
     camera: SlabCamera,
     tokens: LookBodies,
-    people: Vec<(SubjectKey, TokenId, Pose, f32, [f32; 3])>,
+    people: Vec<(SubjectKey, TokenId, Pose, f32, [f32; 3], bool)>,
+    examined: BTreeSet<u64>,
     ghosts: Vec<Ghost>,
     ghost_cells: Option<(Vec<Cell>, Tool, u16)>,
     ghost_colour: [u8; 3],
@@ -43,6 +47,12 @@ pub(crate) struct Pass {
     haze: Option<f32>,
     eyes: Option<u64>,
     revision: u64,
+    horizon: HorizonResidency<GroundBacking>,
+    near_residency: RefCell<Residency>,
+    outer_residency: RefCell<Residency>,
+    last_horizon: HorizonStats,
+    hybrid_enabled: bool,
+    hybrid_stats: HybridStats,
 }
 
 fn daylight() -> LightBlock {
@@ -58,16 +68,40 @@ fn daylight() -> LightBlock {
     }
 }
 
-struct Host {
-    previews: std::ops::Range<u64>,
+fn table_hybrid_settings() -> HybridSettings {
+    let policy = HybridPolicy::new(
+        [[10.0, 14.0], [18.0, 22.0], [30.0, 42.0]],
+        [12, 4, 2].map(|frames| NonZeroU64::new(frames).expect("nonzero refresh period")),
+    )
+    .expect("table hybrid bands are ordered");
+    HybridSettings::new(policy, 24, 8 * 1024 * 1024, 8).with_light_step(TABLE_LIGHT_STEP)
 }
-impl SceneHost for Host {
+
+struct Host<'a> {
+    previews: std::ops::Range<u64>,
+    examined: &'a BTreeSet<u64>,
+    hybrid_enabled: bool,
+}
+
+impl SceneHost for Host<'_> {
     fn body_light(&self) -> Option<LightBlock> {
         Some(daylight())
     }
 
     fn body_casts_shadow(&self, subject: SubjectKey) -> bool {
         !self.previews.contains(&subject.0)
+    }
+
+    fn hybrid_settings(&self) -> Option<HybridSettings> {
+        self.hybrid_enabled.then(table_hybrid_settings)
+    }
+
+    fn hybrid_examined(&self, subject: SubjectKey) -> bool {
+        self.previews.contains(&subject.0) || self.examined.contains(&subject.0)
+    }
+
+    fn hybrid_held(&self, _subject: SubjectKey) -> BodyDetail {
+        BodyDetail::Live
     }
 }
 
@@ -77,11 +111,20 @@ fn yaw(quarter: u8) -> f32 {
 
 impl Pass {
     pub fn new(ui: &UiState) -> Option<Self> {
+        let shown = ui.table_map.shown.clone()?;
+        let limits = isometer_lens::AtlasLimits::DEFAULT;
         let mut pass = Self {
-            shown: ui.table_map.shown.clone()?,
+            horizon: HorizonResidency::for_ground(Arc::new((*shown.ground).clone())),
+            near_residency: RefCell::new(Residency::new(ResidencySettings::default(), limits)),
+            outer_residency: RefCell::new(Residency::new(ResidencySettings::default(), limits)),
+            last_horizon: HorizonStats::default(),
+            hybrid_enabled: true,
+            hybrid_stats: HybridStats::default(),
+            shown,
             camera: ui.map_view()?,
             tokens: LookBodies::new(),
             people: Vec::new(),
+            examined: BTreeSet::new(),
             ghosts: Vec::new(),
             ghost_cells: None,
             ghost_colour: [255; 3],
@@ -95,6 +138,10 @@ impl Pass {
         Some(pass)
     }
 
+    pub fn hybrid_stats(&self) -> HybridStats {
+        self.hybrid_stats
+    }
+
     pub fn sync(&mut self, ui: &UiState) {
         let (Some(shown), Some(camera)) = (&ui.table_map.shown, ui.map_view()) else {
             return;
@@ -103,9 +150,24 @@ impl Pass {
         self.haze = ui.map_haze();
         self.eyes = ui.map_through_eyes();
         let shifted = self.shown.origin != shown.origin;
+        let prev_examined = self.examined.clone();
+        self.examined.clear();
+        if let Some(selected) = ui.table_map.selected {
+            self.examined.insert(selected);
+        }
+        if let Some(turn) = shown.map.turn {
+            self.examined.insert(turn);
+        }
         if !Rc::ptr_eq(&self.shown, shown) {
             self.shown = shown.clone();
             self.stand(ui);
+        } else if self.examined != prev_examined {
+            for person in &shown.map.people {
+                if !person.players.is_empty() {
+                    self.examined.insert(person.body);
+                }
+            }
+            self.revision = self.revision.wrapping_add(1);
         }
         let tool = ui.table_map.tool.tool;
         let material = ui.map_material(shown);
@@ -121,6 +183,9 @@ impl Pass {
         self.tokens.set_library(&ui.appearance);
         let mut people = Vec::new();
         for person in &self.shown.map.people {
+            if !person.players.is_empty() {
+                self.examined.insert(person.body);
+            }
             let Some(at) = person.at.filter(|at| self.shown.seen(*at)) else { continue };
             let id = TokenId(person.body as u32);
             self.tokens.wear_person(id, person);
@@ -138,7 +203,8 @@ impl Pass {
             let tint = crate::scene::owner_tint(
                 person.players.first().map(u64::to_string).as_deref(),
             );
-            people.push((SubjectKey(person.body), id, pose, scale, tint));
+            let always_visible = self.examined.contains(&person.body);
+            people.push((SubjectKey(person.body), id, pose, scale, tint, always_visible));
         }
         self.people = people;
     }
@@ -187,8 +253,8 @@ impl Pass {
     fn revision(&self) -> u64 {
         let mut hash = DefaultHasher::new();
         (self.shown.serial, self.revision, self.ghosts.len(), self.eyes).hash(&mut hash);
-        for (subject, id, pose, scale, _) in &self.people {
-            (subject.0, self.tokens.key(*id)).hash(&mut hash);
+        for (subject, id, pose, scale, _, always) in &self.people {
+            (subject.0, self.tokens.key(*id), *always).hash(&mut hash);
             let [x, y, z] = pose.position;
             for value in [x, y, z, pose.yaw_radians, *scale] {
                 value.to_bits().hash(&mut hash);
@@ -216,24 +282,52 @@ impl Pass {
         r: &FrameRequest<'_>,
         scene: &mut Scene,
     ) -> Result<wgpu::TextureView, String> {
-        let terrain = GroundTerrain(&self.shown.ground);
+        let limits = scene.atlas_limits();
         if self.drawn != Some(self.shown.serial) {
             scene.bodies_mut().set_geometry(BodyGeometry::March);
-            scene.set_terrain_map(bricks(&self.shown, scene.atlas_limits())?);
+            self.horizon.update_ground(Arc::new((*self.shown.ground).clone()));
+            self.near_residency.borrow_mut().rebuild();
+            self.outer_residency.borrow_mut().rebuild();
             scene.set_terrain_palette(Some(palette::drawn(&self.shown.map.materials, self.shown.origin)));
             scene.set_light(daylight()).map_err(|error| format!("table lighting: {error}"))?;
             scene.set_ambient_occlusion(0.68);
             self.drawn = Some(self.shown.serial);
         }
+        let (bands, frames, stats) = self.horizon.frame(self.camera, 1, limits)?;
+        for (pool, max_atlas_bytes) in [&self.near_residency, &self.outer_residency]
+            .into_iter()
+            .zip(stats.atlas_bytes)
+        {
+            if max_atlas_bytes > 0 {
+                pool.borrow_mut().set_limits(isometer_lens::AtlasLimits { max_atlas_bytes, ..limits });
+            }
+        }
+        if stats.cell != self.last_horizon.cell || stats.anchor != self.last_horizon.anchor {
+            self.near_residency.borrow_mut().rebuild();
+            self.outer_residency.borrow_mut().rebuild();
+        } else if (stats.examined_radius, stats.examined_centre)
+            != (self.last_horizon.examined_radius, self.last_horizon.examined_centre)
+        {
+            self.outer_residency.borrow_mut().rebuild();
+        }
+        self.last_horizon = stats;
+        let near = PagedTerrain::new(&self.near_residency, &bands[0], &frames[0], self.shown.serial);
+        let outer = (!frames[1].keys.is_empty())
+            .then(|| PagedTerrain::new(&self.outer_residency, &bands[1], &frames[1], self.shown.serial));
+        let camera = bands[0].rebased_camera(self.camera);
+
         for (subject, id, ..) in &self.people {
             scene.bodies_mut().set_palette(*subject, Some(self.tokens.colours(*id)));
+            let seed = isometer::derive_pattern_seed(subject.0, 0);
+            scene.bodies_mut().set_pattern_seed(*subject, (seed != 0).then_some(seed));
+            scene.bodies_mut().set_motion_seed(*subject, Some(subject.0.wrapping_mul(0x9e37_79b9_7f4a_7c15)));
         }
         for index in 0..self.ghosts.len() {
             let subject = SubjectKey(GHOST + index as u64);
             scene.bodies_mut().set_palette(subject, Some(vec![[0; 3], self.ghost_colour]));
         }
         let drawn = self.people.iter().filter(|(subject, ..)| Some(subject.0) != self.eyes);
-        let people = drawn.map(|(subject, id, pose, scale, tint)| SceneBody {
+        let people = drawn.map(|(subject, id, pose, scale, tint, always_visible)| SceneBody {
             subject: *subject,
             document: &self.tokens.body(*id).0.document,
             pose: *pose,
@@ -241,7 +335,7 @@ impl Pass {
             grounded: true,
             tint: *tint,
             materials: &[],
-            always_visible: false,
+            always_visible: *always_visible,
             damage: &[],
         });
         let ghosts = self.ghosts.iter().enumerate().map(|(index, ghost)| SceneBody {
@@ -260,13 +354,18 @@ impl Pass {
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("Table map") });
         let bg = if self.haze.is_some() { SKY } else { [0.055, 0.085, 0.116] };
-        scene.render(
+        let mut host = Host {
+            previews: GHOST..GHOST + self.ghosts.len() as u64,
+            examined: &self.examined,
+            hybrid_enabled: self.hybrid_enabled,
+        };
+        scene.render_with_outer(
             &mut encoder,
             SceneFrame {
-                camera: self.camera,
+                camera,
                 bodies: &bodies,
                 volumes: SceneVolumes::Voxels(&self.tokens.volumes),
-                terrain: Some(&terrain as &dyn TerrainSource),
+                terrain: Some(&near as &dyn TerrainSource),
                 dirty: &[],
                 grade: Grade { fog: SKY, fog_start: self.haze.unwrap_or(1.), ..Grade::clay() },
                 terrain_appearance: Some(TerrainAppearance {
@@ -281,8 +380,10 @@ impl Pass {
                 body_budget: bodies.len().max(1),
                 capsules: None,
             },
-            &mut Host { previews: GHOST..GHOST + self.ghosts.len() as u64 },
+            &mut host,
+            outer.as_ref().map(|s| s as &dyn TerrainSource),
         )?;
+        self.hybrid_stats = scene.hybrid_stats();
         let source = scene.display_texture();
         let image = r.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("Table map"),
@@ -299,27 +400,4 @@ impl Pass {
         r.queue.submit(Some(encoder.finish()));
         Ok(image.create_view(&Default::default()))
     }
-}
-
-fn bricks(shown: &Shown, limits: AtlasLimits) -> Result<BrickMap, String> {
-    // A new projection writes its whole Ground once, so Ground::revision()
-    // alone cannot distinguish two edits that fit the same GPU allocation.
-    let ground: &Ground = &shown.ground;
-    let revision = BrickProjectionRevision(shown.serial);
-    let keys: Vec<[i16; 3]> = ground.keys().collect();
-    let Some(first) = keys.first().copied() else {
-        return BrickMap::from_ground_keys(ground, revision, keys).map_err(|error| error.to_string());
-    };
-    let [low, high] = keys.iter().fold([first, first], |mut bounds, key| {
-        for axis in 0..3 {
-            bounds[0][axis] = bounds[0][axis].min(key[axis]);
-            bounds[1][axis] = bounds[1][axis].max(key[axis]);
-        }
-        bounds
-    });
-    let extent = [0, 1, 2].map(|axis| (i32::from(high[axis]) - i32::from(low[axis]) + 1) as u32);
-    let mut map = BrickMap::with_limits(BrickProjectionRevision(0), keys.len(), extent, limits)
-        .map_err(|error| error.to_string())?;
-    map.retarget(ground, revision, keys).map_err(|error| error.to_string())?;
-    Ok(map)
 }

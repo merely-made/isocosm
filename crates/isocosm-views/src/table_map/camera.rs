@@ -159,6 +159,16 @@ pub(crate) fn crossing(
 }
 
 pub(crate) fn strike(shown: &Shown, from: [f32; 3], along: [f32; 3]) -> Option<Hit> {
+    strike_with_sightline(shown, from, along, None, along)
+}
+
+pub(crate) fn strike_with_sightline(
+    shown: &Shown,
+    from: [f32; 3],
+    along: [f32; 3],
+    sightline: Option<isometer::SightlineCut>,
+    forward: [f32; 3],
+) -> Option<Hit> {
     let low = [
         (shown.map.min[0] - shown.origin[0]) as f32,
         0.,
@@ -200,7 +210,8 @@ pub(crate) fn strike(shown: &Shown, from: [f32; 3], along: [f32; 3]) -> Option<H
     });
     let delta = along.map(|v| if v.abs() < 1e-6 { f32::INFINITY } else { 1. / v.abs() });
     loop {
-        if shown.ground.material(cell).is_some_and(|material| material != 0) {
+        let clipped = sightline.is_some_and(|cut| cut.clips_voxel(cell, forward));
+        if !clipped && shown.ground.material(cell).is_some_and(|material| material != 0) {
             let mut normal = [0; 3];
             normal[entered] = -i64::from(step[entered]);
             return Some(Hit { at: shown.world(cell), normal });

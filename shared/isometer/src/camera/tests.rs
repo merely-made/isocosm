@@ -39,6 +39,7 @@ fn camera(forward: [f32; 3], centre: [f32; 3], half: f32, aspect: f32) -> SlabCa
         aspect,
         depth: SLAB_DEPTH,
         cutaway: None,
+        sightline: None,
     }
 }
 
@@ -202,6 +203,7 @@ fn pitched_rays_start_and_end_on_the_same_standing_walls_as_body_clipping() {
                 aspect: 1.0,
                 depth: 16.0,
                 cutaway: None,
+            sightline: None,
             };
             let camera = view.trace().unwrap();
             let clip = view.clip();
@@ -240,6 +242,7 @@ fn variable_pitch_and_depth_match_traced_rays_after_every_turn() {
                 aspect: 16.0 / 9.0,
                 depth: 180.0,
                 cutaway: None,
+            sightline: None,
             };
             let camera = serde_json::to_value(view.trace().unwrap()).unwrap();
             let vector = |name: &str| [0, 1, 2].map(|i| camera[name][i].as_f64().unwrap() as f32);
@@ -316,6 +319,7 @@ fn a_world_point_lands_where_the_raster_matrix_puts_it() {
             aspect: 2.0,
             depth: SLAB_DEPTH,
             cutaway: None,
+            sightline: None,
         };
         let [right, up, _] = camera.basis();
         let ndc = camera.ndc_of(camera.centre).unwrap();
@@ -505,4 +509,33 @@ fn the_dimetric_preset_seeds_its_rays_on_the_standing_walls() {
     assert!(view.vertical_half() > view.half_height);
     assert!(SlabCamera::dimetric_2_1([0.0; 3], 0.0, 1.5, SLAB_DEPTH).is_none());
     assert!(SlabCamera::dimetric_2_1([f32::NAN; 3], 8.0, 1.5, SLAB_DEPTH).is_none());
+}
+
+#[test]
+fn sightline_cut_clips_only_foreground_within_radius() {
+    let forward = dimetric_forward();
+    let target = [10.5, 4.5, 10.5];
+    let cut = SightlineCut {
+        target,
+        radius: 3.0,
+    };
+    let in_front = [
+        (target[0] - forward[0] * 6.0).floor() as i32,
+        (target[1] - forward[1] * 6.0).floor() as i32,
+        (target[2] - forward[2] * 6.0).floor() as i32,
+    ];
+    let behind = [
+        (target[0] + forward[0] * 6.0).floor() as i32,
+        (target[1] + forward[1] * 6.0).floor() as i32,
+        (target[2] + forward[2] * 6.0).floor() as i32,
+    ];
+    let far_side = [in_front[0] + 10, in_front[1], in_front[2]];
+    assert!(cut.clips_voxel(in_front, forward), "foreground voxel opens");
+    assert!(!cut.clips_voxel(behind, forward), "behind subject stays intact");
+    assert!(!cut.clips_voxel(far_side, forward), "surrounding landscape stays intact");
+    assert!(!cut.clips_voxel([10, 4, 10], forward), "subject voxel itself is untouched");
+    assert!(
+        !SightlineCut { target, radius: 0.0 }.clips_voxel(in_front, forward),
+        "zero radius disables the opening"
+    );
 }

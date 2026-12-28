@@ -2,10 +2,10 @@ use isometer::lens::BrickMap as SceneMap;
 use isometer::lens::bricks::BrickQueryVersion;
 use isometer::{GroundTerrain, SlabCamera, TerrainRefresh, TerrainSource, framed_bricks};
 
-use super::{ResidencyError, StableOutcome, StableResidency, camera_visible_range};
+use super::{HorizonOutcome, HorizonPool, ResidencyError, camera_visible_range};
 use isometer::core::ground::Ground;
 
-impl StableResidency {
+impl HorizonPool {
     pub(crate) fn resident_count(&self) -> usize {
         self.current_keys.len()
     }
@@ -26,6 +26,7 @@ impl StableResidency {
                 None
             } else {
                 let range = camera_visible_range(camera);
+                self.prepare_horizon(ground, camera)?;
                 self.prepare_keys(ground, keys, range, range)?
             };
         Ok(FramedTerrain {
@@ -37,8 +38,8 @@ impl StableResidency {
 }
 
 pub(crate) struct FramedTerrain<'a> {
-    pub residency: &'a StableResidency,
-    pub changed: Option<StableOutcome>,
+    pub residency: &'a HorizonPool,
+    pub changed: Option<HorizonOutcome>,
     previous: BrickQueryVersion,
 }
 

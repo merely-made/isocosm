@@ -36,6 +36,7 @@ pub fn skin_parts(entity: &crate::schema::Entity) -> Vec<isometer_core::PartSkin
     let allocations = allocations(entity);
     let fallback_pattern = hash_lineage_stream(&entity.lineage, 0x5041_5432);
     let fallback_color = hash_lineage_stream(&entity.lineage, 0x434f_4c31);
+    let fallback_motion = hash_lineage_stream(&entity.lineage, 0x4d4f_5433);
     entity
         .parts
         .iter()
@@ -54,6 +55,7 @@ pub fn skin_parts(entity: &crate::schema::Entity) -> Vec<isometer_core::PartSkin
                 form_seed: 0,
                 color_seed: fallback_color,
                 pattern_seed: fallback_pattern,
+                motion_seed: fallback_motion,
                 ..isometer_core::PartSkin::new(part)
             }
         })
@@ -109,6 +111,9 @@ impl Simulation {
                 }
                 if s[2] != 0 {
                     item.pattern_seed = s[2];
+                }
+                if s[3] != 0 {
+                    item.motion_seed = s[3];
                 }
             }
         }

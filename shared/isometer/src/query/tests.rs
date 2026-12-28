@@ -33,6 +33,7 @@ fn camera() -> SlabCamera {
         aspect: 1.0,
         depth: 32.0,
         cutaway: None,
+        sightline: None,
     }
 }
 

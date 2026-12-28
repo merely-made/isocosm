@@ -1,6 +1,6 @@
 # Isometer: voxel landscapes from hand to horizon
 
-**Status · 2026-12-27:** in progress across Seiche (`modulus`), Isometer, Isocosm and Mesocosm. D16 to D18 (cases 1466 to 1468) settle seeded sub-cell visual micro-voxels over physical base cells, cost-gated merged far faces bounding a hierarchical classed-brick near raymarch, optical water (refraction, Beer-Lambert depth absorption and riverbed transmission), physical sky and unified ground/body voxel AO, voxel-silhouette body shadows, and articulated `FORM_GRAMMAR_V2` micro-voxel creatures and figures with body-space pattern streams across Mesocosm and Isocosm.
+**Status · 2026-12-27:** in progress across Seiche (`modulus`), Isometer, Isocosm, Mesocosm and Eponym. D16 to D18 (cases 1466 to 1468) settle seeded sub-cell visual micro-voxels over physical base cells, cost-gated merged far faces bounding a hierarchical classed-brick near raymarch, optical water, physical sky, unified ground/body voxel AO, voxel-silhouette body shadows, and articulated `FORM_GRAMMAR_V2` bodies with pattern streams. D19 to D22 settle full retirement of `TerrainBands` and Eponym `StableResidency`/`PAGE_RANGES` onto `i64`-keyed D2 horizon residency, the D6 crisp voxel-aligned sightline opening, opt-in shared-device CubeCL occlusion + `table_map` hybrid R0/R1, and `streams[3]`/`legs::Stride` 4-joint skinned motion with rigid-gear exclusion.
 
 **Status · 2026-12-26:** §A implements material surfaces, daylight, branching trees and dressed figures on the table map. The wider contract for carrying forms and marks across crafts (1452 to 1457, 1460 to 1462) is proposed.
 
@@ -85,6 +85,22 @@ The replacements below are engineering recommendations.
 - **D18, unified micro-voxel engine across landscape, water, sky, AO and articulated bodies (2026-12-27), refines presentation.1, presentation.6 and stack.8; promoted to case 1468.** Mark: "(Recommended) Unified micro-voxel engine: hierarchical landscape ray-tracing, optical water (refraction + depth absorption + riverbed) and physical sky/voxel AO, plus articulated FORM_GRAMMAR_V2 micro-voxel bodies and pattern streams across Mesocosm and Isocosm".
 
   Links: area Presentation · draws on 1468, bodies.2, presentation.1, presentation.6, stack.8, isometer-landscape D4 · summary Optical water, physical sky, unified ground and body voxel AO, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with pattern streams across Isocosm and Mesocosm.
+
+- **D19, full retirement of `TerrainBands` and Eponym `StableResidency` / `PAGE_RANGES` (2026-12-27), refines D2 and presentation.5.** Mark: "Migrate all three product paths and retire Eponym's StableResidency / PAGE_RANGES: [40, 88, 128] tests onto the new D2 sparse residency too".
+
+  Links: area Presentation · draws on 296, 425, isometer-landscape D2, isometer-landscape D17 · summary Replace TerrainBands in Mesocosm, single-band GroundTerrain in Isocosm table_map and Eponym borrowed, and Eponym StableResidency/PAGE_RANGES with i64-keyed D2 HorizonResidency.
+
+- **D20, crisp voxel-aligned sightline aperture in the 2:1 overview (2026-12-27), refines D6 and presentation.1.** Mark: "(Recommended) Crisp voxel-aligned capsule/cylinder along the sightline (margin = subject radius + 2 cells) stopping at the followed subject's depth; on by default whenever following a disclosed subject in 2:1 overview, with a user toggle to disable".
+
+  Links: area Presentation · draws on 1408, isometer-landscape D6 · summary Default-on, toggleable crisp voxel-aligned cylinder along the sightline to the disclosed followed subject, stopping at subject depth without altering cover, shadows or knowledge.
+
+- **D21, opt-in shared-device CubeCL occlusion and `table_map` hybrid R0/R1 (2026-12-27), refines presentation.2 and stack.8.** Mark: "(Recommended) Keep cubecl behind an opt-in Cargo feature (enabled in isometer tests and optional in hosts) sharing Scene's existing wgpu::Device/Queue with bit-exact CPU fallback; wire hybrid R0/R1 into table_map and keep BodyMode::Hybrid opt-in in mesocosm-genet (case 1175) until zoom-dither frame time is measured inside 16.7 ms".
+
+  Links: area Stack and engine · draws on 1161, 1169, 1170, 1171, 1175, stack.8 · summary Gate CubeCL occlusion behind an opt-in feature on Scene's shared wgpu device with CPU parity fallback; enable R0/R1 hybrid in table_map and keep Mesocosm Hybrid opt-in per case 1175.
+
+- **D22, organic joint blending with rigid gear pinned single-joint (2026-12-27), refines bodies.2 and stack.8.** Mark: "(Recommended) Organic joint blending (band = 2.0) between skeletal body parts, with rigid gear, weapons, armor plates, and held items pinned to a single parent joint (weight = 1.0, zero bending), driven by streams[3] Motion + isometer_core::legs::Stride across Mesocosm creatures and walking Isocosm tokens".
+
+  Links: area Bodies and anatomy · draws on 1263, 1299, 1300, 1305, 1313, 1468, bodies.2, stack.8 · summary Blend organic skeletal joints within band 2.0 while pinning rigid gear, plates and held items to one joint; drive gait and idle poses from FormGenome streams[3] and legs::Stride.
 
 ## Which architecture to build
 
@@ -1644,3 +1660,32 @@ retiring pages including the mesh alternative's worst-case geometry.
   height-based generator, preview and save checks remain to implement.
 - 2026-12-20: D6 settles the follow cut in the overview. Local clipping
   and its picking and disclosure checks remain open.
+- **2026-12-28 · D19–D22 follow-up.** Replaced `TerrainBands` and Eponym's
+  `StableResidency` / `PAGE_RANGES: [40, 88, 128]` with `i64`-keyed
+  `HorizonResidency` (`D19`); added `SightlineCut` (`D20`) in `tracer.wgsl`,
+  `far_faces.wgsl`, CPU `query/snapshot.rs`, and `table_map` (default on in
+  2:1 overview with `Sightline` button and `g` toggle); gated shared-device
+  CubeCL occlusion behind opt-in `cubecl` features with bit-exact CPU fallback
+  and enabled `isometer::hybrid` R0/R1 in `table_map` (`D21`); wired
+  `FormGenome.streams[3]` (`Motion`), `legs::Stride`, and 4-joint
+  `isometer_render::skinned` with rigid-gear single-joint pinning (`D22`).
+  Visual inspection of `06-following-wren.png` and `07-a-step-forward.png`
+  caught `table_map/scene.rs`'s `hybrid_held` returning `BodyDetail::Sprite`
+  for non-examined characters and forcing ~24 px sprites right next to the
+  camera; fixed to `BodyDetail::Live` so `HybridPolicy` selects sprites only
+  at small projected heights. Re-verified `a-settled-place.scenario` (`RESULT
+  ok`, 2,877 frames, 8 captures) and `isocosm-views` `table_map` (44/44).
+  Captures live under `Code/testing/isocosm/2026-12-27-microvoxel-followup/`
+  (35.7 MB): Mesocosm voxel dimetric (`seed 12668529223995319570`,
+  `mesh_builds: 3`, `mesh_bytes: 389704`) and terrarium-east
+  (`seed 495342208812918451`), plus hybrid `m4-7`
+  (`seed 2519144182934877168`, `RESULT ok`, 260 frames, 7 captures,
+  `hybrid_frames: 38`, `hybrid_hits: 97`, `hybrid_misses: 60`,
+  `hybrid_sprite_bodies: 157`, `hybrid_transition_bodies: 21`). In that
+  unoptimized `dev` build, observed UI-thread wall time exceeded `16.7 ms`
+  across all four windows (`zoom_out` `45.1 ms/frame` mean, bursts
+  `53.7–812.4 ms`; `far_motion` `22.4 ms/frame`; `zoom_in` `128.4 ms/frame`,
+  bursts `109.4–117.6 ms`; `mid_motion` `32.0 ms/frame`, bursts
+  `54.1–192.4 ms`), so `mesocosm-genet` `BodyMode::default()` remains
+  `Voxels` per D21 / case 1175. Release-profile hybrid timing and a live
+  occluded-behind-roof D6 screenshot remain unrun.

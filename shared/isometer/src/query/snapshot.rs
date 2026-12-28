@@ -112,11 +112,13 @@ impl QuerySnapshot {
             .pick(origin, direction, camera.far(), self.camera().clip())
             .map_err(BodyPickError::Body)?;
         let terrain = if self.0.frame.terrain {
-            nearest_terrain(
+            nearest_terrain_with_sightline(
                 self.0.maps.iter().map(|(m, c)| (m.as_ref(), *c)),
                 origin,
                 direction,
                 camera.far(),
+                self.camera().sightline,
+                self.camera().forward,
             )
             .map_err(BodyPickError::Terrain)?
         } else {
@@ -154,9 +156,52 @@ pub(crate) fn nearest_terrain<'a>(
     direction: [f32; 3],
     far: f32,
 ) -> Result<Option<BrickRayHit>, BrickRayError> {
+    nearest_terrain_with_sightline(maps, origin, direction, far, None, direction)
+}
+
+pub(crate) fn nearest_terrain_with_sightline<'a>(
+    maps: impl IntoIterator<Item = (&'a BrickMap, f32)>,
+    origin: [f32; 3],
+    direction: [f32; 3],
+    far: f32,
+    sightline: Option<isometer_lens::SightlineCut>,
+    forward: [f32; 3],
+) -> Result<Option<BrickRayHit>, BrickRayError> {
     let mut best: Option<BrickRayHit> = None;
     for (map, cell) in maps {
-        if let Some(hit) = terrain_ray(Some(map), cell, origin, direction, far)?
+        let hit = if let Some(cut) = sightline.filter(|s| s.radius > 0.0) {
+            let scaled_cut = isometer_lens::SightlineCut {
+                target: cut.target.map(|v| v / cell),
+                radius: cut.radius / cell,
+            };
+            let mut cur_origin = origin.map(|v| v / cell);
+            let mut traveled = 0.0f32;
+            let limit = far / cell;
+            let mut found = None;
+            for _ in 0..128 {
+                let remain = limit - traveled;
+                if remain <= 0.0 {
+                    break;
+                }
+                let Some(mut h) = map.trace_ray(cur_origin, direction, remain)? else {
+                    break;
+                };
+                if !scaled_cut.clips_voxel(h.voxel, forward) {
+                    h.distance = (traveled + h.distance) * cell;
+                    h.point = h.point.map(|v| v * cell);
+                    h.voxel = h.voxel.map(|v| v * cell as i32);
+                    found = Some(h);
+                    break;
+                }
+                let step = h.distance + 0.002;
+                traveled += step;
+                cur_origin = [0, 1, 2].map(|k| origin[k] / cell + direction[k] * traveled);
+            }
+            found
+        } else {
+            terrain_ray(Some(map), cell, origin, direction, far)?
+        };
+        if let Some(hit) = hit
             && best.as_ref().is_none_or(|b| hit.distance < b.distance)
         {
             best = Some(hit);

@@ -11,7 +11,7 @@ use crate::query::PresentedFrame;
 
 #[cfg(test)]
 mod palette_tests;
-mod bands;
+mod horizon;
 mod columns;
 mod outer;
 mod body_pass;
@@ -19,7 +19,10 @@ mod query_terrain;
 mod residency;
 mod shadows;
 mod terrain;
-pub use bands::{BandStats, TerrainBands};
+pub use horizon::{
+    GroundBacking, HorizonBacking, HorizonBand, HorizonKey, HorizonResidency, HorizonShortfall,
+    HorizonStats, VolumeBacking,
+};
 mod coordinates;
 mod host;
 pub use host::SceneHost;
@@ -241,6 +244,11 @@ impl Scene {
         self.shadows.ambient = if weight.is_finite() { weight.clamp(0.0, 1.0) } else { 0.0 };
     }
 
+    #[cfg(feature = "cubecl")]
+    pub fn set_occlusion_kernel(&mut self, kernel: Option<crate::occlusion::kernel::Cache>) {
+        self.shadows.kernel = kernel;
+    }
+
     pub fn set_terrain_map(&mut self, map: BrickMap) {
         self.invalidate_query();
         self.map = Some(map);
@@ -378,6 +386,7 @@ impl Scene {
             )
             .changed(change)
             .with_clip_from_world(matrix)
+            .with_sightline(scaled.sightline)
             .with_roster(&roster);
             input.terrain_appearance = coordinates::appearance(frame.terrain_appearance,cell);
             input.terrain_palette = terrain_palette.as_ref();
@@ -436,6 +445,7 @@ impl Scene {
                 &frame.grade,
             )
             .changed(change)
+            .with_sightline(scaled.sightline)
             .with_roster(&roster);
             input.terrain_appearance = coordinates::appearance(frame.terrain_appearance,cell);
             input.terrain_palette = terrain_palette.as_ref();

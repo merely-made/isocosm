@@ -235,22 +235,22 @@ impl mandrake::Product for Probe {
                     "terrain-grains",
                     format!(
                         "{},{}",
-                        terrain_stats.bands.cell[0], terrain_stats.bands.cell[1]
+                        terrain_stats.horizon.cell[0], terrain_stats.horizon.cell[1]
                     ),
                 ),
                 (
                     "terrain-near-bricks",
-                    terrain_stats.bands.bricks[0].to_string(),
+                    terrain_stats.horizon.bricks[0].to_string(),
                 ),
                 (
                     "terrain-far-bricks",
-                    terrain_stats.bands.bricks[1].to_string(),
+                    terrain_stats.horizon.bricks[1].to_string(),
                 ),
-                ("terrain-sites", terrain_stats.bands.sites.to_string()),
+                ("terrain-sites", terrain_stats.horizon.sites.to_string()),
                 (
                     "terrain-centre-site",
                     terrain_stats
-                        .bands
+                        .horizon
                         .centre_site
                         .map_or_else(|| "none".into(), |id| id.to_string()),
                 ),

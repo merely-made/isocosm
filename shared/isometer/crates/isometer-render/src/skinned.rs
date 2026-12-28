@@ -7,7 +7,7 @@ pub(crate) mod tests;
 
 pub use clip::{Bone, Clip, JointPose, Pose};
 pub use export::{glb, glb_coloured};
-pub use mesh::{SkinnedMesh, SkinnedVertex};
+pub use mesh::{SkinnedMesh, SkinnedVertex, is_rigid_shape};
 pub use skeleton::{Joint, Skeleton};
 
 pub const MAX_JOINTS: usize = 128;

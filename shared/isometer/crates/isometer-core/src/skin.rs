@@ -13,6 +13,7 @@ pub struct PartSkin {
     pub form_seed: u64,
     pub color_seed: u64,
     pub pattern_seed: u64,
+    pub motion_seed: u64,
 }
 
 impl PartSkin {
@@ -27,6 +28,7 @@ impl PartSkin {
             form_seed: 0,
             color_seed: 0,
             pattern_seed: 0,
+            motion_seed: 0,
         }
     }
 }

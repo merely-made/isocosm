@@ -41,6 +41,8 @@ const WHOLE_UPLOAD: usize = 256;
 #[derive(Default)]
 pub(super) struct Shadows {
     pub(super) ambient: f32,
+    #[cfg(feature = "cubecl")]
+    pub(super) kernel: Option<crate::occlusion::kernel::Cache>,
     resident: Option<Resident>,
 }
 
@@ -235,6 +237,12 @@ impl Shadows {
         let movers = movers(bodies, cell);
         let moved = movers != resident.movers;
         if whole || moved || resident.volume.unsettled() {
+            #[cfg(feature = "cubecl")]
+            let (dirty, _) = resident
+                .volume
+                .compose_with_kernel(&movers, self.kernel.as_ref())
+                .ok()?;
+            #[cfg(not(feature = "cubecl"))]
             let (dirty, _) = resident.volume.compose(&movers).ok()?;
             resident.movers = movers;
             whole |= dirty.len() > WHOLE_UPLOAD;

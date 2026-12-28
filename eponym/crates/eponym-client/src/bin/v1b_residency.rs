@@ -7,7 +7,7 @@ use receipt::{FrameSample, report};
 use eponym_client::{
     gpu::{self, Composer, SIZE},
     residency::{
-        RESIDENT_BUDGET_BYTES, ResidencyMetrics, ResidencyScene, StableResidency, V1_FRAMES,
+        HorizonPool, RESIDENT_BUDGET_BYTES, ResidencyMetrics, ResidencyScene, V1_FRAMES,
         visible_range, zoom_distance,
     },
     scene,
@@ -147,7 +147,7 @@ struct Live {
     composer: Composer,
     adapter: String,
     current: ResidencyMetrics,
-    stable: StableResidency,
+    stable: HorizonPool,
 }
 
 struct StableApp {
@@ -184,7 +184,7 @@ impl ApplicationHandler for StableApp {
         let adapter = handles.adapter.get_info().name;
         let tenant = StableTenant::new(&handles, SIZE);
         let limits = tenant.tracer.atlas_limits();
-        let stable = StableResidency::with_limits(&self.scene, limits)
+        let stable = HorizonPool::with_limits(&self.scene, limits)
             .expect("the stable cache fits the device and V1 budget");
         println!(
             "V1b world: {} exact bricks, cache capacity {}, fixed {} bytes, device 3D limit {}, focus {:?}",

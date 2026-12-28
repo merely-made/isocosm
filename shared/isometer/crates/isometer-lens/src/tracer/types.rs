@@ -236,6 +236,35 @@ pub enum BrickChange<'a> {
     Slots(&'a [u32]),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
+pub struct SightlineCut {
+    /// Subject centre in terrain cell coordinates.
+    pub target: [f32; 3],
+    /// Cylinder radius in terrain cell units (`<= 0.0` disables the cut).
+    pub radius: f32,
+}
+
+impl SightlineCut {
+    pub fn clips_voxel(self, voxel: [i32; 3], forward: [f32; 3]) -> bool {
+        if self.radius <= 0.0 || !self.radius.is_finite() {
+            return false;
+        }
+        let len = dot(forward, forward).sqrt();
+        if len <= 1e-6 {
+            return false;
+        }
+        let fwd = scale(forward, 1.0 / len);
+        let to_voxel = [0, 1, 2].map(|k| voxel[k] as f32 + 0.5 - self.target[k]);
+        let along = dot(to_voxel, fwd);
+        if along >= -0.5 {
+            return false;
+        }
+        let perp = sub(to_voxel, scale(fwd, along));
+        dot(perp, perp) <= self.radius * self.radius
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct BrickFrameInput<'a> {
     pub map: &'a BrickMap,
@@ -251,6 +280,7 @@ pub struct BrickFrameInput<'a> {
     pub clip_from_world: Option<[[f32; 4]; 4]>,
     pub expected_read_epoch: Option<u64>,
     pub light: Option<&'a LightBlock>,
+    pub sightline: Option<SightlineCut>,
 }
 
 impl<'a> BrickFrameInput<'a> {
@@ -283,7 +313,13 @@ impl<'a> BrickFrameInput<'a> {
             clip_from_world: None,
             expected_read_epoch: None,
             light: None,
+            sightline: None,
         }
+    }
+
+    pub fn with_sightline(mut self, sightline: Option<SightlineCut>) -> Self {
+        self.sightline = sightline;
+        self
     }
 
     pub fn with_light(mut self, light: &'a LightBlock) -> Self {

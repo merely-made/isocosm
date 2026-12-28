@@ -25,6 +25,7 @@ pub(crate) struct TraceParams {
     pub terrain: [[f32; 4]; TERRAIN_ENTRIES],
     pub clip_from_world: [[f32; 4]; 4],
     pub light: [[f32; 4]; super::light::LIGHT_LEN],
+    pub sightline: [f32; 4],
     pub critter: CritterParams,
 }
 
@@ -70,6 +71,9 @@ impl TraceParams {
             terrain: terrain_of(input),
             clip_from_world: input.clip_from_world.unwrap_or(IDENTITY),
             light: super::light::packed(input.light).map_err(BrickTraceError::Light)?,
+            sightline: input.sightline.map_or([0.0; 4], |s| {
+                [s.target[0], s.target[1], s.target[2], s.radius.max(0.0)]
+            }),
             critter: CritterParams::from_pose(input.pose),
         })
     }
@@ -338,7 +342,7 @@ mod tests {
         assert_eq!(ROSTER_BUFFER_BYTES, 15_376);
         assert!(ROSTER_BUFFER_BYTES < limit);
         assert!((size_of::<TraceParams>() as u64) < limit);
-        assert_eq!(size_of::<TraceParams>(), 10_208);
+        assert_eq!(size_of::<TraceParams>(), 10_224);
         assert_eq!(ROSTER_BUFFER_BYTES * 100 / limit, 93);
         assert_eq!(MAX_ROSTER * (MAX_ROSTER_CAPSULES + 1), 480);
         assert_eq!(MAX_ROSTER * (MAX_ROSTER_CAPSULES + 2), 520);

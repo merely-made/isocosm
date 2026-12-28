@@ -21,7 +21,7 @@ pub enum Rebuild {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ResidencyStats {
-    pub bands: crate::BandStats,
+    pub horizon: crate::HorizonStats,
     pub resident: usize,
     pub capacity: usize,
     pub loaded: usize,
@@ -149,7 +149,7 @@ impl Residency {
         .map_err(|error| format!("paged brick map: {error}"))?;
         let resident: BTreeSet<_> = framed.keys.iter().copied().collect();
         self.stats = ResidencyStats {
-            bands: Default::default(),
+            horizon: Default::default(),
             resident: resident.len(),
             capacity: self.capacity(),
             loaded: resident.len(),

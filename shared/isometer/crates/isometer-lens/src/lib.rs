@@ -35,7 +35,7 @@ pub use scene::{LensScene, SceneCodecError};
 pub use tracer::{
     ATLAS_BUDGET_BYTES, AtlasSource, BrickCapture, BrickChange, BrickDiagnostics, BrickFrameInput,
     BrickRevision, BrickTraceError, BrickTracer, LeasedAtlas, LightBlock, LightError, PointLight,
-    SlabWall, TraceCamera, fixed_light,
+    SightlineCut, SlabWall, TraceCamera, fixed_light,
 };
 pub use tracer::{Ambient, LIGHT_BLOCK_WGSL, Sun};
 

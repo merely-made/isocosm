@@ -478,3 +478,33 @@ fn a_mesh_over_another_skeleton_and_a_bad_band_are_refused() {
         Err(SkinError::Pose)
     );
 }
+
+#[test]
+fn rigid_gear_stays_single_joint_while_organic_parts_blend() {
+    use std::collections::BTreeSet;
+    let (doc, mesh) = drawn(7);
+    let skeleton = Skeleton::of(&doc, &mesh).unwrap();
+    let rigid_part = skeleton.joints[1].part;
+    let rigid_set = BTreeSet::from([rigid_part]);
+    let skinned =
+        SkinnedMesh::build_with_rigid(&skeleton, &mesh, SkinSettings { band: 2.0 }, &rigid_set)
+            .unwrap();
+    assert!(is_rigid_shape("part-shape:shield"));
+    assert!(is_rigid_shape("part-shape:plate"));
+    assert!(is_rigid_shape("part-shape:blade"));
+    assert!(!is_rigid_shape("part-shape:lump"));
+    assert!(!is_rigid_shape("part-shape:rod"));
+    for v in &skinned.vertices {
+        if v.joints[0] == 1 {
+            assert_eq!(v.weights, [1.0, 0.0, 0.0, 0.0], "rigid part must not blend");
+        } else {
+            assert!(
+                !v.joints[..4]
+                    .iter()
+                    .zip(v.weights)
+                    .any(|(&j, w)| j == 1 && w > 0.0),
+                "organic part must not pull toward rigid gear joint 1: {v:?}"
+            );
+        }
+    }
+}

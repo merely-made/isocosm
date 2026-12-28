@@ -15,6 +15,7 @@ impl super::Section {
                 .view_depth
                 .unwrap_or_else(|| self.mode.depth(self.half_height, self.aspect())),
             cutaway: None,
+        sightline: None,
         }
     }
 
@@ -72,5 +73,6 @@ pub(super) fn slab_camera(
         aspect,
         depth: mode.depth(half_height, aspect),
         cutaway: None,
+        sightline: None,
     }
 }

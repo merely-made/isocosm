@@ -38,6 +38,7 @@ fn view(x: f32) -> SlabCamera {
         aspect: 1.0,
         depth: 20.0,
         cutaway: None,
+        sightline: None,
         projection: Default::default(),
     }
 }

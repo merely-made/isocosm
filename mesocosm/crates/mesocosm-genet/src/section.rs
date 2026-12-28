@@ -106,9 +106,9 @@ pub struct Section {
     scene: Scene,
     residency: std::cell::RefCell<Residency>,
     columns: Option<isometer::ColumnTerrain>,
-    bands: Option<isometer::TerrainBands>,
+    horizon: Option<isometer::HorizonResidency<isometer::VolumeBacking>>,
     outer_residency: std::cell::RefCell<Residency>,
-    band_stats: isometer::BandStats,
+    horizon_stats: isometer::HorizonStats,
     column_half: f32,
     body_tenant: tenant::BodyTenant,
     grade: Grade,
@@ -156,9 +156,9 @@ impl Section {
             scene,
             residency,
             columns: None,
-            bands: None,
+            horizon: None,
             outer_residency,
-            band_stats: Default::default(),
+            horizon_stats: Default::default(),
             column_half: 0.0,
             body_tenant: tenant::BodyTenant::new(host, [width, height]),
             grade: Grade::retro(PALETTE),
@@ -179,8 +179,8 @@ impl Section {
 
     pub fn set_ground(&mut self, _ground: &Ground) -> Result<(), String> {
         self.columns = None;
-        self.bands = None;
-        self.band_stats = Default::default();
+        self.horizon = None;
+        self.horizon_stats = Default::default();
         self.outer_residency.borrow_mut().rebuild();
         self.residency.borrow_mut().rebuild();
         self.invalidate_query();
@@ -231,7 +231,7 @@ impl Section {
 
     pub fn terrain_stats(&self) -> isometer::ResidencyStats {
         let mut stats = self.residency.borrow().stats();
-        if self.bands.is_some() {
+        if self.horizon.is_some() {
             let outer = self.outer_residency.borrow().stats();
             stats.resident += outer.resident;
             stats.capacity += outer.capacity;
@@ -240,7 +240,7 @@ impl Section {
             stats.refreshed += outer.refreshed;
             stats.overflow += outer.overflow;
             stats.rebuilt = stats.rebuilt.or(outer.rebuilt);
-            stats.bands = self.band_stats;
+            stats.horizon = self.horizon_stats;
         }
         stats
     }
@@ -343,11 +343,12 @@ impl Section {
         let single;
         let (source, framed): (&dyn isometer::BrickSource, &isometer::FramedBricks);
         let mut outer = None;
+        let mut camera = camera;
         if charted {
-            let bands = self
-                .bands
-                .get_or_insert_with(|| isometer::TerrainBands::new(frame.scene.window.clone()));
-            both = bands.frame(
+            let horizon = self
+                .horizon
+                .get_or_insert_with(|| isometer::HorizonResidency::new(frame.scene.window.clone()));
+            both = horizon.frame(
                 camera,
                 terrain_cell(self.half_height),
                 limits,
@@ -355,22 +356,25 @@ impl Section {
             for (pool, max_atlas_bytes) in [&self.residency, &self.outer_residency].into_iter().zip(both.2.atlas_bytes) {
                 pool.borrow_mut().set_limits(isometer::lens::AtlasLimits { max_atlas_bytes, ..limits });
             }
-            if both.2.cell != self.band_stats.cell {
+            if both.2.cell != self.horizon_stats.cell || both.2.anchor != self.horizon_stats.anchor {
                 self.residency.borrow_mut().rebuild();
                 self.outer_residency.borrow_mut().rebuild();
             } else if (both.2.examined_radius, both.2.examined_centre)
-                != (self.band_stats.examined_radius, self.band_stats.examined_centre) {
+                != (self.horizon_stats.examined_radius, self.horizon_stats.examined_centre) {
                 self.outer_residency.borrow_mut().rebuild();
             }
-            self.band_stats = both.2;
+            self.horizon_stats = both.2;
+            camera = both.0[0].rebased_camera(camera);
             source = &both.0[0];
             framed = &both.1[0];
-            outer = Some(PagedTerrain::new(
-                &self.outer_residency,
-                &both.0[1],
-                &both.1[1],
-                frame.scene.ground.revision(),
-            ));
+            if !both.1[1].keys.is_empty() {
+                outer = Some(PagedTerrain::new(
+                    &self.outer_residency,
+                    &both.0[1],
+                    &both.1[1],
+                    frame.scene.ground.revision(),
+                ));
+            }
         } else if paged {
             let columns = self.columns.as_mut().expect("paged terrain");
             let previous = columns.cell;

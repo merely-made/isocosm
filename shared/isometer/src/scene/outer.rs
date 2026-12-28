@@ -90,7 +90,8 @@ impl Scene {
             &frame.grade,
         )
         .changed(change)
-        .with_clip_from_world(camera.clip_from_world());
+        .with_clip_from_world(camera.clip_from_world())
+        .with_sightline(camera.sightline);
         input.terrain_palette = self.terrain_palette.as_ref();
         input.terrain_appearance = coordinates::appearance(frame.terrain_appearance, band.cell);
         let light = coordinates::light(&self.light, frame.camera.centre, band.cell);
@@ -137,7 +138,8 @@ impl Scene {
             &frame.grade,
         )
         .changed(change)
-        .with_clip_from_world(camera.clip_from_world());
+        .with_clip_from_world(camera.clip_from_world())
+        .with_sightline(camera.sightline);
         input.terrain_palette = self.terrain_palette.as_ref();
         input.terrain_appearance = coordinates::appearance(frame.terrain_appearance, band.cell);
         let light = coordinates::light(&self.light, frame.camera.centre, band.cell);

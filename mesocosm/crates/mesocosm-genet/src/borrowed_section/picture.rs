@@ -28,6 +28,7 @@ impl Snapshot {
                     .depth
                     .unwrap_or_else(|| view.mode.depth(view.half_height, aspect)),
                 cutaway: None,
+            sightline: None,
             };
         }
         let mode = CameraMode::default();
@@ -44,6 +45,7 @@ impl Snapshot {
             aspect,
             depth: mode.depth(section::SLAB_HALF_HEIGHT, aspect),
             cutaway: None,
+            sightline: None,
         }
     }
 }

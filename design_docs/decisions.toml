@@ -9471,6 +9471,34 @@ area = "Presentation"
 summary = "Optical water, physical sky, unified ground and body voxel AO, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with pattern streams across Isocosm and Mesocosm."
 draws_on = ["1468", "isometer-landscape D4", "bodies.2", "presentation.1", "presentation.6", "stack.8"]
 
+[decisions."isometer-landscape D19"]
+title = "full retirement of `TerrainBands` and Eponym `StableResidency` / `PAGE_RANGES` (2026-12-27), refines D2 and presentation.5"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "Replace TerrainBands in Mesocosm, single-band GroundTerrain in Isocosm table_map and Eponym borrowed, and Eponym StableResidency/PAGE_RANGES with i64-keyed D2 HorizonResidency."
+draws_on = ["296", "425", "isometer-landscape D2", "isometer-landscape D17"]
+
+[decisions."isometer-landscape D20"]
+title = "crisp voxel-aligned sightline aperture in the 2:1 overview (2026-12-27), refines D6 and presentation.1"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "Default-on, toggleable crisp voxel-aligned cylinder along the sightline to the disclosed followed subject, stopping at subject depth without altering cover, shadows or knowledge."
+draws_on = ["1408", "isometer-landscape D6"]
+
+[decisions."isometer-landscape D21"]
+title = "opt-in shared-device CubeCL occlusion and `table_map` hybrid R0/R1 (2026-12-27), refines presentation.2 and stack.8"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Stack and engine"
+summary = "Gate CubeCL occlusion behind an opt-in feature on Scene's shared wgpu device with CPU parity fallback; enable R0/R1 hybrid in table_map and keep Mesocosm Hybrid opt-in per case 1175."
+draws_on = ["1161", "1169", "1170", "1171", "1175", "stack.8"]
+
+[decisions."isometer-landscape D22"]
+title = "organic joint blending with rigid gear pinned single-joint (2026-12-27), refines bodies.2 and stack.8"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Bodies and anatomy"
+summary = "Blend organic skeletal joints within band 2.0 while pinning rigid gear, plates and held items to one joint; drive gait and idle poses from FormGenome streams[3] and legs::Stride."
+draws_on = ["1263", "1299", "1300", "1305", "1313", "1468", "bodies.2", "stack.8"]
+
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
 source = "design_docs/archive_docs/2026-11-06/2026-11-06_isometer_tests_plan.md"

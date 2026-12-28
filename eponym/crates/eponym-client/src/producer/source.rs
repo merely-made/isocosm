@@ -12,7 +12,7 @@ use isometer::{
 
 use super::handle::{SceneHandle, SceneModel};
 #[cfg(feature = "r1-proof")]
-use crate::residency::StableResidency;
+use crate::residency::HorizonPool;
 
 pub(crate) const PALETTE: u32 = 3;
 pub(crate) const BODY_BUDGET: usize = 256;
@@ -238,7 +238,7 @@ impl SceneModel {
         let terrain = if terrain_on {
             if terrain_residency.is_none() {
                 *terrain_residency = Some(
-                    StableResidency::with_ground_limits(ground, scene.atlas_limits())
+                    HorizonPool::with_ground_limits(ground, scene.atlas_limits())
                         .map_err(|error| format!("terrain residency: {error}"))?,
                 );
             }

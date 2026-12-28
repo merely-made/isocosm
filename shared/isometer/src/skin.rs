@@ -44,6 +44,7 @@ pub struct Skin {
     pub palettes: BTreeMap<SubjectKey, Vec<PaletteColour>>,
     pub marks: BTreeMap<SubjectKey, Vec<PartMaterial>>,
     pub patterns: BTreeMap<SubjectKey, u32>,
+    pub motions: BTreeMap<SubjectKey, u64>,
 }
 
 const RAMP_LEN: usize = (MATERIAL_EDGE - MATERIAL_BODY + 1) as usize;
@@ -59,12 +60,16 @@ pub fn skin<'a>(
         let mut ramps: Vec<([u8; 3], u8)> = Vec::new();
         let skins: BTreeMap<PartId, &PartSkin> = body.parts.iter().map(|p| (p.part, p)).collect();
         let mut lineage_pattern = 0u64;
+        let mut lineage_motion = 0u64;
         for part in document.parts.iter_mut().filter(|part| !part.severed) {
             let pskin = skins.get(&part.id).copied();
-            if let Some(ps) = pskin
-                && ps.pattern_seed != 0
-            {
-                lineage_pattern = ps.pattern_seed;
+            if let Some(ps) = pskin {
+                if ps.pattern_seed != 0 {
+                    lineage_pattern = ps.pattern_seed;
+                }
+                if ps.motion_seed != 0 {
+                    lineage_motion = ps.motion_seed;
+                }
             }
             let color_seed = body.seed ^ pskin.map_or(0, |s| s.color_seed);
             let base_colour = shift(part_colour(pskin, rules), color_seed, rules.jitter);
@@ -93,6 +98,14 @@ pub fn skin<'a>(
         let pattern_u32 = derive_pattern_seed(body.seed, lineage_pattern);
         if pattern_u32 != 0 {
             out.patterns.insert(body.subject, pattern_u32);
+        }
+        let motion_seed = if lineage_motion != 0 {
+            lineage_motion ^ body.seed.wrapping_mul(0x9e37_79b9_7f4a_7c15)
+        } else {
+            body.seed
+        };
+        if motion_seed != 0 {
+            out.motions.insert(body.subject, motion_seed);
         }
         out.marks.insert(body.subject, function_marks(body.parts));
         out.palettes.insert(body.subject, palette);

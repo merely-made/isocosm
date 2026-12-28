@@ -18,6 +18,7 @@ r1-proof = ["dep:modulus", "dep:serde_json"]
 v1-proof = ["r1-proof"]
 d1-proof = ["r1-proof"]
 v1b-proof = ["v1-proof"]
+cubecl = ["isometer/cubecl"]
 
 [dependencies]
 eponym-motion = { path = "../eponym-motion" }

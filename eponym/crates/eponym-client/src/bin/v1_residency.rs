@@ -3,7 +3,7 @@ use std::{path::PathBuf, sync::Arc, time::Instant};
 use eponym_client::{
     gpu::{self, Composer, DdaTenant, SIZE},
     residency::{
-        RESIDENT_BUDGET_BYTES, ResidencyMetrics, ResidencyPolicy, ResidencyScene, V1_FRAMES,
+        HorizonPool, RESIDENT_BUDGET_BYTES, ResidencyMetrics, ResidencyScene, V1_FRAMES,
         visible_range, zoom_distance,
     },
     scene,
@@ -42,12 +42,13 @@ fn main() {
     );
     let event_loop = EventLoop::new().expect("winit event loop");
     event_loop.set_control_flow(ControlFlow::Poll);
+    let pool = HorizonPool::new(&scene).expect("initial HorizonPool fits V1 budget");
     let mut app = ResidencyApp {
         instance: wgpu::Instance::new(
             wgpu::InstanceDescriptor::new_without_display_handle_from_env(),
         ),
         scene,
-        policy: ResidencyPolicy::default(),
+        policy: pool,
         live: None,
         samples: Vec::with_capacity(V1_FRAMES as usize),
     };
@@ -70,7 +71,7 @@ struct Live {
 struct ResidencyApp {
     instance: wgpu::Instance,
     scene: ResidencyScene,
-    policy: ResidencyPolicy,
+    policy: HorizonPool,
     live: Option<Live>,
     samples: Vec<FrameSample>,
 }
@@ -114,7 +115,7 @@ impl ApplicationHandler for ResidencyApp {
         let current = initial.metrics;
         let tenant = DdaTenant::from_map(
             &handles,
-            initial.map,
+            self.policy.map().clone(),
             BrickRevision(self.scene.ground.revision()),
             SIZE,
         );
@@ -196,7 +197,7 @@ impl ResidencyApp {
                 evicted_bricks = prepared.metrics.evicted_bricks;
                 live.current = prepared.metrics;
                 live.tenant
-                    .replace_map(prepared.map, BrickRevision(self.scene.ground.revision()))
+                    .replace_map(self.policy.map().clone(), BrickRevision(self.scene.ground.revision()))
                     .expect("V1 page changes advance projection revision");
                 page_transition = true;
             }

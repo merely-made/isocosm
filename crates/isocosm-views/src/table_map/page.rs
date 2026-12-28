@@ -202,6 +202,9 @@ fn tools(ui: &UiState, shown: &Shown) -> UiChild {
     let inside = shown.lid.is_some();
     let mut offered = vec![
         button("Follow", ui.table_map.follow, |ui| ui.toggle_follow()),
+        button("Sightline", ui.table_map.sightline_cut, |ui| {
+            ui.table_map.sightline_cut = !ui.table_map.sightline_cut;
+        }),
         button("Turn view left", false, |ui| ui.table_map.camera.turn(-1)),
         button("Turn view right", false, |ui| ui.table_map.camera.turn(1)),
         button("Look inside", inside, |ui| ui.toggle_cutaway()),

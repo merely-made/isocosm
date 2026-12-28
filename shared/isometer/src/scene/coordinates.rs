@@ -8,6 +8,10 @@ pub(super) fn camera(c:SlabCamera, cell:f32) -> SlabCamera {
             Cutaway::Bounds {min,max} => Cutaway::Bounds {min:min.map(|v| v/cell),max:max.map(|v| v/cell)},
             Cutaway::Plane {normal,distance} => Cutaway::Plane {normal,distance:distance/cell},
         }),
+        sightline:c.sightline.map(|s| isometer_lens::SightlineCut {
+            target: s.target.map(|v| v/cell),
+            radius: s.radius / cell,
+        }),
         projection:match c.projection {
             crate::Projection::Perspective {vertical_fov,near} =>
                 crate::Projection::Perspective {vertical_fov,near:near/cell},

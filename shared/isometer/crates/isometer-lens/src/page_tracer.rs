@@ -3,17 +3,15 @@ use std::time::Instant;
 #[cfg(target_arch = "wasm32")]
 use web_time::Instant;
 
-use std::sync::Arc;
-
 use isometer_render::shadow::{ShadowMap, shadow_layout, shadow_wgsl};
-use modulus::{
-    BrickMap as SharedBrickMap, BrickProjectionRevision, PAGE_DDA_WGSL,
-    pages::{Cells, Directory, Limits, Pages},
-};
+use modulus::PAGE_DDA_WGSL;
+
+mod upload;
+use upload::{ResidentPages, UploadContext};
 
 use crate::{
-    ATLAS_BUDGET_BYTES, BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision,
-    BrickTraceError, FRAME_FORMAT, MAX_ROSTER, MAX_ROSTER_CAPSULES,
+    BrickDiagnostics, BrickFrameInput, BrickTraceError, FRAME_FORMAT, MAX_ROSTER,
+    MAX_ROSTER_CAPSULES,
     tracer::{
         light,
         params::{
@@ -22,18 +20,6 @@ use crate::{
         },
     },
 };
-
-struct ResidentPages {
-    pointer_extent: [u32; 3],
-    atlas_extent: [u32; 3],
-    revision: BrickRevision,
-    projection_revision: BrickProjectionRevision,
-    slot_cells: Vec<Option<Box<Cells>>>,
-    pages: Arc<Pages>,
-    buffer: wgpu::Buffer,
-    capacity_bytes: u64,
-    bind: wgpu::BindGroup,
-}
 
 /// Hierarchical terrain ray-marcher over `modulus::pages` (`PAGE_DDA_WGSL`:
 /// `Empty`, `Uniform`, `Packed` with 64-bit `2x2x2` occupancy masks, and
@@ -127,6 +113,8 @@ impl PageTracer {
                 include_str!("surface.wgsl"),
                 "\n",
                 include_str!("tracer.wgsl"),
+                "\n",
+                include_str!("tracer_water.wgsl"),
                 "\n",
                 include_str!("tracer_roster.wgsl")
             )
@@ -334,148 +322,18 @@ impl PageTracer {
     }
 
     fn ensure_pages(&mut self, input: BrickFrameInput<'_>, diagnostics: &mut BrickDiagnostics) {
-        let shared = input.map;
-        let capacity = shared.capacity();
-        let shape_recreated = self.resident.as_ref().is_none_or(|r| {
-            r.pointer_extent != shared.pointer_extent()
-                || r.atlas_extent != shared.atlas_extent()
-                || r.slot_cells.len() != capacity + 1
-        });
-        let full = shape_recreated || matches!(input.change, BrickChange::Full);
-        let projection_changed = self
-            .resident
-            .as_ref()
-            .is_none_or(|r| r.projection_revision != input.map.projection_revision());
-        if let Some(resident) = &self.resident
-            && resident.revision == input.revision
-            && !projection_changed
-            && !full
-        {
-            diagnostics.map_revision_unchanged = true;
-            return;
-        }
-        diagnostics.map_recreated = shape_recreated;
-        diagnostics.projection_replaced = projection_changed && !shape_recreated;
-        diagnostics.full_map_upload = full;
-
-        let mut slot_cells = if full {
-            let mut all = vec![None; capacity + 1];
-            for slot in 1..=capacity as u32 {
-                all[slot as usize] = extract_slot_yzx(shared, slot);
-            }
-            all
-        } else {
-            let mut prev = std::mem::take(
-                &mut self
-                    .resident
-                    .as_mut()
-                    .expect("resident checked above")
-                    .slot_cells,
-            );
-            if let BrickChange::Slots(slots) = input.change {
-                diagnostics.changed_slots_declared = slots.len();
-                for &slot in slots {
-                    if (slot as usize) < prev.len() {
-                        prev[slot as usize] = extract_slot_yzx(shared, slot);
-                    }
-                }
-            }
-            prev
-        };
-
-        let [sx, sy, sz] = shared.pointer_extent();
-        let total_entries = (sx * sy * sz).max(1);
-        let empty: Cells = [0u8; 512];
-        let mut refs: Vec<Option<&Cells>> = Vec::with_capacity(total_entries as usize);
-        for by in 0..sy {
-            for bz in 0..sz {
-                for bx in 0..sx {
-                    let slot = shared.pointer_at([bx, by, bz]).unwrap_or(0) as usize;
-                    let cell_ref = if slot == 0 {
-                        Some(&empty)
-                    } else {
-                        slot_cells
-                            .get(slot)
-                            .and_then(|c| c.as_deref())
-                            .or(Some(&empty))
-                    };
-                    refs.push(cell_ref);
-                }
-            }
-        }
-
-        let max_binding = u64::from(self.device.limits().max_storage_buffer_binding_size);
-        let budget = (u64::from(total_entries) * 544 + 4096)
-            .max(ATLAS_BUDGET_BYTES * 2)
-            .min(max_binding);
-        let mut directory = Directory::new(Limits {
-            budget,
-            max_binding,
-            max_entries: total_entries.max(512),
-            alignment: 16,
-        });
-        let candidate = directory
-            .stage(0, [sx, sy, sz], &refs)
-            .expect("staged within computed page budget");
-        let pages = directory.publish(candidate).expect("fresh directory");
-        let byte_len = pages.bytes().max(16);
-
-        let need_buffer = self
-            .resident
-            .as_ref()
-            .is_none_or(|r| r.capacity_bytes < byte_len);
-        let (buffer, capacity_bytes, bind) = if need_buffer {
-            let alloc = byte_len.next_power_of_two().max(65_536).min(max_binding);
-            let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("modulus classed terrain pages"),
-                size: alloc,
-                usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
-                mapped_at_creation: false,
-            });
-            let bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("page tracer bind group"),
+        ResidentPages::ensure(
+            &mut self.resident,
+            UploadContext {
+                device: &self.device,
+                queue: &self.queue,
                 layout: &self.layout,
-                entries: &[
-                    wgpu::BindGroupEntry {
-                        binding: 0,
-                        resource: buffer.as_entire_binding(),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 2,
-                        resource: self.params.as_entire_binding(),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 3,
-                        resource: self.roster.as_entire_binding(),
-                    },
-                ],
-            });
-            diagnostics.resource_creations += 1;
-            diagnostics.bind_group_rebuilds += 1;
-            (buffer, alloc, bind)
-        } else {
-            let prev = self.resident.take().expect("resident exists");
-            (prev.buffer, prev.capacity_bytes, prev.bind)
-        };
-
-        self.queue
-            .write_buffer(&buffer, 0, bytemuck::cast_slice(pages.words()));
-        diagnostics.brick_upload_bytes += pages.bytes();
-        diagnostics.atlas_write_calls += 1;
-
-        // Avoid unused mut warning when slot_cells isn't mutated further.
-        let _ = &mut slot_cells;
-        self.resident = Some(ResidentPages {
-            pointer_extent: shared.pointer_extent(),
-            atlas_extent: shared.atlas_extent(),
-            revision: input.revision,
-            projection_revision: input.map.projection_revision(),
-            slot_cells,
-            pages,
-            buffer,
-            capacity_bytes,
-            bind,
-        });
+                params: &self.params,
+                roster: &self.roster,
+            },
+            input,
+            diagnostics,
+        );
     }
 
     fn write_roster(&mut self, input: BrickFrameInput<'_>, diagnostics: &mut BrickDiagnostics) {
@@ -502,24 +360,6 @@ impl PageTracer {
         }
         self.last_roster = roster;
     }
-}
-
-fn extract_slot_yzx(map: &SharedBrickMap, slot: u32) -> Option<Box<Cells>> {
-    let [base_x, base_y, base_z] = map.atlas_slot_origin(slot)?;
-    let [width, height, _] = map.atlas_extent();
-    let atlas = map.atlas();
-    let mut cells = Box::new([0u8; 512]);
-    let mut any_solid = false;
-    for y in 0..8u32 {
-        for z in 0..8u32 {
-            let row_start = (((base_z + z) * height + (base_y + y)) * width + base_x) as usize;
-            let dst_start = ((y * 8 + z) * 8) as usize;
-            let slice = &atlas[row_start..row_start + 8];
-            cells[dst_start..dst_start + 8].copy_from_slice(slice);
-            any_solid |= slice.iter().any(|&m| m != 0);
-        }
-    }
-    any_solid.then_some(cells)
 }
 
 fn create_empty_prepass(

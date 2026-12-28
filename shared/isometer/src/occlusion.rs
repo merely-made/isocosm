@@ -415,6 +415,31 @@ impl Occlusion {
         let dirty = self.dirty(movers);
         let packed = self.packed(&dirty, movers)?;
         let words = packed.compose();
+        self.apply_composed(&dirty, &words, movers);
+        Ok((dirty, packed))
+    }
+
+    #[cfg(feature = "cubecl")]
+    pub fn compose_with_kernel(
+        &mut self,
+        movers: &[Mover],
+        kernel: Option<&kernel::Cache>,
+    ) -> Result<(Vec<[i64; 3]>, Packed), OcclusionError> {
+        let dirty = self.dirty(movers);
+        let packed = self.packed(&dirty, movers)?;
+        let words = if let Some(cache) = kernel
+            && dirty.len() * WORDS >= kernel::MIN_WORDS_FOR_GPU
+            && let Some(handle) = cache.compose(&packed)
+        {
+            cache.read(handle)
+        } else {
+            packed.compose()
+        };
+        self.apply_composed(&dirty, &words, movers);
+        Ok((dirty, packed))
+    }
+
+    fn apply_composed(&mut self, dirty: &[[i64; 3]], words: &[u32], movers: &[Mover]) {
         for (brick, bits) in dirty.iter().zip(words.chunks_exact(WORDS)) {
             let bits: Bits = bits.try_into().expect("a brick's words");
             if bits == [0; WORDS] {
@@ -425,7 +450,6 @@ impl Occlusion {
         }
         self.touched = self.reached(movers);
         self.laid.clear();
-        Ok((dirty, packed))
     }
 
     pub fn unsettled(&self) -> bool {

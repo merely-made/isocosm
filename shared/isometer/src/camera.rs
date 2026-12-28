@@ -1,3 +1,4 @@
+pub use isometer_lens::SightlineCut;
 use isometer_lens::{SlabWall, TraceCamera};
 use isometer_render::ClipSlab;
 
@@ -24,6 +25,7 @@ pub struct SlabCamera {
     pub aspect: f32,
     pub depth: f32,
     pub cutaway: Option<Cutaway>,
+    pub sightline: Option<SightlineCut>,
     pub projection: Projection,
 }
 
@@ -42,9 +44,14 @@ impl SlabCamera {
             aspect,
             depth,
             cutaway: None,
+            sightline: None,
             projection: Projection::Slab,
         };
         camera.framable().then_some(camera)
+    }
+
+    pub fn with_sightline(self, sightline: Option<SightlineCut>) -> Self {
+        Self { sightline, ..self }
     }
 
     pub fn dimetric_2_1(

@@ -13,7 +13,9 @@ use crate::volumes::DeclaredExtentVolumes;
 
 mod eye;
 mod hybrid;
+mod skin;
 pub(crate) use hybrid::HybridBody;
+pub use skin::BodyMotion;
 pub use eye::{below_the_eye, eye_of};
 pub(crate) mod placement;
 mod snapshot;
@@ -67,6 +69,7 @@ pub enum SceneVolumes<'a> {
 struct PlacedBody {
     subject: SubjectKey,
     revision: BodyDependencyRevision,
+    document: BodyDocument,
     mesh: BodyMesh,
     materials: Vec<isometer_render::PartMaterial>,
     origin: [f32; 3],
@@ -78,6 +81,7 @@ struct PlacedBody {
     palette: Vec<PaletteColour>,
     damage: Vec<PartDamage>,
     pattern_seed: u32,
+    motion_seed: u64,
 }
 
 impl PlacedBody {
@@ -105,6 +109,9 @@ pub struct BodyLayer {
     placed: Vec<PlacedBody>,
     palettes: BTreeMap<SubjectKey, Vec<PaletteColour>>,
     pattern_seeds: BTreeMap<SubjectKey, u32>,
+    motion_seeds: BTreeMap<SubjectKey, u64>,
+    motion_states: BTreeMap<SubjectKey, BodyMotion>,
+    skin_cache: skin::SkinCache,
     surfaces: BTreeMap<SubjectKey, isometer_render::implicit::Surface>,
     pub stats: BodyFrameStats,
     pub budget: usize,
@@ -140,6 +147,9 @@ impl BodyLayer {
             placed: Vec::new(),
             palettes: BTreeMap::new(),
             pattern_seeds: BTreeMap::new(),
+            motion_seeds: BTreeMap::new(),
+            motion_states: BTreeMap::new(),
+            skin_cache: skin::SkinCache::new(),
             surfaces: BTreeMap::new(),
             stats: BodyFrameStats::default(),
             budget: 1,
@@ -181,6 +191,31 @@ impl BodyLayer {
     pub fn clear_palettes(&mut self) {
         self.palettes.clear();
         self.pattern_seeds.clear();
+        self.motion_seeds.clear();
+        self.motion_states.clear();
+        self.skin_cache.clear();
+    }
+
+    pub fn set_motion_seed(&mut self, subject: SubjectKey, seed: Option<u64>) {
+        match seed.filter(|&s| s != 0) {
+            Some(seed) => self.motion_seeds.insert(subject, seed),
+            None => self.motion_seeds.remove(&subject),
+        };
+    }
+
+    pub fn motion_seed(&self, subject: SubjectKey) -> Option<u64> {
+        self.motion_seeds.get(&subject).copied()
+    }
+
+    pub fn set_body_motion(&mut self, subject: SubjectKey, motion: Option<BodyMotion>) {
+        match motion {
+            Some(m) => self.motion_states.insert(subject, m),
+            None => self.motion_states.remove(&subject),
+        };
+    }
+
+    pub fn set_skinning_enabled(&mut self, enabled: bool) {
+        self.skin_cache.enabled = enabled;
     }
 
     pub fn set_pattern_seed(&mut self, subject: SubjectKey, seed: Option<u32>) {
@@ -352,6 +387,7 @@ impl BodyLayer {
                     let mut placed = PlacedBody {
                         subject: body.subject,
                         revision,
+                        document: body.document.clone(),
                         mesh,
                         materials: Vec::new(),
                         origin: body_origin(body),
@@ -368,6 +404,11 @@ impl BodyLayer {
                         damage: body.damage.to_vec(),
                         pattern_seed: self
                             .pattern_seeds
+                            .get(&body.subject)
+                            .copied()
+                            .unwrap_or(0),
+                        motion_seed: self
+                            .motion_seeds
                             .get(&body.subject)
                             .copied()
                             .unwrap_or(0),
@@ -432,8 +473,41 @@ impl BodyLayer {
     ) -> Result<[[f32; 4]; 4], String> {
         let matrix = camera.clip_from_world();
         let hybrid = !coverage.is_empty();
+        // Prepare cached 4-joint skinned rigs and live gait/idle bone arrays.
+        let mut prepared_bones: BTreeMap<SubjectKey, Vec<isometer_render::skinned::Bone>> =
+            BTreeMap::new();
+        for body in &self.placed {
+            if coverage.get(&body.subject).copied().unwrap_or(0) == 16 {
+                continue;
+            }
+            let motion = self
+                .motion_states
+                .get(&body.subject)
+                .copied()
+                .unwrap_or(BodyMotion {
+                    motion_seed: body.motion_seed,
+                    time_seconds: 0.0,
+                    walk_phase: None,
+                    walk_amplitude: 0.0,
+                });
+            let active_motion =
+                body.motion_seed != 0 || motion.motion_seed != 0 || motion.walk_phase.is_some();
+            if active_motion
+                && let Some(rig) = self.skin_cache.prepare(
+                    body.subject,
+                    body.revision,
+                    &body.document,
+                    &body.mesh,
+                    None,
+                )
+                && let Some(bones) = skin::SkinCache::pose_bones(rig, motion)
+            {
+                prepared_bones.insert(body.subject, bones);
+            }
+        }
         let mut sprite_coverage = Vec::new();
         let mut styles = Vec::new();
+        let rigs = &self.skin_cache.rigs;
         let bodies: Vec<_> = self
             .placed
             .iter()
@@ -445,13 +519,18 @@ impl BodyLayer {
                 if hybrid {
                     sprite_coverage.push(weight);
                 }
-                styles.push(self.style(body.subject));
+                styles.push(self.styles.get(&body.subject).copied().unwrap_or_default());
                 let mut live = body.live();
                 live.focused = self.focus_subject == Some(body.subject);
                 live.selected_part = self.selected.and_then(|address| {
                     (address.subject == body.subject && address.revision == body.revision)
                         .then_some(address.part)
                 });
+                if let (Some(rig), Some(bones)) =
+                    (rigs.get(&body.subject), prepared_bones.get(&body.subject))
+                {
+                    live.skin = Some(skin::SkinCache::pose_ref(rig, bones));
+                }
                 Some(live)
             })
             .collect();

@@ -8,6 +8,10 @@ authors.workspace = true
 repository.workspace = true
 description = "Isocosm's Cambium view layer: the start screen, the campaign map and its pages, and their stylesheet, host-agnostic."
 
+[features]
+default = []
+cubecl = ["isometer/cubecl"]
+
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }

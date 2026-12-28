@@ -1,10 +1,11 @@
-use std::{collections::BTreeSet, fmt};
+use std::{collections::BTreeSet, fmt, sync::Arc};
 
 use eponym_play::walking::WALKER_HEIGHT;
 use eponym_play::{World, WorldConfig};
 use glam::Vec3;
 use isometer::core::ground::{BRICK, Ground};
 use isometer::lens::{BrickMap as SceneMap, TraceCamera};
+use isometer::{GroundBacking, HorizonResidency as IsometerHorizon, HorizonStats, SlabCamera};
 use modulus::{AtlasLimits, BrickMap, BrickMapError, BrickProjectionRevision};
 
 mod camera_policy;
@@ -16,7 +17,6 @@ use crate::room::SEED;
 
 pub const WORLD_EXTENT: i32 = 256;
 const WORLD_SIDE: u16 = 16;
-pub const PAGE_RANGES: [i32; 3] = [40, 88, 128];
 pub const RESIDENT_BUDGET_BYTES: u64 = 1_048_576;
 pub const CPU_SOURCE_MAP_BUDGET_BYTES: usize = 64 * 1024 * 1024;
 pub const V1_FRAMES: u64 = 96;
@@ -154,7 +154,7 @@ pub struct PreparedWorkingSet {
 
 #[derive(Debug)]
 pub enum ResidencyError {
-    VisibleRange { actual: i32, maximum: i32 },
+    Horizon(String),
     Budget { actual: u64, maximum: u64 },
     CpuSourceBudget { actual: usize, maximum: usize },
     InvalidViewport { size: [u32; 2] },
@@ -167,10 +167,7 @@ pub enum ResidencyError {
 impl fmt::Display for ResidencyError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::VisibleRange { actual, maximum } => write!(
-                formatter,
-                "visible range {actual} exceeds the largest resident page range {maximum}"
-            ),
+            Self::Horizon(msg) => f_horizon(formatter, msg),
             Self::Budget { actual, maximum } => write!(
                 formatter,
                 "working set uses {actual} bytes, over the {maximum}-byte V1 budget"
@@ -197,6 +194,10 @@ impl fmt::Display for ResidencyError {
     }
 }
 
+fn f_horizon(f: &mut fmt::Formatter<'_>, msg: &str) -> fmt::Result {
+    f.write_str(msg)
+}
+
 impl std::error::Error for ResidencyError {}
 
 impl From<BrickMapError> for ResidencyError {
@@ -205,88 +206,13 @@ impl From<BrickMapError> for ResidencyError {
     }
 }
 
-#[derive(Default)]
-pub struct ResidencyPolicy {
-    current_range: Option<i32>,
-    current_keys: BTreeSet<[i16; 3]>,
-    projection_revision: BrickProjectionRevision,
-    footprints: CameraFootprints,
-    near_anchor_keys: BTreeSet<[i16; 3]>,
-    camera_focus: Option<[i32; 3]>,
-    camera_ground_revision: Option<u64>,
-}
-
-impl ResidencyPolicy {
-    pub fn current_range(&self) -> Option<i32> {
-        self.current_range
-    }
-
-    pub fn projection_revision(&self) -> BrickProjectionRevision {
-        self.projection_revision
-    }
-
-    pub fn prepare(
-        &mut self,
-        scene: &ResidencyScene,
-        visible_range: i32,
-    ) -> Result<Option<PreparedWorkingSet>, ResidencyError> {
-        let resident_range = PAGE_RANGES
-            .into_iter()
-            .find(|range| *range >= visible_range)
-            .ok_or(ResidencyError::VisibleRange {
-                actual: visible_range,
-                maximum: *PAGE_RANGES.last().expect("V1 has residency bands"),
-            })?;
-        let keys = selected_keys(&scene.ground, scene.focus, resident_range);
-        if self.current_range == Some(resident_range) && self.current_keys == keys {
-            return Ok(None);
-        }
-        let projection_revision = if self.current_range.is_none() {
-            self.projection_revision
-        } else {
-            BrickProjectionRevision(
-                self.projection_revision
-                    .0
-                    .checked_add(1)
-                    .ok_or(ResidencyError::ProjectionRevisionOverflow)?,
-            )
-        };
-        let map = crate::brick::from_ground_keys(
-            &scene.ground,
-            projection_revision,
-            keys.iter().copied(),
-        )?;
-        let loaded_bricks = keys.difference(&self.current_keys).count();
-        let evicted_bricks = self.current_keys.difference(&keys).count();
-        let pointer_bytes = std::mem::size_of_val(map.pointers()) as u64;
-        let atlas_bytes = map.atlas().len() as u64;
-        let resident_bytes = pointer_bytes + atlas_bytes;
-        if resident_bytes > RESIDENT_BUDGET_BYTES {
-            return Err(ResidencyError::Budget {
-                actual: resident_bytes,
-                maximum: RESIDENT_BUDGET_BYTES,
-            });
-        }
-        let metrics = ResidencyMetrics {
-            projection_revision,
-            visible_range,
-            resident_range,
-            loaded_bricks,
-            evicted_bricks,
-            resident_bricks: keys.len(),
-            pointer_bytes,
-            atlas_bytes,
-            resident_bytes,
-        };
-        self.current_range = Some(resident_range);
-        self.current_keys = keys;
-        self.projection_revision = projection_revision;
-        Ok(Some(PreparedWorkingSet { map, metrics }))
-    }
-}
-
-pub struct StableResidency {
+/// Adaptive D2 residency over `isometer::HorizonResidency`, replacing the
+/// retired fixed `PAGE_RANGES: [40, 88, 128]` ring table.
+pub struct HorizonPool {
     map: SceneMap,
+    horizon: IsometerHorizon<GroundBacking>,
+    horizon_stats: HorizonStats,
+    limits: AtlasLimits,
     current_range: Option<i32>,
     current_keys: BTreeSet<[i16; 3]>,
     projection_revision: BrickProjectionRevision,
@@ -298,12 +224,12 @@ pub struct StableResidency {
     camera_focus: Option<[i32; 3]>,
 }
 
-pub struct StableOutcome {
+pub struct HorizonOutcome {
     pub delta: modulus::RetargetDelta,
     pub metrics: ResidencyMetrics,
 }
 
-impl StableResidency {
+impl HorizonPool {
     pub fn new(scene: &ResidencyScene) -> Result<Self, ResidencyError> {
         Self::with_ground_limits(&scene.ground, AtlasLimits::DEFAULT)
     }
@@ -328,9 +254,7 @@ impl StableResidency {
             }
         }
         let world = [0, 1, 2].map(|axis| (i32::from(high[axis]) - i32::from(low[axis]) + 1) as u32);
-        let widest = *PAGE_RANGES.last().expect("V1 has residency bands");
-        let reach = (2 * widest / BRICK + 2) as u32;
-        let pointer_extent = [world[0].min(reach), world[1], world[2].min(reach)];
+        let pointer_extent = world;
         let pointer_bytes = u64::from(pointer_extent[0])
             * u64::from(pointer_extent[1])
             * u64::from(pointer_extent[2])
@@ -348,6 +272,9 @@ impl StableResidency {
         debug_assert!(pointer_bytes + atlas_bytes <= RESIDENT_BUDGET_BYTES);
         Ok(Self {
             map,
+            horizon: IsometerHorizon::for_ground(Arc::new(ground.clone())),
+            horizon_stats: HorizonStats::default(),
+            limits,
             current_range: None,
             current_keys: BTreeSet::new(),
             projection_revision: BrickProjectionRevision(0),
@@ -368,6 +295,10 @@ impl StableResidency {
         self.map.capacity()
     }
 
+    pub fn horizon_stats(&self) -> HorizonStats {
+        self.horizon_stats
+    }
+
     pub fn projection_revision(&self) -> BrickProjectionRevision {
         self.projection_revision
     }
@@ -376,23 +307,29 @@ impl StableResidency {
         self.pointer_bytes + self.atlas_bytes
     }
 
+    pub fn prepare_horizon(
+        &mut self,
+        ground: &Ground,
+        camera: SlabCamera,
+    ) -> Result<HorizonStats, ResidencyError> {
+        if self.horizon.backing().ground().revision() != ground.revision() {
+            self.horizon.update_ground(Arc::new(ground.clone()));
+        }
+        let (_, _, stats) = self
+            .horizon
+            .frame(camera, 1, self.limits)
+            .map_err(ResidencyError::Horizon)?;
+        self.horizon_stats = stats;
+        Ok(stats)
+    }
+
     pub fn prepare(
         &mut self,
         scene: &ResidencyScene,
         visible_range: i32,
-    ) -> Result<Option<StableOutcome>, ResidencyError> {
-        self.prepare_at(&scene.ground, scene.focus, visible_range)
-    }
-
-    pub fn prepare_at(
-        &mut self,
-        ground: &Ground,
-        focus: [i32; 3],
-        visible_range: i32,
-    ) -> Result<Option<StableOutcome>, ResidencyError> {
-        let resident_range = page_range(visible_range)?;
-        let keys = selected_keys(ground, focus, resident_range);
-        self.prepare_keys(ground, keys, visible_range, resident_range)
+    ) -> Result<Option<HorizonOutcome>, ResidencyError> {
+        let keys = selected_keys(&scene.ground, scene.focus, visible_range);
+        self.prepare_keys(&scene.ground, keys, visible_range, visible_range)
     }
 
     fn prepare_keys(
@@ -401,7 +338,7 @@ impl StableResidency {
         keys: BTreeSet<[i16; 3]>,
         visible_range: i32,
         resident_range: i32,
-    ) -> Result<Option<StableOutcome>, ResidencyError> {
+    ) -> Result<Option<HorizonOutcome>, ResidencyError> {
         let selection_changed =
             self.current_range != Some(resident_range) || self.current_keys != keys;
         let ground_changed = self.ground_revision != Some(ground.revision());
@@ -423,6 +360,9 @@ impl StableResidency {
             delta.loaded_slots.sort_unstable();
             delta.loaded_slots.dedup();
         }
+        if self.horizon.backing().ground().revision() != ground.revision() {
+            self.horizon.update_ground(Arc::new(ground.clone()));
+        }
         let metrics = ResidencyMetrics {
             projection_revision,
             visible_range,
@@ -438,11 +378,11 @@ impl StableResidency {
         self.current_keys = keys;
         self.projection_revision = projection_revision;
         self.ground_revision = Some(ground.revision());
-        Ok(Some(StableOutcome { delta, metrics }))
+        Ok(Some(HorizonOutcome { delta, metrics }))
     }
 }
 
-pub fn camera_visible_range(camera: isometer::SlabCamera) -> i32 {
+pub fn camera_visible_range(camera: SlabCamera) -> i32 {
     let window = camera.window();
     [0, 2]
         .into_iter()
@@ -468,16 +408,6 @@ fn selected_keys(ground: &Ground, focus: [i32; 3], range: i32) -> BTreeSet<[i16;
             })
         })
         .collect()
-}
-
-pub(super) fn page_range(visible_range: i32) -> Result<i32, ResidencyError> {
-    PAGE_RANGES
-        .into_iter()
-        .find(|range| *range >= visible_range)
-        .ok_or(ResidencyError::VisibleRange {
-            actual: visible_range,
-            maximum: *PAGE_RANGES.last().expect("V1 has residency bands"),
-        })
 }
 
 #[cfg(all(test, feature = "r1-proof"))]

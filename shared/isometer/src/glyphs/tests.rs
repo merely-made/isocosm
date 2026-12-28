@@ -147,6 +147,7 @@ fn glyph_stroke_edges_share_voxel_depth_and_camera() {
                     aspect: 1.0,
                     depth: SLAB_DEPTH,
                     cutaway: None,
+                    sightline: None,
                 };
                 let forward = view.basis()[2];
                 let mut render = |body: bool,
@@ -386,6 +387,7 @@ fn world_plane_is_camera_independent_and_invalid_lists_do_not_replace_it() {
         aspect: 1.0,
         depth: SLAB_DEPTH,
         cutaway: None,
+        sightline: None,
     };
     let other = SlabCamera {
         forward: oblique(),

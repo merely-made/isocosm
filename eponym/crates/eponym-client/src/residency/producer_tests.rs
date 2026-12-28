@@ -10,7 +10,7 @@ fn producer_framing_keeps_every_first_hit_through_zoom_and_perspective() {
     let mut model = SceneModel::timed(fixture.action, fixture.keeper);
     let mut exact = CameraFootprints::default();
     let ground = model.game().world().ground();
-    let mut residency = StableResidency::with_ground_limits(ground, AtlasLimits::DEFAULT).unwrap();
+    let mut residency = HorizonPool::with_ground_limits(ground, AtlasLimits::DEFAULT).unwrap();
     let mut scene_map = None;
     let mut near = None;
     let size = [1440, 880];
@@ -35,7 +35,7 @@ fn producer_framing_keeps_every_first_hit_through_zoom_and_perspective() {
             .unwrap();
         assert!(!first_hits.is_empty(), "{view:?} at {half_height}");
         if half_height == 24.0 {
-            let range = page_range(camera_visible_range(camera)).unwrap();
+            let range = camera_visible_range(camera);
             assert!(
                 selected_keys(ground, focus, range).len() > residency.capacity(),
                 "the former rectangular page must overflow on this fixture"
@@ -79,7 +79,7 @@ fn producer_framing_keeps_every_first_hit_through_zoom_and_perspective() {
 #[test]
 fn producer_refreshes_a_ground_edit_and_can_recover_a_skipped_publication() {
     let mut scene = ResidencyScene::grow();
-    let mut stable = StableResidency::new(&scene).unwrap();
+    let mut stable = HorizonPool::new(&scene).unwrap();
     let camera =
         isometer::SlabCamera::dimetric_2_1(scene.focus.map(|v| v as f32), 10.0, 1.6, 48.0).unwrap();
     let mut map = stable
