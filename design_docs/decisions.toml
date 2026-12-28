@@ -8757,6 +8757,14 @@ area = "Ecology"
 summary = "A child born in transit inherits home and advances descent without resetting any pair."
 draws_on = ["1387"]
 
+[decisions."bodies D1"]
+title = "build the binding module (2026-12-28)"
+source = "mesocosm/design_docs/2026-10-28_bodies_plan.md"
+area = "Stack and engine"
+summary = "The body binding module is approved to build in Conatus, then adopted by the shared tactile adapter."
+draws_on = ["346", "348", "349", "350", "351", "352"]
+plans = ["bodies"]
+
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
 source = "design_docs/2026-12-14_cosmograph_simplification_plan.md"

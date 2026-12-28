@@ -14,7 +14,9 @@ chains, paid upper/lower/foot chains with weight shifting, intermediate stances,
 supported turns, posed-mass balance, terrain sight rays and a complete-route
 requirement for food. Open: per-connection blending, the strength phase, the
 full-density calibration, richer senses, sense tissue in generated consumers
-(BO18), and the whole body-binding module, which is documented but not built.
+(BO18), and the body-binding module, approved to build on 2026-12-28 (D1) and
+planned in Seiche's
+`design_docs/seiche_docs/implementation_strategy/2026-12-28_body_bindings_plan.md`.
 
 **For:** bodies in the world: how they look (appearance), how they stand and
 step (footing), what they sense (senses) and how a sim entity's body is bound to
@@ -43,6 +45,16 @@ Each was put as a card with its evidence; the option Mark chose is quoted.
   The constants are Mark's to number.
 - **Order.** "Materials through the smooth path first." Then the generator
   uses the sheet's shapes, then chains, then proportions.
+
+## Decisions (numbered)
+
+- **D1, build the binding module (2026-12-28):** "I say yes." Mark, on being
+  told that BO13 records which physics body belongs to which creature or
+  token, that ruling 346 builds it when he says, and that BO17's jointed
+  bodies come after it. This is the build word 346 waited for. Read as
+  covering the module (BO13) and its adoption in the shared adapter (BO14).
+
+  Links: area Stack and engine · draws on 346, 348, 349, 350, 351, 352 · plans bodies · summary The body binding module is approved to build in Conatus, then adopted by the shared tactile adapter.
 
 ## Constraints
 - Any fork with more than one defensible answer returns to Mark; a phase that
@@ -295,25 +307,42 @@ but different signal delays. Recheck after a body revision and on replay.
 ### Binding
 
 #### BO13. The body-binding module in conatus
-Build the module in mere's `conatus`, generic over the consumer's key
-(`BodyBindings<K>` with `reconcile`, `set`, `remove`, `body`, `key`). Documented,
-not built; the VTT's earlier `isometry-runtime` binding table and event mirror
-never reached the stack, and ruling 346 documents one binding shape, built when
-Mark says.
-- Done when: "the module exists in `conatus`, names no product type, adds no dependency to conatus, and stays under the 600-line ceiling; over a seeded draw of accepted sets and edits, a cold `reconcile` and the same history applied through `set` and `remove` leave the same keys, transforms and shapes; a key removed and added back never resolves to its old body, and an old `BodyId` resolves to no key; a duplicate key, and a body despawned behind the module, are refused before any world call; after a conatus refusal partway through an apply, the table names exactly the bodies the world holds; `key()` of an unbound body is `None`; no `BodyId` reaches anything serialized; and conatus's docs drop their interim wording in the same change." And, for any binding build: "`cargo check --workspace --all-features --all-targets` is green"
-- Needs: Mark's build word; a mere lane; mere's T2 terrain collider (rulings 330 to 335, 349, 363), which is separate and replaces `TactileWorld`'s terrain half on its own schedule
-- Rulings: 346, 347, 348, 349, 350, 351, 352; 299; 330 to 335, 363
+One table in `conatus`, generic over the consumer's key, holding which body
+stands for which source. Approved to build (D1), not built. Conatus moved from
+Mere to Seiche on 2026-11-07, so the module and its plan are there:
+`seiche/design_docs/seiche_docs/implementation_strategy/2026-12-28_body_bindings_plan.md`,
+phase B1, which restates the 2026-09-26 shape against Conatus as it is now.
+- Done when: that plan's B1 done-condition holds.
+- Needs: nothing. T2's terrain collider (rulings 330 to 335, 363) replaces
+  `TactileWorld`'s terrain half on its own schedule and does not hold this up.
+- Rulings: 346, 347, 348, 349, 350, 351, 352; 299; 330 to 335, 363; D1
 - From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:222-284, 343-353, 363-364, 48-56`; `design_docs/archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:229-232`
 
-#### BO14. Mesocosm adopts the module
-`TactileWorld`'s critter half (map, `set_critter`, `clear_critter`, the critter
-branch of `pick`) becomes the module; capsule lowering stays Mesocosm's; the
-picking judgment ports. The old plan's key `OrganismId` is stale (the core was
-deleted): key by the sim entity handle. The picking example named in the old
-plan no longer exists, so its receipt must be re-established by a new test.
-- Done when: "`TactileWorld`'s critter tests pass through the module and `t1_picking` reproduces its receipt: 22 judged stops, 16 ground, 4 critter, 2 nothing, the judgment agreeing bit for bit across two fresh runs."
-- Needs: BO13
-- Rulings: 346, 347, 348
+#### BO14. The shared adapter adopts the module
+`TactileWorld` is now `shared/isometer/crates/isometer-tactile`, which every
+host shares, so one adoption serves Mesocosm, the VTT and `cosmograph-host`. Its
+two maps, creatures by `u64` and loose pieces by `HunkId`, become one table
+keyed by which of the two a body is. `pick` names a hit with one `key()` call
+in place of two scans; the terrain body stays outside the table and is
+recognized as now. The adapter still owns what the table does not: capsule
+and mass lowering, each piece's content, pivot and admitted revision, the
+count of holders per shared shape, and joints. It gives the table a new shape
+revision exactly where `set_hunk` despawns and respawns a piece today, and
+passes the running or parent body's velocity in the new description. A piece
+already falling with the same content keeps its body, as now.
+Mesocosm's old picking example and its receipt are gone, so a test replaces
+them. Pointer picks on a drawn frame stay isometer's (347).
+- Done when: the tactile, hunk and shown-pose tests of `isometer-tactile` and
+  the hunk tests of `cosmograph-host` pass with their assertions unchanged; no
+  other map from a source to a `BodyId` remains in the adapter; over a seeded
+  draw of grounds with creatures and resting pieces standing clear of each
+  other, every vertical pick names what a direct reading of the ground, the
+  capsules and the pieces' voxels says is highest in that column, and two
+  freshly built worlds give the same hits bit for bit; and `cargo check
+  --workspace --all-features --all-targets` is green in every workspace that
+  uses the adapter, or fails only where it did before the change.
+- Needs: BO13 on Seiche's `main`
+- Rulings: 346, 347, 348, D1
 - From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:297-305, 354-357`
 
 #### BO15. The VTT adopts the module
@@ -324,11 +353,17 @@ through `BoardWorld::stand`.
 - Rulings: 243, 299, 346
 - From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:307-317, 358-362`
 
-#### BO16. Finish documenting in mere (Appendix A)
-The `engine.rs` doc comment, the composition plan's tactile row and C4 text, and
-mere's index rows, and name the mere commit in this plan's status.
-- Done when: "a mere lane has applied Appendix A at mere's main: the 'Body bindings' text of A.1 stands in the conatus engine plan's §1; the three passages read as A.2 gives them; mere's two index rows carry A.3's sentences, as mere's DOC_POLICY §6 asks; no binding code is written, the `Engine` doc comment being the only line under `crates/` the change touches; no live mere passage still puts the key-to-body table outside conatus, those A.4 lists saying only that a source's meaning is the profile's; and this plan's status and progress name the mere commit."
-- Needs: a mere lane
+#### BO16. Close the documentation left from Appendix A
+Appendix A was written for Mere's plans, which have since been cut and moved.
+The engine plan's text is now phase BB of Seiche's Conatus engine plan, and
+Seiche's sources no longer carry comments, so the `Engine` passage is moot. What
+is left is Graphshell's projection grammar plan
+(`2026-10-28_projection_grammar_plan.md`): its gate C4, the second-consumer
+comparison, and its question whether body bindings belong in that ledger.
+- Done when: C4 records that the comparison was made on 2026-09-26 and names
+  Seiche's body bindings plan as where the shared table lives, and that
+  question is answered or withdrawn.
+- Needs: BO13; a Graphshell edit
 - Rulings: 346, 352
 - From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:329-339, 511-722`
 
@@ -363,14 +398,19 @@ One merged list; each names the phase that owns it.
 - **Eponym motion tests**: eighteen of thirty-one fail at baseline (no standable fixture position, missing ledges, `InvalidStart`, archive decoding), before the binding query setup is reached, so query refresh does not certify those motion and save paths. Belongs to `eponym-overlay`. Ruling 804. From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:416-420, 481-487`.
 
 ## Questions for Mark
-- **Where near-tier movement lives**: asked in `sim-execution` Questions (2026-10-30), with a recommendation that would move route search, walking and foot placement toward conatus.
 - **Strength constants**: the constants for BO2 are Mark's to number once the proposal with evidence reaches him. From: `archive_docs/2026-10-28/2026-10-22_body_appearance_plan.md:138-140`.
-- **Build word for the binding module**: ruling 346 builds it "when Mark says"; BO13 to BO15 wait on it. From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:343-353`.
 - **Binding key for the VTT**: `(map, TokenId)`, or the site `PlaceHandle` under ruling 243. From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:307-317`.
 - **Two bodies overlapping**: nothing in movement keeps two bodies from overlapping (a reading, not ruled); shared fixtures space bodies at native bounds instead (case 941). Whether movement should prevent it is open. From: `eponym/design_docs/archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:491`.
 
 ## Findings
 
+- **2026-12-28.** Where nearby creatures' movement lives is not open: case 1084
+  (2026-11-02) split it by grain, and `sim-execution` D50 put the shared stepper
+  in `cosmograph-host`. The entry here had outlived the ruling and is removed.
+- **2026-12-28.** Only tests put a creature into a Conatus world
+  (`set_critter` has no other caller). Loose pieces are solved against ground
+  and other pieces (`cosmograph-host/src/drive/hunks/region.rs`), so a falling
+  piece passes through a creature.
 - **2026-12-28.** [Carriage](../../shared/cosmograph/src/systems/carry.rs)
   measures tissue throughput. [Joining](../../shared/cosmograph/src/systems/nerves.rs)
   counts the share of cells reached through living connections.
@@ -380,12 +420,13 @@ One merged list; each names the phase that owns it.
 - 2026-10-31: in 23 of 25 generated A1 worlds (probed 2026-10-28; founding's senses unchanged since), every consumer founder of the played lineage has no `function:sense` tissue, 25 of 28 bodies; with sight on, reach 0 and a search of 32, such a critter never detects food beyond reach. `edbb3b95` gave `foraging_play`'s control actor a sense cell, not the generator's founders (BO18).
 - 2026-10-28: appearance B1 to B3 are in code: the tenant's `geometry.rs` calls `tissue_colour`, `--body-proportions varied|fixed` exists in `mesocosm-genet/src/main.rs`, and `cosmograph/src/datasheet/native.rs` takes appendage chains (the refusal is gone). Their picture and A1 evidence was not re-run; treat them as closed.
 - 2026-10-28: no `blend_radius` and no area-scaled actuation in code, so BO1 and BO2 are unbuilt. `Walking.balance` (`spatial/embodiment/walking.rs`) and inherited limb sizes (`bodied.rs` `limb_scale`) exist.
-- 2026-10-28: no `BodyBindings` in this repository or in mere. `isometry-runtime` is gone; `TactileWorld` lives in `mesocosm-runtime/src/tactile.rs`; the query-refresh part of the old plan (Q15) is done. In mere, the conatus engine plan carries the "Body bindings" text (documented, not built) and the composition plan's C4 passage still reads "Open."; the `Engine` doc comment now says durable source bindings remain outside the runtime, so recheck A.2.1 at mere main before BO16.
+- 2026-10-28 (superseded for BO13, BO14 and BO16 on 2026-12-28): no `BodyBindings` in this repository or in mere. `isometry-runtime` is gone; `TactileWorld` lives in `mesocosm-runtime/src/tactile.rs`; the query-refresh part of the old plan (Q15) is done. In mere, the conatus engine plan carries the "Body bindings" text (documented, not built) and the composition plan's C4 passage still reads "Open."; the `Engine` doc comment now says durable source bindings remain outside the runtime, so recheck A.2.1 at mere main before BO16.
 - 2026-10-28: the old plans' superseded statements: the native adapter refuses chains (D2 lifted it); the rest-volume centre as the support proxy and "the presentation snaps an admitted turn" (posed-mass balance and supported turns replaced them for new worlds); "no admitted adjacent transfer" in the retained steep world (intermediate stances recover it); "richer turning and connected founding placement remain separate" (both landed; one search still exhausts 256 nodes); the Cambium supplier ambiguity of the senses plan appears resolved by later pins, not re-verified.
 - 2026-10-28: the old body plan's receipt paths are Windows-style and unreachable on this machine.
 
 ## Progress
 
+- **2026-12-28.** D1 recorded. BO13 pointed at its Seiche plan, BO14 and BO16 restated against where the code and records now are, two answered questions removed. Nothing built.
 - **2026-12-28.** Recorded the body side of 1484–1485, separating
   retention, readiness and sensory access. Implementation remains open.
 - 2026-11-02: case 1079's follow-through placed (the living-worlds research brief, extracted before it is archived, DOC_POLICY section 8): BO19 to BO21 here, LW1 and LW2 in the sim plan. Mark: "Extract, then archive", then "Split: sim + bodies".
