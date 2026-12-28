@@ -16273,6 +16273,12 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 1399, 1476, 1482, 1485 · plans mesocosm-game, mesocosm-overlay, lineage-rounds · summary Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission.
 
+1488. **Which worlds start with movement learning.**
+      2026-12-28. Only tests enabled the rule. With three tied roads, even a zero-weight rule adds a fourth choice, staying. Mark: "Enable it for new played starter worlds and Mordial, including autonomous lineages there. Keep unplayed campaign ecology and the W4 comparison unchanged. (Recommended)"
+      Outcome: refines directing.8. A new played starter or Mordial founding includes all its deciding lines. Loading a world never opts it in.
+
+      Links: area Directing and play · draws on mordial D6, mordial D7, living-world D10 · plans living-world, mordial · summary Found movement rules for deciding lineages in new played starters and Mordial. Keep the original draw in unplayed campaigns and the W4 comparison.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -56,6 +56,7 @@ fn view(revision: u64, blocks: &[(Cell, u16)]) -> VttProjectionView {
             .map(str::to_owned)
             .to_vec(),
         people: vec![person(9, [192, FLOOR + 1, 192], vec![]), person(11, [200, FLOOR + 1, 192], vec![1])],
+        wildlife: vec![],
         players: vec![],
         me: 1,
         gm: true,

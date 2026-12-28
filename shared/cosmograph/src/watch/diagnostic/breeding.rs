@@ -108,7 +108,7 @@ impl Simulation {
                 lineage: e.lineage.clone(),
                 count: group.count,
                 site,
-                age: self.state.tick.saturating_sub(e.born),
+                age: self.biological_tick().saturating_sub(e.born),
                 age_required: 0,
                 tissue: None,
                 tissue_held: 0,

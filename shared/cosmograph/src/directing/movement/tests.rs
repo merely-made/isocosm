@@ -47,6 +47,8 @@ fn an_ordered_record_teaches_turns_without_inventing_a_rival() {
     assert_eq!(rule.direct[Input::RivalSlope as usize * 2], 0);
     assert!(record.verify(&rule, &parent, &settings));
     let outcomes = record.compare(&rule, 7).unwrap();
+    assert_eq!(record.digest(), "47c280444fedfec15ee2dd5dc79b62e2fbc4d1900886671a5cc325a37e3451cd");
+    assert_eq!(crate::digest(&rule), "adb11260629f8beaa21bd97408f8d7766b13043bde02701d87bb058fd0576d02");
     assert!(outcomes.matched > outcomes.trials * 95 / 100);
     assert!(record.compare(&parent, 7).unwrap().matched < outcomes.matched);
     let mut hidden = Step::new(To::Cell([-1, 0, 0]));
@@ -161,4 +163,29 @@ fn scaling_ten_thousand_members_tracks_single_choices_and_survives_a_reordered_m
             );
         }
     }
+}
+
+#[test]
+fn played_starters_found_the_whole_repertoire_and_legacy_recipes_stay_opted_out() {
+    use crate::{Execution, Founding, Session};
+    let mut starter = Founding::starter(3);
+    let genesis = starter.generate().unwrap();
+    let settings = genesis.rules.directing_ref().movement.as_ref().unwrap();
+    let rule = MovementRule::founded(settings);
+    let moving: Vec<_> = genesis.lineages.values().filter(|l| l.decides.is_some()).collect();
+    assert!(moving.len() > 1);
+    assert!(moving.iter().all(|l| l.movement.as_ref() == Some(&rule)));
+    let session = Session::new(genesis, Execution::Grouped).unwrap();
+    let save = session.save();
+    assert_eq!(Session::load(save.clone(), Execution::Grouped).unwrap().save(), save);
+    starter.movement = None;
+    let legacy = serde_json::to_value(&starter).unwrap();
+    assert!(legacy.get("movement").is_none());
+    let before: Founding = serde_json::from_value(legacy).unwrap();
+    let past = before.generate().unwrap();
+    assert!(past.rules.directing_ref().movement.is_none());
+    assert!(past.lineages.values().all(|l| l.movement.is_none()));
+    let session = Session::new(past, Execution::Grouped).unwrap();
+    let save = session.save();
+    assert_eq!(Session::load(save.clone(), Execution::Grouped).unwrap().save(), save);
 }

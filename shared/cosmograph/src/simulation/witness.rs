@@ -16,6 +16,9 @@ impl Simulation {
         put(&mut w, "world", world);
         put(&mut w, "tick", &s.tick);
         put(&mut w, "next_action", &s.next_action);
+        if let Some(clock) = s.daily_clock {
+            put(&mut w, "daily_clock", &(clock, &s.settled, &s.through));
+        }
         if !s.movement.immediate() { put(&mut w, "movement", &s.movement); }
         put(
             &mut w,
@@ -80,6 +83,9 @@ impl Simulation {
         put(&mut w, "world", world);
         put(&mut w, "tick", &s.tick);
         put(&mut w, "next_action", &s.next_action);
+        if let Some(clock) = s.daily_clock {
+            put(&mut w, "daily_clock", &(clock, &s.settled, &s.through));
+        }
         if !s.movement.immediate() { put(&mut w, "movement", &s.movement); }
         put(&mut w, "next_id", &s.population.next_id);
         for (&first, cohort) in &s.population.groups {

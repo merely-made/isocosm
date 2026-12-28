@@ -203,7 +203,7 @@ impl App {
                     FamilyTable::open(&file)
                 })
             },
-            Some(StartRequest::Create { name, edition, land, regions, everywhere }) => {
+            Some(StartRequest::Create { living, name, edition, land, regions, everywhere }) => {
                 called.clone_from(&name);
                 kept = everywhere.then(|| family_path(&name));
                 let seed = self.generation_tape.draw();
@@ -233,7 +233,7 @@ impl App {
                         },
                         None => {
                             let land = Land::ALL[land % Land::ALL.len()];
-                            FamilyTable::create(&Blank { seed, edition, regions, land, name }, &path)
+                            FamilyTable::create(&Blank { living, seed, edition, regions, land, name }, &path)
                         },
                     }
                 })
@@ -278,7 +278,7 @@ mod tests {
         for (index, (regions, land)) in sizes.into_iter().chain(lands).enumerate() {
             let name = format!("Vale {index}");
             let edition = isocosm_native::founding::PackSet::bundled("5e-srd").unwrap();
-            let blank = Blank { name: name.clone(), seed: 7, edition, regions, land };
+            let blank = Blank { living: false, name: name.clone(), seed: 7, edition, regions, land };
             let ledger = folder.join(format!("vale-{index}.cosm"));
             let mut table = FamilyTable::create(&blank, &ledger)
                 .unwrap_or_else(|error| panic!("{regions:?} {land:?}: {error}"));
@@ -297,7 +297,7 @@ mod tests {
         let make = |name: &str| {
             let edition = PackSet::bundled("5e-srd").unwrap();
             let regions = isocosm_views::START_SIZES[0].1;
-            let blank = Blank { name: name.into(), seed: 7, edition, regions, land: Land::Flat };
+            let blank = Blank { living: false, name: name.into(), seed: 7, edition, regions, land: Land::Flat };
             let ledger = folder.join(format!("{}.{PLAYED}", file_stem(name)));
             FamilyTable::create(&blank, &ledger).unwrap()
         };
@@ -340,7 +340,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&folder);
         let edition = PackSet::bundled("5e-srd").unwrap();
         let regions = isocosm_views::START_SIZES[0].1;
-        let blank = Blank { name: "Vale".into(), seed: 7, edition, regions, land: Land::Flat };
+        let blank = Blank { living: false, name: "Vale".into(), seed: 7, edition, regions, land: Land::Flat };
         let earlier = folder.join(format!("Vale.{EARLIER}"));
         drop(FamilyTable::create(&blank, &earlier).unwrap());
         std::fs::write(folder.join(format!("Vale.{EARLIER}.history")), b"kept").unwrap();

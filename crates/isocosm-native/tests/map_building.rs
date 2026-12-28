@@ -96,6 +96,7 @@ struct Table {
 impl Table {
     fn new() -> Self {
         let blank = Blank {
+            living: false,
             name: "Harrow Vale".into(),
             seed: 7,
             edition: PackSet::bundled("5e-srd").unwrap(),
@@ -291,6 +292,7 @@ fn an_unchanged_view_is_not_lifted_again() {
 fn founding_time_by_region_side() {
     for side in [128, 512, 2048, 8192] {
         let blank = Blank {
+            living: false,
             name: "Harrow Vale".into(),
             seed: 7,
             edition: PackSet::bundled("ars5").unwrap(),

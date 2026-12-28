@@ -415,6 +415,7 @@ fn notice(views: &[VttProjectionView]) -> Option<FileNotice> {
 fn large_files_cross_a_link_both_ways() {
     let folder = handoff();
     let blank = Blank {
+        living: false,
         name: "Vale".into(),
         seed: 3,
         edition: PackSet::bundled("5e-srd").unwrap(),

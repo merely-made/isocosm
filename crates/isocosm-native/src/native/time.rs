@@ -202,7 +202,12 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             bindings.record_downtime(key, proposal);
             format!("downtime advanced from {from} to {to}")
         },
-        TimeIntent::SimOff | TimeIntent::SimOn => return Err("simulation-mode changes use the separate founding/history boundary".into()),
+        TimeIntent::SimOff | TimeIntent::SimOn => {
+            if access.seat != Seat::Dm || candidate.sim.daily_running().is_none() {
+                return Err("only the GM of a living campaign can stop or resume it".into());
+            }
+            candidate.command(Command::DailyRunning(matches!(intent, TimeIntent::SimOn)))?
+        }
     };
     bindings.validate(&candidate)?;
     let game = bindings.encode()?;

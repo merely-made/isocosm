@@ -374,6 +374,7 @@ mod tests {
         let folder = scratch("history");
         let ledger = folder.join("home").join("vale.cosm");
         let blank = isocosm_native::founding::Blank {
+            living: false,
             name: "Vale".into(),
             seed: 3,
             edition: isocosm_native::founding::PackSet::bundled("ars5").unwrap(),
@@ -397,9 +398,16 @@ mod tests {
 
     #[test]
     fn a_copy_of_a_campaign_opens_beside_the_one_it_was_made_from() {
-        let folder = scratch("copy");
+        for living in [false, true] {
+            copy_and_reopen(living);
+        }
+    }
+
+    fn copy_and_reopen(living: bool) {
+        let folder = scratch(if living { "living-copy" } else { "copy" });
         let ledger = folder.join("home").join("vale.cosm");
         let blank = isocosm_native::founding::Blank {
+            living,
             name: "Vale".into(),
             seed: 3,
             edition: isocosm_native::founding::PackSet::bundled("ars5").unwrap(),

@@ -15,6 +15,7 @@ use std::{
 
 mod allocate;
 mod bands;
+mod clock;
 mod commit;
 mod compile;
 mod day;
@@ -26,6 +27,7 @@ mod rows;
 mod tests;
 
 pub use bands::{Band, Doing};
+pub use clock::Clock;
 pub use rings::{Ring, SiteTier};
 
 pub(crate) static NOWHERE: BTreeSet<Id> = BTreeSet::new();
@@ -300,7 +302,7 @@ impl Simulation {
     }
 
     pub(crate) fn release_watched(&mut self) -> Result<()> {
-        if self.state.settled.is_empty() {
+        if self.daily_running() == Some(false) || self.state.settled.is_empty() {
             return Ok(());
         }
         let turned: Vec<Id> = self.minute_places().intersection(&self.state.settled).copied().collect();

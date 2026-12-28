@@ -604,8 +604,8 @@ a silent expansion of a W acceptance test.
 | W3 | Material return from microbial death, measurable with the same seed and stocks | Comparable transfers for fruit, poison, decay and other site resources |
 | W4 | D7 removed random wounds. D10 keeps survival as a measurement. Matter must still balance. | Test a web under disturbance and substitution; let losses be real. Do not tune to a predetermined story. |
 | W6 | Address disclosure, bands and wake placement; a played crossing with a visible match is still owed | Track a known group through travel without revealing unknown members |
-| W10 | Opt-in campaign with its own joint check (D11) and biological pause (D12). The candidate replayed; admission and host/guest checks are open. | Edition-specific abilities, GM-less authority, cooperation and custody are separate work. Ordinary play remains independent. |
-| W7 | Paid movement demonstrations and scoring on both clocks. Keep [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) as the test specification. | Learning when advice pays, wider strategies, credible transmission and recognizable independent parties. Human identification and pricing remain separate. |
+| W10 | Opt-in campaign with its own joint check (D11) and biological pause (D12). Exact admission, local guest replay and desktop pause and resume passed. See W10 for slow votes. | Edition-specific abilities, GM-less authority, cooperation and custody are separate work. Ordinary play remains independent. |
+| W7 | Paid movement demonstrations and scoring on both clocks. D13 enables new played starters and Mordial. Keep [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) as the test specification. | Learning when advice pays, wider strategies, credible transmission and recognizable independent parties. Human identification and pricing remain separate. |
 
 The [Mesocosm game plan](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md)
 owns ordinary play. The [daily plan](2026-12-24_daily_settlement_plan.md)

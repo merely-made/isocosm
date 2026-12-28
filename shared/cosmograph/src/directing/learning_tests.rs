@@ -79,3 +79,41 @@ pub(super) fn stored(s: &Session, c: Id) -> Option<i32> {
     e.learned.as_ref()?.weights.get(&HUNGER).copied()
 }
 
+
+#[test]
+fn two_biological_days_remain_after_a_month_on_the_calendar() {
+    use crate::Founding;
+    let mut f = Founding::starter(3);
+    f.played = None;
+    let mut g = f.generate().unwrap();
+    let day = g.rules.daily.as_ref().unwrap().day;
+    let (id, body, maturity) = g.population.groups.iter_mut().find_map(|(&id, group)| {
+        let e = &group.entity;
+        let m = crate::directing::learn::maturity(&g.rules, e)?;
+        (e.alive && m > 2 * day && m <= g.started).then_some((id, group, m))
+    }).expect("a growing founder");
+    body.entity_mut().born = g.started - (maturity - 2 * day);
+    let mut trial = Session::new(g, Execution::Grouped).unwrap();
+    trial.command(Command::DailyRunning(true)).unwrap();
+    assert_eq!(trial.sim.state().sites.len(), trial.sim.settled_places().len());
+    let mut reference = trial.clone();
+    let remaining = |s: &Session| {
+        let born = s.sim.state().population.get(id).unwrap().born;
+        (born + maturity).saturating_sub(s.sim.biological_tick())
+    };
+    trial.command(Command::DailyRunning(false)).unwrap();
+    trial.advance(43_830).unwrap();
+    assert_eq!(remaining(&trial), 2 * day);
+    trial.command(Command::DailyRunning(true)).unwrap();
+    for expected in [day, 0] {
+        trial.advance(day).unwrap();
+        reference.advance(day).unwrap();
+        assert_eq!(remaining(&trial), expected);
+        assert_eq!(trial.sim.state().tick, reference.sim.state().tick + 43_830);
+        assert_eq!(trial.sim.daily_tally(), reference.sim.daily_tally());
+        assert_eq!(trial.sim.state().population, reference.sim.state().population);
+        assert_eq!(trial.sim.state().sites, reference.sim.state().sites);
+    }
+    let replay = Session::load(trial.save(), Execution::Grouped).unwrap();
+    assert_eq!(trial.sim.state_hash(), replay.sim.state_hash());
+}

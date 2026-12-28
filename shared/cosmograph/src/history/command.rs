@@ -189,6 +189,7 @@ pub enum Command {
         rule: crate::directing::movement::MovementRule,
         record: Option<Key>,
     },
+    DailyRunning(bool),
 }
 
 pub(crate) fn carver(to: &isometer_space::hunks::MatterTo) -> bool {

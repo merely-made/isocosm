@@ -307,7 +307,7 @@ impl FamilyHost {
                         .checked_sub(session.sim.state().tick)
                         .ok_or("host admission moves time backwards")?;
                     if ticks > 0 {
-                        session.advance(ticks)?;
+                        session.replay_interval(ticks)?;
                     }
                 }
                 let mut updated = sections.clone();

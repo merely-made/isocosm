@@ -61,6 +61,7 @@ impl Founding {
             }),
             place_memory: Some(Default::default()),
             played: Some(Played { lineage: 1, region_sites: 1 }),
+            movement: Some(Default::default()),
             ..Default::default()
         };
         let grid = Self::starter_grid(seed);

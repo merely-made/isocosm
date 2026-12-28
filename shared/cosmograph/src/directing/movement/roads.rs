@@ -82,6 +82,26 @@ impl Simulation {
         let here = body.resident_site()?;
         let site = self.site_at_start(here)?;
         let rules = &self.genesis.rules;
+        let mut destinations = vec![To::Stay];
+        for p in rules
+            .processes
+            .values()
+            .filter(|p| super::super::choice::movement_only(p))
+        {
+            for end in super::super::choice::destinations(p, site) {
+                if self.site_at_start(end).is_some() {
+                    destinations.push(To::Road {
+                        process: p.id.clone(),
+                        site: end,
+                    });
+                }
+            }
+        }
+        destinations.sort();
+        destinations.dedup();
+        if rule.hidden.is_empty() && rule.direct.iter().all(|&weight| weight == 0) {
+            return Some(Roads { rule, choices: destinations.into_iter().map(Step::new).collect() });
+        }
         let (_, pressing) = self.choice_minded(actor);
         let offered = self.elsewhere(actor, here, &pressing);
         let sees = self.sense_reach(actor) > 0;
@@ -123,8 +143,13 @@ impl Simulation {
                 .max()
         };
         let here_food = food(here);
-        let mut choices = Vec::new();
-        let mut read = |to: To, end: Id| {
+        let mut choices = Vec::with_capacity(destinations.len());
+        for to in destinations {
+            let end = match to {
+                To::Stay => here,
+                To::Road { site, .. } => site,
+                To::Cell(_) => continue,
+            };
             let contact = end == here;
             let mut step = Step::new(to).read(Input::Crowding, level(here_kin + here_rivals));
             if let Some(n) = reserves {
@@ -175,27 +200,7 @@ impl Simulation {
                 }
             }
             choices.push(step);
-        };
-        read(To::Stay, here);
-        for p in rules
-            .processes
-            .values()
-            .filter(|p| super::super::choice::movement_only(p))
-        {
-            for end in super::super::choice::destinations(p, site) {
-                if self.site_at_start(end).is_some() {
-                    read(
-                        To::Road {
-                            process: p.id.clone(),
-                            site: end,
-                        },
-                        end,
-                    );
-                }
-            }
         }
-        choices.sort_by(|a, b| a.to.cmp(&b.to));
-        choices.dedup_by(|a, b| a.to == b.to);
         Some(Roads { rule, choices })
     }
 }

@@ -241,3 +241,98 @@ fn a_band_wakes_near_the_group_shown_before_following_and_settles_again() {
     assert!(sim.settled_places().contains(&site));
     assert_eq!(sim.matter(), held);
 }
+
+#[test]
+fn the_same_due_turn_sends_members_down_the_same_roads_in_all_three_tiers() {
+    cross_tiers(false);
+}
+
+#[test]
+fn meals_and_roads_due_together_on_the_two_background_clocks() {
+    cross_tiers(true);
+}
+
+fn cross_tiers(meals: bool) {
+    use crate::directing::movement::{Clause, Input, MovementRule, Settings};
+    use crate::rules::Query;
+    let mut travelled = BTreeSet::new();
+    for seed in [0, 1, 3, 42, 1403, 2026] {
+        let mut f = Founding::starter(seed);
+        f.daily = Some(ringed(2, &[(1, 1)]));
+        let mut g = f.generate().unwrap();
+        let settings = Settings::default();
+        g.rules.directing.as_mut().unwrap().movement = Some(settings.clone());
+        for process in g.rules.processes.values_mut() {
+            if !meals && process.id.starts_with("ecology:feed-") {
+                process.period = Some(g.started + 2);
+            }
+            for query in &mut process.requires {
+                if let Query::MigrationMotive { amount } = query {
+                    *amount = 1000;
+                }
+            }
+        }
+        for site in g.sites.values_mut() {
+            for route in &mut site.routes { route.travel = 1; }
+        }
+        let roads = MovementRule::written(&settings, &[Clause { when: None, prefer: Input::Stay, weight: -120 }]).unwrap();
+        for line in g.lineages.values_mut().filter(|l| l.decides.is_some()) {
+            line.movement = Some(roads.clone());
+            line.policy = None;
+            line.decides = Some(1);
+        }
+        let mut by_place: BTreeMap<Id, Vec<Id>> = BTreeMap::new();
+        for (&id, group) in &g.population.groups {
+            let body = &group.entity;
+            if body.alive && body.method == Method::Deliberative && !g.rules.dormant(body) {
+                by_place.entry(body.place).or_default().extend(id..id + group.count);
+            }
+        }
+        let (&home, ids) = by_place.iter().filter(|(site, _)| {
+            g.sites[site].routes.iter().any(|r| by_place.contains_key(&r.to))
+        }).max_by_key(|(_, members)| members.len()).unwrap();
+        let near = g.sites[&home].routes.iter().find_map(|r| by_place.get(&r.to)).unwrap()[0];
+        let across = |tier| {
+            let mut source = g.clone();
+            if tier == SiteTier::Day {
+                source.rules.daily = Some(ringed(1, &[]));
+            }
+            let mut run = crate::Session::new(source, Execution::Grouped).unwrap();
+            let id = run.command(crate::Command::Join).unwrap();
+            let host = id.strip_prefix("participant:").unwrap().parse().unwrap();
+            let looked = match tier {
+                SiteTier::Minute => Some(home),
+                SiteTier::Ring(_) => Some(run.sim.state.population.get(near).unwrap().place),
+                SiteTier::Day => None,
+            };
+            run.attach_window(host, "vtt".into(), crate::attention::WindowAttention {
+                examined: looked.map(crate::attention::Region::Site), ..Default::default()
+            }).unwrap();
+            let mut sim = run.sim;
+            assert_eq!(sim.daily_refusal(), None);
+            if meals && tier == SiteTier::Minute {
+                let pressed = ids.iter().filter(|&&id| !sim.minded(id).1.is_empty()).count();
+                eprintln!("seed {seed}: {pressed} of {} with a pressing need before the turn", ids.len());
+            }
+            sim.advance(1).unwrap();
+            assert_eq!(sim.site_tier(home), Some(tier), "seed {seed}: {:?}", sim.daily_unread());
+            let mut counts = BTreeMap::<Id, usize>::new();
+            for &id in ids {
+                let e = sim.state.population.get(id).unwrap();
+                let destination = e.journey.as_ref().map_or(e.place, |j| j.to);
+                *counts.entry(destination).or_default() += 1;
+            }
+            counts
+        };
+        let minute = across(SiteTier::Minute);
+        let ring = across(SiteTier::Ring(0));
+        let day = across(SiteTier::Day);
+        eprintln!("movement {seed} at {home}, meals due {meals}: minute {minute:?}, ring {ring:?}, day {day:?}");
+        assert_eq!(ring, day, "{seed}");
+        if !meals {
+            assert_eq!(minute, day, "{seed}");
+        }
+        travelled.extend(day.keys().copied().filter(|s| *s != home));
+    }
+    assert!(travelled.len() >= 2);
+}

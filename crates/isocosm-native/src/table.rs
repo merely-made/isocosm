@@ -25,52 +25,15 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
     endpoint.world.read_sections(|session, sections| {
         let bytes = sections.get(super::MODE).map_or(&[][..], Vec::as_slice);
         let game = GameBindings::decode(bytes)?;
-        let edition = crate::ruleset::State::read(sections)?;
-        let encounter_active = edition.as_ref().is_some_and(|state| state.encounter.is_some());
-        let clock = crate::ruleset::elapsed_clock(session, edition.as_ref())?;
         super::encounter_board::append(&mut built, cx, session, sections, &game)?;
-        time::validate_bindings(session, game.downtime(), game.time_holds())?;
-        let roster = game.shared_roster();
         let players = game.shared_players();
-        let rostered = players.is_some_and(|p| p.contains(&participant));
         super::table_seats::build(&mut built, cx, &game);
-        let mut time_actions = Vec::new();
-        let mut time_acts = Vec::new();
-        if seat == Seat::Dm && players.is_some() && !encounter_active {
-            for ticks in [1u64, 10] {
-                time_actions.push(action(&format!("vtt.propose-{ticks}"), &format!("Propose {ticks} ticks"),
-                    "Propose downtime for the table's consent.", NULL, DOMAIN));
-                time_acts.push(Act::Send(VttIntent::Time(TimeIntent::Downtime { ticks })));
-            }
-            use cosmograph::rules::{Rung, Span};
-            let unit = session.sim.genesis().rules.tick_microseconds();
-            for rung in [Rung::Day, Rung::Week, Rung::Month, Rung::Year] {
-                let ticks = Span::new(1, rung).ticks(unit)?;
-                time_actions.push(action(&format!("vtt.propose-{}", rung.name()), &format!("Propose a {} of downtime", rung.name()),
-                    &format!("Propose a {} ({ticks} ticks) for the table's consent, stepped on the one clock.", rung.name()), NULL, DOMAIN));
-                time_acts.push(Act::Send(VttIntent::Time(TimeIntent::Downtime { ticks })));
-            }
-        } else if seat == Seat::Player && rostered {
-            let released = game.time_holds().iter().rev().find(|hold| hold.participant == participant)
-                .is_some_and(|hold| hold.released);
-            let (label, intent) = if released { ("Take my time hold back", TimeIntent::TakeHold) }
-                else { ("Release my time hold", TimeIntent::ReleaseHold) };
-            time_actions.push(action("vtt.hold", label, "Hold or release time at this table.", NULL, DOMAIN));
-            time_acts.push(Act::Send(VttIntent::Time(intent)));
-        }
         let reading = WindowReading::new(session, &cx.cut.visible);
         let mut values: Vec<_> = reading.characters().into_iter().map(|(key, id)| value("Character", format!("{key} ({id})")))
             .collect();
         values.extend(reading.sites().into_iter().map(|(key, id)| value("Site", format!("{key} ({id})"))));
         built.push(Item { id: "seat".into(), card: card("Your seat", values, &["seat"]), actions: Vec::new() }, Vec::new());
-        let mut time_values = vec![value("Tick", clock.tick),
-            value("Microseconds per tick", clock.tick_microseconds),
-            value("Sub-tick microseconds", clock.remainder_microseconds)];
-        if encounter_active {
-            time_values.push(value("Advance", "Encounter rounds"));
-        }
-        built.push(Item { id: "time".into(), card: card("Table time", time_values,
-            &["time"]), actions: time_actions }, time_acts);
+        offer_time(&mut built, cx, session, sections, &game)?;
         if seat == Seat::Dm {
             if players.is_none() {
                 built.push(Item { id: "roster".into(), card: card("Saved players", vec![value("Roster", "not configured")], &["roster"]),
@@ -88,27 +51,6 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &Cx) -> Result<Built, String> {
                     actions: vec![action("vtt.roster-toggle", &label, "Bind or unbind this player in the saved roster.",
                         NULL, DOMAIN)] }, vec![Act::Roster(Some(player))]);
             }
-        }
-        for proposal in game.downtime().values() {
-            let event = proposal.witness.event;
-            let ready = roster.as_ref().map_or_else(|| Err("configure the saved table roster".into()),
-                |roster| time::ready(session, proposal, roster, game.time_holds()));
-            let (status, available) = match ready {
-                Ok(_) if encounter_active => ("Waiting for the encounter to end".to_string(), false),
-                Ok(Some(_)) => ("Ready for the GM to choose".to_string(), true),
-                Ok(None) => ("Waiting for individual permissions".to_string(), false),
-                Err(reason) => (reason, false),
-            };
-            let values = vec![value("Ticks", proposal.declaration.ticks), value("Status", status)];
-            let (actions, acts) = if seat == Seat::Dm && available {
-                (vec![action("vtt.advance", "Advance this proposal", "Advance time by this proposal.", NULL, DOMAIN)],
-                    vec![Act::Send(VttIntent::Time(TimeIntent::Advance { downtime: event }))])
-            } else if seat == Seat::Player && rostered {
-                (vec![action("vtt.consent", "Consent to this proposal", "Consent to this downtime.", NULL, DOMAIN)],
-                    vec![Act::Send(VttIntent::Time(TimeIntent::Consent { downtime: event }))])
-            } else { (Vec::new(), Vec::new()) };
-            built.push(Item { id: format!("proposal:{}", event.0), card: card(format!("Proposal {}", event.0), values,
-                &["proposal"]), actions }, acts);
         }
         for name in session.sim.genesis().rules.party_relations.keys() {
             let selected = party.as_deref() == Some(name.as_str());
@@ -220,6 +162,85 @@ fn tell_cards(built: &mut Built, session: &cosmograph::Session, teller: u64) -> 
         }
         built.push(Item { id: format!("tell:{teller}:{hearer}"), card: card(format!("Body {teller} tells body {hearer}"),
             Vec::new(), &["tell"]), actions }, acts);
+    }
+    Ok(())
+}
+
+pub(super) fn offer_time(
+    built: &mut Built, cx: &Cx, session: &cosmograph::Session,
+    sections: &std::collections::BTreeMap<String, Vec<u8>>, game: &GameBindings,
+) -> Result<(), String> {
+    let (seat, participant) = (cx.cut.access.seat, cx.cut.access.participant.0);
+    let edition = crate::ruleset::State::read(sections)?;
+    let encounter_active = edition.as_ref().is_some_and(|state| state.encounter.is_some());
+    let clock = crate::ruleset::elapsed_clock(session, edition.as_ref())?;
+    time::validate_bindings(session, game.downtime(), game.time_holds())?;
+    let roster = game.shared_roster();
+    let players = game.shared_players();
+    let rostered = players.is_some_and(|p| p.contains(&participant));
+    let mut time_actions = Vec::new();
+    let mut time_acts = Vec::new();
+    if seat == Seat::Dm && players.is_some() && !encounter_active {
+        for ticks in [1u64, 10] {
+            time_actions.push(action(&format!("vtt.propose-{ticks}"), &format!("Propose {ticks} ticks"),
+                "Propose downtime for the table's consent.", NULL, DOMAIN));
+            time_acts.push(Act::Send(VttIntent::Time(TimeIntent::Downtime { ticks })));
+        }
+        use cosmograph::rules::{Rung, Span};
+        let unit = session.sim.genesis().rules.tick_microseconds();
+        for rung in [Rung::Day, Rung::Week, Rung::Month, Rung::Year] {
+            let ticks = Span::new(1, rung).ticks(unit)?;
+            time_actions.push(action(&format!("vtt.propose-{}", rung.name()), &format!("Propose a {} of downtime", rung.name()),
+                &format!("Propose a {} ({ticks} ticks) for the table's consent, stepped on the one clock.", rung.name()), NULL, DOMAIN));
+            time_acts.push(Act::Send(VttIntent::Time(TimeIntent::Downtime { ticks })));
+        }
+    } else if seat == Seat::Player && rostered {
+        let released = game.time_holds().iter().rev().find(|hold| hold.participant == participant)
+            .is_some_and(|hold| hold.released);
+        let (label, intent) = if released { ("Take my time hold back", TimeIntent::TakeHold) }
+            else { ("Release my time hold", TimeIntent::ReleaseHold) };
+        time_actions.push(action("vtt.hold", label, "Hold or release time at this table.", NULL, DOMAIN));
+        time_acts.push(Act::Send(VttIntent::Time(intent)));
+    }
+    if let (Seat::Dm, Some(running)) = (seat, session.sim.daily_running()) {
+        let (id, label, intent) = if running {
+            ("vtt.sim-off", "Stop the living world", TimeIntent::SimOff)
+        } else {
+            ("vtt.sim-on", "Resume the living world", TimeIntent::SimOn)
+        };
+        time_actions.push(action(id, label, "Keep the creatures and ground at their present state while stopped.", NULL, DOMAIN));
+        time_acts.push(Act::Send(VttIntent::Time(intent)));
+    }
+    let mut time_values = vec![value("Tick", clock.tick),
+        value("Microseconds per tick", clock.tick_microseconds),
+        value("Sub-tick microseconds", clock.remainder_microseconds)];
+    if encounter_active {
+        time_values.push(value("Advance", "Encounter rounds"));
+    }
+    built.push(Item { id: "time".into(), card: card("Table time", time_values,
+        &["time"]), actions: time_actions }, time_acts);
+    for proposal in game.downtime().values() {
+        let event = proposal.witness.event;
+        let ready = roster.as_ref().map_or_else(|| Err("configure the saved table roster".into()),
+            |roster| time::ready(session, proposal, roster, game.time_holds()));
+        let (status, available) = match ready {
+            Ok(_) if encounter_active => ("Waiting for the encounter to end".to_string(), false),
+            Ok(Some(_)) => ("Ready for the GM to choose".to_string(), true),
+            Ok(None) => ("Waiting for individual permissions".to_string(), false),
+            Err(reason) => (reason, false),
+        };
+        let values = vec![value("Ticks", proposal.declaration.ticks), value("Status", status)];
+        let (actions, acts) = if seat == Seat::Dm && available {
+            (vec![action("vtt.advance", "Advance this proposal", "Advance time by this proposal.", NULL, DOMAIN)],
+                vec![Act::Send(VttIntent::Time(TimeIntent::Advance { downtime: event }))])
+        } else if seat == Seat::Player && rostered
+            && roster.as_ref().is_some_and(|r| proposal.require_current(clock.tick, r).is_ok())
+            && !proposal.consents.iter().any(|yes| yes.participant == participant) {
+            (vec![action("vtt.consent", "Consent to this proposal", "Consent to this downtime.", NULL, DOMAIN)],
+                vec![Act::Send(VttIntent::Time(TimeIntent::Consent { downtime: event }))])
+        } else { (Vec::new(), Vec::new()) };
+        built.push(Item { id: format!("proposal:{}", event.0), card: card(format!("Proposal {}", event.0), values,
+            &["proposal"]), actions }, acts);
     }
     Ok(())
 }

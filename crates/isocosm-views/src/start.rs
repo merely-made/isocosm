@@ -52,6 +52,7 @@ pub enum StartRequest {
         land: usize,
         regions: [u32; 2],
         everywhere: bool,
+        living: bool,
     },
     Open(String),
     Rename { file: String, name: String },
@@ -77,6 +78,7 @@ pub struct StartScreen {
     pub devices_on: bool,
     pub devices_trouble: Option<String>,
     everywhere: Option<bool>,
+    living: bool,
     warned: Option<String>,
     renaming: Option<String>,
     showing_away: bool,
@@ -132,6 +134,7 @@ impl UiState {
             land: start.land,
             regions: SIZES[start.size % SIZES.len()].1,
             everywhere: start.keeps_everywhere(),
+            living: start.made().is_none() && start.living,
         });
     }
 }
@@ -359,6 +362,11 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         make.push(choices(SIZES.iter().map(|(label, _)| *label), start.size, |start, index| {
             start.size = index;
         }));
+        make.push(line("start-label", "Living world"));
+        make.push(choices(["Off", "On"].into_iter(), usize::from(start.living), |start, index| {
+            start.living = index == 1;
+        }));
+        make.push(line("start-saved", "Plants and creatures live, move and die as time passes at the table."));
     }
     make.push(line("start-label", "Where to keep it"));
     let places = ["This device only", "All my devices"].into_iter();

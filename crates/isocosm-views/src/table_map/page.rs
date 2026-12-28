@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 mod build;
 mod fight;
 mod files;
+mod living;
 mod look;
 mod muster;
 mod people;
@@ -187,6 +188,7 @@ fn board(ui: &UiState, shown: &Shown) -> UiChild {
                 .attr("style", format!("left: {left}px; top: {}px;", y - 18.)),
         ));
     }
+    living::figures(ui, shown, &mut nodes);
     nodes.extend(fight::strip(ui, shown));
     nodes.push(tools(ui, shown));
     nodes.extend(results::latest(ui, shown));
@@ -338,7 +340,9 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
                 Side::Files => side.extend(files::panel(ui, Some(shown))),
                 Side::Build => side.extend(build::panel(ui, shown)),
                 Side::People => {
+                    side.extend(living::time(view));
                     side.extend(regions(shown));
+                    side.extend(living::nearby(shown));
                     side.extend(people(ui, shown));
                 },
             }

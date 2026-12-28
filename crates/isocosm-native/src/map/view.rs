@@ -36,7 +36,7 @@ pub(super) fn groundless() -> chirograph::PortableCardV1 {
     card("Map", vec![value("Waiting", why)], &[])
 }
 
-fn named(session: &Session, body: Id) -> Option<String> {
+pub(super) fn named(session: &Session, body: Id) -> Option<String> {
     let name = session.sim.name_of(body)?.trim().to_owned();
     (!name.is_empty()).then_some(name)
 }

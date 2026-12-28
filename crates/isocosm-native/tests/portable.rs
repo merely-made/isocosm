@@ -59,12 +59,12 @@ fn shown(endpoint: &mut VttEndpoint, session: &str) -> Shown {
 
 fn act(endpoint: &mut VttEndpoint, session: &str, intent: &str, payload: Value) -> IntentResult {
     let snapshot = shown(endpoint, session).snapshot;
-    let (target, _) = snapshot
-        .scene
-        .active_items_in_order()
-        .into_iter()
-        .next()
-        .unwrap();
+    let items = snapshot.scene.active_items_in_order();
+    let (target, _) = items.iter().find(|(id, _)| {
+        snapshot.presentation.offers_for(*id).into_iter().flatten().any(|offer|
+            offer.semantics.actions.iter().any(|a| a.intent.0 == intent))
+    }).unwrap_or(&items[0]);
+    let target = *target;
     let bytes = if payload.is_null() {
         Vec::new()
     } else {
@@ -106,6 +106,7 @@ struct Table {
 impl Table {
     fn new(name: &str, seed: u64) -> Self {
         let blank = Blank {
+            living: false,
             name: name.into(),
             seed,
             edition: PackSet::bundled("ars5").unwrap(),
@@ -458,4 +459,114 @@ fn a_structure_crosses_campaigns_in_both_forms_and_one_undo_takes_it_back() {
     let models = whole.windows(4).filter(|held| *held == b"XYZI").count();
     let side = isocosm_native::founding::REGION_SIDE as usize;
     assert_eq!(models, (side / 256).pow(2), "one model for each 256 square");
+}
+
+#[test]
+fn a_living_world_follows_seats_not_camera_motion_and_obeys_the_time_vote() {
+    use cosmograph::Execution;
+    use std::time::Instant;
+    let made = Blank {
+        living: true, name: "Vale".into(), seed: 3, edition: PackSet::bundled("ars5").unwrap(),
+        regions: [2, 2], land: Land::Flat,
+    }.found().unwrap();
+    use isonetry::family::{FamilyHost, FamilyReplica, SessionId};
+    let mut authority = FamilyHost::new(SessionId([77; 16]), World::with_sections(made.session, made.sections)).unwrap();
+    let mut replica = FamilyReplica::install(authority.checkpoint().unwrap(), &[], Execution::Grouped).unwrap();
+    let world = authority.world().share();
+    let mut gm = VttEndpoint::for_table(&world, ParticipantHandle(made.host), Seat::Dm).unwrap();
+    let first = shown(&mut gm, MAP);
+    let map = first.map.unwrap();
+    let here = map.site;
+    let there = map.neighbours.into_iter().flatten().next().unwrap();
+    let entries = world.session().unwrap().entries.len();
+    done(&mut gm, "vtt.map-look", json!({"site":here,"at":[O,O]}));
+    assert_eq!(world.session().unwrap().entries.len(), entries);
+    let mut table = Table { world, gm };
+    let (player, mut guest) = table.guest();
+    let floor = first.cells.keys().next().unwrap()[1];
+    done(&mut guest, "vtt.map-add", json!({
+        "name":"Bo", "site":here, "at":[O+60,floor+1,O+58], "player":player
+    }));
+    done(&mut table.gm, "vtt.map-look", json!({"site":there,"at":[O,O]}));
+    let host = table.map();
+    let guest_map = shown(&mut guest, MAP).map.unwrap();
+    assert_eq!((host.site, guest_map.site), (there, here));
+    let sim = table.world.session().unwrap();
+    assert!(!sim.sim.settled_places().contains(&here));
+    assert!(!sim.sim.settled_places().contains(&there));
+    assert_eq!(sim.sim.settled_places().len(), 2);
+    assert!(guest_map.wildlife.iter().all(|e| e.site == here));
+    assert!(host.wildlife.iter().any(|e| e.site == there));
+    assert!(host.wildlife.iter().any(|e| e.site != there));
+    assert!(host.people.iter().all(|p| p.name == "Bo"));
+    drop(sim);
+    assert_ne!(act(&mut guest, MAP, "vtt.sim-off", Value::Null), IntentResult::Accepted);
+    done(&mut table.gm, "vtt.sim-off", Value::Null);
+    assert_eq!(table.world.session().unwrap().sim.daily_running(), Some(false));
+    assert!(table.map().wildlife.is_empty());
+    let before = table.world.read(|s| cosmograph::digest(&s.sim.state().population)).unwrap();
+    done(&mut table.gm, "vtt.propose-month", Value::Null);
+    assert_ne!(act(&mut table.gm, MAP, "vtt.advance", Value::Null), IntentResult::Accepted);
+    done(&mut guest, "vtt.consent", Value::Null);
+    done(&mut table.gm, "vtt.advance", Value::Null);
+    assert_eq!(before, table.world.read(|s| cosmograph::digest(&s.sim.state().population)).unwrap());
+    let paused = table.world.save().unwrap();
+    let frozen = World::resume(cosmograph_host::save::WorldSave::decode(&paused.encode().unwrap()).unwrap(), Execution::Grouped).unwrap();
+    assert_eq!(frozen.session().unwrap().sim.daily_running(), Some(false));
+    assert_eq!(frozen.cut().unwrap(), table.world.cut().unwrap());
+    for accepted in authority.drain_records() { replica.apply(accepted).unwrap(); }
+    assert_eq!(replica.snapshot().unwrap().save, paused);
+    done(&mut table.gm, "vtt.sim-on", Value::Null);
+    assert_eq!(table.world.session().unwrap().sim.settled_places().len(), 2);
+    done(&mut table.gm, "vtt.propose-month", Value::Null);
+    done(&mut guest, "vtt.consent", Value::Null);
+    let start = Instant::now();
+    done(&mut table.gm, "vtt.advance", Value::Null);
+    eprintln!("host month {:?}", start.elapsed());
+    let start = Instant::now();
+    let changes = authority.drain_records();
+    assert!(!changes.is_empty());
+    for accepted in changes { replica.apply(accepted).unwrap(); }
+    eprintln!("guest records {:?}", start.elapsed());
+    let hosted = table.world.save().unwrap();
+    assert_eq!(replica.snapshot().unwrap().save, hosted);
+    assert_eq!(hosted.native.tick - paused.native.tick, 43_830);
+    assert_eq!(table.world.session().unwrap().sim.biological_tick(), hosted.native.genesis.started + 43_830);
+    eprintln!("living month hash: {}", hosted.native.state_hash);
+    let copy = table.world.save().unwrap().encode().unwrap();
+    let start = Instant::now();
+    let restored = World::resume(cosmograph_host::save::WorldSave::decode(&copy).unwrap(), Execution::Grouped).unwrap();
+    eprintln!("guest reopen and replay {:?}", start.elapsed());
+    assert_eq!(restored.cut().unwrap(), table.world.cut().unwrap());
+    let mut seat = VttEndpoint::for_table(&restored, ParticipantHandle(player), Seat::Player).unwrap();
+    assert_eq!(shown(&mut seat, MAP).map, shown(&mut guest, MAP).map);
+}
+
+#[test]
+fn a_guest_sees_nearby_wildlife_but_not_the_gms_distant_figures() {
+    let made = Blank {
+        living: true, name: "Vale".into(), seed: 3, edition: PackSet::bundled("ars5").unwrap(),
+        regions: [2, 2], land: Land::Flat,
+    }.found().unwrap();
+    let world = World::with_sections(made.session, made.sections);
+    let gm = VttEndpoint::for_table(&world, ParticipantHandle(made.host), Seat::Dm).unwrap();
+    let mut table = Table { world, gm };
+    let first = shown(&mut table.gm, MAP);
+    let floor = first.cells.keys().next().unwrap()[1];
+    let map = first.map.unwrap();
+    let here = map.site;
+    let residents: Vec<_> = map.wildlife.iter().filter(|w| w.site == here).collect();
+    let near = residents.iter().min_by_key(|w| w.at[1].abs_diff(floor + 1)).unwrap();
+    let [x, _, z] = near.at;
+    let (player, mut guest) = table.guest();
+    done(&mut table.gm, "vtt.map-add", json!({
+        "name":"Bo", "site":here, "at":[x + 4, floor + 1, z], "player":player
+    }));
+    let there = map.neighbours.iter().flatten().copied().next().unwrap();
+    done(&mut table.gm, "vtt.map-look", json!({"site":there, "at":[O,O]}));
+    assert!(table.map().wildlife.iter().any(|e| e.site == there));
+    let seen = shown(&mut guest, MAP).map.unwrap().wildlife;
+    eprintln!("guest sees {} of {} local wild lives at {:?}, floor {floor}", seen.len(), residents.len(), near.at);
+    assert!(residents.len() > 1);
+    assert_eq!(seen.as_slice(), std::slice::from_ref(*near));
 }

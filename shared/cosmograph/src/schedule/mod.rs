@@ -87,6 +87,14 @@ fn framed(p: &Process) -> bool {
 
 impl Simulation {
     pub(crate) fn advance_to(&mut self, end: Tick) -> Result<Work> {
+        if self.daily_running() == Some(false) {
+            self.state.tick = end;
+            return Ok(Work::default());
+        }
+        self.on_biological_time(|sim, skipped| sim.advance_active(end - skipped))
+    }
+
+    fn advance_active(&mut self, end: Tick) -> Result<Work> {
         let every_tick = self.genesis.rules.cohort_births
             || self.genesis.rules.daily.is_some()
             || (self.mode == Execution::Grouped && self.paced());

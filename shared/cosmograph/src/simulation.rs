@@ -98,6 +98,8 @@ pub struct State {
     pub settled: BTreeSet<Id>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub through: BTreeMap<Id, Tick>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily_clock: Option<crate::population::dynamics::Clock>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -181,6 +183,7 @@ pub struct Simulation {
     pub(crate) spatial_geometry: crate::spatial::GeometryCache,
     pub(crate) foraging_routes: crate::spatial::foraging::RouteCache,
     pub(crate) birth_bodies: crate::inherit::Cache,
+    pub(crate) calendar_offset: Tick,
     pub(crate) daily: crate::population::dynamics::Cache,
 }
 
@@ -230,6 +233,7 @@ impl Simulation {
             },
             settled: BTreeSet::new(),
             through: BTreeMap::new(),
+            daily_clock: None,
         };
         if let Some(rule) = &genesis.rules.continuity {
             crate::lineage::continuity::initialize(&mut state, rule)?;
@@ -266,6 +270,7 @@ impl Simulation {
             spatial_geometry: Default::default(),
             foraging_routes: Default::default(),
             birth_bodies: Default::default(),
+            calendar_offset: 0,
             daily: Default::default(),
         })
     }

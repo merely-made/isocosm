@@ -107,7 +107,7 @@ impl Simulation {
     fn band_rows(&self, site: Id, firsts: &[Id], cache: &mut Cache) -> Result<Vec<Band>> {
         let Cache { plan, seen, .. } = cache;
         let Some(Ok(plan)) = plan.as_mut() else { return Err("the world has no daily plan".into()) };
-        let now = self.state.tick;
+        let now = self.biological_tick();
         let seed = self.genesis.dynamics_seed();
         let mut out = Vec::new();
         for r in rows::read(self, plan, seen, firsts, &NOWHERE, now)? {

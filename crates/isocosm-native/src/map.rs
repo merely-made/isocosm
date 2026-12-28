@@ -25,6 +25,8 @@ use std::collections::BTreeMap;
 mod files;
 #[path = "map/ground.rs"]
 mod ground;
+#[path = "map/living.rs"]
+mod living;
 #[path = "map/shelf.rs"]
 mod shelf;
 #[path = "map/view.rs"]
@@ -152,6 +154,7 @@ pub(crate) fn act(endpoint: &mut VttEndpoint, edit: Edit, payload: &[u8]) -> Res
         if cut.access.seat != Seat::Dm && !cut.visible.sites.contains(&look.site) {
             return Err("that region is outside this seat's view".into());
         }
+        living::look(endpoint, cut.access, look.site)?;
         endpoint.look = Some(look);
         return Ok(());
     }
@@ -220,7 +223,7 @@ pub(crate) fn act(endpoint: &mut VttEndpoint, edit: Edit, payload: &[u8]) -> Res
                 }
                 hands.game = native::move_character(session, game, access, &input)?.1;
                 if input.over.is_some() {
-                    walked = whereabouts(&hands.game, input.body)?;
+                    walked = living::whereabouts(&hands.game, input.body)?;
                 }
             },
             Edit::SetAside => {
@@ -246,6 +249,7 @@ pub(crate) fn act(endpoint: &mut VttEndpoint, edit: Edit, payload: &[u8]) -> Res
             Edit::Look | Edit::Builder => return Err("unknown map action".into()),
         }
         let mut sections = sections.clone();
+        living::follow(session, &hands.game, access, walked)?;
         sections.insert(super::MODE.into(), hands.game);
         if kept || !shelf.structures.is_empty() || !shelf.names.is_empty() || !shelf.strokes.is_empty()
         {
@@ -258,15 +262,6 @@ pub(crate) fn act(endpoint: &mut VttEndpoint, edit: Edit, payload: &[u8]) -> Res
         endpoint.look = walked;
     }
     Ok(())
-}
-
-fn whereabouts(game: &[u8], body: Id) -> Result<Option<Look>, String> {
-    let game = GameBindings::decode(game)?;
-    let held = game.positions().values().find(|held| held.entity == body);
-    Ok(held.map(|held| {
-        let [x, _, z] = held.placement.at;
-        Look { site: held.placement.site, at: [x, z] }
-    }))
 }
 
 fn keep(
@@ -430,6 +425,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
         };
         let look = looked
             .filter(|look| gm || home.is_some_and(|home| home.site == look.site))
+            .or_else(|| living::examined(session, access, side))
             .or(home)
             .or_else(|| gm.then(first).flatten());
         let Some(look) = look else {
@@ -480,6 +476,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
             regions: view::regions(session, cx),
             cells_per_square: cells.unwrap_or(1),
             materials: session.sim.genesis().world.materials.iter().map(|m| m.key.clone()).collect(),
+            wildlife: living::wildlife(&viewer, volume, cx)?,
             people: view::people(&viewer, volume, cx, state.as_ref())?,
             players: if gm { view::players(session, &game, me) } else { Vec::new() },
             me,
@@ -495,6 +492,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
             Vec::new(),
         );
         offer(&mut built, session, access, &game, Some(site));
+        super::table::offer_time(&mut built, cx, session, sections, &game)?;
         let objects = view::objects(&viewer, volume, &shelf)?;
         if !objects.is_empty() {
             plain(&mut built, format!("objects:{site}"), "Objects", OBJECTS_VALUE, &objects)?;

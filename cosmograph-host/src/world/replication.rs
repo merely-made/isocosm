@@ -43,7 +43,7 @@ impl World {
         for entry in native_suffix {
             let ticks = entry.tick.checked_sub(candidate.sim.state().tick)
                 .ok_or("replica entry moves backwards")?;
-            if ticks > 0 { candidate.advance(ticks)?; }
+            if ticks > 0 { candidate.replay_interval(ticks)?; }
             candidate.command(entry.command.clone())?;
             if candidate.entries.last() != Some(entry) {
                 return Err("replica native entry diverges".into());
@@ -51,7 +51,7 @@ impl World {
         }
         let ticks = final_tick.checked_sub(candidate.sim.state().tick)
             .ok_or("replica clock moves backwards")?;
-        if ticks > 0 { candidate.advance(ticks)?; }
+        if ticks > 0 { candidate.replay_interval(ticks)?; }
         for (key, update) in section_updates {
             match update {
                 Some(bytes) => { sections.insert(key.clone(), bytes.clone()); }

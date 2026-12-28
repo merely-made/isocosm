@@ -19,6 +19,7 @@ impl Default for Founding {
             preset: None,
             bodies: None,
             played: None,
+            movement: None,
             place_memory: None,
             affinity: None,
             ecology_rates: Default::default(),

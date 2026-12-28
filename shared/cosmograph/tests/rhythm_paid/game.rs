@@ -53,7 +53,7 @@ pub(super) fn game_at(distance: i64, reserve: u64, submerged: bool) -> Game {
 }
 
 pub(super) fn ordered_game(distance: i64, reserve: u64, submerged: bool, reverse: bool) -> Game {
-    recorded_game(distance, reserve, submerged, reverse, false)
+    recorded_game(distance, reserve, submerged, reverse, true)
 }
 
 pub(super) fn recorded_game(distance: i64, reserve:u64, submerged:bool, reverse:bool, record:bool) -> Game {
@@ -166,10 +166,11 @@ pub(super) fn recorded_game(distance: i64, reserve:u64, submerged:bool, reverse:
         body_spacing: 0,
         walking: None,
     });
-    if record {
-        g.rules.directing.get_or_insert_with(Default::default).movement = Some(Default::default());
-    }
-    let mut session = Session::new(g, Execution::Grouped).unwrap();
+    let mut session = if record {
+        cosmograph::directing::rhythm::found(g, Execution::Grouped)
+    } else {
+        Session::new(g, Execution::Grouped)
+    }.unwrap();
     let mut order = actors;
     if reverse {
         order.reverse();

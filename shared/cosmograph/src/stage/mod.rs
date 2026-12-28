@@ -479,7 +479,8 @@ impl Simulation {
             }]);
         }
         s.notes.extend(stage.notes);
-        if let Some((event, reach)) = stage.event {
+        if let Some((mut event, reach)) = stage.event {
+            event.tick += self.calendar_offset;
             s.reach.arrivals.extend(reach.arrivals);
             s.events.insert(event.id.clone(), event);
         }

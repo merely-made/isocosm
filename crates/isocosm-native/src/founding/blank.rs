@@ -7,7 +7,7 @@ use cosmograph::{
     schema::{Id, Material},
     simulation::Genesis,
 };
-use cosmograph_host::founding::Purpose;
+use cosmograph_host::founding::{Purpose, campaign};
 use cosmograph_overlay::{OrdinaryAccess, ParticipantHandle, Seat};
 use isocosm_campaign::{
     DraftMap, LocalMapProposal, MapScale, StoryletProposal, StoryletRequirements,
@@ -77,6 +77,7 @@ pub struct Blank {
     pub edition: PackSet,
     pub regions: [u32; 2],
     pub land: Land,
+    pub living: bool,
 }
 
 pub struct BlankTable {
@@ -96,33 +97,42 @@ impl Blank {
             return Err("a new campaign map is 2 to 16 regions on a side".into());
         }
         let (elevation, relief) = self.land.bands();
-        let mut genesis = Founding {
-            seed: self.seed,
-            sites: width * height,
-            population: 1,
-            lineages: 2,
-            cohort_size: 1,
-            base_unit_micrometres: CELL_MICROMETRES,
-            ecology: false,
-            map: Some(Layout::Grid(Grid {
-                shape: "shape:plane".into(),
-                width,
-                height,
-                side,
-                elevation,
-                relief,
-                sea: Sea::Height { sea_height: 0 },
-            })),
-            bodies: Some(Default::default()),
-            unstocked_lineages: BTreeSet::from([0, 1]),
-            ..Default::default()
+        let mut draft = if self.living {
+            let mut draft = Founding::starter(self.seed);
+            draft.played = None;
+            draft.movement = None;
+            draft
+        } else {
+            Founding {
+                seed: self.seed,
+                population: 1,
+                lineages: 2,
+                cohort_size: 1,
+                ecology: false,
+                bodies: Some(Default::default()),
+                unstocked_lineages: BTreeSet::from([0, 1]),
+                ..Default::default()
+            }
+        };
+        draft.sites = width * height;
+        draft.base_unit_micrometres = CELL_MICROMETRES;
+        draft.map = Some(Layout::Grid(Grid {
+            shape: "shape:plane".into(),
+            width,
+            height,
+            side,
+            elevation,
+            relief,
+            sea: Sea::Height { sea_height: 0 },
+        }));
+        let mut genesis = draft.generate()?;
+        if !self.living {
+            genesis.founding = None;
+            genesis
+                .rules
+                .processes
+                .retain(|key, _| !key.starts_with("process:cycle-"));
         }
-        .generate()?;
-        genesis.founding = None;
-        genesis
-            .rules
-            .processes
-            .retain(|key, _| !key.starts_with("process:cycle-"));
         building_materials(&mut genesis);
         genesis.world.hunks.flood_budget = 0;
         cosmograph::spatial::embodiment::declare_site(&mut genesis)?;
@@ -141,16 +151,34 @@ impl Blank {
 
     pub fn found_sized(&self, side: u64) -> Result<BlankTable, String> {
         let content = self.content()?;
-        let world = cosmograph_host::founding::found(
-            self.genesis_sized(side)?,
-            Execution::Grouped,
-            Purpose::Head,
-            None,
-        )?;
-        let host = joined(world.command(Command::Join)?)?;
-        let (session, _) = world.into_parts()?;
+        let genesis = self.genesis_sized(side)?;
+        let mut session = if self.living {
+            Session::new(genesis, Execution::Grouped)?
+        } else {
+            cosmograph_host::founding::found(genesis, Execution::Grouped, Purpose::Head, None)?
+                .into_parts()?.0
+        };
+        let host = joined(session.command(Command::Join)?)?;
+        if self.living {
+            let first = *session.sim.state().sites.keys().next().ok_or("empty campaign")?;
+            session.attach_window(host, "vtt".into(), cosmograph::attention::WindowAttention {
+                examined: Some(cosmograph::attention::Region::Site(first)),
+                ..Default::default()
+            })?;
+            session.command(Command::DailyRunning(true))?;
+        }
         let game = GameBindings::decode(&[])?.encode()?;
-        seated(session, host, game, &content, self.seed, CELLS_PER_SQUARE)
+        let table = seated(session, host, game, &content, self.seed, CELLS_PER_SQUARE)?;
+        if !self.living {
+            return Ok(table);
+        }
+        let witness = campaign::witness(&table.session, &table.sections, host)?;
+        let world = campaign::admit(table.session, table.sections, host, Some(&witness))?;
+        let (session, sections) = world.into_parts()?;
+        let counts = witness.census();
+        eprintln!("Living campaign opening check (one minute): {} wild, {} survived, {} new, {} lost.",
+            counts.opening, counts.survivors, counts.new_lives, counts.losses);
+        Ok(BlankTable { session, sections, host })
     }
 }
 

@@ -316,7 +316,7 @@ fn replay_suffix(
             .checked_sub(replayed.sim.state().tick)
             .ok_or("native suffix entry moves time backwards")?;
         if ticks > 0 {
-            replayed.advance(ticks)?;
+            replayed.replay_interval(ticks)?;
         }
         replayed.command(expected.command.clone())?;
         if replayed.entries.last() != Some(expected) {
@@ -327,7 +327,7 @@ fn replay_suffix(
         .checked_sub(replayed.sim.state().tick)
         .ok_or("native suffix final tick moves backwards")?;
     if ticks > 0 {
-        replayed.advance(ticks)?;
+        replayed.replay_interval(ticks)?;
     }
     Ok(replayed)
 }

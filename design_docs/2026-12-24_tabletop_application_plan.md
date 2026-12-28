@@ -1,7 +1,7 @@
 # The tabletop as an application
 
-**Status · 2026-12-28:** in progress. A1 now specifies the optional
-campaign witness and wildlife pause. Both await host verification.
+**Status · 2026-12-28:** in progress. A1 has an opt-in living campaign,
+seat-followed wildlife, voted time and a separate wildlife pause.
 
 **Status · 2026-12-24:** in progress. A1 to A7 are built and joined in the desktop application; each names what stays open. A2 records how hand edits survive reshaping (1439). The generated editor operations remain open. A2 now covers shell inputs and extensions (1446 to 1448). The proposed graph follows connections between streets and shells (1449 to 1451).
 
@@ -21,7 +21,16 @@ Not here: the simulation (`sim`, `cosmograph-simplification`), the campaign over
 ### A1. Start, open and leave a campaign
 The start screen makes a campaign from a name, an edition, a kind of land and a size, opens, renames or puts away a saved one, or joins a friend's table. `founding/blank.rs` makes the empty world.
 - Done when: a new player reaches a map they can build on without a command line, and leaves and reopens it.
-- Open: a campaign put away is kept in a side folder; the app never deletes one. The optional [living campaign](2026-12-26_living_world_plan.md#w10-a-living-world-as-a-choice-for-an-isocosm-campaign) defaults off and remains a local prototype. The candidate replayed but the existing host refused it. Under living-world D10–D12, require the exact campaign to found, settle, advance and replay together. Report biological outcomes. A GM pause freezes wildlife age and deadlines, not calendar dates. Ordinary campaigns remain unchanged.
+- Open: a campaign put away is kept in a side folder; the app never deletes one.
+- The optional [living campaign](2026-12-26_living_world_plan.md#w10-a-living-world-as-a-choice-for-an-isocosm-campaign)
+  defaults off. On creation, exercise a copy with the actual table, host
+  window and edition. Require settlement, advance and replay together
+  (D11). Report the opening census, births and losses. The GM can stop
+  wildlife without stopping the table calendar (D12). Map proposals use
+  the table's vote. The unplayed ecology keeps its usual travel rule (D13).
+  A consented month agreed across host, guest and replay. The native
+  desktop created and reopened living campaigns and the GM stopped and
+  resumed wildlife. Long votes remain slow (see W10).
 
 ### A2. The world editor
 `vtt:map` and the map screen: blocks, floors, walls and rooms by size, painting, land shaping, water, ready-made pieces with chosen sizes and materials, copies saved and placed again, catalog items as loose objects, undo and redo by whoever made the change, and building rights by player and region.
@@ -197,6 +206,11 @@ Characters, creatures, items, regions, boxes of ground, journals and whole campa
 - **2026-12-24.** Two characters could stand in one spot, and nobody could leave the region they were made in, though a small campaign has four. Both are fixed at the host.
 
 ## Progress
+
+- **2026-12-28, A1.** Added Living world for Flat, Rolling and Hills.
+  Mill Ford keeps its own founding. Ordinary campaign hashes are pinned in
+  [the founding tests](../crates/isocosm-native/tests/blank_table.rs).
+  [W10 checks](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).
 
 - **2026-12-24.** Extended the placement proposal to street joins, reservations and cross-scale fit diagnostics. No editor operations landed.
 

@@ -5,6 +5,25 @@ use crate::{
     simulation::{Genesis, Simulation},
 };
 
+impl Genesis {
+    pub(crate) fn found_movement(&mut self, settings: Settings) -> Result<()> {
+        settings.validate()?;
+        let thinking: BTreeSet<_> = self.population.groups.values()
+            .filter(|group| group.entity.method == crate::schema::Method::Deliberative)
+            .map(|group| group.entity.lineage.as_str())
+            .collect();
+        for (name, line) in &mut self.lineages {
+            if line.decides.is_some() || thinking.contains(name.as_str()) {
+                line.movement.get_or_insert_with(|| MovementRule::founded(&settings));
+            }
+        }
+        let directing = self.rules.directing.get_or_insert_with(Default::default);
+        directing.movement = Some(settings);
+        directing.movement_ties = crate::rules::MovementTies::Seeded;
+        Ok(())
+    }
+}
+
 pub(crate) fn validate(g: &Genesis) -> Result<()> {
     let settings = g.rules.directing.as_ref().and_then(|d| d.movement.as_ref());
     if let Some(s) = settings { s.validate()?; }

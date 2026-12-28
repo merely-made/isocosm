@@ -33,6 +33,7 @@ SPDX-License-Identifier: MPL-2.0
 - `cosmograph-host/src/file_save.rs`
 - `cosmograph-host/src/fixtures.rs`
 - `cosmograph-host/src/founding.rs`
+- `cosmograph-host/src/founding/campaign.rs`
 - `cosmograph-host/src/lib.rs`
 - `cosmograph-host/src/main.rs`
 - `cosmograph-host/src/native_attention.rs`
@@ -856,6 +857,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/population.rs`
 - `shared/cosmograph/src/population/dynamics/allocate.rs`
 - `shared/cosmograph/src/population/dynamics/bands.rs`
+- `shared/cosmograph/src/population/dynamics/clock.rs`
 - `shared/cosmograph/src/population/dynamics/commit.rs`
 - `shared/cosmograph/src/population/dynamics/compile.rs`
 - `shared/cosmograph/src/population/dynamics/compile/audit.rs`
@@ -1845,6 +1847,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - `crates/isocosm-native/src/journeys.rs`
 - `crates/isocosm-native/src/knowledge.rs`
 - `crates/isocosm-native/src/lib.rs`
+- `crates/isocosm-native/src/map/living.rs`
 - `crates/isocosm-native/src/native.rs`
 - `crates/isocosm-native/src/native/borrowed.rs`
 - `crates/isocosm-native/src/native/characters.rs`
@@ -1921,6 +1924,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - `crates/isocosm-native/tests/edit_rights.rs`
 - `crates/isocosm-native/tests/endpoint.rs`
 - `crates/isocosm-native/tests/family_endpoint.rs`
+- `crates/isocosm-native/tests/living_campaign.rs`
 - `crates/isocosm-native/tests/multi_body.rs`
 - `crates/isocosm-native/tests/native_campaign.rs`
 - `crates/isocosm-native/tests/native_contract.rs`
@@ -2077,6 +2081,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 - `crates/isocosm-views/src/encounter/display.rs`
 - `crates/isocosm-views/src/encounter/scene.rs`
 - `crates/isocosm-views/src/encounter/tests.rs`
+- `crates/isocosm-views/src/table_map/page/living.rs`
 
 ## Notice 7
 

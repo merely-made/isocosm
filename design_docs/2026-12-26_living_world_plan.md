@@ -11,12 +11,13 @@ tuning to the comparisons or withholding the campaign switch.
 
 W5 defaults are on. W6 has native map captures, disclosure, address and wake
 checks. A played crossing remains open for both. W9 passes time and stops
-on need or input; the timing seeds failed Play's food check. W10 is local:
-the generated candidate advanced and replayed but the campaign host refused
-it. D11 and D12 now specify campaign admission and pause semantics;
-both await implementation and verification. W7's movement and paid pulse
-tests passed; see the remaining checks in
-[W7](#w7-a-lineages-movement-rule).
+on need or input; the timing seeds failed Play's food check. W10's
+opt-in founding, exact host witness, seat windows and biological pause
+passed the native table tests. The month agrees across host, guest
+and reopen but takes minutes. Native creation, pause, resume and
+reopen reached the map. W7 is on for new played starters and Mordial (D13).
+See [W10](#w10-a-living-world-as-a-choice-for-an-isocosm-campaign)
+and [W7](#w7-a-lineages-movement-rule) for the checks.
 [Order](#order) · [Findings](#findings) · [Run evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md).
 
 **Scope.** One starter for all Mesocosm entrances, daily populations and
@@ -85,6 +86,10 @@ Code samples are illustrative, not compile-ready.
 - **D12, the GM's wildlife pause (2026-12-28), refines vtt.1 and applies vtt.2; promoted to case 1480.** Mark: "Keep 2 biological days to maturity. Freeze age and biological deadlines, and keep the actual calendar dates in history. (Recommended)"
 
   Links: area The VTT · draws on 1480 · plans tabletop-application · summary A stopped ecology neither ages nor consumes biological deadlines. Preserve real event dates.
+
+- **D13, which worlds learn movement (2026-12-28), refines directing.8; promoted to case 1488.** Mark: "Enable it for new played starter worlds and Mordial, including autonomous lineages there. Keep unplayed campaign ecology and the W4 comparison unchanged. (Recommended)"
+
+  Links: area Directing and play · draws on 1488 · plans mordial · governs cosmograph::directing::found, cosmograph::directing::rhythm::found · summary Found movement rules for all deciding lines in new played starters and Mordial. Old worlds, campaigns without a played line and the W4 comparison retain their previous draw.
 
 ## Before starting
 
@@ -460,9 +465,10 @@ Mesocosm half on a starter founding with `daily` set.
 
 ### W10. A living world as a choice for an Isocosm campaign
 
-A new campaign founds empty ground, `ecology: false` and a population of one
-(`crates/isocosm-native/src/founding/blank.rs`). Ordinary play never needs
-more (1433). A host who wants a living world has no way to ask for one.
+By default a new campaign founds empty ground, `ecology: false` and a
+population of one. Ordinary play never needs more (1433). “Living world”
+opts into the [starter on table ground](../crates/isocosm-native/src/founding/blank.rs).
+Neither mode gives the wildlife a player or a movement teacher (D13).
 
 **Build.**
 
@@ -540,6 +546,11 @@ Settled by D6 and D7 of Mordial's plan. Build
 there. It is the specification and its done-conditions are this phase's. This section places
 it in the code and fills in what F leaves open.
 
+**Founding (D13, 1488).** A played starter and Mordial found a rule for
+each deciding lineage, whether played or autonomous. Keep a supplied rule.
+A neutral rule still considers staying. A saved recipe without the setting
+keeps the old draw. An unplayed table and the W4 comparison opt out.
+
 **Boundary with Mesocosm (1482).** W7 ranks movement alternatives. The
 [response editor](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
 is separate: it lets a player examine and edit the explicit conditions
@@ -585,6 +596,31 @@ Paying for an offer needs Mordial's section D, so the habit and its offer
 are produced here and the price is not.
 
 ## Findings
+
+- **2026-12-28 · W7, choosing an action and choosing a road.**
+  [Choice](../shared/cosmograph/src/directing/choice.rs) scores available
+  actions before it asks the movement rule about tied roads and staying.
+  [Background crossings](../shared/cosmograph/src/population/dynamics/day/crossing.rs)
+  instead use the fraction of unmet meals to estimate how many might
+  leave. With feeding deferred the forced one-minute comparison matched
+  for 68 members. With feeding due the background clocks sent 12 fewer.
+  None had a pressing need. On the minute clock, 15 had a meal option
+  worth −1 against roads worth 0. The migration threshold had been
+  raised from 0 to 1,000 to make travel eligible even in that state.
+  With the ordinary starter only one of the 68 was away after a day on
+  each clock. [Controls](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).
+
+- **2026-12-28 · W10, replay work.** A table vote is one accepted
+  change even when the host advances it in steps. Replaying that change
+  as one operation exceeded the budget in the host journal. Use the
+  same bounded replay as a load for an active living table through
+  the longest offered vote, a year. The month passed with equal saves
+  and a reopened map: 291.94 s host, 159.69 s guest and 178.26 s
+  replay in release. Ten rounds took 102–122 ms each at the endpoint.
+  Both maps stalled with older local renderer dependencies. Restoring
+  the versions recorded with the map change fixed the shader test and
+  desktop presentation. A native run opened a living map and stopped
+  and resumed wildlife. [Runs and controls](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).
 
 - **2026-12-28 · What a successful replay covers.** The local W10
   candidate replayed a month with one region awake. This is neither
@@ -918,3 +954,13 @@ are produced here and the price is not.
   the local prototype predate these decisions. They do not close W10.
 - **2026-12-28.** Distinguished W7's movement rule from the conditional
   responses in Mesocosm (1482). W7 retains Mordial F's acceptance checks.
+
+- **2026-12-28, W10.** Connected the exact [host witness](../cosmograph-host/src/founding/campaign.rs),
+  map grants, proposals and wildlife, and the [biological clock](../shared/cosmograph/src/population/dynamics/clock.rs).
+  The earlier one-region candidate did not exercise the host journal.
+- **2026-12-28, W7.** Applied D13 to played starters and native rhythm
+  founding. Tested aggregate and individual movement across six seeds.
+  Keep the unplayed table, W4 and older saves on their recorded choices.
+- **2026-12-28, W10 desktop.** Verified the living and ordinary map,
+  reopening, and the GM wildlife controls with the renderer dependencies
+  recorded on the map change. The month vote still takes minutes.

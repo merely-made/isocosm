@@ -140,6 +140,7 @@ fn seat(world: &World, name: &str) -> (VttEndpoint, u64) {
 
 fn table() -> Table {
     let blank = Blank {
+        living: false,
         name: "Harrow Vale".into(),
         seed: 7,
         edition: PackSet::bundled("ars5").unwrap(),

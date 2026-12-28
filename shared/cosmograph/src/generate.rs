@@ -27,6 +27,8 @@ pub struct Founding {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub played: Option<crate::directing::Played>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<crate::directing::movement::Settings>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub place_memory: Option<crate::rules::PlaceMemory>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub affinity: Option<Affinity>,

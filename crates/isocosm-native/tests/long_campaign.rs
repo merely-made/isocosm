@@ -68,6 +68,7 @@ fn reopen(path: &Path) -> FamilyHost {
 #[test]
 fn a_campaign_with_thousands_of_log_entries_is_saved_reopened_and_continued() {
     let founded = Blank {
+        living: false,
         name: "Harrow Vale".into(),
         seed: 7,
         edition: PackSet::bundled("5e-srd").unwrap(),

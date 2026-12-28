@@ -1868,9 +1868,13 @@ Sound travels past sight; Sense sharpens what a listener can learn. The
 meter becomes the trait's pace when the founder enters Mesocosm. A played
 life's steps also teach its lineage where to go next, as a movement rule
 that runs without the player. Unplayed lineages keep founded rules and
-evolve them. *Not yet built:* the movement rule.
+evolve them. New played starters and Mordial give every deciding lineage
+a rule. Unplayed campaigns and the W4 comparison keep the former draw.
+Loading a save preserves its choice.
 
-Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, mordial D6, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play.
+Links: draws on 1233, 1243, 1341, 1391, 1393, 1405, 1406, 1488, mordial D6, processes.14 · summary One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play.
+
+*Refined 2026-12-28 from case 1488. Mark: "Enable it for new played starter worlds and Mordial, including autonomous lineages there. Keep unplayed campaign ecology and the W4 comparison unchanged. (Recommended)"*
 
 *Refined 2026-12-24 from mordial D6. Mark: "derive rules from how the player behaves, to describe and define cellular automata that can run without the player."*
 
@@ -2930,8 +2934,6 @@ settlement, advance and replay together. Report biological outcomes.
 Other generated ecology offers require capture, matter return, reproduction
 and counterplay together. An unchosen seed may search a bounded, disclosed
 set of candidates; an explicit seed is exact. Never silently swap it.
-
-*Open:* The campaign-specific witness is not yet accepted by the host.
 
 Links: draws on 875, 889, 890, 891, 932, 963, 1479 · summary Generated offers need a joint witness. A living campaign must found, settle, advance and replay. The four biological events remain mandatory for other ecology offers.
 

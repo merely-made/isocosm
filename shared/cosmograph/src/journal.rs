@@ -70,6 +70,7 @@ pub(crate) struct Journal {
     spatial_poses: BTreeMap<Id, crate::spatial::foraging::Resident>,
     space: Option<Space>,
     settled: BTreeSet<Id>,
+    daily_clock: Option<crate::population::dynamics::Clock>,
     through: BTreeMap<Id, Tick>,
     #[cfg(debug_assertions)]
     before: Box<State>,
@@ -100,6 +101,7 @@ impl Journal {
             spatial_poses: state.spatial_poses.clone(),
             space: None,
             settled: state.settled.clone(),
+            daily_clock: state.daily_clock,
             through: state.through.clone(),
             #[cfg(debug_assertions)]
             before: Box::new(state.clone()),
@@ -153,6 +155,7 @@ impl Journal {
         s.tick = self.tick;
         s.spatial_poses = self.spatial_poses;
         s.settled = self.settled;
+        s.daily_clock = self.daily_clock;
         s.through = self.through;
         s.attention = self.attention;
         s.spreads = self.spreads;

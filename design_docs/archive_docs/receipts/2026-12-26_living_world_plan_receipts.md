@@ -707,3 +707,146 @@ these are not extrapolations of one another. Local evidence under
   `shared/cosmograph` (`events-full.log`): 114 results, 1,655 passed,
   zero failed, 77 ignored. The build preceded the final W7 automatic
   lesson boundary; its separate checks above still apply.
+
+## 2026-12-28 · Living tables and movement
+
+Windows x64. Local runs under `Code/testing/isocosm/w10-2026-12-28`.
+Times below are observations under concurrent load. A map endpoint run
+includes projections, not GPU presentation.
+
+- **D11.** [Founding](../../../crates/isocosm-native/tests/blank_table.rs)
+  compared ordinary 5e, PF2, Ars and carried Mill Ford openings against
+  pre-switch genesis digests and state hashes. With Living world, seed 3
+  produced 88, 352 and 1,409 wild members on 2×2 Flat, 4×4 Rolling and
+  8×8 Hills. 23, 19 and 24 poses respectively. No refusal. Three, fifteen
+  and sixty-three regions settled. All survived the witness minute with
+  zero new lives. Admission is bound to the opening save, execution,
+  host and product sections, not the seed alone. The exercised copy ages;
+  the offered table does not. See [negative controls](../../../crates/isocosm-native/tests/living_campaign.rs).
+- **D12.** Two pauses of 43,830 and 1,441 ticks, interleaved with 17
+  and 48 active ticks, preserved population, settlement frontiers and
+  biological age relative to an uninterrupted run. Replayed saves retained
+  the later calendar dates. The Cosmograph founder with two days left to
+  maturity still needed both days after a stopped month.
+- **Time vote, failed control.** The first release host refused the
+  active month after 219.56 s (`month1.log`). Its commit gate replayed the
+  entire interval in one budget, even though the table had advanced in
+  bounded steps. The operation budget ran out at tick 2,633,699. The
+  process name in that diagnostic identifies the next evaluation, not a
+  wound. D7 stands. The host journal and replica now replay living
+  intervals through the same bounded path as a load; the operation limit
+  itself has not changed.
+- **D13.** [Movement](../../../shared/cosmograph/src/directing/movement/tests.rs)
+  compared the seeded sample of 64 against 10,000 single choices on each
+  of 0, 1, 3, 42, 1403 and 2026, with roads reversed. The full sample
+  matched exactly; the small sample stayed within three standard errors.
+  A [separate tier comparison](../../../shared/cosmograph/src/population/dynamics/tests/rings.rs)
+  opened one decision on each clock with a written preference against
+  staying (weight −120), migration threshold 1,000, decisions and
+  journeys one minute,
+  policy removed and feeding deferred. All road counts matched across the
+  minute, ring and day for 11, 8, 20, 10, 9 and 10 members respectively.
+  This compares destinations, not individual identities.
+- **Competing meals, failed control.** With feeding due too, both
+  background clocks retained 5 of 11 on seed 0, 4 of 20 on 3 and 3 of
+  10 on 2026 where the minute retained zero (`tiers4.log` versus
+  `tiers5.log`). The background clocks use the fraction of unfed turns
+  before ranking roads. The minute ranks competing actions before calling
+  the movement rule. These are forced decisions, not migration rates in
+  starter play. An instrumented run of the same test (`trace3.log`)
+  logged each offered action's score, applicable needs, need bonus and
+  waiting score. For these 68 at their home sites, the need list was
+  empty and the need bonus and waiting score were both zero. All
+  242 roads scored 0. Fifteen members also had a meal scored −1. Feeding
+  was feasible for 5, 0, 6, 1, 0 and 3; the aggregate reduction was 5,
+  0, 4, 0, 0 and 3. It cannot be read as twelve particular individuals
+  choosing to eat. The diagnostic ran before the permanent test's
+  summary replaced per-option logging.
+- **Ordinary decisions.** A diagnostic linked to the release Cosmograph
+  library (`default1.log`) tracked those same 68 starting members. With
+  ordinary processes, policies, travel times and thresholds, align the
+  observation clocks to one minute: all stayed at their home site.
+  Restore the actual 1/60/1,440-minute clocks and compare after a day:
+  one was away or en route on each clock (seed 42, from 43 to 42).
+  Disable W7 and repeat: one again, from 43 to 33. The other five seeds
+  had no surviving founder away in that sample. Endpoints are not
+  counts of journeys taken during the day. The two background clocks
+  had four fewer live founder IDs on 42 either way. The diagnostic
+  originally counted missing IDs as dead. Checking the cohorts
+  (`seed42.log`, `seed42b.log`) found groups 235–236 and 519–520
+  reissued in pairs with the same lineage, birth and location. All ten
+  members were accounted for: nine at home, one away. Aggregation can
+  retire IDs without killing anyone.
+- **Release, W10.** `cargo test --release -p isocosm-native --features endpoint`
+  with the living filter on `blank_table`, `portable`, `living_campaign`
+  and `tabletop` (`month2.log`). The three sizes opened in 0.432, 1.352
+  and 7.581 s. An Ars 2×2 table had two regions awake and two settled.
+  A pan added no entry. A guest could not stop the sim; the host
+  could not spend the month without consent. After a stopped month,
+  a resumed 43,830-tick vote took **291.944 s** for the host including
+  journal validation, **159.687 s** for guest record application and
+  **178.259 s** for a separate reopen and replay. Equal host and replica
+  saves, equal reopened cut and guest map, hash **6708375571714315862**.
+  This exercise used local family replication, not a network latency
+  measurement. It is too slow for an interactive vote.
+- **Rounds.** Same build, a fight with 88 wild members. Ten six-second
+  rounds including both turns and projections advanced exactly one minute.
+  120.25, 122.27, 117.29, 108.40, 101.98, 116.40, 112.79, 108.92,
+  108.45 and 117.67 ms. An earlier release run gave 106–126 ms. Neither
+  measures player-perceived frame pacing.
+- **File and disclosure controls.** Separate runs of the release test
+  binaries covered all three `living_campaign` tests, including an extra
+  awake region refusing admission and a paused .cosm ledger copied,
+  reopened and resumed. The first positive visibility test failed:
+  player arrival put the eye at (1024,6,1024), well beyond its 120-cell
+  reach of (1959,4,747). With GM placement at (1963,2,747), the guest
+  saw exactly that one of 23 while the GM viewed a different site
+  (`guest3.log`, test relinked against the same release libraries).
+  All ten paid pulse tests passed, as did the incomplete ordinary
+  ecology witness refusal.
+- **Desktop.** The native start screen capture shows Living world on.
+  A new campaign reported 207 surviving of 207. A later run reopened
+  the family ledger. The presentation watchdog failed after 10 s on
+  creation and reopen. The same dev build failed the same check making
+  an ordinary campaign (`screen4.log`). A matching failure in the
+  control does not establish a cause or qualify native presentation.
+- **Reproducibility.** Windows x64 and `wasm32-wasip1` (Node WASI,
+  same host) passed the 512-turn refit, altered-record refusal,
+  written-table and 10,000-member draw tests. The fitted rule's digest
+  is `adb11260629f8beaa21bd97408f8d7766b13043bde02701d87bb058fd0576d02`.
+  This is a cross-target check, not a second physical machine or human
+  play. Earlier focused native coverage: 89 units passed with the
+  external historical archive test ignored; the incomplete real
+  trajectory was refused. Final tier tests include the competing meal
+  alongside the isolated movement test.
+- **Runtime checks.** Mesocosm runtime's native child placements,
+  offspring windows, food step across a window and actual journey
+  with restoration all passed (`mesosite.log`). Cosmograph's last
+  focused native run passed 12 units, the incomplete ordinary offer
+  control and three paid performance checks (`finalsim.log`). These
+  demonstrate occupancy and motion. They are not a full account
+  of defensible territory or Mordial D prices.
+- **Desktop follow-up (same day).** The earlier watchdog failure and
+  a separate shader failure were both reproduced. Two of 31 map tests
+  failed to find `brick_walk_skip` with Seiche e63d3ed. Restoring
+  750ecc6 from the map commit ee52adf8 gave 31/31 twice. The native
+  window still stalled with the same 10 s watchdog: 67,396 redraws on
+  reopen, 71,061 on living creation, 99,442 on ordinary creation.
+  The host reported a rasterization refusal (`screen12.log`). Old Genet
+  2dc1c31 predates the late-frame recovery in c8f77d798f0. Genet alone
+  failed to compile against old Netrender (`FontResource.axes`).
+  Restore the map commit's Genet 215e5bf with its genet-taffy 0.17.0
+  and Netrender 5296b44. All changed resolutions at the root now match
+  that commit. The independent Isometer dependency inspection timed
+  out with an earlier local set; its published set resolved offline.
+- **Final native runs.** Full all-feature, all-target workspace check
+  and 44/44 `isocosm-views` table map tests passed (`postgenet2.log`).
+  Mandrake reopened River Valley on the GM map (`desktop9.log`, 74
+  frames). With the switch on, Alder Vale opened with 207 wild, 207
+  surviving, zero new and zero lost in the witness. Stop and Resume
+  both worked (`screen15`, four captures, 796 frames). Leaving the
+  switch off opened Larch Vale without the wildlife control (`screen16`,
+  two captures, 775 frames). Both creation scripts reached the wait
+  cap for quiescence, then passed the GM and map assertions. These are
+  presentation checks, not frame-time measurements. The presentation
+  watchdog remained at 10 s.

@@ -1,3 +1,5 @@
+pub mod campaign;
+
 use cosmograph::ecology::{Admission, AdmittedJointRun, JointWitness};
 use cosmograph::simulation::Genesis;
 use cosmograph::{Execution, Session};

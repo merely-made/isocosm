@@ -103,7 +103,7 @@ impl Other {
     fn make(&mut self, name: &str) -> Result<(), String> {
         let edition = PackSet::bundled("5e-srd")?;
         let regions = isocosm_views::START_SIZES[0].1;
-        let blank = Blank { name: name.into(), seed: 11, edition, regions, land: Land::Flat };
+        let blank = Blank { living: false, name: name.into(), seed: 11, edition, regions, land: Land::Flat };
         let path = Folder(self.folder.clone()).place(None, name, false)?;
         drop(FamilyTable::create(&blank, &path)?);
         self.tell(|sharing| sharing.share(&path));

@@ -143,6 +143,7 @@ fn a_friend_is_invited_joins_makes_a_character_and_is_removed() {
     let owner = memory(71);
     let friend = memory(73);
     let blank = isocosm_native::founding::Blank {
+        living: false,
         name: "Shared".into(),
         seed: 3,
         edition: isocosm_native::founding::PackSet::bundled("ars5").unwrap(),
@@ -386,6 +387,7 @@ fn seats(table: &FamilyTable) -> std::collections::BTreeSet<u64> {
 fn founded(root: &std::path::Path) -> FamilyTable {
     std::fs::create_dir_all(root).unwrap();
     let blank = isocosm_native::founding::Blank {
+        living: false,
         name: "Shared".into(),
         seed: 3,
         edition: isocosm_native::founding::PackSet::bundled("ars5").unwrap(),

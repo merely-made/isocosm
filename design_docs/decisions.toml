@@ -8519,6 +8519,14 @@ summary = "Change the trigger for members who know the response. A heritable ver
 draws_on = ["1399", "1476", "1482", "1485"]
 plans = ["lineage-rounds", "mesocosm-game", "mesocosm-overlay"]
 
+[cases."1488"]
+title = "Which worlds start with movement learning"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Found movement rules for deciding lineages in new played starters and Mordial. Keep the original draw in unplayed campaigns and the W4 comparison."
+draws_on = ["living-world D10", "mordial D6", "mordial D7"]
+plans = ["living-world", "mordial"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10102,6 +10110,15 @@ summary = "A stopped ecology neither ages nor consumes biological deadlines. Pre
 draws_on = ["1480"]
 plans = ["tabletop-application"]
 
+[decisions."living-world D13"]
+title = "which worlds learn movement (2026-12-28), refines directing.8; promoted to case 1488"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Directing and play"
+summary = "Found movement rules for all deciding lines in new played starters and Mordial. Old worlds, campaigns without a played line and the W4 comparison retain their previous draw."
+draws_on = ["1488"]
+plans = ["mordial"]
+governs = ["cosmograph::directing::found", "cosmograph::directing::rhythm::found"]
+
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
 source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
@@ -11599,7 +11616,7 @@ title = "Imitating a rhythm"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
 summary = "One tap plays all enabled traits due together. Check reach after everyone moves. Descendants imitate using their own senses and traits, and step by a rule derived from play."
-draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "mordial D6", "processes.14"]
+draws_on = ["1233", "1243", "1341", "1391", "1393", "1405", "1406", "1488", "mordial D6", "processes.14"]
 
 [statements."directing.9"]
 title = "Requests and agreements"

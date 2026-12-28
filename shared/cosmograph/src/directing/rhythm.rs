@@ -204,3 +204,9 @@ pub struct Change {
 
 #[cfg(test)]
 mod tests;
+
+pub fn found(mut genesis: crate::simulation::Genesis, mode: crate::Execution) -> Result<crate::Session> {
+    let settings = genesis.rules.directing_ref().movement.clone().unwrap_or_default();
+    genesis.found_movement(settings)?;
+    crate::Session::new(genesis, mode)
+}

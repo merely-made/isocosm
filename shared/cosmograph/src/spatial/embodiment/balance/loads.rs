@@ -84,7 +84,7 @@ pub fn stride_load(
         mass_mg: balance.mass,
         tissue_mg,
         current_parts_capacity_mg,
-        age: sim.state().tick.saturating_sub(member.born),
+        age: sim.biological_tick().saturating_sub(member.born),
         centre,
         rest_volume_centre,
         contact_cells: feet.iter().map(|f| f.contact_cells).sum(),

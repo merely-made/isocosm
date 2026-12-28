@@ -34,6 +34,8 @@ pub struct TableMap {
     pub materials: Vec<String>,
     pub people: Vec<MapPerson>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wildlife: Vec<Wildlife>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub players: Vec<MapPlayer>,
     pub me: u64,
     pub gm: bool,
@@ -42,6 +44,16 @@ pub struct TableMap {
     pub turn: Option<u64>,
     #[serde(default)]
     pub neighbours: [Option<u64>; 4],
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Wildlife {
+    pub name: String,
+    pub site: u64,
+    pub at: Cell,
+    pub count: u64,
+    pub doing: String,
+    pub outlines: Vec<[[i16; 2]; 6]>,
 }
 
 impl TableMap {

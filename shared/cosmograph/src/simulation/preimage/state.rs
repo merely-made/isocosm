@@ -35,15 +35,17 @@ pub(in crate::simulation) struct State<'a> {
     settled: &'a BTreeSet<Id>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     through: &'a BTreeMap<Id, Tick>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    daily_clock: &'a Option<crate::population::dynamics::Clock>,
 }
 impl<'a> From<&'a simulation::State> for State<'a> {
     fn from(value: &'a simulation::State) -> Self {
         let simulation::State { tick, next_action, population, sites, lineages,
             locations, polities, relations, notes, roots, released, record, events,
-            reach, edits, nudges, laws, agreements, asserted, attention, movement, spreads: _, projects: _, institutions: _, spatial_poses: _, turn: _, stores: _, hunks: _, books: _, conjured: _, parts: _, sections: _, emitters: _, pushes: _, cells: _, settled, through } = value;
+            reach, edits, nudges, laws, agreements, asserted, attention, movement, spreads: _, projects: _, institutions: _, spatial_poses: _, turn: _, stores: _, hunks: _, books: _, conjured: _, parts: _, sections: _, emitters: _, pushes: _, cells: _, settled, through, daily_clock } = value;
         Self { tick:*tick, next_action:*next_action, population, sites, lineages,
             locations, polities, relations, notes, roots, released, record,
             events:Events(events), reach, edits, nudges, laws, agreements, asserted,
-            attention, movement, settled, through }
+            attention, movement, settled, through, daily_clock }
     }
 }

@@ -146,15 +146,29 @@ impl Session {
         }
         Ok(work)
     }
+    pub fn replay_interval(&mut self, ticks: Tick) -> Result<()> {
+        let unit = self.sim.genesis.rules.tick_microseconds();
+        if self.sim.daily_running() != Some(true) || ticks > crate::rules::year_ticks(unit) {
+            return self.advance(ticks).map(|_| ());
+        }
+        let tick = self.sim.state.tick.checked_add(ticks).ok_or("clock overflow")?;
+        self.replay_until(tick)
+    }
     fn replay_until(&mut self, tick: Tick) -> Result<()> {
+        let mut limit = self.sim.genesis.rules.epoch_budget().unwrap_or(Tick::MAX);
+        if self.sim.daily_running() == Some(true) && let Some(daily) = &self.sim.genesis.rules.daily {
+            limit = limit.min(daily.day.max(1));
+        }
         while self.sim.state.tick < tick {
-            let budget = self.sim.genesis.rules.epoch_budget();
-            let mut step = (tick - self.sim.state.tick).min(budget.unwrap_or(Tick::MAX));
+            let mut step = (tick - self.sim.state.tick).min(limit);
             loop {
                 match self.advance_recorded(step) {
                     Ok(_) => break,
                     Err(why) if step > 1 && why.contains("operation budget") => {
-                        step = step.div_ceil(2)
+                        step = step.div_ceil(2);
+                        if self.sim.daily_running() == Some(true) {
+                            limit = step;
+                        }
                     },
                     Err(why) => return Err(why),
                 }

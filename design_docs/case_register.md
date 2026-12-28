@@ -798,6 +798,7 @@ three design docs that cite it. The record holds the words.
 | 1485 | Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1486 | A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1487 | Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
+| 1488 | Found movement rules for deciding lineages in new played starters and Mordial. Keep the original draw in unplayed campaigns and the W4 comparison. | [mordial](2026-12-20_mordial_plan.md), [living world](2026-12-26_living_world_plan.md), [DOC README](DOC_README.md) |
 
 ## Presentation
 

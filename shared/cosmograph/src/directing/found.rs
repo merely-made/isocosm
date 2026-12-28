@@ -140,6 +140,9 @@ pub(crate) fn found(f: &Founding, g: &mut Genesis, played: Played) -> Result<()>
         learning: composed.then(Learning::default),
         ..Directing::default()
     });
+    if let Some(settings) = &f.movement {
+        g.found_movement(settings.clone())?;
+    }
     Ok(())
 }
 

@@ -112,6 +112,7 @@ impl Table {
 
     fn founded(edition: PackSet) -> Self {
         let blank = Blank {
+            living: false,
             name: "Harrow Vale".into(),
             seed: 11,
             edition,

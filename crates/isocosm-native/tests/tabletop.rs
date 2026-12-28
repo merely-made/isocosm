@@ -110,9 +110,14 @@ struct Table {
 
 impl Table {
     fn blank(edition: &str) -> Self {
+        Self::campaign(edition, false)
+    }
+
+    fn campaign(edition: &str, living: bool) -> Self {
         let blank = Blank {
+            living,
             name: "Harrow Vale".into(),
-            seed: 11,
+            seed: if living { 3 } else { 11 },
             edition: if edition == "ars5" { every_book().unwrap() } else { PackSet::bundled(edition).unwrap() },
             regions: [2, 2],
             land: Land::Flat,
@@ -376,6 +381,7 @@ fn a_gm_and_a_player_run_a_pathfinder_fight_on_a_blank_table() {
 #[test]
 fn a_long_campaign_keeps_rolling() {
     let blank = Blank {
+        living: false,
         name: "Harrow Vale".into(),
         seed: 11,
         edition: PackSet::bundled("5e-srd").unwrap(),
@@ -543,4 +549,26 @@ fn an_ars_fight_gives_a_player_ground_to_cover_and_leaves_bystanders_free() {
     done(&mut bystander, MAP, "", "vtt.map-set-aside", json!(cy));
     done(&mut table.player, SHEETS, "fight-table", "vtt.end-turn", Value::Null);
     assert_eq!(table.current(), foe);
+}
+
+#[test]
+fn a_living_campaign_runs_ten_six_second_rounds_in_a_minute() {
+    let mut table = Table::campaign("5e-srd", true);
+    let hero = format!("sheet:{}", table.hero);
+    let foe = format!("sheet:{}", table.foe);
+    done(&mut table.player, SHEETS, &hero, "vtt.sheet-create",
+        json!({"str":16,"dex":14,"armor_class":15,"hit_points":30,"speed":30,"level":3}));
+    done(&mut table.gm, SHEETS, &foe, "vtt.sheet-creature", json!({"creature":"goblin"}));
+    let (map, _) = ground(&mut table.gm);
+    assert!(map.wildlife.iter().any(|life| life.site == map.site));
+    let before = table.world.cut().unwrap().tick;
+    table.start_fight();
+    for round in 1..=10 {
+        let start = std::time::Instant::now();
+        for _ in 0..2 {
+            done(&mut table.gm, SHEETS, "fight-table", "vtt.end-turn", Value::Null);
+        }
+        eprintln!("living round {round}: {:?}", start.elapsed());
+        assert_eq!(table.world.cut().unwrap().tick, before + round / 10);
+    }
 }

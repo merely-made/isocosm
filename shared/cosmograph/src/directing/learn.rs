@@ -54,7 +54,7 @@ impl Simulation {
 
     pub(crate) fn learned_of(&self, e: &Entity) -> Option<Learned> {
         let l = rule(&self.genesis.rules)?;
-        Some(l.settled(e.learned.as_ref()?, self.state.tick, |at| self.young_at(e, at))).filter(|k| !k.is_empty())
+        Some(l.settled(e.learned.as_ref()?, self.biological_tick(), |at| self.young_at(e, at))).filter(|k| !k.is_empty())
     }
 
     fn young_at(&self, e: &Entity, tick: Tick) -> bool {

@@ -13,7 +13,12 @@ pub(super) fn dispatch(sim: &mut Simulation, command: &Command) -> Result<String
         Command::AdvanceSpatial { .. } => Err("spatial advance needs its native Session".into()),
         Command::AdvanceBirthSpatial { .. } => Err("birth spatial advance needs its native Session".into()),
         Command::BirthSpatial { .. } => Err("birth spatial command needs its native Session".into()),
-        Command::Window(change) => sim.change_window(change),
+        Command::Window(change) => {
+            let answer = sim.change_window(change)?;
+            sim.follow_windows()?;
+            Ok(answer)
+        }
+        Command::DailyRunning(on) => sim.run_daily(*on),
         Command::Party(change) => crate::society().and_then(|()| sim.party_change(change)),
         Command::Spread(change) => sim.spread(change),
         Command::Project(change) => crate::society().and_then(|()| sim.project_change(change)),

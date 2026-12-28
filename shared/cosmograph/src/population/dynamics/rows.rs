@@ -108,7 +108,7 @@ pub(super) fn read(
             form: seen.form,
             life: seen.life,
             born: group.entity.born,
-            from: from.max(group.entity.arrived).min(sim.state.tick),
+            from: from.max(group.entity.arrived).min(sim.biological_tick()),
             held: seen.held,
             room: seen.room,
             bite: seen.bite,

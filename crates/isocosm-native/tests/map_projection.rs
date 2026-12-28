@@ -73,6 +73,7 @@ impl Shown {
 
 fn table() -> (World, u64) {
     let blank = Blank {
+        living: false,
         name: "Harrow Vale".into(),
         seed: 7,
         edition: PackSet::bundled("ars5").unwrap(),

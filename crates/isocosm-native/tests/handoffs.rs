@@ -109,6 +109,7 @@ struct Table {
 impl Table {
     fn new() -> Self {
         let blank = Blank {
+            living: false,
             name: "Harrow Vale".into(),
             seed: 7,
             edition: PackSet::bundled("5e-srd").unwrap(),

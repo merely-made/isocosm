@@ -1,6 +1,6 @@
 # Mordial: rhythm, territory and descendants
 
-**Status · 2026-12-27:** in progress. Mordial is a working title, not an approved
+**Status · 2026-12-28:** in progress. Mordial is a working title, not an approved
 shipping name. Cosmograph now records paid play on the native board.
 Host controls, audible output, succession, epochs and the founder handoff
 remain open. D6 adds a [movement rule](#f-a-lineages-movement-rule) derived
@@ -268,6 +268,14 @@ entry get an actionable diagnosis. A forged earned label, empty picture,
 different host clock and missing sense are required controls.
 
 ### F. A lineage's movement rule
+
+**Founding (1488, [living-world D13](2026-12-26_living_world_plan.md#decisions)).**
+[Rhythm founding](../shared/cosmograph/src/directing/rhythm.rs) keeps a
+supplied movement rule and supplies a neutral one for each deciding
+lineage without one. This applies to autonomous members too. A neutral
+rule can stay put. A save that used the old road draw keeps it. The
+same distinction applies to new played starters versus the unplayed
+table and the W4 comparison.
 
 A phrase (B4) says when a trait sounds. The movement rule says where a life
 goes when its movement sounds. It belongs to the lineage and scores each
@@ -585,3 +593,10 @@ offer; and whether a player may read or edit their own rule during a run.
   Five fixed boards report a habit against the growth grammar. The prior
   (32), sampling limit (64) and board thresholds are readings, not rulings.
   Human attribution and repeat play need recordings. D owns prices.
+
+- **2026-12-28, F.** Connected new played starter and rhythm founding
+  (1488). A neutral rule needs destinations and the seeded draw only.
+  Demonstrations still read the senses. Windows and WebAssembly agree on
+  the refit vector on one machine. The forced road test matched across
+  tiers, but the background meal estimate changed how many considered
+  travel when feeding was due. See [cross-clock evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).

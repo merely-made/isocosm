@@ -36,6 +36,7 @@ fn an_answer_saved_by_an_earlier_run_is_never_sent() {
 #[test]
 fn a_view_changes_only_once_all_its_cards_are_here() {
     let blank = Blank {
+        living: false,
         name: "Harrow Vale".into(),
         seed: 7,
         edition: PackSet::bundled("ars5").unwrap(),
