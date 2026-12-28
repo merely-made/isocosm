@@ -1,6 +1,6 @@
 # Mesocosm: what you do, and what must be on
 
-**Status · 2026-12-28:** in progress. D13–D25 describe play of a whole
+**Status · 2026-12-28:** in progress. D13–D29 describe play of a whole
 lineage and its expeditions, not today's single-critter runtime. See
 [what you do](#what-you-do). The earlier start, succession and review
 rules are historical where these answers replace them.
@@ -135,6 +135,22 @@ reasoning.
 
   Links: area Mesocosm · draws on 1483 · summary Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise.
 
+- **D26, response capacity comes from the grown body (2026-12-28), refines bodies.10 and applies bodies.3 and bodies.15; promoted to case 1484.** Mark: "Use the capacity of the grown body’s sensing, memory and coordination functions. A brain is one way to supply it. Extra tissue costs upkeep. (Recommended)"
+
+  Links: area Bodies and anatomy · draws on 1484 · summary Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep.
+
+- **D27, remembered and ready are separate capacities (2026-12-28), refines directing.4 and bodies.10; promoted to case 1485.** Mark: "Pay to remember all 6, plus enough capacity to keep 3 ready. Sensed conditions can bring dormant responses back. A specialist pays for only 3. (Recommended)"
+
+  Links: area Directing and play · draws on 1485 · summary Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses.
+
+- **D28, a lock prevents replacement (2026-12-28), refines directing.4; promoted to case 1486.** Mark: "Protect the memory from replacement, even while dormant. It can still improvise, but needs space to keep the fourth. A lock never forces use. (Recommended)"
+
+  Links: area Directing and play · draws on 1486 · summary A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation.
+
+- **D29, who receives an edited trigger (2026-12-28), refines directing.4 and mesocosm.6; promoted to case 1487.** Mark: "Edit the condition for members who know the response. Let the lineage adopt a heritable version at review through an earned option. Others still need transmission. (Recommended)"
+
+  Links: area Directing and play · draws on 1487 · summary Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission.
+
 ## What you do
 
 1. **Manage a lineage.** Choose a place where it lives. Recruit a party
@@ -151,21 +167,23 @@ reasoning.
    knowledge. Watch them when they are acting without your help. The
    deployment you're playing and any pinned members can interrupt
    automatic passage. Other groups need not wait for you.
-3. **See who learns and who helps.** Traits limit remembered responses to
-   cues. Examine and edit when a response applies, including place and
-   target. A suggested trigger is distinct from the condition actually
-   used. A tactic can emerge from several choices. A line your creatures
-   feed or help regards you better, one they harm regards you worse.
-   Individuals can become precious for what they do for the rest.
+3. **See who learns and who helps.** Read how many responses the body
+   can remember and how many it can keep ready. Lock a memory against
+   replacement, even while dormant. Edit the conditions for members who
+   already know the response. Each still chooses how to act. A tactic
+   can emerge from several choices. A line your creatures feed or help
+   regards you better, one they harm regards you worse. Individuals can
+   become precious for what they do for the rest.
 4. **Lose an expedition.** The last member's death ends that run. Scouts
    away from the deployment still count. Other relatives do not. Keep
    watching and managing. A new run in this epoch recruits survivors,
    without another spawn.
 5. **Review at the round boundary.** See what reproduced, what was learned
    and what deeds earned options. Keep a form, change it or branch it.
-   Equip biological abilities on the template. Preview the grown body,
-   what it can do and what it costs. Individuals use what grew and change
-   equipment; they cannot refit innate abilities during life.
+   Equip biological abilities on the template. An earned option can
+   establish a heritable version of a response. Preview the grown body,
+   what it can do and what it costs. Individuals use what grew and
+   change equipment; they cannot refit innate abilities during life.
 6. **The next round starts in the world you changed.**
 
 The [whole-game brief](../../design_docs/2026-12-28_creature_world_brief.md)
@@ -271,7 +289,8 @@ branch, and a mixed birth alone requires no new template to maintain.
 | The player helps the colony through a bad season | Review options earned through those acts, and the survival of real members | Supply genes from a helper who had no offspring |
 | A player sets a priority | How the addressed members weigh their next feasible choices | Create an ability, force obedience or establish a genetic trait |
 | The animal learns a useful response | Behaviour in a different situation after guidance is withdrawn | Automatically teach every sibling or write a new biological template |
-| The player broadens a trigger | More observed situations can match the conditions attached to a known response | Compel the animal, give it a missing sense, or imply that its offspring witnessed the event |
+| The player broadens a trigger | More observed situations can match for members who already know the response | Teach a sibling, compel an animal, give it a missing sense or change the template |
+| The player adopts an earned heritable version at review | Future inheritance under the accepted template | Change a living adult's memory or manufacture an earlier teaching event |
 | A template change is accepted | How subsequent development and reproduction use that template | Relabel previous outcomes as inherited success |
 
 **Apparent cooperation (D8).** One animal's pursuit may leave prey
@@ -425,6 +444,13 @@ the accounts. Confirm that an autonomous body can still decline a request.
 - At a known place, change only the recognized target or remove one cue.
   Inspect which condition failed. Broaden the trigger and try a different
   tree. Previewing a suggestion alone must not change the creature.
+  Compare two learners and an untrained sibling before and after an
+  edit. Check review separately with the heritable offer accepted or
+  declined (D29).
+- Compare a migrant with six remembered responses and three ready with
+  a specialist supporting three of each. Verify the cost in the grown
+  body. Recall a dormant locked response on a sensed cue. A full locked
+  bank can improvise but cannot add a memory. See [M3.6](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
 - With two competing requests for five and resources for six, show one
   whole party and a refusal with one available. See [LR9](2026-11-09_lineage_rounds_plan.md#lr9-shared-lineages-and-adopt-or-branch).
 
@@ -521,3 +547,6 @@ the accounts. Confirm that an autonomous body can still decline a request.
   and expedition requirements. The new rules are design, not built play.
 - **2026-12-28.** D23–D25 cover the cost of a wider repertoire, explicit
   editable conditions and the shared local growth pool. See M3.6 and LR9.
+- **2026-12-28.** D26–D29 distinguish paid memory from readiness, protect
+  dormant responses against replacement and scope an edit to actual
+  learners. Heritable adoption is a separate earned option at review.

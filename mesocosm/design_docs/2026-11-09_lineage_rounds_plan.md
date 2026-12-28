@@ -473,6 +473,13 @@ an over-budget pick with a named shortfall, creative-only options, and
 an unchosen offer leaving every inherited count unchanged. Resolve shared
 choices, preview local differences, commit atomically and reopen.
 
+**Learned responses (1487).** Editing the trigger for a response held by
+members is distinct from offering a heritable version to their lineage.
+Show the source deed, affected template, proposed trigger and what can
+develop under it. Check a refused, declined and accepted offer. Only
+acceptance changes the template. Existing members who lack the response
+do not acquire it from a review. Keep separate evidence for transmission.
+
 ### LR4. The systems sheet, with previews
 
 Built in two steps. **LR4.1, the sheet:** what a grown body of the recipe is
@@ -489,6 +496,15 @@ consumer, dimension, cadence, sources and sinks, conservation rule and scale
 reduction before it is admitted (this index's working principles). At the review each offer shows a diff, upkeep and mass as caps, and
 each ingredient previews its contribution by growing the candidate body, not
 by a forward copy.
+
+**Response capacity (1484–1485, design).** Show the limits for
+**remembered** and **ready** beside the upkeep difference, drawn from
+[the developed body](2026-10-28_bodies_plan.md#response-capacity).
+On an individual, show use against each limit. A migrant might remember
+six and have three ready. A specialist might support three of each.
+The template preview gives limits, not six invented memories. Check
+that recalling a dormant response changes readiness, not the preview's
+mass or cost, and that a locked dormant response still occupies memory.
 - Done when: a sheet reads the same from a replayed run; it changes when the
   body's revision does and not otherwise (405); over draws, a preview's
   upkeep and mass equal the grown body's after commit; an offer past a cap
@@ -1095,6 +1111,9 @@ and the next conditions (D31) are answered. Left:
   the line is left". No dormant or propagule state exists in code.
 
 ## Progress
+
+- **2026-12-28.** LR4 distinguishes the capacity of the grown form from
+  the actual responses carried by a member. The readings are owed.
 
 - **2026-12-28.** LR1 and LR9 now distinguish contention over growth
   stocks from conflicting edits (1483). The shared-pool check remains open.

@@ -234,11 +234,37 @@ player's map or the host's identity table. A test of a known individual
 requires recognition; reading a visible pattern does not establish that
 identity. An unknown input is distinct from an observed absence.
 
+**Two limits and one protection (1484–1486).** Read both limits from
+[the body](2026-10-28_bodies_plan.md#response-capacity). Every ready
+response is remembered. Every locked response is remembered. Neither
+set must contain the other. Count each remembered response once, whether
+ready or dormant. Locking protects against replacement, not against
+going dormant. The creature can improvise when the bank is full.
+
+Use a cue the member could sense to recall a dormant response. Sensing
+the cue for recall does not by itself meet every condition for use.
+Keep recall independent of a map label, the player's camera and the
+number of times the UI inspects the member. Restoring a saved bank is
+not a demonstration. Preserve the same limits and eligibility when
+settling a population.
+
+**Editing and transmission (1487).** Within the authorized scope, only
+members who know the response receive its revised trigger. Preview the
+affected learners separately from those who lack it. The history of
+the lesson remains intact. An earned review option can establish a
+heritable version. Only after acceptance can it affect later inheritance.
+Neither a preview nor a shared lineage grants existing members a new
+response. A member needs an actual transmission route to acquire it
+from others.
+
 **Reading, not ruled: proposed records.**
 
 | Record | Minimum information | Why it survives |
 | --- | --- | --- |
+| Body reading | Body revision, memory limit, readiness limit, supporting functions and upkeep | Recompute on a change to the body, not on a change of view. |
 | Response | Owner, stable key and revision, conditions, preferred use, strength and source | Restoring a life must not fit the rule again. |
+| Member's bank | Remembered keys and revisions, ready subset, locked subset, evidence for recall | A locked dormant response uses memory but does not occupy a ready slot. |
+| Transmission | Response revision, source, recipient, route and accepted event | Identify the actual lesson or inheritance independently of later edits. |
 | Condition | Observer-relative reading, relation and comparison value or known referent | A later look at the same place may give a different answer. |
 | Suggestion | Base revision, proposed difference, supporting cases and counterexamples visible to this seat | Preview on known evidence; a suggestion alone never changes behavior. |
 | Edit | Grant, scope, expected revision and accepted difference | Reject stale changes. Replay the accepted edit, not the model that proposed it. |
@@ -304,6 +330,15 @@ motion and expect an unknown, never a match. Block the preferred action
 without changing the cues. A correctly identified but impossible action
 cannot fire. Compare an unaccepted suggestion with an actual edit, and
 check identical results on replay.
+
+Test a six-memory, three-ready migrant leaving and returning. Hide the
+recall cue while keeping the terrain unchanged. Compare a three-memory
+specialist. Lock every response in the specialist and let it improvise:
+the fourth maneuver is possible, retaining it is not. Make space and
+repeat. Check mixed groups across save, settlement and return. Edit a
+trigger for two learners and an unexposed sibling. Only the learners
+change. Decline then, on a separate branch, accept an earned heritable
+version. Compare later offspring while holding parental learning fixed.
 
 ### M3.7. Culture's mechanisms: imitation, teaching and notes that travel
 An accepted priority (`functional-generation` D11, Mark 2026-11-12). Today a member learns only from its own acts and a third of its delta passes to each child (M3.6, 1058); nothing passes between creatures otherwise. This adds imitation of the successful (1053), teaching as a chosen act between two creatures, and a note as something one mind can pass to another, which a magical tradition is made of (`functional-generation` F13).
@@ -782,6 +817,9 @@ Epoch boundary (record: open, the record does not decide).
   namespaces that reuse these labels; this plan's M labels are the overlay plan's only.
 
 ## Progress
+
+- **2026-12-28.** Specified memory, readiness, locks and the separate
+  edit and review paths (1484–1487). The behavior checks are open.
 
 - **2026-12-28.** Added the trigger contract and checks to M3.6. These
   are design targets; no new behavior has been verified.

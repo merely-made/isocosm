@@ -1,5 +1,9 @@
 # Bodies
 
+**Status · 2026-12-28:** in progress. [Response capacity](#response-capacity)
+is a new design requirement on grown bodies, not a reading supplied by
+the current nervous system.
+
 **Status:** 2026-10-28: cut from `2026-10-22_body_appearance_plan.md`,
 `2026-10-22_foot_placement_plan.md`, `2026-10-23_senses_foraging_plan.md` and
 `2026-09-26_body_binding_plan.md`, which are archived in
@@ -258,6 +262,36 @@ Case 1079 ("Yes, slow signalling by form"): a body without nerves joins its syst
 - Rulings: 1079; doctrine Bodies 10
 - From: `design_docs/archive_docs/2026-11-02/2026-11-01_living_worlds_research.md` section B and section C, question 4.
 
+#### Response capacity
+
+Cases 1484–1485. A brain can coordinate learned responses, but a
+particular organ, kingdom or level of sapience is not required. Read
+sensing, memory and coordination from the parts actually grown and the
+connections that work. Respect signal reach and delay, including BO21.
+Sensing alone does not imply learning.
+
+The body supplies two limits: how many responses it can **remember**
+and how many can be **ready together**. Supply both through maintained
+tissue. Account for the upkeep of extra tissue once, including that
+supporting dormant memories. Waking a response is not another growth
+payment. The [chooser](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
+owns which responses are kept and ready. The [systems sheet](2026-11-09_lineage_rounds_plan.md#lr4-the-systems-sheet-with-previews)
+shows what the developed form can support.
+
+**Reading, not ruled.** Expose the two limits, contributing functions,
+connections and upkeep by body revision. Keep the conversion from
+functional measurements to limits in world rules. Do not count a shared
+part's mass twice because it supports two functions. Test reach separately
+from storage: loss of sight can make a visual condition unreadable
+without establishing that the creature forgot the response.
+
+**Done when** the preview and the grown form agree on both limits and
+upkeep. Hold readiness at three; compare bodies funded for three and six
+memories. Cross a habitat boundary and back. Recalling different responses
+changes neither body mass nor the cost of keeping the underlying tissue.
+Compare an animal and a non-neural form with the same relevant capacities
+but different signal delays. Recheck after a body revision and on replay.
+
 ### Binding
 
 #### BO13. The body-binding module in conatus
@@ -336,6 +370,13 @@ One merged list; each names the phase that owns it.
 - **Two bodies overlapping**: nothing in movement keeps two bodies from overlapping (a reading, not ruled); shared fixtures space bodies at native bounds instead (case 941). Whether movement should prevent it is open. From: `eponym/design_docs/archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:491`.
 
 ## Findings
+
+- **2026-12-28.** [Carriage](../../shared/cosmograph/src/systems/carry.rs)
+  measures tissue throughput. [Joining](../../shared/cosmograph/src/systems/nerves.rs)
+  counts the share of cells reached through living connections.
+  [Its controls](../../shared/cosmograph/src/systems/nerves_tests.rs)
+  distinguish two of four from four of four. Neither count is the number
+  of responses that can be remembered. The functional conversion is open.
 - 2026-10-31: in 23 of 25 generated A1 worlds (probed 2026-10-28; founding's senses unchanged since), every consumer founder of the played lineage has no `function:sense` tissue, 25 of 28 bodies; with sight on, reach 0 and a search of 32, such a critter never detects food beyond reach. `edbb3b95` gave `foraging_play`'s control actor a sense cell, not the generator's founders (BO18).
 - 2026-10-28: appearance B1 to B3 are in code: the tenant's `geometry.rs` calls `tissue_colour`, `--body-proportions varied|fixed` exists in `mesocosm-genet/src/main.rs`, and `cosmograph/src/datasheet/native.rs` takes appendage chains (the refusal is gone). Their picture and A1 evidence was not re-run; treat them as closed.
 - 2026-10-28: no `blend_radius` and no area-scaled actuation in code, so BO1 and BO2 are unbuilt. `Walking.balance` (`spatial/embodiment/walking.rs`) and inherited limb sizes (`bodied.rs` `limb_scale`) exist.
@@ -344,6 +385,9 @@ One merged list; each names the phase that owns it.
 - 2026-10-28: the old body plan's receipt paths are Windows-style and unreachable on this machine.
 
 ## Progress
+
+- **2026-12-28.** Recorded the body side of 1484–1485, separating
+  retention, readiness and sensory access. Implementation remains open.
 - 2026-11-02: case 1079's follow-through placed (the living-worlds research brief, extracted before it is archived, DOC_POLICY section 8): BO19 to BO21 here, LW1 and LW2 in the sim plan. Mark: "Extract, then archive", then "Split: sim + bodies".
 - 2026-11-01: BO18 built as case 1071 (doctrine Bodies 15), behind `Bodies::sensing` (on for new foundings, off where a saved founding does not name it): animals touch at contact and smell within a radius each lineage draws in 4 to 16 cells (`bodied::embody`, `Rules::senses`), through air and water without a line of sight (`spatial/foraging/senses.rs` `Smell`); plants read light, soil and crowding at their site, and produce only while their shares cover one act (`ecology:produce-*` requires `Query::Sensed`); molds and microbes read their lineage's matter here against neighbouring sites, and a sensing territory's directed overflow goes down its gradient (`spread/direction.rs`); the world entity reads its site's births and deaths at the last tick (`senses.rs`, computed, nothing stored). No sense cell is added: of the 424 played fauna founders on `foraging_play`'s 18 seeds, all 424 smell and 60 carry sense tissue, as before. `foraging_play`'s ordinary A1 test passes; 1 of its 18 seeds walks (…882, at tick 1, food 2 cells away); 15 never place the critter and 2 have no edible food placed at its site. Still owed: a process that reads the world entity's sense; the independent spread crowd's reading of the gradient (it refuses a sensing world).
 - 2026-10-31: BO18 added (`sim-execution` D46).

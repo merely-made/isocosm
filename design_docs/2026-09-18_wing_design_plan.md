@@ -16249,6 +16249,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Mesocosm · draws on 1474, 1478 · plans mesocosm-game, lineage-rounds · summary Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise.
 
+1484. **Response capacity comes from the grown body.**
+      2026-12-28. What gives a creature room for responses, including creatures without an animal brain? Mark: "Use the capacity of the grown body’s sensing, memory and coordination functions. A brain is one way to supply it. Extra tissue costs upkeep. (Recommended)"
+      Outcome: refines bodies.10 and applies bodies.3 and bodies.15. Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep.
+
+      Links: area Bodies and anatomy · draws on 1079, 1472, 1481, bodies.3, bodies.15 · plans mesocosm-game, bodies, lineage-rounds, mesocosm-overlay · summary Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep.
+
+1485. **Remembered and ready are separate capacities.**
+      2026-12-28. A bat uses three responses in the jungle and three on the plains. What does it pay for? Mark: "Pay to remember all 6, plus enough capacity to keep 3 ready. Sensed conditions can bring dormant responses back. A specialist pays for only 3. (Recommended)"
+      Outcome: refines directing.4 and bodies.10. Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses.
+
+      Links: area Directing and play · draws on 1481, 1482, 1484 · plans mesocosm-game, bodies, lineage-rounds, mesocosm-overlay · summary Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses.
+
+1486. **A lock prevents replacement.**
+      2026-12-28. All three remembered responses are locked. What happens when the creature discovers a fourth? Mark: "Protect the memory from replacement, even while dormant. It can still improvise, but needs space to keep the fourth. A lock never forces use. (Recommended)"
+      Outcome: refines directing.4. A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation.
+
+      Links: area Directing and play · draws on 1472, 1481, 1485 · plans mesocosm-game, mesocosm-overlay · summary A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation.
+
+1487. **Who receives an edited trigger.**
+      2026-12-28. A scout learned a maneuver at one tree. Who receives the change to any shaking branch? Mark: "Edit the condition for members who know the response. Let the lineage adopt a heritable version at review through an earned option. Others still need transmission. (Recommended)"
+      Outcome: refines directing.4 and mesocosm.6. Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission.
+
+      Links: area Directing and play · draws on 1399, 1476, 1482, 1485 · plans mesocosm-game, mesocosm-overlay, lineage-rounds · summary Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

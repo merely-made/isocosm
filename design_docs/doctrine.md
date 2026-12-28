@@ -1009,21 +1009,24 @@ apart"); checked built.*
 ### Bodies 10. Systems
 
 Organ systems are named networks of functions in roles (sources, stores,
-gates, effects), read from the body's tree on demand: nodes on live parts,
-edges along attachments, each cell carrying a world-drawn capacity and a
-conduct cell more by its cross-section. A system works by degree: a process
-routes in one operation, each part taking its share as far as its route
-carries, so a narrowed trunk shorts what lies beyond. Ten default systems pair
-with the natives that read them; a native acts on any carried system routing
-its function, read as one network, so a lineage's natives are whatever its
-bodies can do. A body carries the defaults it realizes, a development bringing
-the system its cells realize. The nervous system carries no matter: it joins
-systems for a process where a sense reaches both, by degree; without it
-systems work alone.
+gates, effects). Read live parts and attachments on demand from the tree.
+Each cell has world-drawn capacity; a conducting cell carries more by
+cross-section. A process routes once, each part receiving its share as far
+as the route carries. A narrowed trunk shorts what lies beyond. Ten default
+systems pair with native processes. A native reads all carried systems
+routing its function as one network. Development supplies the defaults
+the body's cells realize. The nervous system carries no matter: it joins
+systems by degree where a sense reaches both. Without a connecting signal
+they work alone. Slower non-neural signals can serve this role (1079).
+Grown sensing, memory and coordination determine how many responses can
+be remembered and how many kept ready at once. A brain is one realization.
+Pay upkeep for the supporting tissue, including dormant memory capacity.
 
-Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664 · summary Systems are networks of functions read from the tree, working by degree; natives act on any system routing their function; nerves join systems.
+*Open:* The conversion from body functions to the two limits.
 
-*Reviewed 2026-10-22, new; checked built. Mark: "As drafted, archive 490".*
+Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485 · summary Systems route through living parts. Sensing, memory and coordination support distinct remembered and ready capacities at a cost.
+
+*Refined 2026-12-28 from case 1485. Mark: "Pay to remember all 6, plus enough capacity to keep 3 ready. Sensed conditions can bring dormant responses back. A specialist pays for only 3. (Recommended)"*
 
 ### Bodies 11. Variation
 
@@ -1765,28 +1768,28 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-A deliberative critter chooses one Choice process per tick. Reconsider
+Choose one Choice process per tick for a deliberative critter. Reconsider
 an empty choice at most once at a later pass start. The small integer
 recurrent lineage policy weighs needs by drives, mood, senses, state,
 bond-weighted nudges and priorities. Members learn personal deltas.
 Without a policy use hand-written scores; non-choosers grow by grammar.
 Log nudges as native commands. A bond weights a placeless participant's
-influence on one critter. Suggestions use what the chooser knew and weighed.
-An approved journey offers a goal, followed when the chooser allows.
-Separate standing advice from learning across demonstrations and outcomes.
-Traits bound the cost and capacity of remembered responses. Let players
-protect responses and edit explicit triggers, including place and target.
-Learning can suggest conditions. All required cues must match for the
-response to weigh on a feasible choice. Resolution settles the attempt.
-Members improvise. One pursuit can help another without a shared tactic
-at review. Collective acts require collectives. Keep distinguished deeds
-and earned options. A response needs actual transmission to pass on.
+influence on a critter. Use what it knew and weighed. It may decline a
+journey. Separate standing advice from learning across demonstrations
+and outcomes. Sensed cues can recall dormant responses within the body's
+limits (Bodies 10). Locks prevent replacement, not dormancy. Members can
+improvise. Learning may suggest triggers. Edit explicit conditions including
+place and target for those who know the response. All required cues must
+match for it to influence a feasible choice. Resolution settles the act.
+One pursuit can help another without a shared aim or tactic at review.
+Collective acts require collectives. Keep deeds and earned options.
+A response needs transmission to pass on. See Mesocosm 6 for review.
 
 *Open:* Response bank, recurrent context and generalization.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, sim-execution D6 · summary Players can protect learned responses and edit the conditions under which they influence a choice. A match is not an order. Tactics emerge.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6 · summary A lock protects even a dormant memory. Edit triggers for actual learners, not everyone. The body limits readiness and choices remain autonomous.
 
-*Refined 2026-12-28 from case 1482. Mark: "2 sounds good, with respect to place/target as conditions too! 1, as a suggestion, perhaps, but even just suggesting triggers for behaviors and letting the player examine/edit them to shape the phenotypical behaviors of their species would be cool!"*
+*Refined 2026-12-28 from case 1487. Mark: "Edit the condition for members who know the response. Let the lineage adopt a heritable version at review through an earned option. Others still need transmission. (Recommended)"*
 
 ### Directing 5. Attention
 
@@ -2433,23 +2436,23 @@ including remaps from actual acquisitions. One template varies; branching
 maintains distinct subclades (Ecology 1). Creative edits stay inside
 kingdom bounds. Players sharing a line add edits to its gene pool.
 Equip biological abilities on the template. Critters grow from the recipe
-(Bodies 6), not hand assembly. Individuals express what grew, choose uses
-and change equipment. Read the systems sheet from the grown body, not a
-recipe sum: needs (size-based upkeep, nutrients), abilities (speed, reach,
-force, senses, fecundity, dispersal) and tolerance curves (temperature,
-moisture, light, salinity). Show a diff capped by upkeep and mass. Preview
-each ingredient's expected contribution. Review shared and local choices;
-allow explicit delegation of local choices to the usual scorer. Deliberate
-specialization costs persistent, funded shared lineage credits by added
-weighted mass with a configurable minimum (one by default). Natural splits
-are free.
+(Bodies 6), not hand assembly. Individuals use what grew and change gear.
+Adopt a heritable response through an earned option at review. Editing
+a trigger for current learners does not itself change inheritance.
+Derive the sheet from the grown body: needs (size-based upkeep, nutrients),
+abilities (speed, reach, force, senses, memory, readiness, fecundity,
+dispersal) and tolerance curves (temperature, moisture, light, salinity).
+Preview ingredient contributions and a diff capped by upkeep and mass.
+Review shared and local choices; allow explicit delegation of local choices
+to the usual scorer. Deliberate specialization costs persistent funded
+shared credits by added weighted mass, minimum configurable (default one).
+Natural splits are free.
 
-*Status:* Draft and sheet exist. Ability bindings and deed-based options
-across maintained templates remain to connect.
+*Open:* Ability bindings, response limits and deed-based template offers.
 
-Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, 1399, 1402, 1471, ecology.1, bodies.6 · summary Equip biological abilities on the template at review. Preview what grows and what it costs. Individuals choose uses and equipment.
+Links: draws on 1200, 1215, 1219, 1221, 1382, 1385, 1399, 1402, 1471, 1487, ecology.1, bodies.6 · summary Preview the grown form, costs and response capacities. Heritable adoption requires an earned choice distinct from editing a trigger.
 
-*Refined 2026-12-28 from case 1471. Mark: "The lineage equips biological abilities on its template. Individuals express what grew, choose uses and change equipment. (Recommended)"*
+*Refined 2026-12-28 from case 1487. Mark: "Edit the condition for members who know the response. Let the lineage adopt a heritable version at review through an earned option. Others still need transmission. (Recommended)"*
 
 
 ### Mesocosm 7. Colonies

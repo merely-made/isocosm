@@ -8487,6 +8487,38 @@ summary = "Settle whole growth requests against one local pool in accepted order
 draws_on = ["1474", "1478"]
 plans = ["lineage-rounds", "mesocosm-game"]
 
+[cases."1484"]
+title = "Response capacity comes from the grown body"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep."
+draws_on = ["1079", "1472", "1481", "bodies.3", "bodies.15"]
+plans = ["bodies", "lineage-rounds", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1485"]
+title = "Remembered and ready are separate capacities"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses."
+draws_on = ["1481", "1482", "1484"]
+plans = ["bodies", "lineage-rounds", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1486"]
+title = "A lock prevents replacement"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation."
+draws_on = ["1472", "1481", "1485"]
+plans = ["mesocosm-game", "mesocosm-overlay"]
+
+[cases."1487"]
+title = "Who receives an edited trigger"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission."
+draws_on = ["1399", "1476", "1482", "1485"]
+plans = ["lineage-rounds", "mesocosm-game", "mesocosm-overlay"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10209,6 +10241,34 @@ area = "Mesocosm"
 summary = "Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise."
 draws_on = ["1483"]
 
+[decisions."mesocosm-game D26"]
+title = "response capacity comes from the grown body (2026-12-28), refines bodies.10 and applies bodies.3 and bodies.15; promoted to case 1484"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Bodies and anatomy"
+summary = "Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep."
+draws_on = ["1484"]
+
+[decisions."mesocosm-game D27"]
+title = "remembered and ready are separate capacities (2026-12-28), refines directing.4 and bodies.10; promoted to case 1485"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses."
+draws_on = ["1485"]
+
+[decisions."mesocosm-game D28"]
+title = "a lock prevents replacement (2026-12-28), refines directing.4; promoted to case 1486"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation."
+draws_on = ["1486"]
+
+[decisions."mesocosm-game D29"]
+title = "who receives an edited trigger (2026-12-28), refines directing.4 and mesocosm.6; promoted to case 1487"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission."
+draws_on = ["1487"]
+
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
 source = "mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md"
@@ -11397,8 +11457,8 @@ draws_on = ["526", "527", "566", "processes.6"]
 title = "Systems"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Systems are networks of functions read from the tree, working by degree; natives act on any system routing their function; nerves join systems."
-draws_on = ["465", "477", "489", "560", "561", "562", "564", "565", "569", "574", "575", "581", "582", "587", "588", "589", "657", "659", "660", "661", "663", "664"]
+summary = "Systems route through living parts. Sensing, memory and coordination support distinct remembered and ready capacities at a cost."
+draws_on = ["465", "477", "489", "560", "561", "562", "564", "565", "569", "574", "575", "581", "582", "587", "588", "589", "657", "659", "660", "661", "663", "664", "1079", "1484", "1485"]
 
 [statements."bodies.11"]
 title = "Variation"
@@ -11474,8 +11534,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Players can protect learned responses and edit the conditions under which they influence a choice. A match is not an order. Tactics emerge."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "sim-execution D6"]
+summary = "A lock protects even a dormant memory. Edit triggers for actual learners, not everyone. The body limits readiness and choices remain autonomous."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -11691,8 +11751,8 @@ draws_on = ["961", "978", "1249", "1477", "living-world D8", "living-world D9", 
 title = "The edit and its sheet"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "Equip biological abilities on the template at review. Preview what grows and what it costs. Individuals choose uses and equipment."
-draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "1399", "1402", "1471", "bodies.6", "ecology.1"]
+summary = "Preview the grown form, costs and response capacities. Heritable adoption requires an earned choice distinct from editing a trigger."
+draws_on = ["1200", "1215", "1219", "1221", "1382", "1385", "1399", "1402", "1471", "1487", "bodies.6", "ecology.1"]
 
 [statements."mesocosm.7"]
 title = "Colonies"

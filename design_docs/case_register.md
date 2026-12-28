@@ -533,6 +533,7 @@ three design docs that cite it. The record holds the words.
 | 1418 | Habitat requirements are generated, editable and inherited, independent of changes to the map. | [biological continuity](2026-12-13_biological_continuity_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1419 | Derive suitability from inherited exchange, support and immersion traits; edit those traits rather than the result. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1465 | Wounds in generated worlds come from events. Keep agentless random wounds for tests. | [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
+| 1484 | Read response capacity from sensing, memory and coordination in the grown body. A brain is one possible realization. Additional tissue costs upkeep. | [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 
 ## Record and history
 
@@ -794,6 +795,9 @@ three design docs that cite it. The record holds the words.
 | 1476 | Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1481 | A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1482 | Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
+| 1485 | Pay for the whole repertoire and for how much can be ready at once. Sensed conditions can recall dormant responses. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1486 | A lock protects retention, including during dormancy. It neither forces an action nor adds capacity. A full locked bank still permits improvisation. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1487 | Change the trigger for members who know the response. A heritable version requires an earned choice at review. Other members still need transmission. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |
 
 ## Presentation
 

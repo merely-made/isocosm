@@ -255,14 +255,42 @@ that knew the response (1476). Preserve the actual route of transmission.
 An inherited predisposition, imitation and independent rediscovery may
 look alike in play; they have different histories.
 
-**Capacity and cost (1481).** A specialist need not carry the full
-repertoire of a migrant. The player can protect responses worth keeping.
-A single response can serve many places if the same cues suffice.
-An animal can still improvise when every slot is occupied. A lock does
-not grow tissue, add a sense or make another member know the response.
+**Who gets an edit (1487).** Change the condition for members who know
+that response. A bat that never learned the low approach does not acquire
+it by being nearby, related or on the same expedition. At review, an
+earned option can put a heritable version on the lineage template for
+future development. It does not rewrite living adults. Other members
+still need transmission. Keep the original lesson and the later edit
+distinct in history.
 
-For the proposed records, replay rules and checks see [learning a strategy
-from play](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
+### Remembered, ready and locked
+
+**The body sets two limits (1484–1485).** Read them from sensing,
+memory and coordination in the grown body. A brain is one way to
+supply those functions. A vine might sustain a useful local response
+without an animal brain. A larger repertoire requires capacity even
+when most of it lies dormant. The tissue that supplies it costs upkeep.
+
+| Illustrative body | Can remember | Can keep ready at once | On entering the jungle |
+| --- | ---: | ---: | --- |
+| Plains specialist | 3 | 3 | Can improvise. Learning a new response when full needs space. |
+| Migrant | 6 | 3 | Can recall three jungle responses as familiar cues return, leaving the plains responses dormant. |
+
+**Ready** means a response can influence a choice. A dormant response
+still occupies memory. The creature's perception can bring it back.
+Moving the camera or changing the biome label cannot. Being ready does
+not mean the trigger matched or the action is feasible.
+
+**Locked** means protected against replacement (1486). A locked response
+can go dormant. It does not demand a ready slot or compel an action. With
+three memories and all three locked, a creature can improvise a fourth
+maneuver but cannot retain it until there is room. The event can still
+be remembered in the world's history.
+
+The [body plan](../mesocosm/design_docs/2026-10-28_bodies_plan.md#response-capacity)
+owns the cost and limits. The [chooser](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
+owns recall and use. Compare a return to the jungle after two seasons
+with the same journey by an animal that never learned the response.
 
 For a learned scorer, compare a small feedforward function of current cues
 with the same inputs plus recurrent state. Hold the menu, history and
@@ -444,7 +472,7 @@ whole-game inventory. They are not an implementation order.
 
 | Existing foothold | Work to connect it | Check |
 | --- | --- | --- |
-| [Development](../shared/cosmograph/src/lineage/form.rs) | Express template and inherited variation in stable part references. | An injury changes this life; it cannot rewrite a parent. |
+| [Development](../shared/cosmograph/src/lineage/form.rs) | Bind inherited variation and both response limits to the grown body. | An injury changes this life; it cannot rewrite a parent. |
 | [Physiology](../shared/cosmograph/src/bodied.rs) | Relate growth, exertion, fatigue, poison and recovery to accounts. | A short sprint and a long fast have distinguishable effects. |
 | [Paper doll](../eponym/crates/eponym-play/src/technique.rs) | Generalize the one named technique, ArrestFall, to multi-part uses. | A wing can be occupied once. The UI and chooser agree why flight failed. |
 | [Tools](../eponym/crates/eponym-play/src/equipment.rs) | Bind custody, attachment, technique and borrowing separately. | Dropping a tool removes the use without erasing knowledge. |
@@ -457,7 +485,7 @@ whole-game inventory. They are not an implementation order.
 | --- | --- | --- |
 | [Senses and beliefs](../shared/cosmograph/src/senses.rs) | Keep perception, testimony and hidden truth separate. | A mimic can deceive; an unseen attacker does not warn the player. |
 | [Autonomy](../shared/cosmograph/src/directing/choice.rs) | Combine needs, trust and priorities with feasible choices. | The creature can decline an order and go on acting. |
-| [Strategies](../shared/cosmograph/src/directing/movement/written.rs) | Show the proposed and actual conditions for each remembered response and protect selected responses. | The same cue at another place can match after an edit. A missing wing still blocks flight. |
+| [Strategies](../shared/cosmograph/src/directing/movement/written.rs) | Separate remembered, ready and locked responses. Inspect triggers and who knows them. | A locked lesson can return after migration. Editing it cannot teach an unexposed sibling. |
 | [Learning](../shared/cosmograph/src/directing/movement/fit.rs) | Compare admitted demonstrations with later consequences. | Retained behavior differs from shuffled lessons on unfamiliar ground. |
 | [Communication](../shared/cosmograph/src/party.rs) | Require a witness, a channel and a receiver. | A warning changes only those able to receive it. |
 | [Collectives](../shared/cosmograph/src/social/settlement.rs) | Give shared bodies, settlements and institutions real stocks and commitments. | A road can affect migration after its builders die. |
@@ -596,11 +624,11 @@ witness of exact founding, settlement, advance and replay. Other ecology
 offers keep the four-event test. Replaying a candidate is evidence for
 part of the check, not an admitted table.
 
-**Still open:** how the body provides response capacity, whether dormant
-and ready responses cost the same, what a lock protects when the bank
-is full, and who receives an edited trigger. Brain size and biome-specific
-sets are proposals. The distinction between preserving history and
-transmitting a response still holds.
+Cases 1481–1487 separate editing a trigger, keeping a memory, having it
+ready, acting on it and passing it on. The examples illustrate limits,
+not fixed slot counts or biome lists. The conversion from grown functions
+to capacity and the ranking of competing responses remain to be specified
+and tested. The existing movement scorer does not supply either.
 
 **Completion test for the whole design.** Found a world from the chosen
 rules; trace a changed habitat into a changed opportunity; account for
