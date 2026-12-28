@@ -11,8 +11,10 @@ populations and subjects all act on the same world.
 [What survives a change of scale?](#s-behavior-across-scales)
 
 For the player controls: [the priority sheet](#l3-priorities-delegation-and-choice),
-[teaching](#l4-what-can-cross-lives) and [overlapping roles](#l5-learning-a-role). See also [care and coordination](#concern-coordination-and-relief)
-and [rotation and apprenticeship](#how-others-learn-to-cover).
+[teaching](#l4-what-can-cross-lives) and [overlapping roles](#l5-learning-a-role). See also
+[care and coordination](#concern-coordination-and-relief),
+[rotation and apprenticeship](#how-others-learn-to-cover) and
+[how customs outlive their founders](#l6-how-a-group-keeps-a-practice).
 
 A growth rule can add a branch. That can change where a sense reaches,
 which actions can be attempted, and how much coordination the creature
@@ -90,6 +92,22 @@ evidence that an action succeeded.
 - **D17, overlapping priorities compete by response (2026-12-28), refines directing.4 and host.2; promoted to case 1522.** Mark: "(Recommended) Rank individual responses together. The highest applicable priority for a shared response counts once. I can inspect and edit the combined order." Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
 
   Links: area Directing and play · draws on 1522 · summary Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
+
+- **D18, a custom learned in parts (2026-12-28), refines schema.7 and processes.14 and applies directing.3; promoted to case 1523.** Mark: "(Recommended) Yes. Let each learn its part from the others’ responses. A custom can persist even if nobody knows the whole arrangement." Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole.
+
+  Links: area The sim's schema and saves · draws on 1523 · summary Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole.
+
+- **D19, learning to value a practice (2026-12-28), refines schema.4 and applies schema.5 and processes.13; promoted to case 1524.** Mark: "(Recommended) Some can learn that the practice itself matters. They may approve, object or spend effort correcting others, depending on temperament, ties and experience." Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them.
+
+  Links: area The sim's schema and saves · draws on 1524 · summary Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them.
+
+- **D20, passing on how to train replacements (2026-12-28), refines processes.13 and applies processes.14 and mesocosm.2; promoted to case 1525.** Mark: "(Recommended) Yes. Members can learn, initiate and pass on the training arrangement itself, even if it costs them productive trips." Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes.
+
+  Links: area Processes and rules · draws on 1525 · summary Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes.
+
+- **D21, what survives the last practitioner (2026-12-28), refines schema.7 and applies record.3 and directing.4; promoted to case 1526.** Mark: "(Recommended) A surviving record can teach what it actually conveys to a capable reader. A worn path or layout can prompt reconstruction. Distinguish revival, reconstruction and continuous practice." A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
+
+  Links: area The sim's schema and saves · draws on 1526 · summary A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
 
 ## Phases
 
@@ -554,7 +572,9 @@ numerical results happen to agree.
 | Reproduction | Inherited design from actual parents. At a hybrid cross align inherited units by mark, averaging matches and taking unmatched or unmarked units whole (1302). The separate birth share is one third of each parent's compatible learned change under the existing rule (1058) | Its own development and expression. Apply a delta only to a compatible basis. The birth share does not copy an acquired unit or count as new practice |
 | Imitation | A witnessed act and perceived conditions, or compatible adjustments from successful kin through the existing mechanism | Its own senses, means of acting and feedback. Observing an action cannot reveal a hidden circuit |
 | Teaching | A deliberate, paid lesson can convey a construction pattern (D8). The result is acquired | A compatible realization with time, working connections, support and upkeep, under the learner's own growth rules |
-| Culture | Newly earned eligible changes within the receiving branch, through the world's absorption share, off by default | Its own starting policy and credit account. A lasting habit, a birth and a copied command are not fresh work |
+| Participation | Responses shaped by what partners actually do, including how they train replacements ([L6](#l6-how-a-group-keeps-a-practice)) | Opportunities and feedback. A partner need know only its own part. Neither a lineage credit nor an explicit lesson is required |
+| Study | What an accessible record still conveys | Access, interpretation, ability and practice. Inferring a method from traces is reconstruction |
+| Lineage absorption | Newly earned eligible changes within the receiving branch, through the world's absorption share, off by default | Its own starting policy and credit account. A lasting habit, a birth and a copied command are not fresh work |
 | Lineage review | Options earned by play, including by a nonbreeder. A deliberate accepted edit can make a design heritable (1399, 1487) | Apply shared edits only to unspecialized inherited weights. Preserve local preferences, drift and residue. Do not revise living memory retroactively |
 
 Case 1053's act-only boundary is amended by D11. Across lineages
@@ -906,6 +926,176 @@ substitute's performance and the cost elsewhere. Repeated practice may
 alter skill, future readiness and paid structure; it cannot award an
 offspring a role or turn one effective carrier into two.
 
+#### L6. How a group keeps a practice
+
+**D18.** Two groups of the same subclade may draw on the same inherited policy
+and live by different customs. A lineage relates parents to descendants.
+A tradition relates earlier performances to later ones through what
+someone learned. The two histories can cross.
+Apply [Schema 7](doctrine.md#schema-7-culture-and-knowledge): read a
+culture from its people. Keep a name and who used it if someone notices
+the pattern (165). Neither naming the culture nor moving into a camp
+changes a member's policy.
+
+**Three different questions.** Does a particular individual usually
+keep watch (L5)? How does another take over? How does someone new learn
+to participate? Replacing the watcher can change the first answer and
+preserve the other two. The same number of hours covered can hide
+a change in both. Compare choices in situations where more than one
+answer was possible. A sole accessible crossing can explain identical
+routes in two groups which have never met.
+
+##### How two arrangements can last
+
+**Illustrative calculation, not a world rule.** There is a watch to
+hand over and two people who both benefit from timely relief. Each
+decides whether to initiate before seeing the other's choice.
+Both can perceive and acknowledge the other's call, and
+the change still requires someone to take over. Suppose each values a
+timely change at four and pays one for sending the initial signal. In
+this comparison only, either call is sufficient to start a successful
+exchange. Score each person's outcome separately.
+
+| Watcher | Relief | Watcher gets | Relief gets | Result |
+| --- | --- | ---: | ---: | --- |
+| Requests | Waits to be asked | 3 | 4 | One request |
+| Waits for an offer | Offers | 4 | 3 | One offer |
+| Requests | Offers | 3 | 3 | Two signals |
+| Waits | Waits | 0 | 0 | Late |
+
+Either one-call arrangement is stable against a change by just one
+party. Someone who stops calling loses timely relief. Someone who
+starts calling needlessly pays for it. This does not require different
+temperaments or one method to be better for the group. A tired watcher
+asking early or a well-fed replacement arriving early can make different
+moves pay on the first occasion. Allow the difference to persist after
+the original reason has passed. A missed call is ambiguous: hearing,
+distance and a partner's absence all matter. Learning from silence
+requires a real opportunity to hear.
+
+Replace the watcher with an unrelated learner. In one group its partners
+wait, so it benefits from asking. In the other they offer, so it can
+wait. Once the new watcher has learned, replace the relief. The new
+watcher now supplies the experience which teaches the second newcomer
+the complementary response. Reverse the order and the same two outcomes
+are possible. Staggered replacement preserves a route; it does not
+guarantee learning before the next loss. A fast turnover, an injury
+or a failed lesson can break it. Both parties changing their behavior
+at once can even alternate between two calls and none.
+
+**Who gets to learn which job?** A much larger difference can grow by
+the same means. In one group an urgent delivery rewards taking a
+familiar helper. Repeated invitations make that helper more reliable
+and leave other novices little chance to improve. Partners learn whose
+arrivals to count on. The helper eventually takes over and chooses a
+familiar helper in turn. In another group a carrier falls ill early.
+Several helpers get a turn. Partners learn to signal for relief and
+trade routes. With more practised substitutes, rotating costs less.
+
+In each case the choice of partner changes who gets practice, which
+changes the best available partners next time. A temporary disruption
+can leave a lasting difference in access to work. The first group
+might get more food today. The second might recover faster from several
+illnesses. Test both against actual stock, practice time, distance,
+delay, injury and intake. Neither advantage is guaranteed. A shortage
+can stop novice trips even when everyone still values them.
+
+**D20.** Learn the training arrangement separately. A helper can
+become an excellent carrier yet never learn when to invite a novice.
+Coverage then looks healthy for a generation after the group has lost
+its means of replacing specialists. Conversely an injured carrier might
+still arrange training or explain a route. Record invitations, refusals,
+teaching, foregone work, practice, later independent work and *who then
+trains another*. A player can introduce the arrangement through L3.
+Following a standing request is different from continuing it after
+the request ends. Members can initiate it without a player.
+
+##### What passes between members
+
+**Reading, not ruled.** The social graph consists of actual opportunities
+to influence one another, not all pairs sharing a group ID. Preserve
+the distinctions below using the existing owners. These are logical
+records. The member's own policy learns. A third neural net that
+writes the local custom into every member would erase the difference
+between exposure and adoption. Distinguish actual collective subjects
+under [Mesocosm 7](doctrine.md#mesocosm-7-colonies).
+
+| Owner | What must survive | What changes |
+| --- | --- | --- |
+| Cosmograph processes and history | Occasion, place and time, participants in each capacity, alternatives available, signals, actual transition, cost and effect | Resolve the work once. Keep who acted, who benefited and what went wrong distinct. |
+| Perception and knowing | Observer, accessible part of the occasion, source or bearer and revision, route, what was understood, uncertainty | A witness can see the replacement arrive but miss the call. A report can be false. Knowing the result does not disclose the cause. |
+| Member policy and memory | Context and partner cues, response or bundle revision, predicted contribution, confidence, valuation, practice and support | Change only what that subject can learn. Bind the response to the learner's own abilities. Forgetting, injury and later experience can change its use. |
+| Transmission history | Earlier encounter, lesson or record, learner, part retained or altered and occasion of subsequent use | Trace each learned part through actual contacts. Several sources can contribute. Unknown ancestry of a practice stays unknown. |
+| Mesocosm and the historical reading | Population or network, period, alternatives, opportunities, observed combinations, exceptions, successors and uncertainty | Compare practices, including disputed ones. Attribute names to observers. Hiding the reading must leave the next choice unchanged. |
+
+**D18.** Select a response under L3 using the member's own perceived
+context. Resolve the transition, then update the relevant predictions
+and actions from the outcome available to each participant (L5).
+One learner can associate a call with real relief. Another learns to
+respond because relieving this partner matters to it. Neither must
+know a rule for the pair. This is learning from consequences, distinct
+from taking up a witnessed act without reward (Directing 3). Each must
+still have the means to perform its part.
+
+In the illustration, a learner that expects the other party to initiate
+with probability `p` compares `4 × p` for waiting with `4 − 1` for
+calling. Evidence from local partners can tip identical learners in
+opposite directions. This is a way to check the example, not a required
+calculation for every creature. A learned association with the call can
+suffice. Separate the partner's tendency to call from ability to hear,
+accept and complete the change.
+
+A visitor can learn to ask here and wait elsewhere, or carry just the
+call back to a group that changes the reply. Use detectable cues such
+as a familiar partner or post, never the simulator's name for a custom.
+A learner unable to tell the settings apart may apply the wrong response
+or lose the distinction. Isolation limits exchange. Prestige biases
+which models get attention; contact can spread an exception as well as
+a common practice (169). Track traditions by the parts actually conveyed,
+as for [crafts](../mesocosm/design_docs/2026-10-28_sim_plan.md#regional-building-traditions).
+A member can learn the watch from kin, provision with another species
+and train helpers as a travelling partner did.
+
+**D19.** Separate “what I expect”, “what I approve of” and “what I
+will spend to change it”. Hold success fixed and let temperament,
+experience and ties affect valuation. A member can expect an offer,
+dislike the custom and still comply.
+
+**Reading, not ruled.** Update the forecast from observed responses.
+Update preference from valued experiences of doing it this way,
+including whose approval mattered and the cost of a different choice.
+Mere frequency can improve a forecast without making a practice dear.
+For a correction, compare the expected effect on this partner and on
+a practice the actor values with time, risk and competing work. Charge
+the effort even if the correction goes unheard. A recipient may disagree.
+Watch for voluntary use in private, effort spent correcting, or dropping
+the practice when pressure lifts. None alone proves a motive.
+Only an actual agreement or authorized decision creates the corresponding
+formal obligation. [Everyday life](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action)
+and [polities](doctrine.md#schema-5-polities) own those distinctions.
+
+##### What survives a loss
+
+**D21.** Ask separately whether someone can perform a part, can teach
+it, can still read an account of it, or can infer it from what remains.
+A group may lose one part while keeping others.
+
+| Continuity | Evidence |
+| --- | --- |
+| Living transmission | Successive participants learn from predecessors or their partners. A seasonal gap is compatible with retained ability. A displaced group can continue without the old post. |
+| Revival | After the last practitioner, a surviving instruction is found, interpreted and used. “Offer at dusk” can restore timing without supplying the omitted call or the skill to make it. |
+| Reconstruction | A worn approach or arrangement of posts prompts someone to work out a new method. Preserve which clues informed it. A similar result need not use the old method. |
+| Independent invention | A similar problem elicits a similar response without a path from the earlier practice. Do not infer descent from matching acts. |
+
+A record belongs to a real bearer. Check access, condition, language
+or other means of interpretation, capacity to learn, and practice
+costs. A reader can misunderstand it. A destroyed copy, an unreadable
+text, an abandoned tool, a story about a deed and an executable response
+are different states. Losing the last working method leaves a real gap.
+A player's saved bundle and the simulator's historical account are not
+in-world teachers. Keep the origin of each part if revival also requires
+reconstruction or a lesson.
+
 #### Acceptance for adaptive policies
 
 **Done when:** compare the same individual under explicit ranking,
@@ -959,8 +1149,28 @@ unmet need, time to relief, wasted trips, costs to neglected activities,
 individual skill and actual recipients across seeds, handoffs and replay.
 A forced optimal allocation or a fixed quota of titles is not the test.
 
+**For L6**, compare two groups within one subclade. Match abilities,
+opportunities, ancestry and resources, remove standing advice and
+isolate local learning from the birth share and branch absorption.
+Vary early encounters. Swap unrelated recruits between groups, then
+replace *every* founder. Follow changes in a recruit's own responses,
+when it becomes a model for others, and which parts persist, mix or
+disappear. Repeat with the same setting but the other group's partners.
+Cut access to the relevant contacts before learning, and separately
+afterwards. Compare with the same behavior forced by a single available
+option. Similarity alone cannot establish transmission.
+
+Hold proficiency fixed while removing invitations to practise. Check
+current service separately from coverage after the next deaths. Hold
+service fixed while varying approval and the cost of an objection;
+check dissent and failed corrections. Remove the last living practitioners
+together. Separately supply a readable instruction, a damaged one, a
+physical trace and only a player history. Verify origins, missing parts,
+costs, retention and later independent use through regrouping and replay.
+
 **Parameters still to specify in world rules:** how measured functions
 convert to supported work and memory, learning and retirement criteria,
+sensitivity to social feedback, ability to distinguish contexts,
 delay, cost, recency, tie handling and numerical bounds. The illustrative
 six remembered and three ready are test inputs, not default capacities.
 
@@ -1003,6 +1213,24 @@ A change to water can alter viable habitat, pressure on a food stock,
 movement, exposure to predators, waste and regrowth. Check all of these
 against the same material accounts, including transfers across sites.
 A plausible mean can still hide a broken chain of causes.
+
+**Local practice (L6).** In the two watch groups there is one caller
+among watchers and one among replacements. Keep the pairs and both
+changes are timely. Exchange the replacements: the same totals now
+produce two calls at one post and silence at the other. A background
+model needs the joint distribution of *who encounters whom doing
+what*, not just the popularity of each response.
+
+For anonymous members estimate encounters by accessible partners,
+practice, role, capacity and opportunity. Charge lessons against the
+same time that teachers and pupils could spend on other work. Estimate
+uptake only among those able and exposed. A capable worker
+may be unable to teach. Carry skill, willingness to train and access
+together where their overlap matters. Subtract death and departure
+from the right combinations; arrivals bring what they know. Test the
+last reachable teacher separately from the last worker. An estimate
+may support a rate of transmission without identifying a specific
+teacher. Keep particular promises, sources and paid lessons exact.
 
 **S3. Change of detail.** At a cut identify the last interval settled,
 pending claims, owner of each balance, next due times and in-flight work.
@@ -1108,6 +1336,16 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   to a third passed at birth and zero cultural absorption. The marks and
   hidden changes in [§6.4](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md#64-hidden-units-hybrids-capacity)
   are targets, not fields on those current records.
+- **2026-12-28 · Customs.** [Member policy](../shared/cosmograph/src/directing/policy.rs)
+  selects a branch or lineage. [Scope](../shared/cosmograph/src/schema/continuity.rs)
+  contains lineage and optional subclade. [Scoped practice](../shared/cosmograph/src/directing/policy/scoped/tests.rs)
+  and [birth and credit](../shared/cosmograph/src/directing/learning_tests/culture.rs)
+  check those boundaries, not local social learning.
+  [Telling](../shared/cosmograph/src/knowing/telling.rs) handles places,
+  events and routes. [Held statements](../shared/cosmograph/src/knowing/statements.rs)
+  distinguish observations from reports and keep the source revision.
+  These paths do not yet transmit a way of organizing work. The handoff
+  comparison in L6 is arithmetic, not a measured simulation outcome.
 - **2026-12-28 · Movement.** [W7](2026-12-26_living_world_plan.md#w7-a-lineages-movement-rule)
   enables movement learning for new played starters and Mordial, including
   autonomous lineages, not every campaign. [Roads](../shared/cosmograph/src/directing/movement/roads.rs)
@@ -1134,3 +1372,6 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   and information. The comparison uses illustrative inputs, not
   measured behavior in Cosmograph. D12–17 settle care, coordination,
   composite priorities, requested practice and shared responses.
+- **2026-12-28.** D18–21 specify local customs, approval, training
+  successors and learning from records. L6 and S2 distinguish continuity
+  through turnover from reconstruction and shared ancestry.

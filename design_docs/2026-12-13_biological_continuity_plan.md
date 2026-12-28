@@ -217,10 +217,20 @@ functions and connections. Record it as acquired, not an ancestry
 link. Crossing inherited units, teaching a pattern and absorbing fresh
 practice must produce distinguishable histories.
 
+**Local customs (1523).** The world's cultural share governs what
+passes into the branch policy. [Participation](2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+can change a member even when that share is zero. A newcomer can learn
+a local practice before reproducing, changing branch or reaching an
+epoch boundary. Keep the contact and the learner's own change distinct.
+If that change is eligible, apply the existing credit rule once in the
+learner's scope. Never pool a custom by residence.
+
 Done when a repeated boundary with unchanged evidence contributes nothing
 again, a later successful act contributes anew, and a rejected candidate or
 read-only preview cannot spend the evidence. Compare opposite signs, an
-unpractised descendant, disabled culture and replay across the boundary.
+unpractised descendant, disabled absorption and replay across the boundary.
+With absorption off, compare two ways of handing over a watch inside
+one subclade. Exchange partners without changing descent or the baseline.
 
 ### B4. A demonstrated phrase
 

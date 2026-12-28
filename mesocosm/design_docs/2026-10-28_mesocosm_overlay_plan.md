@@ -384,6 +384,18 @@ amends 1053: a reproducible construction pattern can cross lineages.
 The receiver must supply compatible functions, connections and the
 cost of growing the acquired structure. A lesson cannot directly install
 the teacher's weights across lineages. Otherwise imitate the act.
+
+[Local practice, L6](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+adds a route through participation. The same subclade can sustain
+different customs. A learner can pick up just its part, come to value
+it or start training others. Show the difference between a player's
+retained row, an expectation learned from particular partners and a
+member's own priority. A saved bundle is not an in-world lesson.
+
+- Replace all founders by unrelated recruits with lineage absorption
+  off. Compare overlapping arrivals with a break in transmission.
+  End a player's request. Check what survives in later independent
+  work and which learners then train a successor themselves.
 - Also check two unrelated bodies with compatible functions, a close
   relative missing a necessary function and a pupil unable to fund
   growth. Distinguish being taught, realizing the circuit and using it.
@@ -391,10 +403,13 @@ the teacher's weights across lineages. Otherwise imitate the act.
 - Done when: a member can learn compatible changes from successful kin
   without being their child. A chosen lesson transfers a compatible
   adjustment within a line, a construction pattern or a note at a cost
-  to both. A note held by no living member is lost. Each path replays
-  and respects feasibility.
+  to both. Losing the last practitioner ends living transmission if
+  nobody else retains the method. A surviving record can still teach
+  a capable reader what it contains. Compare an intact instruction,
+  an unreadable one and reconstruction from traces. A deed alone
+  cannot restore a response. Each path replays and respects feasibility.
 - Needs: M3.6
-- Rulings: 1053, 1058; `functional-generation` D9, D11; `eponym-overlay` D1 (a fighting technique is kept by writing it down or teaching it, E3.8)
+- Rulings: 1053, 1058, 1523 to 1526; `functional-generation` D9, D11; `eponym-overlay` D1 (a fighting technique is kept by writing it down or teaching it, E3.8)
 
 ### M4i.1. The interim loop, headless (was D4)
 Certify founding from a seed, a start the player picks (179), rounds and epochs, a birth

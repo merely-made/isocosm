@@ -34,7 +34,7 @@ three design docs that cite it. The record holds the words.
 | 158 | A mind's mood is fed by what it remembers, needs and lives through; personality traits are an inheritable, developable class of traits of their own. | none |
 | 159 | Mood is read on demand from its sources; strain is a kept level that builds while mood stays low and eases with rest or relief. | none |
 | 160 | Personality traits are discrete features grown on top of the five-factor continuous temperament, their seeds drawn from the factors. | none |
-| 165 | A culture is read from its people, with no state of its own, and named when noted. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 165 | A culture is read from its people, with no state of its own, and named when noted. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 166 | Languages divide: understanding needs a shared tongue learned like a skill, and interpreters matter. | none |
 | 170 | Art and ritual are crafts, and any craft or pursuit can be politicized or ritualized. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 171 | Technology is both a world's generated tree and what is known, read from minds and bearers; an unheld technique is lost and can be refound. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
@@ -91,6 +91,9 @@ three design docs that cite it. The record holds the words.
 | 1491 | Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1493 | Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1505 | Use the same reusable definitions for authored and generated content. Each domain compiles its own operations. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1523 | Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole. | [biological continuity](2026-12-13_biological_continuity_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1524 | Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
+| 1526 | A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 
 ## Processes and rules
 
@@ -138,7 +141,7 @@ three design docs that cite it. The record holds the words.
 | 164 | What a mind can bear is set by its traits, its support, and what it has been through. | none |
 | 167 | Tongues and cultures descend like lineages, splitting into dialects when speakers part and drifting over deep time. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 168 | Names come from the tongue, from tales, and from the namer. | none |
-| 169 | Culture spreads by contact, prestige and imposition, and drifts apart out of touch. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 169 | Culture spreads by contact, prestige and imposition, and drifts apart out of touch. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 173 | Invention is driven by need, contact, temperament and mastery. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 206 | When food is short, the sim resolves the crowd's choices in pairwise encounters: contesters take from yielders, sharers split, two contesters size up by reserve. (amended by 217) | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 207 | The crowd runner keeps a histogram of exact states, with random count draws; the pairing draw is the only approximation. | [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [coarse step](../mesocosm/design_docs/2026-11-05_coarse_step_brief.md) |
@@ -262,6 +265,7 @@ three design docs that cite it. The record holds the words.
 | 1512 | A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1515 | Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1520 | Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1525 | Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 
 ## Ecology
 

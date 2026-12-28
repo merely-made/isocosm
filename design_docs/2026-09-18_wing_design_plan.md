@@ -16429,6 +16429,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 1482, 1485, 1486, 1514, 1519, 1521, composition-and-behavior D17 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
 
+1523. **A custom learned in parts.**
+      2026-12-28. Can a custom arise before anyone can copy or explain it? Directing 3 treats copying an unfamiliar act without reward as evidence of sapience. Two creatures could instead learn opposite halves of a handoff through repeated, rewarded interactions. Mark: "(Recommended) Yes. Let each learn its part from the others’ responses. A custom can persist even if nobody knows the whole arrangement."
+      Outcome: refines schema.7 and processes.14 and applies directing.3. Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole.
+
+      Links: area The sim's schema and saves · draws on 165, 167, 169, 1053, 1055, 1262, 1354, 1518, 1520, composition-and-behavior D18 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, sim · summary Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole.
+
+1524. **Learning to value a practice.**
+      2026-12-28. What can make a creature prefer the local way once two methods work equally well? Cases 169 and 1517 allow prestige and concern for others. Schema 4 distinguishes expecting something from approving of it. Mark: "(Recommended) Some can learn that the practice itself matters. They may approve, object or spend effort correcting others, depending on temperament, ties and experience."
+      Outcome: refines schema.4 and applies schema.5 and processes.13. Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them.
+
+      Links: area The sim's schema and saves · draws on 169, 1006, 1271, 1517, 1523, composition-and-behavior D19 · plans composition-and-behavior, everyday-life, mesocosm-overlay · summary Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them.
+
+1525. **Passing on how to train replacements.**
+      2026-12-28. Can a group pass on how it trains replacements? Case 1520 lets a player request 3 arrangements: rotation, shared practice and apprenticeship. A group could also learn to bring a novice on every second trip. Mark: "(Recommended) Yes. Members can learn, initiate and pass on the training arrangement itself, even if it costs them productive trips."
+      Outcome: refines processes.13 and applies processes.14 and mesocosm.2. Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes.
+
+      Links: area Processes and rules · draws on 1053, 1512, 1515, 1519, 1520, 1521, 1523, composition-and-behavior D20 · plans composition-and-behavior, mesocosm-overlay, everyday-life · summary Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes.
+
+1526. **What survives the last practitioner.**
+      2026-12-28. What can survive the last practitioner? The overlay plan says a note held by zero living members is lost; Record 3 lets physical records outlive their makers. A marked watch post and a readable instruction can preserve different things. Mark: "(Recommended) A surviving record can teach what it actually conveys to a capable reader. A worn path or layout can prompt reconstruction. Distinguish revival, reconstruction and continuous practice."
+      Outcome: refines schema.7 and applies record.3 and directing.4. A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
+
+      Links: area The sim's schema and saves · draws on 129, 165, 171, 1476, 1487, 1523, 1525, eponym-overlay D1, composition-and-behavior D21 · plans composition-and-behavior, sim, mesocosm-overlay, eponym-overlay · summary A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

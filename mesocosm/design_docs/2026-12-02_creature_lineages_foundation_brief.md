@@ -364,14 +364,15 @@ change options within that branch, shared edits across the lineage
 | Scope | When it runs | Input | Output |
 | --- | --- | --- | --- |
 | Member | Each chosen act settles (`learn_from`) | Served or bettered, pressing needs, the act | `δ_m` |
-| Group | A teaching or imitation act runs (Processes 14) | Compatible contributions within a line, weighted by trust | A local adjustment at the act's cost. Across lineages use L4, not direct pooling |
+| Social contact | A member participates, observes, studies a record or takes a lesson (Processes 14) | What reaches this learner and what it can use, at the actual cost | The learner's own adjustment. Across lineages use L4. Complementary responses can sustain a practice without pooling (L6) |
 | Lineage or ecological branch | The epoch boundary | Its members' `ε_m` and fresh practice where culture admits it | Its own pooled baseline (1292, 1340, 1354) |
 
-`absorb` is zero unless a world turns on a culture mechanism (1262): by
-default learning changes who prospers and only draws pass on. A nonzero
-`absorb` is the named, costed mechanism the founding record requires before
-learned technique becomes heritable, and a world setting as Schema 10
-requires of new rules.
+`absorb` is zero unless a world enables that mechanism (1262). By
+default only draws enter the pooled baseline. The separate birth
+share (1058) and [learning through participation](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+do not depend on absorption. A nonzero share admits eligible new
+learning once, under the world's rules (Schema 10). It does not
+install a group's repertoire in its offspring.
 
 ### 6.4 Hidden units, hybrids, capacity
 

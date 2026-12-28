@@ -90,13 +90,17 @@ one's deeds among those who know of them) and rank a polity asserts. A person's
 opinion follows the character. Direct dealings, reports, kinship and faction
 ties count insofar as the observer knows them. Lineage regard for a player's
 persona enters the creature bond under Mesocosm 2.
+Some learn to value a practice for itself. Expecting it, approving of it
+and spending effort to correct others differ. Temperament, ties and
+experience matter. Approval grants no authority over another.
 
 *Status:* the sim folds direct deeds between two subjects into standing.
-Opinion from reports and known ties, and its use by sapient peers, are owed.
+Learning to value a practice, opinion from reports and known ties, and
+its use by sapient peers are owed.
 
-Links: draws on 50, 51, 56, 79, 151, 1271 · summary A tenet relates a process to its effect with opinion and trust; alignment comes from acts at every rung; standing is alignment, reputation, rank.
+Links: draws on 50, 51, 56, 79, 151, 1271, 1524 · summary Tenets distinguish expectation and approval. A practice can matter for itself. Alignment follows acts; standing is alignment, reputation and rank.
 
-*Refined 2026-12-02 from case 1271. Mark chose "all the recommendations".*
+*Refined 2026-12-28 from case 1524. Mark: "(Recommended) Some can learn that the practice itself matters. They may approve, object or spend effort correcting others, depending on temperament, ties and experience."*
 
 ### Schema 5. Polities
 
@@ -146,20 +150,26 @@ plain-language trait portrait to anyone who knows the person well."*
 
 ### Schema 7. Culture and knowledge
 
-A culture is read from its people and named when noted. Languages divide:
-understanding needs a shared tongue, learned like a skill. Speakers give
-acts they know roots and compounds of their own. Usage can change the
-meaning; English glosses stay separate. Art and ritual are
-crafts, and any craft can be politicized or ritualized. Technology is both the
-world's generated tree and what minds and bearers know; an unheld technique
-is lost and can be found again. Ages, the epochs of cultures, are the
+A culture is read from its people and named when noted. Members can learn
+complementary parts of a custom from one another's responses before any
+can copy or explain the whole. Several customs can coexist in one subclade.
+Follow who learned what from whom, including across lineages.
+Languages divide: understanding needs a shared tongue, learned like a
+skill. Speakers give acts they know roots and compounds of their own.
+Usage can change the meaning; English glosses stay separate. Art and
+ritual are crafts, and any craft can be politicized or ritualized.
+Technology is both the world's generated tree and what minds and bearers
+know. An unheld technique is lost and can be found again. Distinguish
+continuous practice from revival through a surviving record, reconstruction
+from traces and independent invention. A record can teach a capable reader
+only what it conveys (Record 3). Ages, the epochs of cultures, are the
 record's (Record 6).
 
-*Not yet built:* culture, languages, technology.
+*Not yet built:* transmission of customs, languages, technology.
 
-Links: draws on 165, 166, 170, 171, record.6, 1351 · summary Languages divide and meanings change with usage. Culture is read from people; art and ritual are crafts; technology is the world's tree and what is known.
+Links: draws on 165, 166, 170, 171, record.6, 1351, 1523, 1526 · summary Read culture from people. A custom can outlive its members through complementary learning. Distinguish continuous practice, revival from records and reconstruction.
 
-*Refined 2026-12-13, case 1351. Mark: "Keep English as a separate gloss."*
+*Refined 2026-12-28 from case 1526. Mark: "(Recommended) A surviving record can teach what it actually conveys to a capable reader. A worn path or layout can prompt reconstruction. Distinguish revival, reconstruction and continuous practice."*
 
 ### Schema 8. One rules language; each campaign picks who leads
 
@@ -518,8 +528,10 @@ act folds into its cohort, so grinding yields competence, not a legend.
 A fey mood is a triggered need. Aggregate exchange flows along routes
 from cheap to dear. A skill rises by doing, teaching, study and breakthroughs
 and decays slowly to a floor (Schema 6). Members can learn the value of
-keeping alternatives practised. Rotation, shared practice and apprenticeship
-are requests, not proof of skill. Actual learning takes time and resources.
+keeping alternatives practised. They can initiate rotation, shared practice
+or apprenticeship and pass on how to train successors. Teaching can cost
+productive work. Weigh each request against actual needs. Learning to do
+the work and learning to train others each require time and resources.
 Techniques come from the canon or masters' inventions driven by need,
 contact, temperament and mastery. An item improves as far as its maker's
 skill and its story allow, never capped by its material.
@@ -527,33 +539,34 @@ skill and its story allow, never capped by its material.
 *Not yet built:* value, fey moods, skill decay, practice arrangements,
 techniques, invention and item improvement. Skills are held on every entity.
 
-Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012, 1520 · summary Value and need are derived. Practice can build competence and substitutes. Members weigh requests for rotation, shared practice or apprenticeship.
+Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012, 1520, 1525 · summary Value and need are derived. Members weigh requests for practice and can pass on how to train others as well as how to do the work.
 
-*Refined 2026-12-28 from case 1520. Mark: "Also let a player request rotation, shared practice or apprenticeship. Members still weigh those requests against actual needs."*
+*Refined 2026-12-28 from case 1525. Mark: "(Recommended) Yes. Members can learn, initiate and pass on the training arrangement itself, even if it costs them productive trips."*
 
 ### Processes 14. How culture moves
 
 Tongues and cultures descend like lineages; dialects split as speakers
 part. Names come from tongue, tales and namer. Culture moves through
 contact, prestige and imposition and drifts apart out of touch (Schema 7).
+Newcomers can learn their part from partners and in turn shape what
+later arrivals learn. This can happen with lineage absorption off.
 Young imitate nearby kin's changes weighted by success. Teaching costs
 time and matter among social or sapient lines, fastest from parent to
 young. A pattern can cross lineages when the learner can reproduce the
 functions and connections. The learner funds growth; it stays acquired.
 A lesson cannot carry weights across lines. Otherwise imitate observable
 acts, slower and lossier.
-A parent passes a third of its compatible learned change at birth,
-independent of culture. Each subclade learns its own baseline and culture
-from its members. Deliberate shared edits reach only unspecialized
-inherited weights. Drift, preferences, credit and fractional remainders
-stay local. At a boundary count members' seeded draws. Only fresh learning
-shifts the branch or unbranched line through culture at the world's share,
-zero by default. Credit once without erasing history. Further practice
-can earn credit; birth and keeping a habit cannot.
+A parent passes a third of its compatible learned change at birth, apart
+from culture. Each subclade learns its own baseline from its members.
+Shared edits reach only unspecialized inherited weights. Drift, preferences,
+credit and fractional remainders stay local. Count seeded draws at a
+boundary. Only fresh learning shifts the branch or unbranched line by the
+world's cultural share, zero by default. Credit once and keep history.
+Further practice can earn credit; birth and keeping a habit cannot.
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515 · summary Functional compatibility permits paid pattern teaching across lineages. Keep inherited weights, cultural credit and personal practice distinct.
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515, 1523 · summary Participation can transmit a practice within or across branches. Keep it separate from paid teaching, the birth share and branch-local cultural credit.
 
-*Refined 2026-12-28 from case 1515. Mark: "(Recommended) Allow teaching across lineages when the learner can reproduce the required functions and connections. Teach the pattern, not the teacher’s weights; otherwise imitate the act."*
+*Refined 2026-12-28 from case 1523. Mark: "(Recommended) Yes. Let each learn its part from the others’ responses. A custom can persist even if nobody knows the whole arrangement."*
 
 ### Processes 15. Matter moves by declared processes
 

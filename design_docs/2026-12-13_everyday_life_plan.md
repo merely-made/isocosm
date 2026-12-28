@@ -1,5 +1,7 @@
 # Everyday lives: what an act means, and why do it again?
 
+**Status · 2026-12-28:** Cases 1524 and 1525 distinguish valuing a custom and teaching successors from knowing how the work is done. The mechanism is proposed.
+
 **Status · 2026-12-24:** Cases 1444 and 1445 govern what agreements mean and how requests circulate. The mechanism below is proposed; Eponym's journal is case 1443.
 
 **Status · 2026-12-20:** The evidence and local transaction obligations below apply to the open daily-life loops. D1–D10 still govern.
@@ -217,6 +219,14 @@ These are hypotheses, not biographies assigned to the founders.
    turns down work they haven't practised.” Show the known exceptions and
    revise the portrait when better evidence arrives.
 
+**Valuing a custom (1524).** [L6](2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+distinguishes the expected response, personal approval and willingness
+to act on it. Valuing a method can make preserving it a purpose. A person
+can object to a successful handoff, teach a different method or take on a
+novice at a cost to today's work (1525). Preserve whose example reached
+whom. A frequent practice is not an agreement. A correction leaves the
+recipient a choice.
+
 ### From a purpose to a request
 
 **Cases 1444 and 1445.** Requests can go directly to a person, pass by
@@ -421,6 +431,11 @@ responsibility; one person's change of heart cannot adopt another's goal.
   provenance. Do not resolve omitted people, rights or live promises
   against coincident IDs. The original remains independent. The consumer
   record is `cleromancy/design_docs/2026-11-11_fortune_teller_plan.md`.
+- **Custom.** Hold the useful effect constant. Vary who is watching,
+  the actor's regard for the practice and the price of objecting.
+  Separate an objection from compliance and training from authority.
+  End the original request and check whether the learner now invites
+  and trains a successor without being asked.
 - **Discriminating checks.** Vary only grade, only motive, only observer
   knowledge, then only the local word. A translated word must not change
   an outcome. A different stake should sometimes select a different act.
