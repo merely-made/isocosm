@@ -5,6 +5,9 @@ use crate::voxel::{Rgb, Voxels};
 use isometer_core::{Role, form};
 use serde::Deserialize;
 
+mod articulated;
+pub use articulated::articulate_dressed;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Sculpt {

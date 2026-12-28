@@ -8,7 +8,15 @@ struct Frame {
 };
 
 fn body_light(world: vec3<f32>, normal: vec3<f32>) -> vec3<f32> {
-    return light_ambient(frame.light) + light_direct(frame.light, world, normal, SHADOW_BODY);
+    return light_ambient(frame.light) * ambient_open(world, normal, SHADOW_BODY)
+        + light_direct(frame.light, world, normal, SHADOW_BODY);
+}
+
+fn body_light_recess(world: vec3<f32>, normal: vec3<f32>, local_ao: f32) -> vec3<f32> {
+    let world_ao = ambient_open(world, normal, SHADOW_BODY);
+    let ao = max(world_ao * local_ao, min(world_ao, local_ao) * 0.78);
+    return light_ambient(frame.light) * ao
+        + light_direct(frame.light, world, normal, SHADOW_BODY);
 }
 
 struct Palette {

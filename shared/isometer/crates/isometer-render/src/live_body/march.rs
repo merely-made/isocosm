@@ -337,6 +337,7 @@ impl LiveBodyRenderer {
             let mut tail = appearance.expression_tail;
             tail[1] = lanes[index][0];
             tail[2] = lanes[index][1];
+            tail[3] = f32::from_bits(body.pattern_seed);
             let local = model.inverse() * eye;
             let damage = body.damage.iter().find(|d| d.part == placement.part);
             drawn.push((

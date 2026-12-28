@@ -136,6 +136,10 @@ impl VolumeMap {
     pub fn is_empty(&self) -> bool {
         self.volumes.is_empty()
     }
+
+    pub fn iter(&self) -> impl Iterator<Item = (VolumeRef, &Volume)> {
+        self.volumes.iter().map(|(k, v)| (VolumeRef(*k), v))
+    }
 }
 
 impl VolumeSource for VolumeMap {

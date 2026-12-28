@@ -85,3 +85,31 @@ fn function_marks_share_the_existing_channels() {
     assert_eq!(output[1].fraction, 0.375);
     assert!(function_marks(&[]).is_empty());
 }
+
+#[test]
+fn form_grammar_v2_shapes_and_lineage_pattern_streams_express_distinct_anatomy() {
+    let mut wing_doc = BodyDocument::new(VolumeRef([0; 32]), [6, 4, 1]);
+    wing_doc.parts[0].shape = "part-shape:wing".into();
+    let sheet_doc = BodyDocument::new(VolumeRef([0; 32]), [6, 4, 1]);
+    let parts = [PartSkin {
+        matter: BTreeMap::from([("matter:chitin".into(), 10)]),
+        pattern_seed: 0x1234_5679,
+        ..PartSkin::new(PartId(0))
+    }];
+    let skinned = skin(
+        [
+            SkinBody { subject: SubjectKey(1), document: &wing_doc, parts: &parts, seed: 11 },
+            SkinBody { subject: SubjectKey(2), document: &sheet_doc, parts: &parts, seed: 29 },
+        ],
+        &SkinRules::default(),
+    )
+    .unwrap();
+    let wing_vol = skinned.volumes.resolve_part(&skinned.documents[&SubjectKey(1)].parts[0]).unwrap().1;
+    let sheet_vol = skinned.volumes.resolve_part(&skinned.documents[&SubjectKey(2)].parts[0]).unwrap().1;
+    assert_ne!(wing_vol, sheet_vol, "FORM_GRAMMAR_V2 differentiates named wing from plain sheet");
+    let p1 = skinned.patterns[&SubjectKey(1)];
+    let p2 = skinned.patterns[&SubjectKey(2)];
+    assert_ne!(p1, 0);
+    assert_ne!(p1, p2, "siblings get distinct individual pattern phases");
+    assert_eq!(p1 & 3, p2 & 3, "siblings keep their lineage pattern motif");
+}

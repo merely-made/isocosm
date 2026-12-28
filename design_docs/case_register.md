@@ -79,15 +79,15 @@ three design docs that cite it. The record holds the words.
 | 1345 | Experience supplies the parts of an ambition. Their combination can be unprecedented. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1348 | Repeated choices and exceptions can support a description for a familiar observer. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1351 | Known acts ground local roots, compounds and semantic drift. English glosses remain separate. | [everyday life](2026-12-13_everyday_life_plan.md) |
-| 1452 | Keep the history of practice distinct from what a faction or polity adopts. | [DOC README](DOC_README.md) |
-| 1453 | People can seek deliberate contrast where identity matters. Ordinary work can blend in. | [DOC README](DOC_README.md) |
-| 1454 | A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
-| 1455 | People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too. | [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1456 | Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
-| 1457 | The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1460 | A form can read before the story is known. A commission can request a depiction. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1461 | Combine art-directed possibilities with learned differences of taste, including awkward results. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1452 | Keep the history of practice distinct from what a faction or polity adopts. | none |
+| 1453 | People can seek deliberate contrast where identity matters. Ordinary work can blend in. | none |
+| 1454 | A tradition can be expressed in architecture, clothing, weapons, heraldry and other crafts. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1455 | People may reinterpret history they know, pass on a group of choices or extract one relation. Ordinary practice can spread too. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1456 | Makers can compose and teach new rules from available operations within the limits of knowledge, tools and physical fit. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
+| 1457 | The issuer specifies what an official device retains, the variants and their scope. Recognition can disagree. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1460 | A form can read before the story is known. A commission can request a depiction. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1461 | Combine art-directed possibilities with learned differences of taste, including awkward results. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 
 ## Processes and rules
 
@@ -828,7 +828,7 @@ three design docs that cite it. The record holds the words.
 | 1150 | First person draws only the played body's parts below the eye. | [denizen](2026-11-02_denizen_plan.md) |
 | 1151 | First person and over the shoulder face the player's aim. | [denizen](2026-11-02_denizen_plan.md) |
 | 1152 | Eponym's proof cameras and residency move to the shared ones or retire, per binary; the far cap is revisited. | [denizen](2026-11-02_denizen_plan.md) |
-| 1161 | Live bodies nearby and cached local poses farther out, with slower image refresh as projected size falls; current roots and simulation cadence stay separate. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [denizen](2026-11-02_denizen_plan.md), [DOC README](DOC_README.md) |
+| 1161 | Live bodies nearby and cached local poses farther out, with slower image refresh as projected size falls; current roots and simulation cadence stay separate. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [denizen](2026-11-02_denizen_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1169 | Mesocosm keeps live the played critter, the followed body and the dev focus; the sim's examined region joins after M4.8. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 1170 | Hybrid bodies light from the scene's sun; cached images rebake on a quantized sun stamp. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1171 | Held detail comes from the host: Mesocosm's stand-ins hold Sprite, posed bodies Live. | [one product](2026-11-28_one_product_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
@@ -844,6 +844,8 @@ three design docs that cite it. The record holds the words.
 | 1300 | Presentation may run idle channels that never move a planted sole or the root and that the sim never reads; a setting turns them off. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1408 | A small moving cut keeps the followed creature visible in the overview without removing cover or revealing hidden information. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1442 | Keep the landscape to scale and use map or minimap drawings for landmarks too small to read. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md) |
+| 1466 | Physical base cells remain authoritative while near-camera tracing resolves deterministic seeded sub-cell micro-voxel geometry inside declared envelopes. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1468 | Unified micro-voxel engine across Isocosm and Mesocosm: optical water, physical sky, voxel AO on ground and bodies, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with seeded pattern streams. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 
 ## Stack and engine
 
@@ -864,9 +866,9 @@ three design docs that cite it. The record holds the words.
 | 203 | The tick stamp is a newtype over the sim's u64 count. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 | 204 | Subscription derives from the attention set, which M1 types; the contract carries no separate topic keys. | none |
 | 254 | The contract's shared shapes (WorldPoint, act key, Harm, Wound, WoundSeverity, PartHandle) live once, in the crate's core. | none |
-| 289 | mere's atlas is sized to the card, riding with the retarget defect's fix. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
+| 289 | mere's atlas is sized to the card, riding with the retarget defect's fix. | [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 290 | The board's CPU side is paged too, computing bricks from the map on demand. | [board on isometer](2026-10-28_board_on_isometer_plan.md) |
-| 291 | Residency follows the view (pane bricks plus one-brick margin), with mechanics in a product-neutral helper in shared/isometer and the board's rule in the VTT. (amended by 425) | [board on isometer](2026-10-28_board_on_isometer_plan.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
+| 291 | Residency follows the view (pane bricks plus one-brick margin), with mechanics in a product-neutral helper in shared/isometer and the board's rule in the VTT. (amended by 425) | [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 295 | mere's atlas is sized by plain-data AtlasLimits that the host fills in from device limits; MAX_BRICKS stays the default cap. | none |
 | 302 | The pointer volume reserves headroom above the board's tallest point, one spare layer by default. | none |
 | 330 | nisus grows into the voxel authority and world store; Ground becomes a thin layer over it or retires. | [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
@@ -913,7 +915,7 @@ three design docs that cite it. The record holds the words.
 | 721 | Lineage vocabulary leaves isometer-core with the bodies family; provenance and species ids move to the sim keyed by PartId. | none |
 | 724 | The folded probe stays a standalone isometry probe in its own workspace under crates/probes, pinned to mere by rev. | none |
 | 735 | The kiss3d fork is v0.47.0 at crates/kiss3d (mark-ik fork, pinned by rev), with a mere crate over it owning device, targets, lights, depth pre-pass. | none |
-| 736 | Palette colours reach kiss3d as a texture addressed by UV, keeping the fork's diff narrow. | [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 736 | Palette colours reach kiss3d as a texture addressed by UV, keeping the fork's diff narrow. | none |
 | 737 | A room is roofed air: caves, tunnels and lintelled doorways are places with clearance on edges, and Cover::Roofed is the default. | [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
 | 738 | A patch splits where walkable width drops below a world-rule width. | none |
 | 741 | Sight is a voxel ray with the place graph choosing candidates. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
@@ -932,11 +934,12 @@ three design docs that cite it. The record holds the words.
 | 1306 | Hunks are immutable voxel content with an integer placement, a free quat while moving and a cube rotation at rest, cube-only a world setting; footprints join the ground; carves split them in a fixed order. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md) |
 | 1310 | A resting hunk is a cube rotation on whole cells, one exact footprint, always weldable; free quats and sub-cell positions exist only on moving and held hunks; nothing rests leaning. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [DOC README](DOC_README.md) |
 | 1312 | A site's volume is its derived baseline plus stored deviation bricks under one revision in nisus (SP6); edits stay as provenance and are not replayed; islands are found once and recorded. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [place graph engine](../mesocosm/design_docs/2026-10-28_place_graph_engine_plan.md) |
-| 1313 | The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
+| 1313 | The kiss3d fork and tenant retire; the box march joins isometer's shared body pass; the skinned rung is a native pass over the part tree; glTF stays for animation and interchange; plain device, light and camera types move to a Seiche crate. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [orthographic voxel presentation](../mesocosm/design_docs/2026-10-28_orthographic_voxel_presentation_plan.md) |
 | 1317 | Between admitted hunk placements each peer shows its own conatus simulation and eases to each admission; shown poses reach no rule and nothing is added to the wire; a per-peer setting turns the simulation off. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [hunks](2026-12-07_hunks_plan.md), [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md) |
 | 1388 | Solve hazards in detail; shortcuts require bounded physical consequences. | [one product](2026-11-28_one_product_plan.md), [hunks](2026-12-07_hunks_plan.md) |
 | 1459 | D42 covers the record only; the store for realized individuals is chosen by a benchmark at the scale the game aims for. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1463 | Realized individuals live in shipyard, as storage only, behind the boundary crate; D42 still governs the record. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [living world](2026-12-26_living_world_plan.md), [DOC README](DOC_README.md) |
+| 1467 | Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 
 ## Host and network
 
@@ -979,7 +982,7 @@ three design docs that cite it. The record holds the words.
 | 1333 | Read, Write and Manage may see their scope's drafts; Pull is excluded and membership loss closes live sync. | [session network](2026-10-28_session_network_plan.md) |
 | 1335 | Bind the exact author cut to the signed Gemot removal or write-losing demotion, without exposing another scope's draft list. | [session network](2026-10-28_session_network_plan.md) |
 | 1336 | Isocosm stages scoped acknowledgement lists; the authorized Gemot manager approves and signs the exact revision. | [session network](2026-10-28_session_network_plan.md) |
-| 1409 | For a live click, recheck the same target and terms instead of expiring it on every world change. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
+| 1409 | For a live click, recheck the same target and terms instead of expiring it on every world change. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim host](../mesocosm/design_docs/2026-10-28_sim_host_plan.md) |
 | 1435 | The current host may invite players, including one who took the table over. | none |
 | 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md), [own devices](2026-12-25_own_devices_plan.md) |
 
@@ -1189,7 +1192,7 @@ three design docs that cite it. The record holds the words.
 | 1412 | The round gives elapsed world time; a combat event's place in initiative gives its order relative to actions. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md) |
 | 1433 | Isocosm is first a complete, shared voxel tabletop: building, campaigns, play, networking and portable assets. Simulation modules enrich it and are never required. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_brief.md), [tabletop application](2026-12-24_tabletop_application_plan.md) |
 | 1434 | Taking over a player's character needs their yes, given then or beforehand. The table plays an absent player's character as a copy, and the player keeps or drops what it did. | [tabletop application](2026-12-24_tabletop_application_plan.md) |
-| 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
+| 1437 | The voxel map is the only map screen. The flat board, its saves, its session code and the environment self-tests are removed. | [board on isometer](2026-10-28_board_on_isometer_plan.md), [tabletop cleanup](2026-12-24_tabletop_cleanup_plan.md), [DOC README](DOC_README.md) |
 | 1439 | A placed design keeps its recipe and hand edits. Preview conflicts and allow resolution or detachment. | [tabletop application](2026-12-24_tabletop_application_plan.md), [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md) |
 | 1464 | Preserve player choices over appearance suggestions. The picture does not change reach or stats. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 

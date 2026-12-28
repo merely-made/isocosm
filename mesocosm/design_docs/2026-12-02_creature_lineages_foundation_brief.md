@@ -1,6 +1,6 @@
 # Voxel creature lineages: genome, form, learning and renderer
 
-**Status:** 2026-12-02: design brief, asked for by Mark after he found
+**Status:** 2026-12-27: `FORM_GRAMMAR_V2` (`isometer_core::form` and `isometer_mesh::form`), body-space seeded pattern streams (`DOMAIN_CORE..DOMAIN_TRIM`), and articulated multi-part micro-voxel bodies are wired into `isometer::skin` and `isometer-render` (`LiveBodyRenderer` march, greedy mesh and native skinned pass) across Mesocosm and Isocosm (case 1468); Seiche's `tenant` holds plain `Camera`, `HostDevice` and `LightBlock` types only (cases 1313, 1314). Earlier history: 2026-12-02 design brief, asked for by Mark after he found
 [procedural-pixel-creatures](https://github.com/idlerunner00/procedural-pixel-creatures)
 ("this, with voxels, with something like an aggregatable neural learning
 capacity (individual->group net), this is what I meant I think for
@@ -36,11 +36,13 @@ renderer (like kiss3d or renderling, no?) w/rt the stack".
 ## 2. The answer
 
 The foundation is the stack as it stands, with no new renderer. Cosmograph
-holds an integer form genome on each lineage, isometer-mesh turns it into
-content-addressed voxel parts, and bodies draw through seiche's `tenant`
-(the reshaped kiss3d, Stack 8) and isometer's sprite bake. The kiss3d
-tenant the question names already exists and already shares the host
-device; renderling was weighed against it in case 471 and lost.
+holds an integer form genome on each lineage, `isometer-core::form` and
+`isometer-mesh` turn it into content-addressed voxel parts, and bodies draw
+through `isometer-render`'s shared `LiveBodyRenderer` (hierarchical voxel
+march, greedy meshes, native skinned pass, and `.glb` export; Stack 8, cases
+1179, 1305, 1313, 1468) and `isometer`'s sprite bake. Seiche's `tenant`
+supplies the shared plain `HostDevice`, `Camera` and `LightBlock` types
+after the `kiss3d` fork's retirement in case 1313.
 
 procedural-pixel-creatures adds an expression layer the repo lacks: typed
 genes in four independent seeded streams, bones carrying primitives that
@@ -58,11 +60,12 @@ world's `directing.drift` rule is on. As of December 13 the reducer carries
 fractional changes and admits fresh learning once through culture (1340).
 Separate branch baselines, rank weighting and band scope remain open (§6).
 
-Four crates change: `cosmograph` (form genome, the reducer's extensions),
-`isometer-core` (gait rows in `legs`), `isometer-mesh` (form grammar v2
-voxelizer) and seiche's `tenant` (instanced draws keyed by `VolumeRef`, glTF
-from a part tree). The VTT root takes `tenant` as Mesocosm and Eponym
-already do.
+Four crates hold the runtime pipeline: `cosmograph` (form genome, the
+reducer's extensions), `isometer-core` (`FORM_GRAMMAR_V2` shape blocks and
+gait rows in `legs`), `isometer-mesh` (`voxelize`, articulated figures and
+sprite bakes) and `isometer-render` (`LiveBodyRenderer` march with body-space
+pattern domains, greedy meshes and native skinned pass, reading `tenant`'s
+`LightBlock`).
 
 ## 3. What procedural-pixel-creatures does
 
@@ -106,14 +109,14 @@ motion and crossover layers.
 | Body geometry | `isometer-core` `BodyDocument`: integer part tree, `PartId`, `VolumeRef`, `half_extent`, `pivot`, `Attachment { parent, offset, yaw }` in quarter turns, `situs`, `shape`, opaque `origin` | Built; no floats (Bodies 2) |
 | Lineage beside the body | `cosmograph::lineage::LineageBody`: species, a `Lineal { mass_mg, provenance }` per part | Built |
 | Heritable plan | `isometer-core::plan::BodyPlan` and the recipe's `Development` (tagmata, segments, grammar) | Built; topology is grown |
-| Part volumes | `isometer-mesh::content::ContentEntry::generate(role, slot, half_extent)`, `VOXEL_GRAMMAR_V1`, 4 roles by 4 slots per pack, 64 cubed voxel cap, palette-indexed `Voxels` | Built; fixed templates per slot |
+| Part volumes | `isometer-core::form` (`FORM_GRAMMAR_V2`, 16 shape blocks, material slots `240..=245`, pattern domains `0..=2`) + `isometer-mesh::form::voxelize`, with `VOXEL_GRAMMAR_V1` retained only for legacy v1 snapshots | Built and wired in `isometer::skin` and `isometer-mesh::figure` (case 1468) |
 | Template drift | `lineage::drift` (1208): integer mean of members' draws weighted by count plus offspring, ties toward the value held; grammar partitions skipped | Built for segments, absence odds and the policy; off unless `directing.drift` |
 | Lineage net | `directing::policy::LineagePolicy` (1051): i16 drives per need in 64ths, priority, 8 hidden units over 8 inputs (i8), i8 out; `varied(seed, size)` | Built |
 | Member learning | `schema::Learned`, `directing::learn` (M3.6; 1053, 1058): deltas on drives and per-act weights, fading by spans, pending-act credit, a third to each child | Built; drives and acts only |
 | Boundary for nets | `policy::candidates`: members' varied policies ranked by matter held, one committed. `lineage::drift::policy`: each weight moved to the weighted mean of members' `varied` nets, committed by `drift::commands` before candidates are gathered | Draw pooling, fresh practice and fractional carry built; branch-local pools and rank weights pending |
 | Leg planning | `isometer-core::legs`: fixed-point chains (`UNIT = 1024`), an integer two-bone solve, serial `Stride` stages, support hull and `balance`. `isometer-render::implicit::gait` draws what it admits and states that presentation must not plan another gait | Built; one foot per stage |
-| Live draw | `isometer-render::live_body` (greedy meshes by `VolumeRef`, pose as instance data), `implicit` (rounded box, ellipsoid, capsule), `hybrid` (1161) | Built |
-| Lit bodies | seiche `tenant` over the `mark-ik/kiss3d` fork: `HostDevice`, `PaletteMesh` by UV palette (736), `add_gltf`, `play`, `advance`, `LightBlock`, tracer depth pre-pass, caller's encoder | Built; Mesocosm and Eponym hosts |
+| Live draw | `isometer-render::live_body` (hierarchical brick/occupancy march with body-space pattern domains, greedy meshes by `VolumeRef`, native 4-joint `skinned` pass), `implicit` (rounded box, ellipsoid, capsule), `hybrid` (1161) | Built; principal 3D body pass across Isocosm, Mesocosm and Eponym |
+| Lit bodies | `seiche::tenant` plain render data (`HostDevice`, `Camera`, `LightBlock` + `LIGHT_BLOCK_WGSL`) consumed by `isometer-lens` and `isometer-render` (`kiss3d` fork retired in case 1313) | Built across Isocosm, Mesocosm and Eponym |
 | Sprites | `isometer-mesh::bake::bake_facing` at the locked angle | Built |
 | Chains | `isometer-lens::critter`: follow-the-leader capsule chains, presentation f32 | Probe |
 | Compute | `burn` 0.22 on wgpu and CubeCL behind `isometer-lens`'s `resident-ground-receipt` feature | Present, optional |

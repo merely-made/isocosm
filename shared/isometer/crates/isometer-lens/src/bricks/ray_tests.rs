@@ -96,7 +96,7 @@ fn boundary_ties_follow_shader_x_then_y_order() {
 
 #[test]
 fn invalid_rays_and_unexamined_terrain_are_not_clear_space() {
-    let scene = map(&[([1600, 1, 1], 7), ([0, 0, 0], 0)]);
+    let scene = map(&[([1600, 1, 1], 7), ([18_000, 3, 1], 9), ([0, 0, 0], 0)]);
     for (origin, direction, far) in [
         ([f32::NAN, 0.0, 0.0], [1.0, 0.0, 0.0], 1.0),
         ([0.0; 3], [0.0; 3], 1.0),
@@ -109,8 +109,18 @@ fn invalid_rays_and_unexamined_terrain_are_not_clear_space() {
             Err(BrickRayError::InvalidRay)
         );
     }
+    // Hierarchical empty-brick skipping crosses 200 empty bricks (1,600 cells) within budget.
     assert_eq!(
-        scene.trace_ray([0.0, 1.5, 1.5], [1.0, 0.0, 0.0], 2000.0),
+        scene
+            .trace_ray([0.0, 1.5, 1.5], [1.0, 0.0, 0.0], 2000.0)
+            .unwrap()
+            .unwrap()
+            .voxel,
+        [1600, 1, 1]
+    );
+    // Past the 2,048-brick traversal budget (16,384 cells), unexamined space refuses rather than clearing.
+    assert_eq!(
+        scene.trace_ray([0.0, 3.5, 1.5], [1.0, 0.0, 0.0], 20_000.0),
         Err(BrickRayError::TraversalLimit)
     );
 }

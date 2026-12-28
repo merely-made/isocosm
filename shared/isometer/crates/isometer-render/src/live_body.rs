@@ -55,6 +55,7 @@ pub struct LiveBody<'a> {
     pub palette: Option<MaterialPalette<'a>>,
     pub damage: &'a [PartDamage],
     pub skin: Option<SkinnedPose<'a>>,
+    pub pattern_seed: u32,
 }
 
 impl<'a> LiveBody<'a> {
@@ -71,6 +72,7 @@ impl<'a> LiveBody<'a> {
             palette: None,
             damage: &[],
             skin: None,
+            pattern_seed: 0,
         }
     }
 }

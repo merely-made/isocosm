@@ -44,6 +44,8 @@ pub(crate) struct Swatch {
 pub(crate) struct Resolved {
     pub(crate) voxels: Voxels,
     pub(crate) palette: Palette,
+    pub(crate) cuts: Vec<Sculpt>,
+    pub(crate) articulated: bool,
     pub(crate) key: u64,
 }
 
@@ -365,6 +367,7 @@ impl Library {
             }
         }
         let drawn = self.draw_items(&mut frame, &mut colours, items)?;
+        let is_articulated = figure.is_some();
         if let Some(fine) = &mut figure {
             figure::over(fine, &frame);
         }
@@ -374,6 +377,8 @@ impl Library {
         Ok(Resolved {
             voxels,
             palette: Palette::new(colours),
+            cuts,
+            articulated: is_articulated,
             key: hasher.finish(),
         })
     }

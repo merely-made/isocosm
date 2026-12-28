@@ -7,6 +7,7 @@ use crate::{
 
 mod atlas;
 mod grade;
+mod microvoxel;
 mod palette;
 mod roster;
 mod unlit;

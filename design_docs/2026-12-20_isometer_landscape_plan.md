@@ -1,5 +1,7 @@
 # Isometer: voxel landscapes from hand to horizon
 
+**Status · 2026-12-27:** in progress across Seiche (`modulus`), Isometer, Isocosm and Mesocosm. D16 to D18 (cases 1466 to 1468) settle seeded sub-cell visual micro-voxels over physical base cells, cost-gated merged far faces bounding a hierarchical classed-brick near raymarch, optical water (refraction, Beer-Lambert depth absorption and riverbed transmission), physical sky and unified ground/body voxel AO, voxel-silhouette body shadows, and articulated `FORM_GRAMMAR_V2` micro-voxel creatures and figures with body-space pattern streams across Mesocosm and Isocosm.
+
 **Status · 2026-12-26:** §A implements material surfaces, daylight, branching trees and dressed figures on the table map. The wider contract for carrying forms and marks across crafts (1452 to 1457, 1460 to 1462) is proposed.
 
 **Status · 2026-12-24:** §A keeps physical scale and puts enlarged landmarks on the map or minimap (1442). Procedural appearance and its acceptance comparisons are proposed. The shell comparisons below apply 1446 to 1448. The regional contract adds proposed path wear (1450).
@@ -71,6 +73,18 @@ The replacements below are engineering recommendations.
 - **D15, suggested looks (2026-12-26), refines vtt.5; promoted to case 1464.** Mark: "Use the grown body and ruleset ancestry for a suggested look. Keep explicit player choices, and leave the character’s stats and physical reach alone."
 
   Links: area The VTT · draws on 1464 · summary A body and edition suggest an editable appearance.
+
+- **D16, visual sub-cell micro-voxels over physical base cells (2026-12-27), refines presentation.1; promoted to case 1466.** Mark: "(Recommended) Subdivide visual micro-voxels over physical base cells: keep world/edition base cells authoritative, and trace deterministic seeded sub-cell geometry (4x4x4 or 8x8x8 bevels, tufts, mortar courses, wear within declared envelopes) near the camera".
+
+  Links: area Presentation · draws on 1466, stack.5, isometer-landscape D4 · summary Keep base cells authoritative and trace deterministic seeded sub-cell micro-voxel relief near the camera within declared envelopes.
+
+- **D17, cost-gated far faces and hierarchical near raymarch (2026-12-27), refines stack.8; promoted to case 1467.** Mark: "(Recommended) Cost-gated far faces + hierarchical near raymarch (Svet ADR-0095 / landscape plan §D): rasterize merged coplanar faces for stable coarse pages into a depth/hit prepass that bounds grazing rays, and hierarchically ray-march near, edited, and sub-cell pages".
+
+  Links: area Stack and engine · draws on 1467, presentation.5, isometer-landscape D2 · stack · summary Rasterize merged coplanar far faces into a depth/hit prepass bounding grazing rays and hierarchically trace classed near, edited and sub-cell pages.
+
+- **D18, unified micro-voxel engine across landscape, water, sky, AO and articulated bodies (2026-12-27), refines presentation.1, presentation.6 and stack.8; promoted to case 1468.** Mark: "(Recommended) Unified micro-voxel engine: hierarchical landscape ray-tracing, optical water (refraction + depth absorption + riverbed) and physical sky/voxel AO, plus articulated FORM_GRAMMAR_V2 micro-voxel bodies and pattern streams across Mesocosm and Isocosm".
+
+  Links: area Presentation · draws on 1468, bodies.2, presentation.1, presentation.6, stack.8, isometer-landscape D4 · summary Optical water, physical sky, unified ground and body voxel AO, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with pattern streams across Isocosm and Mesocosm.
 
 ## Which architecture to build
 
@@ -155,6 +169,19 @@ walk toward a distant peak must meet the same terrain that drew the
 skyline, including modifications made while away.
 
 ## Findings
+
+- **2026-12-27 · Audit of built-but-unwired capabilities and live renderer gaps.**
+  Eight capabilities already built in `seiche`, `shared/cosmograph` and
+  `shared/isometer` had zero live gameplay callers:
+  1. `seiche`'s `modulus::pages` (`Encoding::{Missing, Empty, Uniform, Packed, Dense}`, `Directory`, `PAGE_DDA_WGSL`) was only exercised by `modulus` tests while `isometer-lens` and `isometer-render` bound dense `texture_3d<u32>` slots via `BRICK_DDA_WGSL`.
+  2. `seiche`'s `conatus::resident::chunk::pages::PagedView` and `PlaneBundle` were only called by `isometer-lens/examples/resident_ground.rs`.
+  3. [`isometer_core::form`](../shared/isometer/crates/isometer-core/src/form.rs) (`FORM_GRAMMAR_V2`, 16 procedural shape blocks with `DOMAIN_CORE..DOMAIN_TRIM` and `MATERIAL_BODY..MATERIAL_EDGE`) was called only for severed hunk carcasses and `figure.rs::mass`, while live Mesocosm creature skinning in [`isometer/src/skin.rs`](../shared/isometer/src/skin.rs) still called `VOXEL_GRAMMAR_V1` with flat averaged part colours.
+  4. [`cosmograph::lineage::form`](../shared/cosmograph/src/lineage/form.rs) (`FormGenome` 4-stream `Form`, `Color`, `Pattern`, `Motion` seeds and `Simulation::part_form`) was never called by [`cosmograph::attention::spatial::skin_parts`](../shared/cosmograph/src/attention/spatial.rs), which passed empty `shape`, empty `variation` and zero seeds (now wired via `Simulation::skin_parts`).
+  5. [`isometer::occlusion::kernel::Cache`](../shared/isometer/src/occlusion/kernel.rs) (CubeCL GPU occlusion composition) was never called by [`scene/shadows.rs`](../shared/isometer/src/scene/shadows.rs).
+  6. [`isometer_render::skinned`](../shared/isometer/crates/isometer-render/src/skinned.rs) (4-joint weight-blended skinned voxel pass and `.glb` exporter) was unwired (`LiveBody::skin` always `None`).
+  7. [`LiveBodyRenderer::set_mip_weights`](../shared/isometer/crates/isometer-render/src/live_body/march.rs) was never configured by product hosts and `mip::reduce` used `AnySolid`, bloating distant crowns and limbs compared with exposed-face half-threshold voting.
+  8. [`isometer::hybrid`](../shared/isometer/src/hybrid.rs) (`R0`/`R1` adaptive pose cache, case 1161) was unwired in both `table_map` and `mesocosm-genet`.
+  In addition, five live rendering deficits accounted for the visual gap against Bonsai, Svet and `procedural-pixel-creatures`: (a) single-voxel stepping with a 1,024-step cliff across `brick_dda.wgsl`, `march.wgsl` and `shadow.wgsl`; (b) a 1:8 voxel grain mismatch between 48-voxel characters and 1-ft flat-faced terrain cells; (c) two fullscreen `[i16; 3]` tracer passes cutting off at map bounds in perspective follow views; (d) opaque top-face water (`kind == 2u`), `ambient_open` returning `1.0` for `SHADOW_BODY`, and `Mover::part` passing `cells: None` (solid AABB shadows); and (e) monolithic 1-part `figure.rs` statues on the table map alongside `BodyMode::Smooth` untextured defaults in Mesocosm.
 
 - **2026-12-26.** The [site board](../crates/isocosm-native/src/native/standing.rs)
   used the top solid cell for its walking level. A pitched roof hid the

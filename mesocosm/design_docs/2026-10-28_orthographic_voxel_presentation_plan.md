@@ -1,13 +1,6 @@
 # Orthographic Voxel Presentation
 
-**Status:** 2026-10-28: cut from `2026-09-11_orthographic_voxel_presentation_plan.md`
-(and open items of the Mesocosm overlay, environmental surfaces and sim host
-plans), which are archived in `archive_docs/2026-10-28/`. `shared/isometer`
-(core, lens, mesh, render, space) is the scene crate, and Mesocosm runs the
-tenant path with smooth bodies and the 2:1 dimetric surface view as defaults.
-Open: headed GPU certification, the lane re-proofs on the tenant path, GPU
-bake, HTML interchange, and the whole L10 detail ladder, none of which is in
-the product path. Bounded renderer probes below exercise only part of R0/R1.
+**Status:** 2026-12-27: `shared/isometer` (`core`, `lens`, `mesh`, `render`, `space`) is the shared scene crate across Isocosm, Mesocosm and Eponym. `seiche::tenant` holds only plain `Camera`, `HostDevice` and `LightBlock` data after the `kiss3d` fork retired (cases 1313, 1314), `LiveBodyRenderer` was kept as the stack-native body pass (cases 1179, 1305, 1313, 1468), and Mesocosm's `BodyTenant` (`mesocosm-genet/src/section/tenant.rs`) wraps `isometer_render::implicit::Renderer` as a selectable smooth alternative while Mesocosm and Isocosm share the principal micro-voxel 3D look (`FORM_GRAMMAR_V2` marched bodies, seeded patterns, sub-cell terrain relief, optical water, physical sky and unified voxel AO; case 1468) in the 2:1 dimetric default view. Open: GPU sprite bake (L6), HTML interchange (L8), and far-rung L10 marks. Earlier cut (2026-10-28): cut from `2026-09-11_orthographic_voxel_presentation_plan.md` (and open items of the Mesocosm overlay, environmental surfaces and sim host plans), archived in `archive_docs/2026-10-28/`.
 
 2026-11-03: reviewed against the current foreground and denizen plans. The
 product presentation proposal below is unruled; perspective camera work is
@@ -17,9 +10,11 @@ The near-live/far-cached hybrid with adaptive image refresh is accepted on
 broader ordinary-view proposals and numerical tuning remain unruled.
 
 **For:** the wing's one presentation lane: the shared-depth scene, bodies as
-scene instances, the detail ladder (L10), HTML interchange, the GPU sprite
-bake, and the tenant path's visual leftovers (water, terrain scale, sun,
-`LiveBody` retirement). Not here: tick latency, cold route and startup search
+scene instances in `isometer-render::LiveBodyRenderer` (with `implicit` kept
+as a selectable smooth look), the detail ladder (L10), HTML interchange, and
+the GPU sprite bake. (`LiveBody` retirement was reversed by cases 1179, 1305
+and 1313, which retired the `kiss3d` fork instead and kept `seiche::tenant`
+as plain data.) Not here: tick latency, cold route and startup search
 cost (`sim-execution`, its Speed bars); body appearance, footing, senses and
 binding (`bodies`); the effects system's presentation remainders
 (`functional-generation`); passages lost at coarse lift levels and the VRAM
@@ -80,9 +75,10 @@ Genet's T1 and T2 landed 2026-09-15; its T3 harness was revised after rulings
 - Rulings: presentation rulings 3 and 11
 - From: `archive_docs/2026-10-28/2026-09-11_orthographic_voxel_presentation_plan.md:1252-1278`
 
-### L3. Shared scene depth and document composition (re-proof on the tenant)
-Bench B proved a native consumer; the 2026-10-18 banner asks for a re-proof
-after the tenant migration.
+### L3. Shared scene depth and document composition (stack-native scene)
+Bench B proved a native consumer; `seiche::tenant`'s `kiss3d` renderer was
+retired in case 1313, so re-proof targets the shared `isometer::Scene`
+(far-face prepass + classed-brick tracer + `LiveBodyRenderer`).
 - Done when: "the body/terrain scenes from L0c, including a long part over a ledge, render with equivalent poses and declared coverage/tie tolerances; the viewport composites between DOM siblings under clips, transforms and opacity; resize and producer retirement preserve resource identity; unchanged geometry has no static re-upload; and producer, staging and document work are timed separately from presentation wait. Interior-only rounded agreement does not establish exact pixels or picking."
 - Needs: PR1
 - Rulings: presentation rulings 13, 14
@@ -97,8 +93,10 @@ tracer by default or also moves to tile layers is a question below.
 - Rulings: presentation rulings 5, 13
 - From: `archive_docs/2026-10-28/2026-09-11_orthographic_voxel_presentation_plan.md:1324-1348`
 
-### L5. Live body instances, appearance and interaction (re-proof on the tenant)
-Bench A and B supplied first consumer proofs; the tenant needs its own.
+### L5. Live body instances, appearance and interaction (stack-native body pass)
+Bench A and B supplied first consumer proofs; `LiveBodyRenderer` is now the
+kept shared body pass across Isocosm, Mesocosm and Eponym (cases 1179, 1313,
+1468).
 - Done when: "a multi-part body turns continuously with nonzero attachment pivots and unchanged static geometry uploads; style changes affect the intended instances; pointer selection resolves the visible part while list selection may address an occluded part with a depth-correct highlight; both reject stale anatomy; and a part edit preserves unrelated cached geometry."
 - Needs: PR1
 - Rulings: presentation rulings 10, 14, 15

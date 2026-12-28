@@ -1,13 +1,6 @@
 # The board on isometer
 
-**Status:** 2026-10-28: cut from `2026-09-15_board_on_isometer_plan.md`,
-`2026-09-25_vtt_overlay_plan.md` (the board and appearance items),
-`2026-08-08_extracted_receipts.md` (headed acceptance, tile geometry), which are
-archived in `archive_docs/2026-10-28/`. The authored scene board is built behind
-the `ISOCOSM_SCENE_BOARD` flag beside the DOM board, with per-tile diffing and
-paged residency. Open are the DOM board's fate, the sim-on lifted-site path,
-what the scene board does not yet draw, the smallest supported display and headed
-acceptance. 2026-10-31: the appearance theory is ruled (case 1019, BD5: voxel source, classes bind) and built (the look editor with its live preview, `AppearanceSet`, item looks from cases 1035 and 1043).
+**Status:** 2026-12-27: reconciled with `2026-12-24_tabletop_cleanup_plan.md` K6 and case 1437 (2026-12-25): the block-built voxel map (`crates/isocosm-views/src/table_map/`) over Cosmograph worlds is the tabletop's one shipping map, and the DOM board, the `ISOCOSM_SCENE_BOARD` flag, `scene/` and `CampaignMap` were removed. Open here remain BD6 (the `hybrid` R0/R1 selector on crowded tabletop maps, case 1161), BD9 (smallest supported display), and BD10 (headed tabletop acceptance). Earlier cut (2026-10-28): cut from `2026-09-15_board_on_isometer_plan.md`, `2026-09-25_vtt_overlay_plan.md` and `2026-08-08_extracted_receipts.md` (`archive_docs/2026-10-28/`); 2026-10-31: BD5 appearance theory ruled (case 1019) and built.
 
 **For:** drawing the VTT board through the shared isometer scene while keeping
 the locked 2:1 lens, the tileset-as-stylesheet contract, and every tile and
@@ -81,18 +74,10 @@ and records which of the old B-lane conditions still hold.
 - Rulings: -
 - From: `archive_docs/2026-10-28/2026-09-15_board_on_isometer_plan.md:14-19`.
 
-### BD2. The DOM board's fate (decision 4)
-Decision 4 is held open by Mark's ruling of 2026-09-16 ("decide later") until
-the family's brick cap was resolved: "The switch is re-decided when isometer's
-owner rules on paging or a larger cap". Paging landed (rulings 288 to 292,
-368, 369, 372, 374), so the stated trigger has fired. The scene board's steady
-frame profile is about 2.6 times faster than the DOM board's on the same
-machine. The one fact that still favours keeping the DOM board is that it is
-the only arm that works with no usable adapter. The ruling is a question for
-Mark (see Questions).
-- Done when: (B5) "Done when the scene board's frame profile is recorded beside the M4 and atlas numbers on the same machine, the headed session shows zero board elements emitted, and the DOM board is archived with rationale or kept behind the flag by Mark's ruling." The profile and the zero-element record exist; the ruling does not.
-- Needs: Mark's ruling
-- Rulings: 282, 288 to 292, 368, 369, 372, 374
+### BD2. The DOM board's fate (decision 4 — settled by case 1437)
+Settled 2026-12-24 by case 1437 and landed 2026-12-25 in `2026-12-24_tabletop_cleanup_plan.md` K6: the voxel map (`table_map`) is the tabletop's one map, and both the DOM board and the transitional `ISOCOSM_SCENE_BOARD` flat/scene board were removed.
+- Done when: closed by case 1437 and K6 (`table_map` is the sole map surface).
+- Rulings: 282, 288 to 292, 368, 369, 372, 374, 1437
 - From: `archive_docs/2026-10-28/2026-09-15_board_on_isometer_plan.md:178,192-193,382-391`.
 
 ### BD3. The sim-on lifted-site board
@@ -271,11 +256,11 @@ roadmap's distribution residue goes to `content-packs`.
   `archive_docs/2026-10-28/2026-09-25_vtt_overlay_plan.md:398-409`.
 
 ## Findings
-- 2026-10-28: the scene board is behind `ISOCOSM_SCENE_BOARD`
+- 2026-12-27: reconciled stale 2026-10-28 entries below against live code after `2026-12-24_tabletop_cleanup_plan.md` K6 (case 1437): `ISOCOSM_SCENE_BOARD`, the DOM board, `crates/isocosm-views/src/scene/` and `CampaignMap` are gone, and founded Cosmograph worlds open directly on the voxel map (`crates/isocosm-views/src/table_map/`).
+- 2026-10-28 (historical, superseded by case 1437): the scene board was behind `ISOCOSM_SCENE_BOARD`
   (`crates/isocosm-views/src/board.rs:311`, `state.rs:118`,
-  `crates/isocosm-genet/src/scene_routing.rs`); the DOM board has not been
-  archived or made the fallback by ruling. The sim-on lifted-site path does not
-  exist.
+  `crates/isocosm-genet/src/scene_routing.rs`); the DOM board had not yet been
+  archived or made the fallback by ruling, and the sim-on lifted-site path had not yet been built.
 - 2026-10-28: the board uses `SlabCamera::dimetric_2_1` (I5) in
   `crates/isocosm-views/src/scene/world.rs`, and B3 retired `tile_at_pane` and
   `token_drag_candidate` as reachable paths (`scene/parity_tests.rs`,

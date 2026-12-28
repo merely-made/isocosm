@@ -4,9 +4,9 @@ use modulus::BrickTraceSpace;
 use super::types::{BrickChange, BrickFrameInput, BrickTraceError};
 use crate::{CritterPose, MAX_CAPSULES, MAX_ROSTER, MAX_ROSTER_CAPSULES, MAX_TERRAIN_MATERIALS};
 
-pub(super) const TERRAIN_BASE: usize = 7;
+pub(crate) const TERRAIN_BASE: usize = 7;
 
-pub(super) const TERRAIN_ENTRIES: usize = TERRAIN_BASE + MAX_TERRAIN_MATERIALS;
+pub(crate) const TERRAIN_ENTRIES: usize = TERRAIN_BASE + MAX_TERRAIN_MATERIALS;
 
 pub(super) const IDENTITY: [[f32; 4]; 4] = [
     [1.0, 0.0, 0.0, 0.0],
@@ -17,7 +17,7 @@ pub(super) const IDENTITY: [[f32; 4]; 4] = [
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Pod, Zeroable)]
-pub(super) struct TraceParams {
+pub(crate) struct TraceParams {
     pub camera: super::TraceCamera,
     pub space: BrickTraceSpace,
     pub fog: [f32; 4],
@@ -30,7 +30,7 @@ pub(super) struct TraceParams {
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Pod, Zeroable)]
-pub(super) struct CritterParams {
+pub(crate) struct CritterParams {
     pub bounds: [f32; 4],
     pub tint_count: [f32; 4],
     pub eyes: [[f32; 4]; 2],
@@ -39,19 +39,19 @@ pub(super) struct CritterParams {
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Pod, Zeroable)]
-pub(super) struct RosterPose {
+pub(crate) struct RosterPose {
     pub bounds: [f32; 4],
     pub tint_count: [f32; 4],
     pub pairs: [[f32; 4]; MAX_ROSTER_CAPSULES * 2],
 }
 
-pub(super) const ROSTER_HEADER_BYTES: u64 = 16;
+pub(crate) const ROSTER_HEADER_BYTES: u64 = 16;
 
-pub(super) const ROSTER_BUFFER_BYTES: u64 =
+pub(crate) const ROSTER_BUFFER_BYTES: u64 =
     ROSTER_HEADER_BYTES + (MAX_ROSTER * size_of::<RosterPose>()) as u64;
 
 impl TraceParams {
-    pub(super) fn from_input(input: BrickFrameInput<'_>) -> Result<Self, BrickTraceError> {
+    pub(crate) fn from_input(input: BrickFrameInput<'_>) -> Result<Self, BrickTraceError> {
         Ok(Self {
             camera: input.camera,
             space: BrickTraceSpace::from_map(input.map),
@@ -105,6 +105,9 @@ fn terrain_of(input: BrickFrameInput<'_>) -> [[f32; 4]; TERRAIN_ENTRIES] {
             terrain[1 + axis][3] = f32::from(*phase);
         }
         terrain[0][1] = palette.len() as f32;
+        if palette.has_surfaces() {
+            terrain[0][2] = 1.0;
+        }
     }
     terrain
 }
@@ -177,7 +180,7 @@ fn widest(capsules: &[crate::critter::Capsule]) -> Vec<usize> {
     order
 }
 
-pub(super) fn roster_capsules_dropped(input: BrickFrameInput<'_>) -> u32 {
+pub(crate) fn roster_capsules_dropped(input: BrickFrameInput<'_>) -> u32 {
     input
         .roster
         .iter()
@@ -186,7 +189,7 @@ pub(super) fn roster_capsules_dropped(input: BrickFrameInput<'_>) -> u32 {
         .sum::<usize>() as u32
 }
 
-pub(super) fn roster_of(input: BrickFrameInput<'_>) -> Vec<RosterPose> {
+pub(crate) fn roster_of(input: BrickFrameInput<'_>) -> Vec<RosterPose> {
     input
         .roster
         .iter()
@@ -195,7 +198,7 @@ pub(super) fn roster_of(input: BrickFrameInput<'_>) -> Vec<RosterPose> {
         .collect()
 }
 
-pub(super) fn validates_pose(input: BrickFrameInput<'_>) -> Result<(), BrickTraceError> {
+pub(crate) fn validates_pose(input: BrickFrameInput<'_>) -> Result<(), BrickTraceError> {
     let actual = input.pose.map_or(0, |pose| pose.capsules.len());
     if actual > MAX_CAPSULES {
         return Err(BrickTraceError::TooManyCapsules {
@@ -206,7 +209,7 @@ pub(super) fn validates_pose(input: BrickFrameInput<'_>) -> Result<(), BrickTrac
     Ok(())
 }
 
-pub(super) fn validates_change(input: BrickFrameInput<'_>) -> Result<(), BrickTraceError> {
+pub(crate) fn validates_change(input: BrickFrameInput<'_>) -> Result<(), BrickTraceError> {
     if let BrickChange::Slots(slots) = input.change {
         for slot in slots {
             if input.map.pointer_coord(*slot).is_none() {

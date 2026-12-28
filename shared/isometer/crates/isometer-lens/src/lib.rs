@@ -1,7 +1,9 @@
 mod body;
 pub mod bricks;
 pub mod critter;
+mod far_faces;
 pub mod maps;
+mod page_tracer;
 mod renderer;
 mod scene;
 mod tracer;
@@ -23,6 +25,8 @@ pub use body::{BodyLensProjection, BodyPlacement, BodyProjectionError, BodyRevis
 pub use bricks::{
     AtlasLimits, BrickMap, BrickMapError, BrickProjectionRevision, BrickRayError, BrickRayHit,
 };
+pub use far_faces::FarFacePass;
+pub use page_tracer::PageTracer;
 pub use renderer::{
     Capture, DirtyRect, FRAME_FORMAT, FrameDiagnostics, FrameInput, Lens, LensError, MapChange,
     MapRevision,
@@ -125,6 +129,35 @@ impl TerrainPalette {
 
     pub fn colours(&self) -> &[[f32; 3]] {
         &self.colours
+    }
+
+    pub fn surfaces(&self) -> &[Surface] {
+        &self.surfaces
+    }
+
+    pub fn surface(&self, material: u8) -> Surface {
+        self.surfaces
+            .get(material as usize)
+            .copied()
+            .unwrap_or(Surface::Plain)
+    }
+
+    pub fn origin(&self) -> [u8; 3] {
+        self.origin
+    }
+
+    pub fn has_surfaces(&self) -> bool {
+        self.surfaces.iter().any(|&s| s != Surface::Plain)
+    }
+
+    pub fn water_mask(&self) -> u64 {
+        let mut mask = 0u64;
+        for (i, &s) in self.surfaces.iter().enumerate().take(64) {
+            if s == Surface::Water {
+                mask |= 1u64 << i;
+            }
+        }
+        mask
     }
 
     pub fn colour(&self, material: u8) -> Option<[f32; 3]> {

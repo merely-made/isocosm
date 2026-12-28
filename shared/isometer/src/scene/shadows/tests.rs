@@ -239,3 +239,78 @@ fn ambient_occlusion_darkens_corners_alone() {
     let after = frame(&mut dim, &mut walled(), &light, &light, &[]);
     assert!(darkened(&before, &after) > 20, "no corner darkened");
 }
+
+#[test]
+fn water_cells_stay_transparent_in_terrain_shadow_occupancy_and_part_voxels_carve_silhouettes() {
+    let ground = walled();
+    let map = isometer_lens::BrickMap::from_ground(&ground).unwrap();
+    let origin = map.origin();
+    for key in ground.keys() {
+        let coord = [0, 1, 2].map(|k| (i32::from(key[k]) - i32::from(origin[k])) as u32);
+        let slot = map.pointer_at(coord).unwrap();
+        if slot == 0 {
+            continue;
+        }
+        // When STONE (material 3) is marked in water_mask, its bits clear to 0 so light passes through!
+        let masked = super::occupancy_masked(&map, slot, 1u64 << STONE).unwrap();
+        assert_eq!(masked, [0; crate::occlusion::WORDS]);
+    }
+
+    // A hollow/corner-only voxel part casts fewer shadow pixels than a full solid AABB of equal extent.
+    let (plain, casting) = (sun(false), sun(true));
+    let doc = BodyDocument::new(VolumeRef::from_tag(91), [2, 2, 2]);
+    let solid_vols = DeclaredExtentVolumes::from_documents([&doc], 1);
+    let mut sparse_vol = isometer_mesh::Volume::empty([4, 4, 4]);
+    sparse_vol.set(0, 0, 0, 1);
+    sparse_vol.set(3, 3, 3, 1);
+    let sparse_ref = sparse_vol.content_ref();
+    let sparse_doc = BodyDocument::new(sparse_ref, [2, 2, 2]);
+    let mut sparse_map = isometer_mesh::VolumeMap::new();
+    sparse_map.insert(sparse_ref, sparse_vol);
+
+    let open_ground = flat();
+    let render_with = |cast: &LightBlock, d: &BodyDocument, vols: SceneVolumes<'_>| {
+        let mut sc = scene();
+        let placed = [SceneBody {
+            subject: SubjectKey(1),
+            document: d,
+            pose: Pose { position: [0.0, 7.0, 0.0], yaw_radians: 0.0 },
+            scale: 1.0,
+            grounded: false,
+            tint: [1.0; 3],
+            materials: &[],
+            always_visible: false,
+            damage: &[],
+        }];
+        sc.set_light(cast.clone()).unwrap();
+        let mut encoder = sc.device.create_command_encoder(&Default::default());
+        sc.render(
+            &mut encoder,
+            SceneFrame {
+                camera: SlabCamera::dimetric_2_1([0.5, 4.0, 0.5], 10.0, 1.0, 64.0).unwrap(),
+                bodies: &placed,
+                volumes: vols,
+                terrain: Some(&GroundTerrain(&open_ground)),
+                dirty: &[],
+                grade: Grade { fog_start: 1.0, ..Grade::clay() },
+                terrain_appearance: None,
+                body_budget: 8,
+                capsules: None,
+            },
+            &mut Host(Some(plain.clone()), None),
+        )
+        .unwrap();
+        sc.queue.submit([encoder.finish()]);
+        sc.capture(|_, _, _| {}).unwrap().2
+    };
+    let solid_unlit = render_with(&plain, &doc, SceneVolumes::DeclaredSolid(&solid_vols));
+    let solid_lit = render_with(&casting, &doc, SceneVolumes::DeclaredSolid(&solid_vols));
+    let sparse_unlit = render_with(&plain, &sparse_doc, SceneVolumes::Voxels(&sparse_map));
+    let sparse_lit = render_with(&casting, &sparse_doc, SceneVolumes::Voxels(&sparse_map));
+    let solid_shadow_px = darkened(&solid_unlit, &solid_lit);
+    let sparse_shadow_px = darkened(&sparse_unlit, &sparse_lit);
+    assert!(
+        sparse_shadow_px > 0 && sparse_shadow_px < solid_shadow_px,
+        "voxel-silhouette shadow ({sparse_shadow_px} px) must be narrower than full box ({solid_shadow_px} px)"
+    );
+}

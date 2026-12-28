@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
 use isometer_core::{BodyDocument, VolumeRef};
-use isometer_mesh::{ContentEntry, ContentError, Volume, VolumeMap, VolumeSource};
+use isometer_mesh::{ContentError, Volume, VolumeMap, VolumeSource};
 
 #[derive(Clone, Debug, Default)]
 pub struct DeclaredExtentVolumes {
     volumes: VolumeMap,
-    extents: BTreeMap<[u32; 3], VolumeRef>,
+    extents: BTreeMap<([u32; 3], String), VolumeRef>,
 }
 
 impl DeclaredExtentVolumes {
@@ -14,7 +14,7 @@ impl DeclaredExtentVolumes {
         docs: impl IntoIterator<Item = &'a BodyDocument>,
         material: u8,
     ) -> Self {
-        Self::build(docs, |half| {
+        Self::build(docs, false, |half, _| {
             let volume = Volume::solid(half.map(|h| h as u32 * 2), material);
             Ok::<_, std::convert::Infallible>((volume.content_ref(), volume))
         })
@@ -24,27 +24,42 @@ impl DeclaredExtentVolumes {
     pub fn generated_from_documents<'a>(
         docs: impl IntoIterator<Item = &'a BodyDocument>,
     ) -> Result<Self, ContentError> {
-        Self::build(docs, |half| {
-            let entry = ContentEntry::generate(isometer_core::classify(half), 0, half)?;
-            Ok((entry.reference, entry.volume))
+        Self::build(docs, true, |half, shape| {
+            let expressed = isometer_core::form::express(
+                isometer_core::classify(half),
+                shape,
+                half,
+                &[],
+                0,
+            );
+            let volume = isometer_mesh::form::voxelize(&expressed, half);
+            Ok((volume.content_ref(), volume))
         })
     }
 
     fn build<'a, E>(
         docs: impl IntoIterator<Item = &'a BodyDocument>,
-        mut generate: impl FnMut([i32; 3]) -> Result<(VolumeRef, Volume), E>,
+        key_by_shape: bool,
+        mut generate: impl FnMut([i32; 3], &str) -> Result<(VolumeRef, Volume), E>,
     ) -> Result<Self, E> {
         let mut extents = BTreeMap::new();
         let mut volumes = VolumeMap::new();
         for document in docs {
             for part in document.living() {
                 let extent = part.half_extent.map(|half| (half.max(0) as u32) * 2);
-                if let std::collections::btree_map::Entry::Vacant(slot) = extents.entry(extent) {
+                let shape_key = if key_by_shape {
+                    part.shape.clone()
+                } else {
+                    String::new()
+                };
+                if let std::collections::btree_map::Entry::Vacant(slot) =
+                    extents.entry((extent, shape_key))
+                {
                     let (reference, volume) = if extent.contains(&0) {
                         let volume = Volume::empty(extent);
                         (volume.content_ref(), volume)
                     } else {
-                        generate(part.half_extent)?
+                        generate(part.half_extent, &part.shape)?
                     };
                     volumes.insert(reference, volume);
                     slot.insert(reference);
@@ -81,7 +96,11 @@ impl VolumeSource for DeclaredExtentVolumes {
             return Some((part.volume, volume));
         }
         let extent = part.half_extent.map(|half| (half.max(0) as u32) * 2);
-        let reference = *self.extents.get(&extent)?;
+        let reference = self
+            .extents
+            .get(&(extent, part.shape.clone()))
+            .or_else(|| self.extents.get(&(extent, String::new())))
+            .copied()?;
         self.volume(reference).map(|volume| (reference, volume))
     }
 }
@@ -103,14 +122,16 @@ mod tests {
         let original = plate.clone();
         let generated = DeclaredExtentVolumes::generated_from_documents([&plate]).unwrap();
         let (reference, volume) = generated.resolve_part(&plate.parts[0]).unwrap();
-        let expected = ContentEntry::generate(isometer_core::Role::Plate, 0, [4, 4, 1]).unwrap();
-        assert_eq!((reference, volume), (expected.reference, &expected.volume));
+        let expected_form =
+            isometer_core::form::express(isometer_core::Role::Plate, "", [4, 4, 1], &[], 0);
+        let expected_vol = isometer_mesh::form::voxelize(&expected_form, [4, 4, 1]);
+        assert_eq!((reference, volume), (expected_vol.content_ref(), &expected_vol));
         assert_eq!(volume.size, [8, 8, 2]);
         assert!(volume.solid_count() < 8 * 8 * 2);
         assert_eq!(plate, original);
         let mut projector = LiveBodyProjector::new();
         let (mesh, _) = projector.project_body(&plate, &generated).unwrap();
-        assert_eq!(mesh.bounds(), Some(([-4, -4, -1], [4, 4, 1])));
+        assert_eq!(mesh.bounds(), Some(([-3, -3, -1], [3, 3, 1])));
     }
 
     #[test]

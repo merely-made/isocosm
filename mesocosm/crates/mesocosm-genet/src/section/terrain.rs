@@ -1,5 +1,5 @@
 use super::{Grade, PALETTE, Section};
-use isometer::lens::{TerrainAppearance, TerrainPalette};
+use isometer::lens::{Surface, TerrainAppearance, TerrainPalette};
 use isometer::space::Materials;
 
 pub fn terrain_cell(half_height:f32) -> i64 {
@@ -64,16 +64,36 @@ impl Section {
 }
 
 fn terrain_palette(style: TerrainStyle, materials: Materials) -> TerrainPalette {
-    let [soil, rock, unknown] = terrain_colours(style);
-    TerrainPalette::new([unknown])
-        .with_material(materials.water, [0.12, 0.34, 0.52])
+    let resolved = style.resolved();
+    let [soil, rock, unknown] = terrain_colours(resolved);
+    let water = if resolved == TerrainStyle::Habitat {
+        [0.035, 0.25, 0.32]
+    } else {
+        [0.12, 0.34, 0.52]
+    };
+    let palette = TerrainPalette::new([unknown])
+        .with_material(materials.water, water)
         .with_material(materials.soil, soil)
-        .with_material(materials.rock, rock)
+        .with_material(materials.rock, rock);
+    if resolved == TerrainStyle::Habitat {
+        let mut surfaces = vec![Surface::Plain; palette.len()];
+        let assign = |surfaces: &mut [Surface], mat: u8, s: Surface| {
+            if let Some(slot) = surfaces.get_mut(usize::from(mat)) {
+                *slot = s;
+            }
+        };
+        assign(&mut surfaces, materials.water, Surface::Water);
+        assign(&mut surfaces, materials.soil, Surface::Meadow);
+        assign(&mut surfaces, materials.rock, Surface::Stone);
+        palette.with_surfaces([0, 0, 0], surfaces)
+    } else {
+        palette
+    }
 }
 
 fn terrain_colours(style: TerrainStyle) -> [[f32; 3]; 3] {
     match style.resolved() {
-        TerrainStyle::Habitat => [[0.30, 0.22, 0.17], [0.25, 0.31, 0.34], [0.60, 0.23, 0.58]],
+        TerrainStyle::Habitat => [[0.23, 0.34, 0.095], [0.28, 0.25, 0.21], [0.60, 0.23, 0.58]],
         _ => [[0.38, 0.24, 0.13], [0.32, 0.34, 0.40], [0.66, 0.20, 0.72]],
     }
 }

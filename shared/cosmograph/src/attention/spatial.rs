@@ -23,17 +23,37 @@ pub struct PartAllocation {
     pub cells: BTreeMap<Key, u32>,
 }
 
+fn hash_lineage_stream(lineage: &str, tag: u64) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ tag;
+    for &b in lineage.as_bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x1000_0000_01b3);
+    }
+    h | 4
+}
+
 pub fn skin_parts(entity: &crate::schema::Entity) -> Vec<isometer_core::PartSkin> {
     let allocations = allocations(entity);
+    let fallback_pattern = hash_lineage_stream(&entity.lineage, 0x5041_5432);
+    let fallback_color = hash_lineage_stream(&entity.lineage, 0x434f_4c31);
     entity
         .parts
         .iter()
         .map(|(&part, held)| {
             let allocation = allocations.get(&part);
+            let shape = match entity.declared(part) {
+                "" => crate::anatomy::name(entity, part).unwrap_or_default().to_owned(),
+                declared => declared.to_owned(),
+            };
             isometer_core::PartSkin {
                 matter: held.matter.clone(),
                 functions: allocation.map(|a| a.cells.clone()).unwrap_or_default(),
                 capacity: allocation.map_or(0, |a| a.capacity),
+                shape,
+                form_genes: Vec::new(),
+                form_seed: 0,
+                color_seed: fallback_color,
+                pattern_seed: fallback_pattern,
                 ..isometer_core::PartSkin::new(part)
             }
         })
@@ -69,6 +89,32 @@ pub struct RegionReading {
 pub struct InspectedBody { pub body: VisibleBody, pub parts: BTreeMap<PartId, Part> }
 
 impl Simulation {
+    pub fn skin_parts(&self, entity: &crate::schema::Entity) -> Vec<isometer_core::PartSkin> {
+        let mut parts = skin_parts(entity);
+        let streams = self
+            .state
+            .lineages
+            .get(&entity.lineage)
+            .and_then(|l| l.form.as_ref())
+            .map(|g| g.streams);
+        for item in &mut parts {
+            if let Some(form) = self.part_form(entity, item.part) {
+                item.shape = form.shape;
+                item.form_genes = form.genes;
+                item.form_seed = form.seed;
+            }
+            if let Some(s) = streams {
+                if s[1] != 0 {
+                    item.color_seed = s[1];
+                }
+                if s[2] != 0 {
+                    item.pattern_seed = s[2];
+                }
+            }
+        }
+        parts
+    }
+
     fn spatial_window(&self, participant: Id, window: u64, mode: Mode, observer: Option<Id>)
         -> Result<(WindowAttention, View)> {
         let (_, _, held) = self.attention_window(participant, window)?;

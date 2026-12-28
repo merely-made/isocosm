@@ -1914,19 +1914,21 @@ The wing's default view is the 2:1 dimetric at 30°, turned in quarter steps,
 in every product, Mesocosm included. It precludes no other view (true and
 free-yaw isometric, first person, over the shoulder, Mesocosm's terrarium
 section). First person and over the shoulder use perspective in the shared
-renderer, switchable live against the overview. One principal 3D look spans
-the cameras; alternative styles are selectable. Bonsai is a reference, not
-a required aesthetic. A game's grid is a projection: the sim's volume is
-cubic, and a tile of any shape is a region of voxels an overlay lays over it.
-In the 2:1 overview a small cut along the sightline follows the tracked
-creature. It changes only the picture. Manual cuts, physical cover and
-the viewer's knowledge limits still apply.
+renderer, switchable live against the overview. One principal micro-voxel 3D
+look spans the cameras and products: near terrain traces deterministic seeded
+sub-cell relief inside declared envelopes while physical base cells stay
+authoritative for topology, cover, reach and picks, and creatures and figures
+express articulated `FORM_GRAMMAR_V2` parts with body-space seeded patterns.
+Alternative styles (smooth capsules, section views) stay selectable, and
+Bonsai remains a reference rather than a mandate. A game's grid is a
+projection over the cubic volume. In the 2:1 overview a small cut along the
+sightline follows the tracked creature without changing cover or disclosure.
 
-*Still due:* a unified scene look across cameras and products and the local follow cut.
+*Still due:* the local follow cut in the 2:1 overview.
 
-Links: draws on 18, 382, 387, 1131, 1408, isometer-landscape D4 · summary One shared 3D look and selectable styles. The default 2:1 view turns in quarter steps and cuts a local sightline when following a creature.
+Links: draws on 18, 382, 387, 1131, 1408, 1466, 1468, isometer-landscape D4, isometer-landscape D16, isometer-landscape D18 · summary One shared micro-voxel 3D look with seeded sub-cell terrain relief and articulated FORM_GRAMMAR_V2 bodies across cameras and products; selectable styles and 2:1 default remain.
 
-*Refined 2026-12-20 from case 1408. Mark: "Cut a small opening along the sightline to the creature."*
+*Refined 2026-12-27 from cases 1466 and 1468. Mark: "Subdivide visual micro-voxels over physical base cells" and "Unified micro-voxel engine".*
 
 ### Presentation 2. The detail ladder
 
@@ -1990,15 +1992,19 @@ Links: draws on 23, 296, 425, 368, 369, 372, 374, isometer-landscape D2 · summa
 
 The sun comes from the sim's light field (Ecology 5). Case 970's fixed sun,
 matching the tracer, stays as the bench's default and a host option. Ground
-and bodies cast shadows on each other from any light that asks to, and
-enclosed ground darkens; both are player options. A light carried at the eye
+and bodies cast voxel-silhouette shadows on each other from any light that
+asks to, and enclosed ground and body recesses darken under shared voxel
+ambient occlusion without double-blackening corners; both shadows and
+ambient occlusion remain player options. Primary rays through water refract
+to the riverbed with Beer-Lambert depth absorption and Fresnel sky
+reflection, lit by a directional physical sky gradient and aerial
+perspective in linear space before tone mapping. A light carried at the eye
 casts none, since everything it would shadow is already hidden from it. Case
 22 records the lighting the wing aims for.
 
-Links: draws on 970, 22, 749, ecology.5 · summary The sun is the sim's light field; the fixed sun is the bench fallback; ground and bodies cast shadows from any light that asks.
+Links: draws on 970, 22, 749, 1468, ecology.5, isometer-landscape D18 · summary The sun is the sim's light field; physical sky, optical water, voxel-silhouette shadows and unified ground/body voxel AO light the shared scene.
 
-*Reviewed 2026-10-22, new. Mark: "971 amends 970: fixed sun is the bench fallback"; and the draft's wish list dropped, 22 kept as the aim.*
-*Refined 2026-12-16: shadows are built and tested. Mark: "close the dang loops".*
+*Refined 2026-12-27 from case 1468. Mark: "Unified micro-voxel engine: hierarchical landscape ray-tracing, optical water (refraction + depth absorption + riverbed) and physical sky/voxel AO".*
 
 ### Presentation 7. Maps and remains
 
@@ -2122,31 +2128,23 @@ admission".*
 
 ### Stack 8. Marched bodies and hunks over traced terrain
 
-Terrain is traced; voxel bodies and hunks (Stack 15) are drawn as boxes
-rasterised in isometer's shared body pass, a fragment shader marching each
-living part's or hunk's voxels and writing the hit's depth, so they join the
-traced terrain by depth. The host owns the device and targets and lends
-them; games never touch a renderer. One stack-owned light and environment
-block, plain data, is read by tracer, march and skinned pass alike; a
-one-bit occlusion volume serves shadows and ambient occlusion, and no rule
-reads it. A body's soft look is the implicit lens and its skinned look a
-native pass over the part tree; the kiss3d fork is retired, and Seiche's
-`tenant` holds only the plain device, light and camera types.
-Raster shaders are WGSL/WESL, compute is CubeCL; vello draws documents.
-Isometer calls modulus's exact CPU walk, its start clamped into the box,
-rather than copying it. Other engines (scenevm) are donors of techniques,
-taken by name with a license row.
+Stable coarse terrain pages compile merged coplanar directional faces into a
+cost-gated depth and hit prepass that bounds grazing rays; near, edited and
+sub-cell terrain pages trace classed bricks (`Empty`, `Uniform`, `Packed`,
+`Dense`) hierarchically with empty-brick macro-steps and sub-brick occupancy
+masks. Voxel bodies and hunks (Stack 15) draw as boxes in isometer's shared
+body pass whose fragment march joins terrain by depth and evaluates
+body-space seeded pattern streams. The host owns the device and targets;
+one plain `tenant::LightBlock` feeds far faces, tracer, march and native
+skinned pass alike, and one one-bit occlusion volume with exact part voxel
+silhouettes (CPU and CubeCL cache) serves shadows and ambient occlusion on
+ground and bodies. A body's soft look is the implicit lens; `kiss3d` is
+retired. Raster shaders are WGSL/WESL, compute is CubeCL, vello draws
+documents, and Isometer calls modulus's exact CPU walk.
 
-*Built (hunks H9 to H12):* isometer's live body renderer supports the
-march, greedy meshes and skins. Eponym's room uses that renderer. Seiche's
-`tenant::LightBlock` carries point lights. The occlusion volume has a CPU
-implementation and a CubeCL cache; feeding it from a host and reading it
-for shadows and ambient occlusion remain separate work. A host drawing
-resting footprints as terrain does not yet show moving hunks.
+Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314, 1467, 1468, isometer-landscape D17, isometer-landscape D18 · stack · summary Merged far faces bound a hierarchical classed-brick terrain trace; marched and skinned bodies join by depth under one light block and one voxel-silhouette occlusion volume.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314 · stack · summary Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d is retired and tenant holds plain types only; WGSL raster, CubeCL compute.
-
-*Refined 2026-12-07 from case 1314. Mark: "Take the list".*
+*Refined 2026-12-27 from cases 1467 and 1468. Mark: "Cost-gated far faces + hierarchical near raymarch" and "Unified micro-voxel engine".*
 
 ### Stack 9. The atlas and residency
 

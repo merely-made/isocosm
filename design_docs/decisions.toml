@@ -8342,6 +8342,31 @@ summary = "Wounds in generated worlds come from events. Keep agentless random wo
 draws_on = ["704", "716", "bodies.12"]
 plans = ["daily-settlement", "living-world"]
 
+[cases."1466"]
+title = "Subdivide visual micro-voxels over physical base cells"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Physical base cells remain authoritative while near-camera tracing resolves deterministic seeded sub-cell micro-voxel geometry inside declared envelopes."
+draws_on = ["18", "736", "1408", "1450", "isometer-landscape D4", "stack.5"]
+plans = ["isometer-landscape"]
+
+[cases."1467"]
+title = "Cost-gated far faces bound a hierarchical near raymarch"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically."
+draws_on = ["296", "361", "362", "425", "1305", "1314", "isometer-landscape D2", "presentation.5"]
+plans = ["isometer-landscape"]
+stack = true
+
+[cases."1468"]
+title = "One unified micro-voxel look across landscape, water, sky, ambient occlusion and articulated bodies"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Unified micro-voxel engine across Isocosm and Mesocosm: optical water, physical sky, voxel AO on ground and bodies, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with seeded pattern streams."
+draws_on = ["22", "736", "749", "1179", "1263", "1299", "1300", "1313", "isometer-landscape D4", "bodies.2", "presentation.1", "presentation.6", "stack.8"]
+plans = ["isometer-landscape", "orthographic-voxel-presentation"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9271,6 +9296,28 @@ source = "design_docs/2026-12-20_isometer_landscape_plan.md"
 area = "The VTT"
 summary = "A body and edition suggest an editable appearance."
 draws_on = ["1464"]
+
+[decisions."isometer-landscape D16"]
+title = "visual sub-cell micro-voxels over physical base cells (2026-12-27), refines presentation.1; promoted to case 1466"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "Keep base cells authoritative and trace deterministic seeded sub-cell micro-voxel relief near the camera within declared envelopes."
+draws_on = ["1466", "isometer-landscape D4", "stack.5"]
+
+[decisions."isometer-landscape D17"]
+title = "cost-gated far faces and hierarchical near raymarch (2026-12-27), refines stack.8; promoted to case 1467"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Stack and engine"
+summary = "Rasterize merged coplanar far faces into a depth/hit prepass bounding grazing rays and hierarchically trace classed near, edited and sub-cell pages."
+draws_on = ["1467", "isometer-landscape D2", "presentation.5"]
+stack = true
+
+[decisions."isometer-landscape D18"]
+title = "unified micro-voxel engine across landscape, water, sky, AO and articulated bodies (2026-12-27), refines presentation.1, presentation.6 and stack.8; promoted to case 1468"
+source = "design_docs/2026-12-20_isometer_landscape_plan.md"
+area = "Presentation"
+summary = "Optical water, physical sky, unified ground and body voxel AO, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with pattern streams across Isocosm and Mesocosm."
+draws_on = ["1468", "isometer-landscape D4", "bodies.2", "presentation.1", "presentation.6", "stack.8"]
 
 [decisions."isometer-tests D1"]
 title = "the mass test (2026-11-06)"
@@ -11564,8 +11611,8 @@ draws_on = ["201", "673", "995"]
 title = "One default view"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "One shared 3D look and selectable styles. The default 2:1 view turns in quarter steps and cuts a local sightline when following a creature."
-draws_on = ["18", "382", "387", "1131", "1408", "isometer-landscape D4"]
+summary = "One shared micro-voxel 3D look with seeded sub-cell terrain relief and articulated FORM_GRAMMAR_V2 bodies across cameras and products; selectable styles and 2:1 default remain."
+draws_on = ["18", "382", "387", "1131", "1408", "1466", "1468", "isometer-landscape D4", "isometer-landscape D16", "isometer-landscape D18"]
 
 [statements."presentation.2"]
 title = "The detail ladder"
@@ -11599,8 +11646,8 @@ draws_on = ["23", "296", "368", "369", "372", "374", "425", "isometer-landscape 
 title = "Lighting"
 source = "design_docs/doctrine.md"
 area = "Presentation"
-summary = "The sun is the sim's light field; the fixed sun is the bench fallback; ground and bodies cast shadows from any light that asks."
-draws_on = ["22", "749", "970", "ecology.5"]
+summary = "The sun is the sim's light field; physical sky, optical water, voxel-silhouette shadows and unified ground/body voxel AO light the shared scene."
+draws_on = ["22", "749", "970", "1468", "isometer-landscape D18", "ecology.5"]
 
 [statements."presentation.7"]
 title = "Maps and remains"
@@ -11923,8 +11970,8 @@ stack = true
 title = "Marched bodies and hunks over traced terrain"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Terrain is traced; voxel bodies and hunks are boxes in isometer's shared body pass whose fragments march their voxels and join by depth; one plain light block for tracer, march and skinned pass; kiss3d is retired and tenant holds plain types only; WGSL raster, CubeCL compute."
-draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314"]
+summary = "Merged far faces bound a hierarchical classed-brick terrain trace; marched and skinned bodies join by depth under one light block and one voxel-silhouette occlusion volume."
+draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314", "1467", "1468", "isometer-landscape D17", "isometer-landscape D18"]
 stack = true
 
 [statements."stack.9"]

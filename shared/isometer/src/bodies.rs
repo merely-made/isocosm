@@ -77,6 +77,7 @@ struct PlacedBody {
     always_visible: bool,
     palette: Vec<PaletteColour>,
     damage: Vec<PartDamage>,
+    pattern_seed: u32,
 }
 
 impl PlacedBody {
@@ -93,6 +94,7 @@ impl PlacedBody {
             selected_part: None,
             damage: &self.damage,
             skin: None,
+            pattern_seed: self.pattern_seed,
         }
     }
 }
@@ -102,6 +104,7 @@ pub struct BodyLayer {
     renderer: LiveBodyRenderer,
     placed: Vec<PlacedBody>,
     palettes: BTreeMap<SubjectKey, Vec<PaletteColour>>,
+    pattern_seeds: BTreeMap<SubjectKey, u32>,
     surfaces: BTreeMap<SubjectKey, isometer_render::implicit::Surface>,
     pub stats: BodyFrameStats,
     pub budget: usize,
@@ -136,6 +139,7 @@ impl BodyLayer {
             renderer: LiveBodyRenderer::new(device, isometer_lens::FRAME_FORMAT, 256),
             placed: Vec::new(),
             palettes: BTreeMap::new(),
+            pattern_seeds: BTreeMap::new(),
             surfaces: BTreeMap::new(),
             stats: BodyFrameStats::default(),
             budget: 1,
@@ -176,6 +180,18 @@ impl BodyLayer {
 
     pub fn clear_palettes(&mut self) {
         self.palettes.clear();
+        self.pattern_seeds.clear();
+    }
+
+    pub fn set_pattern_seed(&mut self, subject: SubjectKey, seed: Option<u32>) {
+        match seed.filter(|&s| s != 0) {
+            Some(seed) => self.pattern_seeds.insert(subject, seed),
+            None => self.pattern_seeds.remove(&subject),
+        };
+    }
+
+    pub fn pattern_seed(&self, subject: SubjectKey) -> Option<u32> {
+        self.pattern_seeds.get(&subject).copied()
     }
 
     pub fn clear_inspection(&mut self) {
@@ -350,6 +366,11 @@ impl BodyLayer {
                             .cloned()
                             .unwrap_or_default(),
                         damage: body.damage.to_vec(),
+                        pattern_seed: self
+                            .pattern_seeds
+                            .get(&body.subject)
+                            .copied()
+                            .unwrap_or(0),
                     };
                     match isometer_render::live_body::body_bounds(placed.live()) {
                         Ok(Some(bounds)) if body.always_visible || intersects(bounds, window) => {

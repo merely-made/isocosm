@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use isometer::mesh::VolumeSource;
 use isometer::mesh::bake::Palette;
+use isometer::mesh::figure::articulate_dressed;
 use isometer::mesh::voxel::Voxels;
 use isometer::{PaletteColour, TokenBody, VolumeMap, material_colours};
 use isocosm_core::TokenId;
@@ -41,7 +41,7 @@ impl LookBodies {
             colours: material_colours(&Palette::new(vec![PLACEHOLDER_COLOUR])),
         };
         let mut volumes = VolumeMap::new();
-        add_volume(&mut volumes, &placeholder.body);
+        add_volumes(&mut volumes, &placeholder.body);
         Self {
             library,
             built: HashMap::new(),
@@ -69,12 +69,27 @@ impl LookBodies {
                 return *key;
             }
         }
+        let pose_variant = u64::from(id.0) % 9;
         let key = match self.library.resolve(&look.sprite, look.appearance.as_ref(), &look.items) {
             Ok(resolved) => {
-                let key = resolved.key;
+                let key = if resolved.articulated {
+                    resolved.key ^ pose_variant.wrapping_mul(0x9e37_79b9_7f4a_7c15)
+                } else {
+                    resolved.key
+                };
                 if !self.built.contains_key(&key) {
-                    let body = TokenBody::from_voxels(&resolved.voxels);
-                    add_volume(&mut self.volumes, &body);
+                    let articulated = resolved
+                        .articulated
+                        .then(|| {
+                            articulate_dressed(&resolved.cuts, &resolved.voxels, u64::from(id.0))
+                        })
+                        .flatten();
+                    let body = if let Some((doc, map)) = articulated {
+                        TokenBody::from_articulated(doc, map)
+                    } else {
+                        TokenBody::from_voxels(&resolved.voxels)
+                    };
+                    add_volumes(&mut self.volumes, &body);
                     let colours = material_colours(&resolved.palette);
                     self.built.insert(key, Built { body, colours });
                 }
@@ -107,9 +122,9 @@ impl LookBodies {
     }
 }
 
-fn add_volume(volumes: &mut VolumeMap, body: &TokenBody) {
-    if let Some(volume) = body.volumes.volume(body.volume) {
-        volumes.insert(body.volume, volume.clone());
+fn add_volumes(volumes: &mut VolumeMap, body: &TokenBody) {
+    for (reference, volume) in body.volumes.iter() {
+        volumes.insert(reference, volume.clone());
     }
 }
 

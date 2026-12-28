@@ -11,10 +11,10 @@ pub(crate) use materials::{body_volumes, skin_parts};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BodyMode {
-    #[default]
     Smooth,
     Capsules,
     Boxes,
+    #[default]
     Voxels,
     Hybrid,
 }
@@ -152,6 +152,15 @@ impl super::Section {
             let subject = isometer::SubjectKey(body.id);
             if layer.palette(subject) != Some(body.palette.as_slice()) {
                 layer.set_palette(subject, Some(body.palette.clone()));
+            }
+            let lineage_pat = body
+                .parts
+                .iter()
+                .find_map(|p| (p.pattern_seed != 0).then_some(p.pattern_seed))
+                .unwrap_or(0);
+            let pat = isometer::derive_pattern_seed(body.id, lineage_pat);
+            if layer.pattern_seed(subject) != (pat != 0).then_some(pat) {
+                layer.set_pattern_seed(subject, (pat != 0).then_some(pat));
             }
         }
     }

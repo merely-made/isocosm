@@ -16141,6 +16141,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Bodies and anatomy · draws on 704, 716, bodies.12 · plans living-world, daily-settlement · summary Wounds in generated worlds come from events. Keep agentless random wounds for tests.
 
+1466. **Subdivide visual micro-voxels over physical base cells.**
+      2026-12-27. Asked whether to subdivide visual micro-voxels over physical base cells, keep whole base cells with 2D normal-mapped shading, or shrink Cosmograph's authoritative physical grid everywhere, Mark: "(Recommended) Subdivide visual micro-voxels over physical base cells: keep world/edition base cells authoritative, and trace deterministic seeded sub-cell geometry (4x4x4 or 8x8x8 bevels, tufts, mortar courses, wear within declared envelopes) near the camera".
+      Outcome: refines Presentation 1 and applies Stack 5. Base cells continue to govern topology, cover, reach, routing and picks; near the camera the tracer resolves deterministic seeded sub-cell relief inside each material's declared envelope so terrain matches micro-voxel body grain without multiplying simulation state.
+
+      Links: area Presentation · draws on 18, 736, 1408, 1450, stack.5, isometer-landscape D4 · plans isometer-landscape · summary Physical base cells remain authoritative while near-camera tracing resolves deterministic seeded sub-cell micro-voxel geometry inside declared envelopes.
+
+1467. **Cost-gated far faces bound a hierarchical near raymarch.**
+      2026-12-27. Asked whether horizon and multiscale visibility should combine cost-gated merged far faces with a hierarchical near raymarch, rely on pure multi-ring ray-marching to the horizon, or mesh every terrain band as polygons, Mark: "(Recommended) Cost-gated far faces + hierarchical near raymarch (Svet ADR-0095 / landscape plan §D): rasterize merged coplanar faces for stable coarse pages into a depth/hit prepass that bounds grazing rays, and hierarchically ray-march near, edited, and sub-cell pages".
+      Outcome: refines Stack 8 and applies Presentation 5. Stable coarse pages compile merged coplanar directional faces into a depth and hit prepass that bounds grazing rays; near, edited and sub-cell pages trace classed bricks with empty-brick macro-stepping and sub-brick occupancy masks against that bound.
+
+      Links: area Stack and engine · draws on 296, 361, 362, 425, 1305, 1314, presentation.5, isometer-landscape D2 · plans isometer-landscape · stack · summary Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically.
+
+1468. **One unified micro-voxel look across landscape, water, sky, ambient occlusion and articulated bodies.**
+      2026-12-27. Asked whether this work covers the unified micro-voxel engine across landscape, optical water/sky/voxel AO and articulated `FORM_GRAMMAR_V2` creatures and figures across Mesocosm and Isocosm, or splits terrain/atmosphere from bodies, Mark: "(Recommended) Unified micro-voxel engine: hierarchical landscape ray-tracing, optical water (refraction + depth absorption + riverbed) and physical sky/voxel AO, plus articulated FORM_GRAMMAR_V2 micro-voxel bodies and pattern streams across Mesocosm and Isocosm".
+      Outcome: refines Presentation 1, Presentation 6 and Stack 8, and applies Bodies 2. Primary rays refract and attenuate through water to the riverbed with Fresnel sky reflection; physical sky response and voxel ambient occlusion ground both terrain and bodies, and body parts cast voxel-silhouette shadows; Isocosm figures and Mesocosm creatures express articulated multi-part `FORM_GRAMMAR_V2` volumes with body-space seeded pattern streams as the principal 3D look while keeping smooth and section modes selectable.
+
+      Links: area Presentation · draws on 22, 736, 749, 1179, 1263, 1299, 1300, 1313, bodies.2, presentation.1, presentation.6, stack.8, isometer-landscape D4 · plans isometer-landscape, orthographic-voxel-presentation · summary Unified micro-voxel engine across Isocosm and Mesocosm: optical water, physical sky, voxel AO on ground and bodies, voxel-silhouette shadows, and articulated FORM_GRAMMAR_V2 bodies with seeded pattern streams.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

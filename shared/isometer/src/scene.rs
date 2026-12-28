@@ -1,6 +1,6 @@
 use isometer_lens::{
     AtlasLimits, BrickChange, BrickDiagnostics, BrickFrameInput, BrickMap, BrickRevision,
-    BrickTracer, CritterPose, FRAME_FORMAT, Grade, TerrainAppearance, TerrainPalette,
+    BrickTracer, CritterPose, FRAME_FORMAT, Grade, PageTracer, TerrainAppearance, TerrainPalette,
 };
 use isometer_render::light::{LightBlock, LightError};
 
@@ -60,6 +60,7 @@ pub struct Scene {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
     tracer: BrickTracer,
+    page_tracer: PageTracer,
     map: Option<BrickMap>,
     query_terrain: query_terrain::TerrainQueryCache,
     terrain_palette: Option<TerrainPalette>,
@@ -77,6 +78,10 @@ pub struct Scene {
     pub(crate) height: u32,
     traced: wgpu::Texture,
     traced_view: wgpu::TextureView,
+    prepass_colour: wgpu::Texture,
+    prepass_colour_view: wgpu::TextureView,
+    prepass_depth: wgpu::Texture,
+    prepass_depth_view: wgpu::TextureView,
     display: wgpu::Texture,
     display_view: wgpu::TextureView,
     pub(crate) presented: Option<PresentedFrame>,
@@ -91,14 +96,20 @@ impl Scene {
     ) -> Result<Self, String> {
         let tracer =
             BrickTracer::with_format(device.clone(), queue.clone(), width, height, FRAME_FORMAT);
+        let page_tracer = PageTracer::with_format(device.clone(), queue.clone(), FRAME_FORMAT);
         let bodies = BodyLayer::new(&device, width, height, 1.0);
         let (traced, traced_view) = target(&device, width, height, FRAME_FORMAT, "traced scene");
+        let (prepass_colour, prepass_colour_view) =
+            target(&device, width, height, FRAME_FORMAT, "scene prepass colour");
+        let (prepass_depth, prepass_depth_view) =
+            crate::bodies::depth_target(&device, width, height);
         let (display, display_view) =
             target(&device, width, height, CAPTURE_FORMAT, "traced scene srgb");
         Ok(Self {
             device,
             queue,
             tracer,
+            page_tracer,
             map: None,
             query_terrain: Default::default(),
             terrain_palette: None,
@@ -116,6 +127,10 @@ impl Scene {
             height,
             traced,
             traced_view,
+            prepass_colour,
+            prepass_colour_view,
+            prepass_depth,
+            prepass_depth_view,
             display,
             display_view,
             presented: None,
@@ -127,8 +142,9 @@ impl Scene {
         self.width = width.max(1);
         self.height = height.max(1);
         self.tracer.resize(self.width, self.height);
+        self.page_tracer.invalidate_prepass();
         if let Some(outer) = &mut self.outer {
-            outer.tracer.resize(self.width, self.height);
+            outer.tracer.invalidate_prepass();
         }
         self.bodies.resize(&self.device, self.width, self.height);
         (self.traced, self.traced_view) = target(
@@ -138,6 +154,15 @@ impl Scene {
             FRAME_FORMAT,
             "traced scene",
         );
+        (self.prepass_colour, self.prepass_colour_view) = target(
+            &self.device,
+            self.width,
+            self.height,
+            FRAME_FORMAT,
+            "scene prepass colour",
+        );
+        (self.prepass_depth, self.prepass_depth_view) =
+            crate::bodies::depth_target(&self.device, self.width, self.height);
         (self.display, self.display_view) = target(
             &self.device,
             self.width,
@@ -176,7 +201,9 @@ impl Scene {
     }
 
     pub fn last_trace_diagnostics(&self) -> Option<BrickDiagnostics> {
-        self.tracer.last_diagnostics()
+        self.terrain_diagnostics
+            .or_else(|| self.page_tracer.last_diagnostics())
+            .or_else(|| self.tracer.last_diagnostics())
     }
 
     pub fn atlas_limits(&self) -> AtlasLimits {
@@ -321,14 +348,24 @@ impl Scene {
                 self.complete_query_frame(camera, false);
                 return Ok(SceneStats::default());
             }
+            let outer_prepass = if let Some(source) = outer {
+                Some(self.draw_outer_prepass(encoder, source, &frame)?)
+            } else {
+                None
+            };
+            self.copy_to_prepass(encoder);
             let revision = frame.terrain.expect("terrain present").revision();
             let roster:Vec<_> = host.roster().iter().map(|p| coordinates::pose(p,cell)).collect();
             let played = host.played().map(|p| coordinates::pose(p,cell));
             let Self {
-                tracer,
+                page_tracer,
                 map,
                 bodies,
                 traced_view,
+                prepass_colour,
+                prepass_colour_view,
+                prepass_depth,
+                prepass_depth_view,
                 terrain_palette,
                 light,
                 ..
@@ -349,11 +386,30 @@ impl Scene {
             if let Some(pose) = &played {
                 input = input.with_pose(pose);
             }
-            self.terrain_diagnostics = Some(
-                tracer
-                    .encode_with_depth(encoder, traced_view, &bodies.depth_view, input)
-                    .map_err(|error| error.to_string())?,
-            );
+            let mut near_diag = page_tracer
+                .encode_with_prepass(
+                    encoder,
+                    traced_view,
+                    &bodies.depth_view,
+                    Some((
+                        prepass_colour,
+                        prepass_colour_view,
+                        prepass_depth,
+                        prepass_depth_view,
+                    )),
+                    false,
+                    input,
+                )
+                .map_err(|error| error.to_string())?;
+            if let Some(outer::OuterPrepass::Drawn(outer_diag)) = outer_prepass {
+                outer::merge_diagnostics(&mut near_diag, outer_diag);
+            }
+            self.terrain_diagnostics = Some(near_diag);
+            if let (Some(source), Some(outer::OuterPrepass::Deferred { full: ofull, slots: oslots })) =
+                (outer, outer_prepass)
+            {
+                self.draw_outer_deferred(encoder, source, &frame, ofull, &oslots)?;
+            }
         } else {
             self.hybrid.inactive(&self.queue);
             self.prepare_shadows(host, None, if full { None } else { Some(&slots) }, Some(cell));
@@ -412,10 +468,9 @@ impl Scene {
                 tracer.encode(encoder, traced_view, input)
             };
             self.terrain_diagnostics = Some(diagnostics.map_err(|e| e.to_string())?);
-        }
-        if let Some(source) = outer {
-            self.draw_outer(encoder, source, &frame)?;
-            self.outer_drawn = true;
+            if let Some(source) = outer {
+                self.draw_outer_after_capsules(encoder, source, &frame)?;
+            }
         }
         self.terrain_upload_pending = false;
         if frame.capsules.is_none() {
@@ -442,6 +497,24 @@ impl Scene {
                 camera,
             );
         }
+    }
+
+    fn copy_to_prepass(&self, encoder: &mut wgpu::CommandEncoder) {
+        let extent = wgpu::Extent3d {
+            width: self.width,
+            height: self.height,
+            depth_or_array_layers: 1,
+        };
+        encoder.copy_texture_to_texture(
+            self.traced.as_image_copy(),
+            self.prepass_colour.as_image_copy(),
+            extent,
+        );
+        encoder.copy_texture_to_texture(
+            self.bodies.depth_texture().as_image_copy(),
+            self.prepass_depth.as_image_copy(),
+            extent,
+        );
     }
 
     fn copy_to_display(&self, encoder: &mut wgpu::CommandEncoder) {

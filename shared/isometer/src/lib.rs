@@ -34,7 +34,7 @@ pub use scene::{
 pub use tokens::{
     MissingLayer, Silhouette, TokenBody, material_colours, mesh_silhouette, scene_volumes,
 };
-pub use skin::{PartSkin, Skin, SkinBody, SkinRules, function_marks, skin};
+pub use skin::{PartSkin, Skin, SkinBody, SkinRules, derive_pattern_seed, function_marks, skin};
 pub use volumes::DeclaredExtentVolumes;
 
 pub use isometer_core::VolumeRef;

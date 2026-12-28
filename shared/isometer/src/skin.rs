@@ -2,8 +2,9 @@ use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 
 pub use isometer_core::PartSkin;
+use isometer_core::form::{self, MATERIAL_BODY, MATERIAL_EDGE};
 use isometer_core::{BodyDocument, PartId, classify};
-use isometer_mesh::{ContentEntry, ContentError, Volume};
+use isometer_mesh::{ContentError, Volume};
 use isometer_render::PartMaterial;
 
 use crate::bodies::{PaletteColour, SubjectKey};
@@ -42,7 +43,10 @@ pub struct Skin {
     pub volumes: DeclaredExtentVolumes,
     pub palettes: BTreeMap<SubjectKey, Vec<PaletteColour>>,
     pub marks: BTreeMap<SubjectKey, Vec<PartMaterial>>,
+    pub patterns: BTreeMap<SubjectKey, u32>,
 }
+
+const RAMP_LEN: usize = (MATERIAL_EDGE - MATERIAL_BODY + 1) as usize;
 
 pub fn skin<'a>(
     bodies: impl IntoIterator<Item = SkinBody<'a>>,
@@ -52,21 +56,43 @@ pub fn skin<'a>(
     for body in bodies {
         let mut document = body.document.clone();
         let mut palette: Vec<PaletteColour> = vec![[0, 0, 0]];
+        let mut ramps: Vec<([u8; 3], u8)> = Vec::new();
         let skins: BTreeMap<PartId, &PartSkin> = body.parts.iter().map(|p| (p.part, p)).collect();
+        let mut lineage_pattern = 0u64;
         for part in document.parts.iter_mut().filter(|part| !part.severed) {
-            let colour = shift(part_colour(skins.get(&part.id).copied(), rules), body.seed, rules.jitter);
-            let slot = match palette.iter().position(|held| *held == colour) {
-                Some(slot) => slot,
-                None => {
-                    palette.push(colour);
-                    palette.len() - 1
-                },
+            let pskin = skins.get(&part.id).copied();
+            if let Some(ps) = pskin
+                && ps.pattern_seed != 0
+            {
+                lineage_pattern = ps.pattern_seed;
+            }
+            let color_seed = body.seed ^ pskin.map_or(0, |s| s.color_seed);
+            let base_colour = shift(part_colour(pskin, rules), color_seed, rules.jitter);
+            let ramp_base = match ramps.iter().find(|(c, _)| *c == base_colour) {
+                Some((_, slot)) => *slot,
+                None if palette.len() + RAMP_LEN <= 240 => {
+                    let start = palette.len() as u8;
+                    palette.extend(anatomical_ramp(base_colour));
+                    ramps.push((base_colour, start));
+                    start
+                }
+                None => ramps.first().map_or(1, |(_, slot)| *slot),
             };
-            let slot = u8::try_from(slot).unwrap_or(u8::MAX);
-            let volume = form(part.half_extent, slot)?;
+            let shape_name = if !part.shape.is_empty() {
+                part.shape.as_str()
+            } else {
+                pskin.map_or("", |s| s.shape.as_str())
+            };
+            let genes = pskin.map_or(&[][..], |s| s.form_genes.as_slice());
+            let form_seed = pskin.map_or(0, |s| s.form_seed);
+            let volume = form_v2(part.half_extent, shape_name, genes, form_seed, ramp_base);
             let reference = volume.content_ref();
             out.volumes.insert(reference, volume);
             part.volume = reference;
+        }
+        let pattern_u32 = derive_pattern_seed(body.seed, lineage_pattern);
+        if pattern_u32 != 0 {
+            out.patterns.insert(body.subject, pattern_u32);
         }
         out.marks.insert(body.subject, function_marks(body.parts));
         out.palettes.insert(body.subject, palette);
@@ -75,23 +101,62 @@ pub fn skin<'a>(
     Ok(out)
 }
 
-fn form(half: [i32; 3], slot: u8) -> Result<Volume, ContentError> {
+fn anatomical_ramp(base: [u8; 3]) -> [[u8; 3]; RAMP_LEN] {
+    let scale = |c: [u8; 3], num: u16, den: u16, add: i16| -> [u8; 3] {
+        c.map(|v| ((i32::from(v) * i32::from(num) / i32::from(den)) + i32::from(add)).clamp(0, 255) as u8)
+    };
+    let lum = (u16::from(base[0]) + u16::from(base[1]) * 2 + u16::from(base[2])) / 4;
+    let sensor = if lum > 110 {
+        scale(base, 36, 100, -8)
+    } else {
+        scale(base, 145, 100, 42)
+    };
+    [
+        base,                         // MATERIAL_BODY (exact base colour)
+        scale(base, 88, 100, -2),     // MATERIAL_LIMB
+        scale(base, 112, 100, 10),    // MATERIAL_PLATE
+        sensor,                       // MATERIAL_SENSOR
+        scale(base, 68, 100, -4),     // MATERIAL_JOINT
+        scale(base, 122, 100, 18),    // MATERIAL_EDGE
+    ]
+}
+
+pub fn derive_pattern_seed(member_seed: u64, lineage_pattern: u64) -> u32 {
+    if member_seed == 0 && lineage_pattern == 0 {
+        return 0;
+    }
+    // Keep the lowest 2 bits from lineage_pattern (when present) so members of one
+    // lineage share a species pattern motif (bands, rosettes, saddle, scale fleck)
+    // while member_seed shifts phase and individual markings!
+    let mut h = (lineage_pattern ^ member_seed.wrapping_mul(0x9e37_79b9_7f4a_7c15))
+        .wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    h ^= h >> 30;
+    let raw = (h as u32) | 4u32;
+    if lineage_pattern != 0 {
+        (raw & !3u32) | ((lineage_pattern as u32) & 3u32)
+    } else {
+        raw
+    }
+}
+
+fn form_v2(
+    half: [i32; 3],
+    shape_name: &str,
+    genes: &[(String, i32)],
+    form_seed: u64,
+    ramp_base: u8,
+) -> Volume {
     let extent = half.map(|h| (h.max(0) as u32) * 2);
     if extent.contains(&0) {
-        return Ok(Volume::empty(extent));
+        return Volume::empty(extent);
     }
-    let mut volume = ContentEntry::generate(classify(half), 0, half)?.volume;
-    let [dx, dy, dz] = volume.size;
-    for z in 0..dz {
-        for y in 0..dy {
-            for x in 0..dx {
-                if volume.get(x, y, z) != 0 {
-                    volume.set(x, y, z, slot);
-                }
-            }
-        }
+    let expressed = form::express(classify(half), shape_name, half, genes, form_seed);
+    let mut volume = Volume::empty(extent);
+    for (v, slot, _) in form::solid(&expressed, half) {
+        let offset = slot.saturating_sub(MATERIAL_BODY).min((RAMP_LEN - 1) as u8);
+        volume.set(v[0], v[1], v[2], ramp_base.saturating_add(offset));
     }
-    Ok(volume)
+    volume
 }
 
 fn part_colour(part: Option<&PartSkin>, rules: &SkinRules) -> [u8; 3] {

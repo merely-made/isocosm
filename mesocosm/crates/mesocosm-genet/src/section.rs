@@ -78,7 +78,7 @@ impl From<[cosmograph::spatial::Pose;2]> for Walk {
     fn from(poses:[cosmograph::spatial::Pose;2])->Self {Self {poses,stride:None}}
 }
 
-pub(crate) use bodies::{body_volumes, skin_parts};
+pub(crate) use bodies::body_volumes;
 
 impl SiteScene {
     pub fn at(&self, id: u64) -> Option<[i32; 3]> {

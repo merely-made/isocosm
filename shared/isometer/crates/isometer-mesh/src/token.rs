@@ -23,6 +23,17 @@ impl TokenBody {
         Self::from_volume(Volume::from_voxels(voxels))
     }
 
+    pub fn from_articulated(document: BodyDocument, volumes: VolumeMap) -> Self {
+        let volume = document
+            .part(document.root)
+            .map_or(VolumeRef::from_tag(0), |p| p.volume);
+        Self {
+            document,
+            volumes,
+            volume,
+        }
+    }
+
     pub fn from_layers(layers: &[&Voxels]) -> Self {
         Self::from_voxels(&compose(layers))
     }

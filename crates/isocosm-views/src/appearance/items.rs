@@ -104,6 +104,8 @@ impl Library {
         Ok(Resolved {
             voxels,
             palette: Palette::new(colours),
+            cuts: Vec::new(),
+            articulated: false,
             key: hasher.finish(),
         })
     }

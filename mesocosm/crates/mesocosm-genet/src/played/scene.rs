@@ -86,7 +86,7 @@ pub fn site_scene_sighted(runtime: &mesocosm_runtime::Runtime,
             Some(held.pose.clone())
         };
         bodies.push(PlacedBody { id, document, at:volume.to_ground(cell), physical, walks: vec![],
-            parts: crate::section::skin_parts(e), materials: vec![], palette: vec![],
+            parts: sim.skin_parts(e), materials: vec![], palette: vec![],
             tint:tint_of(trophic::of(e)), alive:e.alive, display: None });
     }
     let volumes = body_volumes(&mut bodies)?;
@@ -116,7 +116,7 @@ pub fn placed(
             physical: None, walks: vec![],
             at: [0; 3],
             tint: tint_of(trophic::of(entity)),
-            parts: crate::section::skin_parts(entity), materials: vec![], palette: vec![],
+            parts: sim.skin_parts(entity), materials: vec![], palette: vec![],
             alive: entity.alive, display: None })
         .collect();
     super::layout::residents(volume, &mut bodies, |id| sim.state().population.get(id)?.patch.map(|p| p.cell));
@@ -175,7 +175,7 @@ pub fn placed_physical(sim: &Simulation, site: Id,
         }
         bodies.push(PlacedBody { id, document, at:cell, physical:Some(at.pose.clone()),
             walks: walks.get(&id).cloned().unwrap_or_default(),
-            parts: crate::section::skin_parts(entity), materials: vec![], palette: vec![],
+            parts: sim.skin_parts(entity), materials: vec![], palette: vec![],
             tint:tint_of(trophic::of(entity)), alive:entity.alive, display: None });
     }
     Ok(bodies)

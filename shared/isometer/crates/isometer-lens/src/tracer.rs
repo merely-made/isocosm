@@ -6,8 +6,8 @@ use web_time::Instant;
 #[cfg(test)]
 mod counters;
 mod lease;
-mod light;
-mod params;
+pub(crate) mod light;
+pub(crate) mod params;
 mod residency;
 mod types;
 
@@ -128,7 +128,15 @@ impl BrickTracer {
             MAX_ROSTER_CAPSULES * 2,
             light::light_wgsl(),
             shadow_wgsl(1),
-            concat!(include_str!("surface.wgsl"), "\n", include_str!("tracer.wgsl"))
+            concat!(
+                include_str!("prepass_none.wgsl"),
+                "\n",
+                include_str!("surface.wgsl"),
+                "\n",
+                include_str!("tracer.wgsl"),
+                "\n",
+                include_str!("tracer_roster.wgsl")
+            )
         );
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("brick tracer"),

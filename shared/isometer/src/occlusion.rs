@@ -75,6 +75,30 @@ impl Mover {
     }
 
     pub fn part(world_from_box: [[f32; 4]; 4], size: [f32; 3]) -> Option<Self> {
+        Self::part_with_cells(world_from_box, size, None)
+    }
+
+    pub fn part_voxels(
+        world_from_box: [[f32; 4]; 4],
+        size: [f32; 3],
+        grid: [u32; 3],
+        cells: Vec<u32>,
+    ) -> Option<Self> {
+        if grid.iter().any(|&g| g == 0 || g > SPAN as u32) {
+            return None;
+        }
+        let needed = (grid[0] as usize * grid[1] as usize * grid[2] as usize).div_ceil(32);
+        if cells.len() < needed {
+            return None;
+        }
+        Self::part_with_cells(world_from_box, size, Some((grid, cells)))
+    }
+
+    fn part_with_cells(
+        world_from_box: [[f32; 4]; 4],
+        size: [f32; 3],
+        voxels: Option<([u32; 3], Vec<u32>)>,
+    ) -> Option<Self> {
         let axis = |k: usize| [0, 1, 2].map(|r| world_from_box[k][r]);
         let mut rotation = [[0; 3]; 3];
         let mut extent = [0; 3];
@@ -84,12 +108,23 @@ impl Mover {
             if !(length.is_finite() && length > 0.0) {
                 return None;
             }
-            rotation[k] = a.map(|v| (v / length * TURN as f32).round() as i32);
-            let side = size[k] * length * SUB as f32;
-            if !side.is_finite() || side > (SPAN * SUB) as f32 {
+            let world_side = size[k] * length;
+            let side = world_side * SUB as f32;
+            if !side.is_finite() || world_side <= 0.0 || side > (SPAN * SUB) as f32 {
                 return None;
             }
-            extent[k] = side.round() as i32;
+            if let Some((grid, _)) = &voxels {
+                let ratio = grid[k] as f32 / world_side;
+                rotation[k] = a.map(|v| {
+                    (v / length * ratio * TURN as f32)
+                        .round()
+                        .clamp((-2 * TURN) as f32, (2 * TURN) as f32) as i32
+                });
+                extent[k] = (grid[k] as i32) * SUB;
+            } else {
+                rotation[k] = a.map(|v| (v / length * TURN as f32).round() as i32);
+                extent[k] = side.round() as i32;
+            }
         }
         let origin = [0, 1, 2].map(|r| world_from_box[3][r] * SUB as f32);
         origin
@@ -99,7 +134,7 @@ impl Mover {
                 rotation,
                 origin: origin.map(|v| v.round() as i64),
                 size: extent,
-                cells: None,
+                cells: voxels.map(|(_, c)| c),
             })
     }
 
