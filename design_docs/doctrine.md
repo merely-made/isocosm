@@ -1765,27 +1765,28 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-A deliberative critter chooses one Choice process per tick. It may reconsider
-an empty choice once at a later pass start. The lineage's small integer
-recurrent policy weighs needs by drives, mood, senses, state, bond-weighted
-nudges and priorities. Each member learns its own delta. Worlds without
-policies use hand-written scores; non-choosers grow by developmental grammar.
-Choice proposes a feasible act; resolution settles it. Log nudges as native
-commands. Each bond weights a placeless participant's influence on one
-critter. Suggestions use what the chooser knew and weighed. An approved
-journey is a goal under the bond, followed when the chooser allows.
-Distinguish standing advice from generalizing demonstrations and outcomes.
-Traits bound a bank of learned responses to cues, not a script. Members
-improvise. One pursuit can help another without a shared aim or joint tactic
-at review. A collective act requires a collective. Keep distinguished deeds
+A deliberative critter chooses one Choice process per tick. Reconsider
+an empty choice at most once at a later pass start. The small integer
+recurrent lineage policy weighs needs by drives, mood, senses, state,
+bond-weighted nudges and priorities. Members learn personal deltas.
+Without a policy use hand-written scores; non-choosers grow by grammar.
+Log nudges as native commands. A bond weights a placeless participant's
+influence on one critter. Suggestions use what the chooser knew and weighed.
+An approved journey offers a goal, followed when the chooser allows.
+Separate standing advice from learning across demonstrations and outcomes.
+Traits bound the cost and capacity of remembered responses. Let players
+protect responses and edit explicit triggers, including place and target.
+Learning can suggest conditions. All required cues must match for the
+response to weigh on a feasible choice. Resolution settles the attempt.
+Members improvise. One pursuit can help another without a shared tactic
+at review. Collective acts require collectives. Keep distinguished deeds
 and earned options. A response needs actual transmission to pass on.
 
-*Status:* Integer scores and act bonuses exist. The response bank,
-recurrent context and generalization across circumstances remain open.
+*Open:* Response bank, recurrent context and generalization.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, sim-execution D6 · summary Choices weigh priorities and personal learning. Traits bound responses, tactics emerge, and a deed is not a transmission.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, sim-execution D6 · summary Players can protect learned responses and edit the conditions under which they influence a choice. A match is not an order. Tactics emerge.
 
-*Refined 2026-12-28 from case 1476. Mark: "Keep its history and any options earned for review. Others need an actual route of transmission to use the response. (Recommended)"*
+*Refined 2026-12-28 from case 1482. Mark: "2 sounds good, with respect to place/target as conditions too! 1, as a suggestion, perhaps, but even just suggesting triggers for behaviors and letting the player examine/edit them to shape the phenotypical behaviors of their species would be cool!"*
 
 ### Directing 5. Attention
 
@@ -2374,24 +2375,25 @@ A round is an epoch (Record 7). Pick a known lineage (outpaced in biomass,
 incorporated, forked or met). Watch any known line; only a bond sways it.
 Start where it lives; one step beyond its range requires actual travel.
 The first round can start at habitability (first suitable boundary with a
-member) or later. Recruit local residents. Only at round start can a
-supported party grow new members, paying once from real local stocks.
-Remote supplies must arrive first. Edit credits stay separate.
-The expedition lasts while any member lives, including detached scouts.
+member) or later. Recruit residents. Only at round start may supported
+parties grow new members. Spend real stocks once from one local pool in
+accepted order. Refuse a shortfall, show what remains and allow revision.
+Distant supplies must arrive first. Edit credits stay separate.
+An expedition lasts while any member lives, including detached scouts.
 After a wipe keep managing and watching. Recruit survivors for another
 run in the same epoch. Other relatives never extend the lost run.
-End the round by agreement after a span set beforehand or by a condition
-from verified offers. With no members anywhere, wait it out or offer to
-forfeit or end it where allowed. Others agree or play on. Apply edits to
-survivors, dormant propagules or the nearest living fork; else lose them.
-Regional collapse can cause migration along routes. After extinction pick
-another line here or a new world. A total collapse remains watchable.
+End the round by agreement after a span set beforehand or by a verified condition.
+With no members anywhere, wait or offer to forfeit or end where allowed.
+Others agree or play on. Apply edits to survivors, dormant propagules or
+the nearest living fork; else lose them. Regional collapse can cause
+migration along routes. After extinction pick another line here or a
+new world. A total collapse remains watchable.
 
 *Open:* Expedition membership, paid starts and relaunch within a round.
 
-Links: draws on 179, 181, 229, 230, 751, 753, 1199, 1210, 1211, 1212, 1213, 1217, 1469, 1470, 1474, 1475, 1478 · summary Recruit residents or pay local stocks for growth at round start. Relaunch from residents after a wipe without ending the epoch.
+Links: draws on 179, 181, 229, 230, 751, 753, 1199, 1210, 1211, 1212, 1213, 1217, 1469, 1470, 1474, 1475, 1478, 1483 · summary An expedition is distinct from the epoch. Only round start allows spawning. Spend local stocks in accepted order, never silently reduce a party. Recruit residents after a wipe.
 
-*Refined 2026-12-28 from case 1478. Mark: "Use real stocks at the starting site. Distant resources must get there first. Keep edit credits separate. (Recommended)"*
+*Refined 2026-12-28 from case 1483. Mark: "Use one pool. The first accepted request spends 5; the other sees 1 available and can revise. Never silently shrink a party. (Recommended)"*
 
 
 ### Mesocosm 4. Physical space is the game's

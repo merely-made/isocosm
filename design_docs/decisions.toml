@@ -8463,6 +8463,30 @@ summary = "Pausing wildlife freezes biological age and deadlines. Calendar dates
 draws_on = ["1433", "living-world D1", "processes.7"]
 plans = ["living-world", "tabletop-application"]
 
+[cases."1481"]
+title = "A bounded repertoire with a cost"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories."
+draws_on = ["1472", "bodies.3", "bodies.15"]
+plans = ["mesocosm-game", "mesocosm-overlay"]
+
+[cases."1482"]
+title = "Make the conditions for a response editable"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser."
+draws_on = ["1401", "1421", "1472", "1476"]
+plans = ["mesocosm-game", "mesocosm-overlay"]
+
+[cases."1483"]
+title = "Concurrent growth spends one local pool"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise."
+draws_on = ["1474", "1478"]
+plans = ["lineage-rounds", "mesocosm-game"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10164,6 +10188,27 @@ area = "Mesocosm"
 summary = "Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate."
 draws_on = ["1478"]
 
+[decisions."mesocosm-game D23"]
+title = "a bounded repertoire with a cost (2026-12-28), refines directing.4; promoted to case 1481"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories."
+draws_on = ["1481"]
+
+[decisions."mesocosm-game D24"]
+title = "make the conditions for a response editable (2026-12-28), refines directing.4; promoted to case 1482"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Directing and play"
+summary = "Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser."
+draws_on = ["1482"]
+
+[decisions."mesocosm-game D25"]
+title = "concurrent growth spends one local pool (2026-12-28), refines mesocosm.3; promoted to case 1483"
+source = "mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md"
+area = "Mesocosm"
+summary = "Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise."
+draws_on = ["1483"]
+
 [decisions."mesocosm-overlay D1"]
 title = "the first slice (2026-10-31), applies Directing 4"
 source = "mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md"
@@ -11429,8 +11474,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Choices weigh priorities and personal learning. Traits bound responses, tactics emerge, and a deed is not a transmission."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "sim-execution D6"]
+summary = "Players can protect learned responses and edit the conditions under which they influence a choice. A match is not an order. Tactics emerge."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -11625,8 +11670,8 @@ draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "121
 title = "Starting, losing and going on"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "Recruit residents or pay local stocks for growth at round start. Relaunch from residents after a wipe without ending the epoch."
-draws_on = ["179", "181", "229", "230", "751", "753", "1199", "1210", "1211", "1212", "1213", "1217", "1469", "1470", "1474", "1475", "1478"]
+summary = "An expedition is distinct from the epoch. Only round start allows spawning. Spend local stocks in accepted order, never silently reduce a party. Recruit residents after a wipe."
+draws_on = ["179", "181", "229", "230", "751", "753", "1199", "1210", "1211", "1212", "1213", "1217", "1469", "1470", "1474", "1475", "1478", "1483"]
 
 [statements."mesocosm.4"]
 title = "Physical space is the game's"

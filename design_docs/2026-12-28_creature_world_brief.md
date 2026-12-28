@@ -20,8 +20,9 @@ taught them in what they do next, perhaps when you meet them in another game.
 the whole line and make local requests. The expedition is what you can
 lose. An individual is who you might miss.
 
-**How to read this.** See the [32 capabilities](#capability-inventory),
-[scale and limits](#how-large-a-world) and [W1–W10](#how-this-fits-the-living-world-plan).
+**How to read this.** See [the response editor](#what-a-response-remembers),
+[32 capabilities](#capability-inventory), [scale and limits](#how-large-a-world)
+and [W1–W10](#how-this-fits-the-living-world-plan).
 "Existing" identifies a mechanism or ruling, not an integrated feature.
 Proposals are **Reading, not ruled**. A quoted idea is evidence of intent,
 not permission to replace a different ruling. Numbers in design examples
@@ -76,9 +77,12 @@ residents and fifteen remain outside the party. Growing five instead
 requires local support and a single debit to the starting site's real
 lineage stocks. Distant supplies must arrive first. Credits for an edit
 cannot buy tissue. Check eligibility and funding against the same revision.
-Concurrent applications cannot spend the last reserve twice. On refusal
-explain the shortfall and leave the population and stocks unchanged.
-Show the source, cost and result before committing.
+In co-op both players spend from one local pool (1483). Suppose both
+ask for five of the same form, and stocks will grow six. The first
+accepted request gets five. Refuse the second whole request, show the
+remaining capacity of one and let the player revise. Nobody gets a
+smaller party without choosing it. A retry of an accepted request
+cannot pay or grow the same lives again.
 
 [Mesocosm's decisions](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#decisions)
 separate an expedition from the epoch. If five deployed foragers die,
@@ -225,26 +229,40 @@ player request, independent behavior and GM-less play.
   missingness. It is not a general recurrent mind. Neither a fixed number
   of neurons nor four strategy slots was decided by the conversation.
 
-**What goes in a strategy slot.** Traits limit the bank of learned
-responses to cues (case 1472). A slot might bias approach height when
-a branch vibrates. It does not prescribe a path, conjure the ability
-to fly or bind a second bat to distract the vine. A creature with an
-empty bank can still act. Keep the number and kinds of slots a property
-of the expressed creature, not a universal four or a scale of intelligence.
+### What a response remembers
 
-A distinguished member's deed and earned review options can outlive the
-only creature that knew the response (case 1476). To acquire that response,
-another life needs actual transmission under the world's rules. A recorded
-birth with an inherited bias and an observed maneuver are different routes.
-Independently learning the same trick is not a transmission.
+A learned response is a **preference under explicit conditions**, not a
+script. The learner can suggest which cues predicted success. Show the
+suggestion separately from the rule the creature actually uses. Let the
+player examine and edit those conditions (1482).
 
-**Reading, not ruled:** store a versioned cue pattern, eligible action
-family, learned change in preference, evidence for and against, last use
-and source. Evaluate the bank beside the chooser, before commitment.
-If a part is lost, mask the unusable action rather than erasing a lesson.
-If the bank fills, compare replacement by recent usefulness with protection
-for rare but costly encounters. Test a full bank, a misleading cue, two
-contradictory teachers and a body that can no longer act on the advice.
+| Example: approaching fruit | What the player can inspect |
+| --- | --- |
+| When | The bat is at the river bend, recognizes this tree and senses a branch shaking. |
+| Prefer | Approach below the branch. The bat can still refuse or find another route. |
+| Proposed change | Drop the tree restriction but keep the place and motion tests. Show which previously observed approaches would now match, including false alarms. |
+| Result | A different tree at the bend can now match. The same motion upstream still fails the place test. Check clearance, wings and reserves before weighing descent against retreat. |
+
+A specific place, a particular target and a sensed property of a target
+are different conditions. A disguise can satisfy an appearance test.
+A hidden species ID cannot. If a required cue is unknown, the creature
+cannot count it as satisfied. Separate “couldn't tell”, “didn't match”,
+“couldn't do it” and “chose otherwise”. Matching a condition never
+causes a wound or guarantees an action.
+
+A member's deed and earned review options can outlive the only creature
+that knew the response (1476). Preserve the actual route of transmission.
+An inherited predisposition, imitation and independent rediscovery may
+look alike in play; they have different histories.
+
+**Capacity and cost (1481).** A specialist need not carry the full
+repertoire of a migrant. The player can protect responses worth keeping.
+A single response can serve many places if the same cues suffice.
+An animal can still improvise when every slot is occupied. A lock does
+not grow tissue, add a sense or make another member know the response.
+
+For the proposed records, replay rules and checks see [learning a strategy
+from play](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
 
 For a learned scorer, compare a small feedforward function of current cues
 with the same inputs plus recurrent state. Hold the menu, history and
@@ -439,7 +457,7 @@ whole-game inventory. They are not an implementation order.
 | --- | --- | --- |
 | [Senses and beliefs](../shared/cosmograph/src/senses.rs) | Keep perception, testimony and hidden truth separate. | A mimic can deceive; an unseen attacker does not warn the player. |
 | [Autonomy](../shared/cosmograph/src/directing/choice.rs) | Combine needs, trust and priorities with feasible choices. | The creature can decline an order and go on acting. |
-| [Strategies](../shared/cosmograph/src/directing/movement/mod.rs) | Join the trait-limited response bank to the chooser, independently of its movement rule. | A grounded creature can seek cover by another available means. |
+| [Strategies](../shared/cosmograph/src/directing/movement/written.rs) | Show the proposed and actual conditions for each remembered response and protect selected responses. | The same cue at another place can match after an edit. A missing wing still blocks flight. |
 | [Learning](../shared/cosmograph/src/directing/movement/fit.rs) | Compare admitted demonstrations with later consequences. | Retained behavior differs from shuffled lessons on unfamiliar ground. |
 | [Communication](../shared/cosmograph/src/party.rs) | Require a witness, a channel and a receiver. | A warning changes only those able to receive it. |
 | [Collectives](../shared/cosmograph/src/social/settlement.rs) | Give shared bodies, settlements and institutions real stocks and commitments. | A road can affect migration after its builders die. |
@@ -462,7 +480,7 @@ whole-game inventory. They are not an implementation order.
 | [Resolution](../shared/cosmograph/src/population/dynamics/rings.rs) | Move between individuals, bands and populations. | Counts and stocks survive a round trip. Compare behavior distributions across scales. |
 | [Contested claims](../shared/cosmograph/src/history.rs) | Resolve from common input and commit in a defined order. | Worker order cannot allocate the last berry twice. |
 | [Saves](../shared/cosmograph/src/history.rs) | Separate an integrity witness from recoverable state. Evaluate resumable snapshots plus a bounded log tail. | Compare full replay with restored state including deferred effects and pending lessons. |
-| [Co-op](../crates/isonetry/src/family.rs) | Adapt family sessions to party grants, conflict, pace and reconnection. | Split seats across sites; compare what each sees and what resumes after a disconnect. |
+| [Co-op](../crates/isonetry/src/family.rs) | Adapt family sessions to party grants, one local stock pool, pace and reconnection. | Two requests for five against six grow five, then refuse. Reconnecting cannot spend twice. |
 
 ### Presentation, content and production
 
@@ -568,22 +586,21 @@ owns work and scheduling. The [session plan](2026-10-28_session_network_plan.md)
 and [tabletop plan](2026-12-24_tabletop_application_plan.md) own the host
 and seats. None of those plans needs a second simulation to support another view.
 
-## Decisions still needed
+## What the rulings settle
 
 The [game decisions](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#decisions)
-and [living-world decisions](2026-12-26_living_world_plan.md#decisions)
-settle the twelve questions put on 28 December (1469–1480). In particular,
-a campaign needs a joint witness of its exact founding, settlement, advance
-and replay. Other ecology offers keep the four-event test. Replaying a
-candidate is evidence for part of the check, not an admitted table.
+cover who acts, what can be learned, how expeditions end and what they
+cost. The [living-world decisions](2026-12-26_living_world_plan.md#decisions)
+govern passage and the optional campaign. A campaign needs a joint
+witness of exact founding, settlement, advance and replay. Other ecology
+offers keep the four-event test. Replaying a candidate is evidence for
+part of the check, not an admitted table.
 
-The following choices remain open. They do not change those answers.
-
-| Where the answers differ | Consequences |
-| --- | --- |
-| **What happens when the response bank is full?** | Replacing the least recently useful response favors local adaptation. Protecting rare, costly lessons can preserve a survival response across a long migration but leaves less room to learn. Compare return to the original habitat after the bank has filled. |
-| **Who can spend the last local stock in co-op?** | Equally granted players could spend in accepted order, or reserve shares for different expeditions. The former permits a race; the latter can leave a party stranded beside unused resources. Either way, one actual local debit per accepted growth. |
-| **How does a remembered response generalize?** | Matching explicit cue ranges makes each match readable. A learned similarity score can recognize combinations the author did not specify. Compare imitation, false alarms and loss after a change of habitat, with the same trait limit and evidence. |
+**Still open:** how the body provides response capacity, whether dormant
+and ready responses cost the same, what a lock protects when the bank
+is full, and who receives an edited trigger. Brain size and biome-specific
+sets are proposals. The distinction between preserving history and
+transmitting a response still holds.
 
 **Completion test for the whole design.** Found a world from the chosen
 rules; trace a changed habitat into a changed opportunity; account for

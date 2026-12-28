@@ -380,8 +380,9 @@ choose a place where it lives. The older one-step fringe (1211) is a
 journey paid from the occupied range, not free placement. Choose existing
 residents or grow supported new members at round start, debiting the
 lineage reserve once from actual stocks there (1478). Distant supplies
-must arrive first. LR9's edit credits cannot supply tissue. A death
-removes one expedition member. D4's heir
+must arrive first. LR9's edit credits cannot supply tissue. Growth
+uses one local pool in accepted order (1483), not a pool for each seat.
+A death removes one expedition member. D4's heir
 order can help find surviving kin; a living relative outside this
 expedition cannot extend it. After the last expedition death keep
 watching and directing; another run in this epoch recruits residents.
@@ -401,7 +402,9 @@ It is built in four steps:
 - **LR1.2, the start.** Validate the lineage, occupancy, available
   members and local support. A recruitment transfers existing members
   once. A round-start spawn funds their growth once. Refuse a stale or
-  unaffordable application without changing either account.
+  unaffordable application without changing either account. Recheck
+  the entire requested roster against the remaining stocks. A smaller
+  roster needs a revised request, never an automatic substitution.
 - **LR1.3, the round's end.** The call after an agreed span, the first
   condition, waiting out with a forfeit, and D7's three modes. Today the
   boundary fires on the epoch's tick count and nothing else ends one, which is
@@ -706,17 +709,23 @@ For paid specialization (1385) debit explicitly funded, persistent shared
 lineage credits by added weighted adult mass, with a configurable minimum
 of one credit by default. Natural isolation never incurs this charge.
 Players may share a lineage or play their own (1221). Sharing one, they
-plant its critters, add to its budget and add edits to its gene pool, and
-individuating a played critter draws on that budget. Each edit proposes a
+draw on the same local stocks for growth (LR1, 1483) and contribute
+edits and credits to the gene pool. Individuation spends credits.
+Conflicting growth requests do not fork the line. Each edit proposes a
 child revision: matching edits merge and conflicting ones fork the line, the
 drift carrying a branch nobody claims (1205). Extends the overlay plan's EB6.
-- Done when: two participants' matching edits commit one revision and
+- Done when: let two seats each ask for five of the same form at a site
+  that supports six. The first accepted request creates five. The second
+  creates none, spends nothing and shows that one is affordable. Only a
+  revised request can use the remainder. Repeat in reverse order, with a
+  duplicate delivery and after reconnect. Keep edit credits unchanged.
+  Separately, two participants' matching edits commit one revision and
   conflicting ones leave two lines, each with its proposer; an unclaimed
   branch drifts; a shared budget is spent by individuation and refuses past
   empty; a player waiting out a round may offer to forfeit and the others'
   agreement ends it; all of it replays between two hosts.
 - Needs: LR1, LR3; `session-network`; `mesocosm-overlay` EB6
-- Rulings: 1205, 1217, 1221; Ecology 1, Mesocosm 6
+- Rulings: 1205, 1217, 1221, 1478, 1483; Ecology 1, Mesocosm 3 and 6
 
 ### LR10. Crossings and the candidate kingdoms
 A lineage changes scale by a major transition at a boundary (1209). The
@@ -1086,6 +1095,9 @@ and the next conditions (D31) are answered. Left:
   the line is left". No dormant or propagule state exists in code.
 
 ## Progress
+
+- **2026-12-28.** LR1 and LR9 now distinguish contention over growth
+  stocks from conflicting edits (1483). The shared-pool check remains open.
 
 - **2026-12-28.** Revised LR1 and LR7 for the lineage, expedition and
   ability rulings. Implementation and new checks are open.

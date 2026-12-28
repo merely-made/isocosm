@@ -540,6 +540,14 @@ Settled by D6 and D7 of Mordial's plan. Build
 there. It is the specification and its done-conditions are this phase's. This section places
 it in the code and fills in what F leaves open.
 
+**Boundary with Mesocosm (1482).** W7 ranks movement alternatives. The
+[response editor](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
+is separate: it lets a player examine and edit the explicit conditions
+that bring a learned preference into a choice. A proposed condition is
+not a paraphrase of W7's weights. It cannot reveal an unsensed target,
+create an ability, count as a paid demonstration or bypass Mordial's
+restriction on editing its movement rule during a run.
+
 **Build.**
 
 - `cg/directing/movement/`: the rule and its versioned input list; the
@@ -908,3 +916,5 @@ are produced here and the price is not.
 - **2026-12-28.** Recorded D11–D12 and the expedition scope of W9
   (1477). A campaign needs its own joint witness. Older findings and
   the local prototype predate these decisions. They do not close W10.
+- **2026-12-28.** Distinguished W7's movement rule from the conditional
+  responses in Mesocosm (1482). W7 retains Mordial F's acceptance checks.

@@ -16231,6 +16231,24 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area The VTT · draws on 1433, processes.7, living-world D1 · plans living-world, tabletop-application · summary Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts.
 
+1481. **A bounded repertoire with a cost.**
+      2026-12-28. A creature’s three slots are full. What keeps a seasonal response available? Mark: "this should be limited but structured... like, biome-dependent strategies? perhaps dormant behaviors triggered by environment? but that itself sounds like an ability afforded by complexity of brain, so maybe brain tier/size can gate it? and then a player can lock the ones that make sense. thus, creatures that specialize to one biome don't necessarily need as much complexity, and can reduce the overhead of the extra ability loadouts. so have what you want with a cost?"
+      Outcome: refines directing.4. A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories.
+
+      Links: area Directing and play · draws on 1472, bodies.3, bodies.15 · plans mesocosm-game, mesocosm-overlay · summary A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories.
+
+1482. **Make the conditions for a response editable.**
+      2026-12-28. How does a learned response generalize? Option 2 required all explicit conditions to match. Option 1 let the learner infer which cues mattered. Mark: "2 sounds good, with respect to place/target as conditions too! 1, as a suggestion, perhaps, but even just suggesting triggers for behaviors and letting the player examine/edit them to shape the phenotypical behaviors of their species would be cool!"
+      Outcome: refines directing.4. Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser.
+
+      Links: area Directing and play · draws on 1401, 1421, 1472, 1476 · plans mesocosm-game, mesocosm-overlay · summary Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser.
+
+1483. **Concurrent growth spends one local pool.**
+      2026-12-28. Two players each request five new members from stocks that support six. How is the pool shared? Mark: "Use one pool. The first accepted request spends 5; the other sees 1 available and can revise. Never silently shrink a party. (Recommended)"
+      Outcome: refines mesocosm.3. Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise.
+
+      Links: area Mesocosm · draws on 1474, 1478 · plans mesocosm-game, lineage-rounds · summary Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

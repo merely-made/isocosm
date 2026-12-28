@@ -226,6 +226,39 @@ Keep the history and earned review options of a distinguished member
 without granting the response to its relatives. Require an actual route
 of transmission. A deed can remain after the last teacher is gone.
 
+**Trigger inspection (1482).** Keep the player's stated condition
+separate from a learner's proposed change. Require all specified tests.
+A condition can name a known place, an identified target or a perceived
+feature. Evaluate from the member's knowledge at the choice, not the
+player's map or the host's identity table. A test of a known individual
+requires recognition; reading a visible pattern does not establish that
+identity. An unknown input is distinct from an observed absence.
+
+**Reading, not ruled: proposed records.**
+
+| Record | Minimum information | Why it survives |
+| --- | --- | --- |
+| Response | Owner, stable key and revision, conditions, preferred use, strength and source | Restoring a life must not fit the rule again. |
+| Condition | Observer-relative reading, relation and comparison value or known referent | A later look at the same place may give a different answer. |
+| Suggestion | Base revision, proposed difference, supporting cases and counterexamples visible to this seat | Preview on known evidence; a suggestion alone never changes behavior. |
+| Edit | Grant, scope, expected revision and accepted difference | Reject stale changes. Replay the accepted edit, not the model that proposed it. |
+
+Read cues from the same decision state. Match conditions, filter uses
+for actual feasibility, rank with the creature's other motives and then
+resolve competing claims. Project a reason only from admitted evidence.
+A decline, missing sense and blocked motion are three different results.
+Changing a trigger cannot create flight, overwrite the original lesson
+or grant an unseen report. Keep identity predicates tied to a known
+referent; renaming unrelated opaque IDs must not change their meaning.
+
+At population resolution keep the distribution of responses **jointly**
+with the conditions that matter for their use. If two of ten bats know
+the maneuver and only one of those two can fly, the eligible count is
+one. Averaging the preference across ten or independently sampling
+knowledge and flight can give the wrong result. On return preserve the
+actual learner where it was distinguished. A skipped site never invents
+demonstrations.
+
 **Reading, not ruled.** Give the same chooser usable evidence at both
 levels of play:
 
@@ -265,6 +298,12 @@ off, an unconditional act bonus and guidance that was never acted upon.
 Compare individual and unattended play, then save and replay. A sibling
 subclade cannot learn solely from a shared name or the player's camera.
 Do not certify generalization by reusing the exact rewarded situation.
+Test one rule requiring location, target and motion. Change only the
+location and expect no match. Drop that condition and repeat. Hide
+motion and expect an unknown, never a match. Block the preferred action
+without changing the cues. A correctly identified but impossible action
+cannot fire. Compare an unaccepted suggestion with an actual edit, and
+check identical results on replay.
 
 ### M3.7. Culture's mechanisms: imitation, teaching and notes that travel
 An accepted priority (`functional-generation` D11, Mark 2026-11-12). Today a member learns only from its own acts and a third of its delta passes to each child (M3.6, 1058); nothing passes between creatures otherwise. This adds imitation of the successful (1053), teaching as a chosen act between two creatures, and a note as something one mind can pass to another, which a magical tradition is made of (`functional-generation` F13).
@@ -629,6 +668,14 @@ Epoch boundary (record: open, the record does not decide).
 
 ## Findings
 
+- **2026-12-28.** [Written movement](../../shared/cosmograph/src/directing/movement/written.rs)
+  takes one optional input threshold per clause. [Step](../../shared/cosmograph/src/directing/movement/mod.rs)
+  distinguishes an unavailable reading from zero. Neither a conjunction
+  on particular recognized things nor a protected response bank follows
+  from these weights. The [system tests](../../shared/cosmograph/src/systems/nerves_tests.rs)
+  measure how many contracting cells a sense reaches. This is not yet
+  a measure of retained experience.
+
 - **2026-12-28.** [Learning](../../shared/cosmograph/src/directing/learn.rs)
   credits weights and act keys. The [movement rule](../../shared/cosmograph/src/directing/movement/mod.rs)
   scores a menu of steps. They do not yet represent a trait-bounded
@@ -735,6 +782,9 @@ Epoch boundary (record: open, the record does not decide).
   namespaces that reuse these labels; this plan's M labels are the overlay plan's only.
 
 ## Progress
+
+- **2026-12-28.** Added the trigger contract and checks to M3.6. These
+  are design targets; no new behavior has been verified.
 
 - **2026-12-28.** Aligned M3.6 and M4i.1 with the [creature world brief](../../design_docs/2026-12-28_creature_world_brief.md).
   These are design obligations, not new runtime behavior.

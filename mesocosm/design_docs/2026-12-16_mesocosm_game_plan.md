@@ -1,6 +1,6 @@
 # Mesocosm: what you do, and what must be on
 
-**Status · 2026-12-28:** in progress. D13–D22 describe play of a whole
+**Status · 2026-12-28:** in progress. D13–D25 describe play of a whole
 lineage and its expeditions, not today's single-critter runtime. See
 [what you do](#what-you-do). The earlier start, succession and review
 rules are historical where these answers replace them.
@@ -123,13 +123,27 @@ reasoning.
 
   Links: area Mesocosm · draws on 1478 · summary Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate.
 
+- **D23, a bounded repertoire with a cost (2026-12-28), refines directing.4; promoted to case 1481.** Mark: "this should be limited but structured... like, biome-dependent strategies? perhaps dormant behaviors triggered by environment? but that itself sounds like an ability afforded by complexity of brain, so maybe brain tier/size can gate it? and then a player can lock the ones that make sense. thus, creatures that specialize to one biome don't necessarily need as much complexity, and can reduce the overhead of the extra ability loadouts. so have what you want with a cost?"
+
+  Links: area Directing and play · draws on 1481 · summary A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories.
+
+- **D24, make the conditions for a response editable (2026-12-28), refines directing.4; promoted to case 1482.** Mark: "2 sounds good, with respect to place/target as conditions too! 1, as a suggestion, perhaps, but even just suggesting triggers for behaviors and letting the player examine/edit them to shape the phenotypical behaviors of their species would be cool!"
+
+  Links: area Directing and play · draws on 1482 · summary Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser.
+
+- **D25, concurrent growth spends one local pool (2026-12-28), refines mesocosm.3; promoted to case 1483.** Mark: "Use one pool. The first accepted request spends 5; the other sees 1 available and can revise. Never silently shrink a party. (Recommended)"
+
+  Links: area Mesocosm · draws on 1483 · summary Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise.
+
 ## What you do
 
 1. **Manage a lineage.** Choose a place where it lives. Recruit a party
    from local residents or, at round start, spend lineage reserves to grow
    new members where they can be supported. Use real stocks at that site.
    Supplies elsewhere must arrive first. Edit credits cannot pay. Show the
-   cost before committing.
+   cost before committing. Shared-lineage growth uses one pool in
+   accepted order. Refuse an unaffordable party in full and show what
+   remains available for a revised request (D25).
 2. **Guide the animals.** Set priorities for the lineage, a subclade or
    a member. Where you play, point something out to an individual or a
    group. Right-click for possible acts. Each weighs the request against
@@ -138,7 +152,9 @@ reasoning.
    deployment you're playing and any pinned members can interrupt
    automatic passage. Other groups need not wait for you.
 3. **See who learns and who helps.** Traits limit remembered responses to
-   cues. A tactic can emerge from several choices. A line your creatures
+   cues. Examine and edit when a response applies, including place and
+   target. A suggested trigger is distinct from the condition actually
+   used. A tactic can emerge from several choices. A line your creatures
    feed or help regards you better, one they harm regards you worse.
    Individuals can become precious for what they do for the rest.
 4. **Lose an expedition.** The last member's death ends that run. Scouts
@@ -255,6 +271,7 @@ branch, and a mixed birth alone requires no new template to maintain.
 | The player helps the colony through a bad season | Review options earned through those acts, and the survival of real members | Supply genes from a helper who had no offspring |
 | A player sets a priority | How the addressed members weigh their next feasible choices | Create an ability, force obedience or establish a genetic trait |
 | The animal learns a useful response | Behaviour in a different situation after guidance is withdrawn | Automatically teach every sibling or write a new biological template |
+| The player broadens a trigger | More observed situations can match the conditions attached to a known response | Compel the animal, give it a missing sense, or imply that its offspring witnessed the event |
 | A template change is accepted | How subsequent development and reproduction use that template | Relabel previous outcomes as inherited success |
 
 **Apparent cooperation (D8).** One animal's pursuit may leave prey
@@ -405,6 +422,11 @@ the accounts. Confirm that an autonomous body can still decline a request.
   cannot rewrite the recipe. Fill the response bank, withdraw advice,
   compare a trained group with an isolated one, and show what remains at
   review when the only witness dies. A historical event is not a teacher.
+- At a known place, change only the recognized target or remove one cue.
+  Inspect which condition failed. Broaden the trigger and try a different
+  tree. Previewing a suggestion alone must not change the creature.
+- With two competing requests for five and resources for six, show one
+  whole party and a refusal with one available. See [LR9](2026-11-09_lineage_rounds_plan.md#lr9-shared-lineages-and-adopt-or-branch).
 
 - A New World founded with no options has every rule in the table, on seeds
   nobody chose, and the played line survives its first round.
@@ -415,6 +437,12 @@ the accounts. Confirm that an autonomous body can still decline a request.
   (lineage-rounds LR4h).
 
 ## Findings
+
+- **2026-12-28.** A [written movement clause](../../shared/cosmograph/src/directing/movement/written.rs)
+  can threshold one reading. It cannot express “this recognized tree at
+  the river bend, when shaking” as one condition set. See [M3.6](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
+  for the difference between proposing a trigger, matching it and
+  choosing a feasible use.
 
 - **2026-12-28.** [Nudge](../../shared/cosmograph/src/directing/mod.rs)
   targets one critter. [Membership](../../shared/cosmograph/src/party.rs)
@@ -491,3 +519,5 @@ the accounts. Confirm that an autonomous body can still decline a request.
   starter rules. Passage runs; played timings remain open.
 - **2026-12-28.** Recorded D13–D22 and reconciled the game loop, W checks
   and expedition requirements. The new rules are design, not built play.
+- **2026-12-28.** D23–D25 cover the cost of a wider repertoire, explicit
+  editable conditions and the shared local growth pool. See M3.6 and LR9.

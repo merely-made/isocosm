@@ -790,8 +790,10 @@ three design docs that cite it. The record holds the words.
 | 1421 | Choices and their consequences produce apparent tactics. Review does not prescribe the sequence or assume common interests. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [creature world](2026-12-28_creature_world_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1444 | Agreements specify performance and judgment. Results, payment and satisfaction can disagree. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
 | 1445 | Direct asks, reports and public calls travel in the world and can carry different terms. | [everyday life](2026-12-13_everyday_life_plan.md), [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
-| 1472 | Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1472 | Traits bound a bank of learned responses to cues. Creatures can improvise; a tactic is still an outcome, not an assigned script. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1476 | Keep the deed and earned review options. Another creature can use the learned response only through an actual route of transmission. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1481 | A specialist can avoid the cost of carrying a wider repertoire. Let players protect responses. Brain tiers and separate biome sets were suggestions, not fixed categories. | [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1482 | Inspect and edit explicit conditions, including place and target. Learned suggestions can propose triggers. Matching all required conditions offers a response to the chooser. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
 
 ## Presentation
 
@@ -1059,6 +1061,7 @@ three design docs that cite it. The record holds the words.
 | 1475 | After a wipe keep watching and managing. Recruit survivors into a new run in the same epoch. Only round start permits spawning. | [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1477 | The current deployment and explicitly pinned members interrupt passage on need. An unpinned scout can keep a run alive without slowing time. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1478 | Growth at round start spends real stocks at the starting site. Transport distant supplies before use. Edit credits remain separate. | [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
+| 1483 | Settle whole growth requests against one local pool in accepted order. Report the remaining capacity on refusal and let the player revise. | [creature world](2026-12-28_creature_world_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 
 ## Eponym
 
