@@ -6,6 +6,12 @@ use mesocosm_genet::section::{BodyMode, CameraMode, TerrainStyle};
 use mesocosm_genet::{Host, HostConfig, WorldRules, played};
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--history") {
+        if let Err(why) = played::history::manage(&std::env::args().skip(2).collect::<Vec<_>>()) {
+            fail(&why);
+        }
+        return;
+    }
     let mut config = HostConfig::default();
     let mut args = std::env::args().skip(1);
     let mut curve: Option<u64> = None;
@@ -231,6 +237,12 @@ fn main() {
                     .unwrap_or_else(|| fail("--ecology-rates wants stock or a1")));
             },
             "--capture" => capture = args.next().map(PathBuf::from),
+            "--bookmark" => {
+                let path = args.next().unwrap_or_else(|| fail("--bookmark requires a path and stretch name"));
+                let name = args.next().unwrap_or_else(|| fail("--bookmark requires a stretch name"));
+                if name.trim().is_empty() || config.bookmark.is_some() { fail("choose one named bookmark"); }
+                config.bookmark = Some((PathBuf::from(path), name));
+            }
             "--trace" => {
                 let Some(path) = args.next().filter(|path| !path.starts_with("--")) else {
                     fail("--trace wants a path");
@@ -305,6 +317,8 @@ fn main() {
             "--no-passing" => config.passing.enabled = false,
             "--pass-ticks" => config.passing.max_ticks = args.next().and_then(|v| v.parse().ok())
                 .filter(|ticks: &u64| *ticks > 0).unwrap_or_else(|| fail("--pass-ticks needs a positive tick limit")),
+            "--pass-stretch-ms" => config.passing.stretch_ms = args.next().and_then(|v| v.parse().ok())
+                .unwrap_or_else(|| fail("--pass-stretch-ms needs milliseconds")),
             "--input-hold-ms" => config.passing.hold_ms = args.next().and_then(|v| v.parse().ok())
                 .unwrap_or_else(|| fail("--input-hold-ms needs milliseconds")),
             "--pass-through" => {
@@ -337,6 +351,22 @@ fn main() {
         && replay.is_none() && curve.is_none()
     {
         config.play = true;
+    }
+    if let Some((out, name)) = &config.bookmark {
+        if name.trim().is_empty() || out.exists() || trace.as_ref() == Some(out) || receipt.as_ref() == Some(out)
+            || capture.as_ref() == Some(out) || replay.is_some() {
+            fail("save played history to a new bookmark path distinct from its trace");
+        }
+        if !config.enter_founding {
+            config.parent_bookmark = config.watch.as_deref().map(played::history::input)
+                .transpose().unwrap_or_else(|why| fail(&why)).flatten();
+        }
+    }
+    if let Some(source) = &config.watch
+        && [trace.as_ref(), receipt.as_ref(), capture.as_ref()].contains(&Some(source))
+        && played::history::input(source).unwrap_or_else(|why| fail(&why)).is_some()
+    {
+        fail("choose a separate output file to preserve the original bookmark");
     }
     if config.watch_site.is_some() && !config.enter_founding { fail("--watch-site requires --enter-world"); }
     if seed_explicit && unchosen_explicit { fail("choose --seed or --unchosen-seed"); }
@@ -421,7 +451,7 @@ fn main() {
     if bench_epoch_explicit && !config.bench_world { fail("--bench-epoch requires --bench-world"); }
     config.capture = Some(capture.unwrap_or_else(played::default_capture_path));
     config.receipt = Some(receipt.unwrap_or_else(played::default_receipt_path));
-    if !no_trace {
+    if !no_trace && (config.bookmark.is_none() || trace.is_some()) {
         config.trace = Some(trace.unwrap_or_else(played::default_trace_path));
     }
     match Host::run(config) {

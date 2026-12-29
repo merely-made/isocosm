@@ -4,13 +4,13 @@ use cosmograph::Session;
 use cosmograph_host::endpoint::disclosure::value;
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_campaign::EquipmentSlot;
-use isocosm_core::{FieldValue, MapDocument, SheetData, TokenId, table_sheet::{Meter, SheetGroup, SheetLine, SheetView}};
+use isocosm_core::{FieldValue, RuleRecords, SheetData, TokenId, table_sheet::{Meter, SheetGroup, SheetLine, SheetView}};
 use isocosm_system::active_effects as effects;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Body<'a> {
     pub state: &'a State,
-    pub map: &'a MapDocument,
+    pub map: &'a RuleRecords,
     pub session: &'a Session,
     pub sections: &'a BTreeMap<String, Vec<u8>>,
     pub access: OrdinaryAccess,

@@ -273,6 +273,22 @@ participants and what changes later. A count of possible carriers is not a
 count of successful deliveries. An ecological role can describe overlapping
 contributions by the same lives. Never add their memberships as populations.
 
+[Delegated priorities](2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+can change with local conditions and experience. Keep that mode and the
+member's revisions across changes of detail. For a grazer that defends,
+track the time available for both and actual costs. For a brooder being
+fed, retain the known ties, who carried what, whether the route worked
+and the stock actually received. Losing a provider can change both
+reproductive success and demand elsewhere. A label neither supplies
+another body nor discharges the care commitment.
+
+Preserve the overlap between potential substitutes, their actual
+assignments and the failures they share. Six potential carriers and
+four potential guards, with three able to do both, offer seven distinct
+bodies, not ten. A single bridge failure can disable several relief
+routes together. Only a participant actually practising can gain that
+practice; grouping cannot turn a rotation request into a completed lesson.
+
 | Interaction | Resolve together | What remains after this opportunity |
 | --- | --- | --- |
 | Occupy, shelter, expose | Reach, occupied space, cover and detectability | Accessible stock and the share exposed to each kind of contact |
@@ -290,8 +306,11 @@ need. A population record gives neither common intent nor a shared mind.
 A cue can draw strangers along the same route. If familiarity or a bond
 keeps them together after the cue fades, preserve that association.
 
-**Choice and learning at population scale. Reading, not ruled.** Keep the
-distribution of responses conditional on what the participants could sense,
+**Choice and learning at population scale.** [S](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
+allows distinct decision models. Ecological outcomes and preserved
+histories qualify them, not reproduction of individual choice shares.
+
+**Reading, not ruled.** Condition estimated responses on what the participants could sense,
 their needs, experience and standing advice. Estimate shares by the D8
 samples only where choice matters. Resolve the resulting counts through
 the same encounters as direct play. Keep outcomes joined to the responses
@@ -406,7 +425,8 @@ and only then regroup. A cheap representation that still invokes the
 individual chooser for every member fails the work requirement. Averages
 that put hungry members above a survival threshold fail even if the
 population retained exactly as much food. Keep exact replay within a given
-model distinct from distributional comparisons between different models.
+model distinct from diagnostic comparisons of decisions across models.
+This leaves the Processes 1 check on resolving the same act intact.
 
 **Done when:** changing view cannot duplicate a body, reroll established attributes or move material; a named relation survives a return visit; a forgotten subject releases all detail the selected policy allows. Compare actual evaluations as well as row counts. A control with equal marginal counts but different overlap of hunger and food tolerance must retain different feeding outcomes.
 
@@ -475,6 +495,11 @@ now there are two, both remember what that mind knew at separation,
 including mistaken beliefs. Do not simulate a race to copy knowledge
 through the organism. This is not ordinary reproduction, physical
 fragmentation without a mind, or communication among separate members.
+
+Distinguish the split itself from [physical loss of a memory](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies).
+Both successors receive what was still remembered at division, including
+dormant responses. Do not restore earlier erasures. Track each successor's
+own working access paths, subsequent damage and new learning separately.
 
 **Reading, not ruled.** Share an immutable memory history to the cut and
 keep subsequent changes per successor. Preserve age and strength without

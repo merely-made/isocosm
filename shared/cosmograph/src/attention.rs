@@ -2,6 +2,8 @@ use crate::schema::{Id, Key, Tick};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub const DEPLOYMENT: &str = "mesocosm:deployment";
+
 mod admission;
 mod care;
 mod stream;

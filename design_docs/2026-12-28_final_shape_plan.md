@@ -1,6 +1,6 @@
 # Final shape: unifying workspaces, hosts, simulation, locomotion, bodies and rendering
 
-**Status · 2026-12-28:** plan in progress across the root workspace, `shared/cosmograph`, `shared/isometer`, `shared/isomere`, `cosmograph-host`, `crates/*`, `mesocosm/*` and `eponym/*`. Cases 1489 to 1496 (`D1` to `D8`) settle the architectural cuts and unifications across all four pillars: one root Cargo workspace and one `isocosm-genet` player host over `.cosm` state-snapshot saves (retaining a slim single-process `mesocosm-genet` scenario CLI), awake-site Shipyard indexing and revision-counted runtime steps, readable subdivided `FORM_GRAMMAR_V2` micro-voxel creatures with 3D VTT wildlife and inspection-only organ stripes, one shared 60 Hz foreground motor circuit with 2-bone terrain-foothold IK handing back balanced stands to Cosmograph, and direct `modulus::pages::Pages` charted horizon rendering without dense `BrickMap` wrappers, per-frame texture churn or 5-step Bayer terrain quantization.
+**Status · 2026-12-28:** plan in progress across the root workspace, `shared/cosmograph`, `shared/isometer`, `shared/isomere`, `cosmograph-host`, `crates/*`, `mesocosm/*` and `eponym/*`. Cases 1533–1540 (D9–D16) settle snapshot migration and editable world histories. Cases 1489 to 1496 (`D1` to `D8`) settle the architectural cuts and unifications across all four pillars: one root Cargo workspace and one `isocosm-genet` player host over `.cosm` state-snapshot saves (retaining a slim single-process `mesocosm-genet` scenario CLI), awake-site Shipyard indexing and revision-counted runtime steps, readable subdivided `FORM_GRAMMAR_V2` micro-voxel creatures with 3D VTT wildlife and inspection-only organ stripes, one shared 60 Hz foreground motor circuit with 2-bone terrain-foothold IK handing back balanced stands to Cosmograph, and direct `modulus::pages::Pages` charted horizon rendering without dense `BrickMap` wrappers, per-frame texture churn or 5-step Bayer terrain quantization.
 
 **For:** executing the consolidation ruled on 2026-12-28 so parallel migration wrappers, duplicate UIs, redundant walkers and per-step serialization taxes are deleted rather than carried beside the principal spine. Coordinates and supersedes overlapping open items in [one-product](2026-11-28_one_product_plan.md) (`P1`, `P2`), [isometer-landscape](2026-12-20_isometer_landscape_plan.md) (§A, §C, §D, §G), [tabletop-application](2026-12-24_tabletop_application_plan.md), [sim-execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) (`E9`, `E10`, `D86`), and [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md).
 
@@ -38,6 +38,38 @@
 
   Links: area Stack and engine · draws on 1496, 442, 1253, 1268, 1285, 1492 · stack · summary Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness.
 
+- **D9, one snapshot format for both kinds of world (2026-12-28), refines schema.9; promoted to case 1533.** Mark: "Use v8 for all snapshots. Upgrade v6 and v7 by replaying once, preserving the saved rules, including v7 with continuity off. (Recommended)"
+
+  Links: area The sim's schema and saves · draws on 1533 · summary Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version.
+
+- **D10, retiring pre-v6 saves (2026-12-28), refines schema.9; promoted to case 1534.** Mark: "Convert the shipped opening and replace old replay tests with explicit rejection tests. Drop the old decoders entirely."
+
+  Links: area The sim's schema and saves · draws on 1534 · summary Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats.
+
+- **D11, a session reads an ordered world history (2026-12-28), refines record.4 and schema.9; promoted to case 1535.** Mark: "Hm. What if world saves were a serial chain; such that you could selectively remove, replace, or reorganize the links? And a session save would be a reading of that chain, such that to continue a save, you need the correct world link order for that save, and you accept that changes to prefigured future from where you choose to play will fork it (like a mod order conflict in rimworld or mount and blade, but for historical continuity?)."
+
+  Links: area Record and history · draws on 1535 · summary A session identifies an ordered path through world history. Playing differently at an earlier point forks the path.
+
+- **D12, the unit of historical editing (2026-12-28), refines record.4 and schema.9; promoted to case 1536.** Mark: "A named stretch between save points, with shorter checkpoints and commands inside. Split only at a verified point. (Recommended)"
+
+  Links: area Record and history · draws on 1536 · summary Give each stretch a name. Only verified save points can divide it.
+
+- **D13, which links a bookmark needs (2026-12-28), refines record.4 and schema.9; promoted to case 1537.** Mark: "Require the exact ordered links through the bookmark. Check the chain and restore the nearest snapshot. Later links are optional until you follow that future. (Recommended)"
+
+  Links: area Record and history · draws on 1537 · summary Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future.
+
+- **D14, replacing the past (2026-12-28), refines record.4 and schema.9; promoted to case 1538.** Mark: "Treat a replacement as a new starting state. Discard the affected future on that path rather than trying to replay it."
+
+  Links: area Record and history · draws on 1538 · summary A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source.
+
+- **D15, keeping prior paths (2026-12-28), refines record.4 and schema.9; promoted to case 1539.** Mark: "Keep immutable shared links for saved paths and a bounded working tail. Removing a link from one path leaves it available to the others. (Recommended)"
+
+  Links: area Record and history · draws on 1539 · summary Bound the working tail independently of immutable history referenced by other paths.
+
+- **D16, where links live (2026-12-28), refines record.4 and schema.9; promoted to case 1540.** Mark: "1; but has relevance to eidetic, hagiography, i bet..."
+
+  Links: area Record and history · draws on 1540 · summary Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
+
 ## Phases
 
 ### W1. Single root Cargo workspace and retired dead crates/binaries
@@ -58,11 +90,11 @@ Replace the dense `BrickMap` wrapper and fix the four live rendering defects (`D
 
 1. **Direct `modulus::pages::Directory` residency (`shared/isometer` + `isometer-lens`):**
    - Retire `BrickTracer` (`tracer.rs`) and `8 MiB` dense `modulus::BrickMap` allocations from `Scene` and `Residency`.
-   - Store sparse `bricks: Arc<BTreeMap<[i16; 3], Arc<modulus::pages::Cells>>>` in `Residency`, stage `modulus::pages::Directory` (`Arc<Pages>`) directly (passing `Some(&[0u8; 512])` / `Encoding::Empty` for empty or unloaded grid coordinates so `PAGE_DDA_WGSL` skips `8x8x8` air bricks in 1 step at zero payload bytes rather than aborting on `Encoding::Missing`, while checking `bricks.contains_key` in `FarFacePass` to suppress outer underground skirt faces against unloaded horizontal neighbors with backface culling enabled), upload `pages.words()` directly to `PageTracer`, and switch `Scene::query_snapshot` (`query_terrain.rs`, `query/snapshot.rs`) to hold `Arc<Pages>` zero-copy and ray-pick via `Pages::trace_skip` instead of `8–9 MB` `BrickMap::clone()` calls.
+   - Store sparse `[i16; 3] -> Arc<modulus::pages::Cells>` in `Residency`, stage `modulus::pages::Directory` (`Arc<Pages>`) directly (passing `None` / `Encoding::Missing` for unloaded coordinates instead of `Some(&[0u8; 512])`, and suppressing outer boundary skirt faces against `Missing` neighbors in `FarFacePass` with backface culling enabled), upload only dirty/rebuilt page buffers to `PageTracer`, and switch `Scene::query_snapshot` (`query_terrain.rs`, `query/snapshot.rs`) to hold `Arc<Pages>` zero-copy and ray-pick via `Pages::trace_skip` instead of `8–9 MB` `BrickMap::clone()` calls.
 2. **Eliminate per-frame `wgpu::Device::create_texture` churn:**
    - Double-buffer `(staging_target, presented_target)` in `mesocosm-genet`'s `borrowed_section/producer/staging.rs`, `shared/isometer/src/producer/staging.rs`, and `crates/isocosm-views/src/table_map/scene.rs` so steady-size frames allocate **zero** textures or views after initial setup (`target_textures_created <= 2` across the 42-draw `m4-7` scenario).
 3. **Fix sub-voxel self-shadowing and Bayer tread/riser banding:**
-   - In `tracer.wgsl`, project `shade_surface` to the exited outer face of `hit_voxel` along `hit.normal` before `ambient_open` and `light_direct` (`shadow_lit`) so `4x4x4` micro-pits at `y = vy + 0.75` never self-intersect base cell `(vx, vy, vz)` on step 0 in `Shadows`.
+   - In `tracer.wgsl` / `LIGHT_BLOCK_WGSL` (`shadow_lit`), start ground shadow rays from the exited base-voxel boundary (`clamp`/step outside the hit base cell `[vx, vy, vz]` along the sun ray or normal) so `4x4x4` micro-pits at `y = vy + 0.75` never self-intersect `(vx, vy, vz)` on step 0.
    - Replace `Grade::retro(3)` in Mesocosm (`section.rs`) and Eponym (`borrowed/source.rs`) with coherent smooth `Grade::clay()` / principal 3D grading (`D4`), eliminating the 5-step Bayer `from_above` tread/riser quantizer flip, and move VTT's 5-ft grid cue from baked `slot + 32` material IDs (`table_map/palette.rs`) to shader evaluation so coplanar ground bricks merge as `Uniform` pages and greedy far quads.
 4. **Enable charted multi-site horizons in Play and VTT:**
    - Build `Volume::charted_stored` (`volume.chart = Some(...)`) in Mesocosm Play (`played/scene.rs`) and supply surrounding site elevations/chart tiles to `table_map` so `HorizonResidency` projects continuous outer country instead of terminating at a 1-site shelf.
@@ -89,7 +121,8 @@ Unify creature and character appearance on `FORM_GRAMMAR_V2` and `LiveBodyRender
 Unify the nine movement paths into the three-layer architecture (`D1`, `D6`):
 
 ```rust
-// Compile-ready target contract in shared/isometer/src/bodies/motor.rs
+// Illustrative cyclic preset and pose cache in shared/isometer/src/bodies/motor.rs.
+// Partial view: per-occurrence bindings, signal delays and feedback live in M.
 pub struct GaitRow {
     pub duty_factor: f32,        // fraction of cycle each foot stays planted (0.35..0.85)
     pub leg_phases: SmallVec<[f32; 8]>, // [0.0, 0.5] biped, [0.0, 0.5, 0.5, 0.0] trot, tripod, etc.
@@ -110,7 +143,8 @@ pub struct MotorState {
    - Derive supported gait classes and Froude speed bounds from the grown `BodyDocument` (`legs::chains`, `Balance`).
    - Route minute-tier and unwatched foraging (`shared/cosmograph/src/spatial/foraging/route`) over `Places` passage clearance and Froude reach (`Stack 12`) plus end-pose `check_pose` stand validation, removing 128-sample serial `plan_stride` capsule sweeps from A* edge trials.
 2. **Layer 2 (Shared 60 Hz foreground CPG motor + 2-bone terrain IK in `shared/isometer/src/bodies/motor.rs`):**
-   - Select gait row from leg-chain count and Froude ratio (`0`: serpentine/undulating spine wave from `critter.rs`, retiring standalone `critter.rs`; `2`: alternating biped walk/run; `4`: walk -> diagonal trot; `6+`: alternating tripod), modulated by `FormGenome.streams[3]` (`Motion`) and role-targeted `IdleChannel`s (breathing, head poise, tail sway without moving planted soles).
+   - Run [the developed circuit](2026-12-28_composition_and_behavior_plan.md#m-developmental-control). Growth binds local controllers, their neighbors, real senses and available actuators. Gait rows are inherited starting patterns where the parts fit: a spine wave for a propulsive trunk, alternating steps for two legs, walk or diagonal trot for four, alternating tripods for suitable six-legged forms. Count and Froude ratio alone cannot select a solution. Keep `FormGenome.streams[3]` (`Motion`) and role-targeted `IdleChannel`s; let feedback and practice adjust coordination within mechanical limits.
+   - Keep force limits and placement here, including when a local controller asks for too much. Exercise odd counts, injury, non-foot contacts and forms that cannot move themselves. A drawing or an idle channel cannot establish traction.
    - Anchor planted soles to terrain height/footholds and solve `isometer_core::legs::Leg::solve` 2-bone IK into `Skeleton` bone matrices for `SkinnedMesh` (and rigid part transforms), feeding `Pose.feet` into Voxel and Hybrid draws alike.
    - Fix `mesocosm-genet/src/app/foreground.rs` to preserve `walk.at(step).fraction` for smooth 60 Hz sub-cell root and limb motion, turn `foreground_walks` on for watched play, tick wall-clock walk/idle animation on VTT `table_map` token moves, and upgrade `eponym-motion::solver` to hold a persistent local Conatus terrain collider neighborhood and emit valid IK-solved `Pose.feet` on `Handback`.
 
@@ -127,15 +161,88 @@ Eliminate the per-tick scanning, hashing, cloning, and Genesis-replay taxes (`D3
 2. **Revision counters in `mesocosm-runtime` and single-pass VTT commits in `isonetry`:**
    - Replace per-step `Continuation::seal` / `validate_session` JSON+SHA-256 digests and in-memory `put_section("mesocosm")` JSON round-trips with integer `(native_revision, physical_revision)` checks and reuse `cosmograph-host`'s persistent `Ticker` worker instead of spawning an OS thread per step, computing SHA-256 seals lazily on save/checkpoint/export.
    - In `crates/isonetry/src/family/journal.rs` (`before_publish`), remove synchronous `replay_suffix` double-simulation on trusted local host commits and compute the candidate witness once instead of five times.
-3. **Resumable state snapshots (`Saved` v7 and `.cosm` checkpoints, `Schema 9`):**
-   - Extend `cosmograph::history::Saved` (`SAVE_VERSION = 7`) and `isonetry` `.cosm` checkpoints with an optional postcard/serde `State` snapshot (`snapshot: Option<Box<State>>`, `tail_start_tick: u64`, configurable `max_tail_ticks = 1_440` / `max_tail_records = 4_096`).
-   - `Session::load` restores directly from `snapshot` and replays only trailing `entries` after `tail_start_tick` (`O(state + tail)`), verifying the FNV-1a witness on save/sync. Drop `v1..v5` replay-only code paths and retain a one-time `v6` / `.cosm` v1 replay-and-upgrade fallback for repository fixtures.
+3. **Resumable state snapshots (`Saved` v8 and `.cosm` checkpoints, `Schema 9`):**
+   - [Across scales](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales) specifies which acquired structures, support bindings, outstanding credit and personal histories must remain resumable when their causal records age out of the tail.
+   - Native *Saved* v8 includes a required *Snapshot* (state, issued and conserved matter, integrity seal). The optional field on the Rust type exists for reading v6 and v7. Both migrate by replay once; biological continuity follows the saved rules. Refuse v1–v5 before replay. The .cosm v1 envelope stays in place.
+   - Verify the founding digest, seal, matter and labelled state witness before resuming. Save at the current tick. Only a later suffix needs simulation; full replay remains an independent check. Keep the working tail distinct from the archive (D9–D16).
 
 - **Done when:** 1 followed site in a 135-site world runs a world day within `3x` of an unfollowed day rather than `30x–70x` slower; `mesocosm-runtime` executes zero JSON+SHA-256 seals during ordinary ticks; VTT commits simulate once and hash once; saving and cold-loading a 1-month living campaign completes in `< 1 s` with identical `state_hash` to pre-save state; and draw-out / fold-back round-trip tests pass with exact matter conservation.
+
+#### Saved paths
+
+**Reconciliation, 2026-12-28.** Native v7 already identified a kind of
+replay save and could carry continuity off. Making it also mean an image
+would have left two readers disagreeing on the same file. Both kinds of
+world now write v8. The independent host file version, campaign ledger
+version and local bookmark version each describe their own envelope.
+
+| Boundary | What happens |
+|---|---|
+| Cosmograph native | *Session::save* groups equivalent residents without coalescing protected members. The seal binds state to the founding, branch, movement, life-history clock, tick, commands and epoch witnesses. *load* installs the image with fresh derived caches. *replay_save* recomputes from founding. A corrupt v8 image is an error, never a request for migration. |
+| Campaign | Validate the original checkpoint, resume its world, then apply accepted records in order. Preserve the original sequence and parent. The typed command batch exposes a read-only session to the planner. The host applies commands and elapsed time once and gives the journal the resulting cut. Callers with mutable session access still undergo independent suffix replay. |
+| Local bookmark | *cosmograph-host::history* stores an ordered list of link addresses and a digest of that order. A named link binds its parent, any replacement and one or more verified save points. A point identifies the tick, command count, state witness and immutable image. A bookmark needs every link through its own end. Following an old point never requires the abandoned suffix. |
+| Storage | Eidetic's *muniment* directory backend holds shared objects under *world-history* beside the bookmarks. Check both the stored blob and the SHA-256 content address. The FNV witness checks state equality, not authorship. Cosmograph's *hagiograph* record belongs to the saved state: achievements follow the selected history. |
+| Retention | *Retention* defaults to 1,440 ticks and 4,096 rows per stream. The stricter cut applies to each of commands and checkpoint witnesses. Older rows are in shared pages. A portable trace or campaign checkpoint carries all rows. Current session APIs also materialize these rows on open for command order, causes, undo and continuation checks. The bound applies to the stored working tail, not total memory or file size. |
+
+In *mesocosm-genet*, pass *--bookmark OUT NAME* to write a new bookmark,
+optionally with *--watch BOOK* to continue from an existing one. An explicit
+*--trace FILE* still writes a portable world. Each edit takes a new output
+path in the same directory. Numbers start at one. Keep the directory with
+its bookmarks; export to move a world by itself.
+
+| After *--history* | Result |
+|---|---|
+| *list BOOK* | Names, identifiers, reset markers and ticks by link |
+| *import OUT NAME TRACE...* or *append BOOK OUT NAME TRACE...* | One stretch with the supplied successive save points. A divergent continuation requires explicit replacement. |
+| *at BOOK OUT LINK POINT* | End a new path at this point. Play from there to fork. |
+| *split BOOK OUT LINK POINT NAME* | Split after this verified point. Name the nonempty remainder and preserve the following links on the revised path. |
+| *remove BOOK OUT LINK* | Keep only the nonempty prefix before this link. |
+| *replace BOOK OUT LINK OTHER* | End the prefix with the selected other bookmark's state. Drop the affected future on this path. |
+| *arrange BOOK OUT LINK...* | Select links once each in the order supplied. A changed predecessor starts from that link's end state. It does not rerun old commands against different ancestors. |
+| *export BOOK TRACE* | A self-contained host save including opaque mode sections. The original bookmark stays playable. |
+
+The Refuge opening converted through v6 to v8 at tick 1,580,760 with
+three commands, matter 15,650 and witness *99b0147441700974*. Re-importing
+the v6 conversion produced the same v8 native data as the shipped opening.
+A two-tick continuation replayed at *c6a5b0bd07ffad28*. Its two-link
+bookmark was 497 bytes plus the shared objects; the standalone trace was
+891,097 bytes. Split, revisit, remove, replace, reorder and append all ran
+through the CLI. The earlier and continued exports matched byte for byte
+with their respective originals. The CLI refused an unmarked replacement
+and an attempt to overwrite the source bookmark.
+
+The W5 timing cuts are separate. *FamilyHost::accept* uses the typed batch
+path. The VTT time vote still passes a mutable session to *product_sections*,
+so journal admission verifies its suffix by replay. Treat that cost as
+outstanding, not as part of loading the checkpoint.
+
+**Measured 2026-12-28.** The existing living campaign vote test
+(*crates/isocosm-native/tests/portable.rs*, seed 3, four regions, two seats)
+advanced 43,830 biological ticks. The host, replica and restored world
+agreed at state hash *6708375571714315862*, also the pre-migration result.
+The file test starts a new ledger from that state, drops the writer,
+opens a fresh host and compares the full saved world, including sections.
+It does not flush the OS file cache or reload an outstanding month-long suffix.
+
+| Build | Host advance | Replica apply | Decode and restore native world | Save .cosm | Save plus reopen .cosm |
+|---|---:|---:|---:|---:|---:|
+| Debug | 1,809.57 s | 705.30 s | 484.02 ms | 1,165.69 ms | 2,334.12 ms |
+| Release | 215.59 s | 101.90 s | 27.35 ms | 41.88 ms | 89.06 ms |
+
+The 2,310,694-byte checkpoint meets the one-second target on this host
+in release. This measures restore at a save point, not the cost of
+advancing the world or the memory used by a long campaign's archive.
+Repeat with *cargo test --release -p isocosm-native --features endpoint
+--test portable -- a_living_world_follows_seats_not_camera_motion_and_obeys_the_time_vote --nocapture*.
 
 ### W6. Unified `isocosm-genet` host modes and `isomere`-styled UI panels
 
 Finish the user-facing consolidation across VTT, Mesocosm, and Eponym (`D4`, `D7`, `D8`):
+
+Use the same typed panels for the [priority table and its node view](2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+where a seat can direct a creature. The two views edit one condition.
+Seat disclosure and control of that sheet remain distinct from global
+access to the world-authoring tools.
 
 1. **Clean `table_map` UI on `shared/isomere` (`crates/isocosm-views`):**
    - Wire `shared/isomere` palette/chrome tokens into `isocosm-views`.
@@ -158,5 +265,4 @@ Finish the user-facing consolidation across VTT, Mesocosm, and Eponym (`D4`, `D7
 
 ## Progress
 
-- **2026-12-28:** Recorded `D1`–`D8` (cases `1489`–`1496`), consolidated `doctrine.md` (`Schema 9`, `Processes 6`, `Processes 7`, `Bodies 2`, `Bodies 4`, `Bodies 16`, `Record 5`, `World 8`, `Presentation 1`, `Stack 8`, `Stack 9`, `Stack 10`, `Stack 12`, `Host 1`, `Host 2`, `Host 5`, `Eponym 2`, `VTT 1`, bringing all statements within the 18-line budget), and opened execution across `W1`–`W6` (`22e2e6eb`).
-- **2026-12-28 (`W1`, `def4e92c` on `final-shape`):** Unified all 39 product, host, module, and shared crates into the single root `Cargo.toml` workspace (eliminating all nested `[workspace]` tables and duplicate `winit`/`sha2`/`png`/`pollster`/`glam` resolutions); deleted `VOXEL_GRAMMAR_V1` (`isometer-mesh::content`), `eponym-motion::contact`, `timed_action` and legacy raw-`winit` S0 binaries, `mesocosm-genet::{chrome, hud, vitals, dev}`, `app::{bench, editor}`, and `BodyMode::{Smooth, Capsules, Boxes}`; regenerated `.pre-commit-config.yaml` via `house hooks`; and verified `cargo check --workspace --all-features --all-targets` and `prek run --all-files`.
+- **2026-12-28:** Recorded `D1`–`D8` (cases `1489`–`1496`), consolidated `doctrine.md` (`Schema 9`, `Processes 6`, `Processes 7`, `Bodies 2`, `Bodies 4`, `Bodies 16`, `Record 5`, `World 8`, `Presentation 1`, `Stack 8`, `Stack 9`, `Stack 10`, `Stack 12`, `Host 1`, `Host 2`, `Host 5`, `Eponym 2`, `VTT 1`, bringing all statements within the 18-line budget), and opened execution across `W1`–`W6`.

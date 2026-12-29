@@ -505,6 +505,12 @@ six and have three ready. A specialist might support three of each.
 The template preview gives limits, not six invented memories. Check
 that recalling a dormant response changes readiness, not the preview's
 mass or cost, and that a locked dormant response still occupies memory.
+
+Show whether practice can induce growth in this lineage, its present
+limit, and what else needs the same material. Trace a selected response
+to working support. Distinguish dormant, cut off, and lost even when
+all three leave the same empty place in the ready list. A new personal
+unit changes the individual display, not the inherited design.
 - Done when: a sheet reads the same from a replayed run; it changes when the
   body's revision does and not otherwise (405); over draws, a preview's
   upkeep and mass equal the grown body's after commit; an offer past a cap
@@ -551,6 +557,12 @@ identity, minted where absent (1227).
 - Rulings: 1210, 1214, 1227; Mesocosm 2, Directing 4
 
 ### LR6. The growth grammar and kingdom weights
+[Developmental control M](../../design_docs/2026-12-28_composition_and_behavior_plan.md#m-developmental-control)
+requires an occurrence map from the unfolding, including repetitions,
+branch points, stage changes, fusion and losses. Test that neighbors and
+phase relations follow those operations, including an injured asymmetric
+body. LR4 previews prospective reach, load and upkeep before admission.
+
 The recipe becomes a growth grammar over one set of operators (repeat,
 branch, differentiate, symmetry, fuse, switch, accrete, allocate), weighted
 and bounded by kingdom (1202, 1206); a kingdom makes a function cheap or
@@ -673,6 +685,11 @@ templates and drawn ones.
   interacting traits belongs in that reading.
 
 ### LR7. Abilities and their routes
+Hand the full use to [BO17](2026-10-28_bodies_plan.md#bo17-articulated-and-multi-part-binding).
+An actor can know what to do while lacking a working connection,
+a free attachment or the partner needed to do it. Distinguish those
+failures from a refusal or an attempt that failed after payment.
+
 Equip biological abilities on the template at review (1471). Check
 compatibility with the grown parts, separately from an individual's
 equipment. A joint binding uses all required parts or none. An injury
@@ -685,9 +702,11 @@ ability keep in three tiers: grown, borrowed and learned (1240 to 1243).
   refused with the lack named; activity below the threshold moves no account
   beyond upkeep and above it spends, the threshold rising with efficiency; a
   borrowed ability ends when its part or partner is lost; a watched act is
-  imitated and an organ never is; a learned act passes by teaching at the
-  share 1058 sets.
-- Needs: LR6 for grown routes; `mesocosm-overlay` M3.6 for imitation; LR5 for
+  imitated and an organ never is. A teacher can pass a construction
+  pattern even across lines where the learner can supply its functions
+  and connections. Charge the learner's own growth and keep the result
+  acquired. The third in 1058 is the birth share, not the price of teaching.
+- Needs: LR6 for grown routes; `mesocosm-overlay` M3.6–7 for learning; LR5 for
   symbiosis held by regard
 - Rulings: 1233, 1234, 1240, 1241, 1242, 1243, 1471, 1476; Bodies 3, Ecology 7, Mesocosm 6
 

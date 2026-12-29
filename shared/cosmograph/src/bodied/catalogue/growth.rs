@@ -21,6 +21,7 @@ pub(crate) const HARDENED: &str = "kind:wood";
 pub(crate) const COVERING: &str = "kind:bark";
 
 pub(crate) fn inert(kinds: &mut std::collections::BTreeMap<crate::schema::Key, crate::rules::Template>) {
+    super::profile::kinds(kinds);
     for (dead, living) in [(HARDENED, "kind:block"), (COVERING, "kind:frond")] {
         if let Some(shape) = kinds.get(living).cloned() {
             let template = crate::rules::Template { cells: Default::default(), port: None, ..shape };
@@ -33,6 +34,7 @@ pub(super) const MOST_SEGMENTS: usize = 32;
 
 pub(super) fn attach(grammar: &mut Grammar, draw: &impl Fn(&str, u64) -> u64, valid: &impl Fn(&Grammar) -> bool) {
     for index in 2..grammar.seed.len() {
+        if grammar.seed[index].segment.starts_with("kind:founder-"){continue;}
         let slot = index as u64;
         let before = grammar.seed[index].clone();
         let parent = (draw("growth-bearer", slot) % slot) as usize;

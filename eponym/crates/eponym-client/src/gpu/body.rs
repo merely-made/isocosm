@@ -63,6 +63,8 @@ fn mesh_of(vertices: &[MeshVertex]) -> (SkinnedMesh, Vec<PaletteColour>) {
             };
             out.push(SkinnedVertex {
                 position: v.position,
+                local_ao: [v.position[0],v.position[1],v.position[2],1.0],
+                extent: [1;3],
                 normal: normal.to_array(),
                 palette: index as u32,
                 joints: [0; 4],

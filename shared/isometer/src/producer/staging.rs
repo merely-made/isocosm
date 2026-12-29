@@ -38,7 +38,7 @@ impl<S: SceneSource> SceneProducer<S> {
             };
             let mut display = None;
             if request.scale() > 1 {
-                let accepted = self.display.take();
+                let accepted = std::mem::replace(&mut self.display, self.spare_display.take());
                 let scaled = self.present(request, &view);
                 display = self.display.take();
                 self.display = accepted;
@@ -74,14 +74,16 @@ impl<S: SceneSource> SceneProducer<S> {
             self.signature = signature;
             self.produced = true;
             self.renders = staged.generation;
-            self.display = staged.display;
+            self.spare_display = std::mem::replace(&mut self.display, staged.display);
         }
         self.presented = self.source.presented_camera();
         self.error = None;
     }
 
     pub(super) fn discard_candidate(&mut self) {
-        self.staged = None;
+        if let Some(target) = self.staged.take().and_then(|s| s.display) {
+            self.spare_display = Some(target);
+        }
         self.source.discard_staged();
     }
 }

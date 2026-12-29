@@ -24,7 +24,7 @@ fn part(id: u32, matter: &[(&str, u64)]) -> PartSkin {
 }
 
 #[test]
-fn forms_stay_inside_each_declared_extent_and_only_volume_refs_change() {
+fn presentation_grid_preserves_the_physical_extent_and_joint_placement() {
     let document = body();
     let parts = [part(0, &[("matter:a", 10)]), part(1, &[("matter:b", 10)])];
     let skin = skin(
@@ -36,9 +36,13 @@ fn forms_stay_inside_each_declared_extent_and_only_volume_refs_change() {
     for (original, skinned) in document.parts.iter().zip(&drawn.parts) {
         let mut same = skinned.clone();
         same.volume = original.volume;
-        assert_eq!(&same, original, "only the volume reference differs");
+        same.half_extent=same.half_extent.map(|n|n/SKIN_GRAIN);
+        same.pivot=same.pivot.map(|n|n/SKIN_GRAIN);
+        if let Some(link)=&mut same.attachment {link.offset=link.offset.map(|n|n/SKIN_GRAIN);}
+        assert_eq!(&same, original);
+        assert_eq!(drawn.world_pivot(original.id),document.world_pivot(original.id).map(|p|p.map(|n|n*SKIN_GRAIN)));
         let (_, volume) = skin.volumes.resolve_part(skinned).unwrap();
-        assert_eq!(volume.size, original.half_extent.map(|h| h as u32 * 2));
+        assert_eq!(volume.size, original.half_extent.map(|h| (h*SKIN_GRAIN) as u32 * 2));
     }
 }
 

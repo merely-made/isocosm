@@ -1,12 +1,12 @@
 use super::*;
-use effects::{Cast, CastContext, Definitions, Target};
+use effects::{Cast, WorldCast, Definitions, Target};
 use isocosm_campaign::EquipmentSlot;
 use cosmograph::schema::EditBy;
 use isocosm_system::srd_5e;
 
 pub(super) fn apply(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,
@@ -125,16 +125,17 @@ pub(super) fn apply(
                 ruling: None,
                 resisted: false,
             };
-            let receipt = effects::cast(
+            let receipt = effects::cast_in_world(
                 map,
                 &state.inventories,
                 &Definitions::from_packs(pack_set(sections)?.resolve()?)?,
                 &request,
-                &CastContext {
+                &WorldCast {
                     clock: clock(session),
-                    feet_per_tile: 5,
                     in_combat: false,
-                    line_of_effect: &|_, _| true,
+                    check_range: &|caster, holder, _| {
+                        if caster == holder { Ok(()) } else { Err("The weapon must be in your inventory.".into()) }
+                    },
                 },
                 &mut state.rng,
             )?;

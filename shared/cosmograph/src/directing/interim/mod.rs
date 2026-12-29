@@ -124,7 +124,17 @@ impl Interim {
         Self::found_session(Session::new(genesis, execution)?, start, mode, pace)
     }
 
-    pub fn found_session(mut session: Session, start: Start, mode: Mode, pace: Pace) -> Result<Self> {
+    pub fn found_session(session: Session, start: Start, mode: Mode, pace: Pace) -> Result<Self> {
+        let (mut interim, lineage) = Self::join_session(session, start, mode, pace, false)?;
+        interim.take_first_life(&lineage, start)?;
+        Ok(interim)
+    }
+
+    fn join_session(mut session: Session, start: Start, mode: Mode, pace: Pace, physical: bool)
+        -> Result<(Self, Key)> {
+        if session.sim.state().population.groups.values().any(|g| super::is_participant(&g.entity)) {
+            return Err("an existing controller must be resumed, not begun again".into());
+        }
         let played = session.sim.genesis().founding.as_ref().and_then(|f| f.played);
         let lineage = format!(
             "lineage:{}",
@@ -136,8 +146,18 @@ impl Interim {
         let span = session.sim.genesis().rules.deep_time;
         let first = run_deep_time(&mut session, span)?;
         let mut waited = 0;
-        while readings::habitable(&session.sim, &lineage).is_empty() {
+        let ready = |s: &Session| {
+            if physical {
+                readings::starts::living(&s.sim, &lineage)
+            } else {
+                !readings::habitable(&s.sim, &lineage).is_empty()
+            }
+        };
+        while !ready(&session) {
             if waited == start.within {
+                if physical {
+                    return Err(format!("{lineage} has no living member within {waited} epochs"));
+                }
                 return Err(format!(
                     "{lineage} found no habitable site within {waited} epochs"
                 ));
@@ -160,7 +180,7 @@ impl Interim {
             .strip_prefix("participant:")
             .and_then(|id| id.parse().ok())
             .ok_or("a join names its participant")?;
-        let mut interim = Self {
+        let interim = Self {
             session,
             participant,
             mode,
@@ -170,8 +190,7 @@ impl Interim {
             habitable_at,
             ending: Ending::default(),
         };
-        interim.take_first_life(&lineage, start)?;
-        Ok(interim)
+        Ok((interim, lineage))
     }
 
     pub fn resume(session: Session, mode: Mode, pace: Pace) -> Result<Self> {

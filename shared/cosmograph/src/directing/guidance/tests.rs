@@ -312,3 +312,42 @@ fn direction_cost() {
         );
     }
 }
+
+#[test]
+fn travel_survives_until_the_first_choice_without_crediting_a_preview() {
+    for enabled in [false, true] {
+        let mut g = world(7, 8).sim.genesis().clone();
+        let rules = g.rules.directing.as_mut().unwrap();
+        rules.travel_through_decision = enabled;
+        rules.span = 1;
+        let mut s = Session::new(g, Execution::Individuals).unwrap();
+        let (p, c) = played(&mut s);
+        let here = place(&s, c);
+        let to = s.sim.state().sites[&here].routes[0].to;
+        request(&mut s, p, c, Aim::MoveToward, Toward::Site(to));
+        let tick = s.sim.state.tick + 60;
+        s.sim.state.tick = tick;
+        let _ = s.sim.consider(c, false);
+        assert_eq!(s.sim.state.nudges[0].considered, None);
+        assert_eq!(!s.sim.live_nudges(c, tick).is_empty(), enabled);
+        let process = s.sim.genesis().rules.processes.values().find(|p| moves(p)).unwrap().clone();
+        let _ = s.sim.deliberate(c, &process);
+        assert_eq!(s.sim.state.nudges[0].considered, enabled.then_some(tick));
+        assert_eq!(!s.sim.live_nudges(c, tick).is_empty(), enabled);
+        assert!(s.sim.live_nudges(c, tick + 1).is_empty());
+        assert!(s.sim.state.nudges[0].answer.is_none());
+    }
+}
+
+#[test]
+fn a_new_request_replaces_even_a_waiting_direction_from_the_same_player() {
+    let mut g = world(7, 8).sim.genesis().clone();
+    g.rules.directing.as_mut().unwrap().travel_through_decision = true;
+    let mut s = Session::new(g, Execution::Individuals).unwrap();
+    let (p, c) = played(&mut s);
+    let here = place(&s, c);
+    request(&mut s, p, c, Aim::MoveToward, Toward::Site(here));
+    request(&mut s, p, c, Aim::Attend, Toward::Site(here));
+    assert_eq!(s.sim.live_nudges(c, s.sim.state.tick), [1]);
+    assert!(s.sim.live_nudges(c, s.sim.state.tick + 60).is_empty());
+}

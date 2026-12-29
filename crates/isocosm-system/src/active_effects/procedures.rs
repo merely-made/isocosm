@@ -17,7 +17,7 @@ pub(super) fn expiry(def: &Definition, request: &Cast, clock: Clock) -> Result<u
 }
 
 pub(super) fn charge(
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     def: &Definition,
     request: &Cast,
     combat: bool,

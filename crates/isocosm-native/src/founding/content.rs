@@ -33,6 +33,9 @@ pub struct Content {
 
 impl Content {
     pub(crate) fn from_draft(draft: &CampaignDraft) -> Result<Self, FoundingError> {
+        if draft.maps.is_empty() {
+            return Err(FoundingError::Content("a mapped draft needs a starting map".into()));
+        }
         let world = &draft.world;
         let content = Self {
             id: draft.id.clone(), name: draft.name.clone(), maps: draft.maps.clone(),
@@ -61,7 +64,7 @@ impl Content {
             }
             map.validate().map_err(|e| invalid(format!("map {}: {e}", map.map.id)))?;
         }
-        if !ids.contains(self.starting_map.as_str()) {
+        if !(ids.is_empty() && self.starting_map.is_empty()) && !ids.contains(self.starting_map.as_str()) {
             return Err(invalid(format!("missing starting map {}", self.starting_map)));
         }
         if !self.storylets.contains_key(&self.final_storylet) {

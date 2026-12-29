@@ -1,5 +1,5 @@
 use cosmograph::Session;
-use isocosm_core::MapDocument;
+use isocosm_core::RuleRecords;
 
 use super::{State, clock, effects};
 
@@ -59,7 +59,7 @@ pub fn elapsed_clock(session: &Session, state: Option<&State>) -> Result<Elapsed
 pub(super) fn advance_round(
     session: &mut Session,
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
 ) -> Result<(), String> {
     let reading = elapsed_clock(session, Some(state))?;
     let (end, carry) = reading.after_seconds(SECONDS_PER_ROUND)?;

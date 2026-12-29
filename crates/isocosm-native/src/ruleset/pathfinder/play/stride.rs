@@ -45,7 +45,7 @@ impl Ground {
     }
 }
 
-pub(super) fn stride(state: &mut State, map: &MapDocument, session: &mut Session,
+pub(super) fn stride(state: &mut State, map: &RuleRecords, session: &mut Session,
     sections: &mut BTreeMap<String, Vec<u8>>, access: OrdinaryAccess, actor: u64, to: [i64; 3], ruled: bool)
     -> Result<String, String> {
     let id = frame::authorize(session, access, actor)?;

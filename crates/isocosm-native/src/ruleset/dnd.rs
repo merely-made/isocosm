@@ -3,7 +3,7 @@ use isocosm_system::pf2e;
 use cosmograph::{Session, schema::EditBy};
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_campaign::{EquipmentSlot, Inventory, ItemId, ItemInstance};
-use isocosm_core::{FieldValue, MapDocument, Rng, RollRecord, SheetData, TokenId};
+use isocosm_core::{FieldValue, RuleRecords, Rng, RollRecord, SheetData, TokenId};
 use isocosm_system::{Item, Monster, monster_sheet, srd_5e, srd_bestiary, srd_items};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -154,17 +154,8 @@ fn blank_sheet() -> SheetData {
     sheet
 }
 
-fn place(map: &mut MapDocument, token: TokenId, sheet: SheetData) {
+fn place(map: &mut RuleRecords, token: TokenId, sheet: SheetData) {
     map.set_sheet(token, sheet);
-    if !map.tokens.iter().any(|t| t.id == token) {
-        map.tokens.push(isocosm_core::Token {
-            id: token,
-            at: (0, 0),
-            facing: Default::default(),
-            sprite: String::new(),
-            owner: None,
-        });
-    }
 }
 
 fn made(stats: &Stats) -> Result<SheetData, String> {

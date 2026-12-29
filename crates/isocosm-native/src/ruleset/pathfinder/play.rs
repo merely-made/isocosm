@@ -22,7 +22,7 @@ fn build(state: &State, id: TokenId) -> Result<Build, String> {
     state.drafts.get(&id).ok_or("no Pathfinder 2e character")?.finished(records::builtin())
 }
 
-pub(crate) fn encounter_sites(map: &MapDocument, session: &Session) -> BTreeMap<u64, Vec<u64>> {
+pub(crate) fn encounter_sites(map: &RuleRecords, session: &Session) -> BTreeMap<u64, Vec<u64>> {
     let mut sites = BTreeMap::<u64, Vec<u64>>::new();
     let handoffs = crate::native::handoff::Handoffs::read(session).unwrap_or_default();
     for (id, sheet) in &map.sheets {
@@ -39,7 +39,7 @@ pub(crate) fn encounter_sites(map: &MapDocument, session: &Session) -> BTreeMap<
     sites
 }
 
-fn confirmed_roster(state: &State, map: &MapDocument, session: &Session, site: u64, bodies: &[u64])
+fn confirmed_roster(state: &State, map: &RuleRecords, session: &Session, site: u64, bodies: &[u64])
     -> Result<Vec<(TokenId, Build)>, String> {
     if bodies.is_empty() { return Err("select at least one character to roll initiative".into()); }
     let unique: std::collections::BTreeSet<_> = bodies.iter().copied().collect();
@@ -70,11 +70,11 @@ pub(crate) fn gear(state: &State, id: TokenId) -> Gear<'static> {
     }
 }
 
-fn int(map: &MapDocument, id: TokenId, key: &str) -> i64 {
+fn int(map: &RuleRecords, id: TokenId, key: &str) -> i64 {
     map.sheet(id).and_then(|s| s.int(key)).unwrap_or(0)
 }
 
-pub(crate) fn down(map: &MapDocument, id: TokenId) -> bool {
+pub(crate) fn down(map: &RuleRecords, id: TokenId) -> bool {
     int(map, id, "unconscious") > 0 || int(map, id, "dying") > 0 || int(map, id, "dead") > 0
 }
 
@@ -105,7 +105,7 @@ fn native(session: &mut Session, command: Command) -> Result<String, String> {
     session.command(command).map_err(|e| format!("character refused: {e}"))
 }
 
-fn hurt(state: &mut State, map: &mut MapDocument, session: &mut Session, id: TokenId, amount: i64,
+fn hurt(state: &mut State, map: &mut RuleRecords, session: &mut Session, id: TokenId, amount: i64,
     critical: bool) -> Result<String, String> {
     if int(map, id, "dead") > 0 {
         return Err("the target is already dead".into());
@@ -151,7 +151,7 @@ fn hurt(state: &mut State, map: &mut MapDocument, session: &mut Session, id: Tok
     Ok(notes.join("; "))
 }
 
-fn die(map: &mut MapDocument, session: &mut Session, id: TokenId) -> Result<(), String> {
+fn die(map: &mut RuleRecords, session: &mut Session, id: TokenId) -> Result<(), String> {
     let entity = u64::from(id.0);
     if session.sim.state().population.get(entity).is_some_and(|b| b.alive) {
         native(session, Command::Kill { entity })?;
@@ -161,7 +161,7 @@ fn die(map: &mut MapDocument, session: &mut Session, id: TokenId) -> Result<(), 
     Ok(())
 }
 
-fn begin_turn(state: &mut State, map: &mut MapDocument, session: &mut Session, rolls: &mut Vec<RollRecord>)
+fn begin_turn(state: &mut State, map: &mut RuleRecords, session: &mut Session, rolls: &mut Vec<RollRecord>)
     -> Result<String, String> {
     let encounter = state.encounter.as_ref().ok_or("no encounter")?;
     let id = TokenId(encounter.current().ok_or("no turn")?.token);
@@ -196,7 +196,7 @@ fn begin_turn(state: &mut State, map: &mut MapDocument, session: &mut Session, r
 
 pub(super) fn apply(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &mut Session,
     sections: &mut BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,

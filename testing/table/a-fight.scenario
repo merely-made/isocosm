@@ -39,10 +39,10 @@ log a sheet for the hero
 click .map-person Wren
 settle 10
 capture 21-no-sheet-yet
-click .vtt-action Make a character
+click .campaign-action Make a character
 settle 10
 capture 22-character-form
-click .vtt-send Make a character
+click .campaign-send Make a character
 settle 30
 wait 300
 capture 23-hero-sheet
@@ -50,16 +50,16 @@ capture 23-hero-sheet
 log a sheet for the goblin
 click .map-person Snag
 settle 10
-click .vtt-action Use a creature
+click .campaign-action Use a creature
 settle 10
 click .field-box @aria-label=Search
 settle 4
 type goblin
 settle 10
 capture 24-creature-search
-click .vtt-choice Goblin
+click .campaign-choice Goblin
 settle 6
-click .vtt-send Use a creature
+click .campaign-send Use a creature
 settle 30
 wait 300
 capture 25-goblin-sheet
@@ -74,11 +74,11 @@ settle 30
 wait 300
 capture 27-round-one
 log the goblin strikes
-click .vtt-action Attack with Scimitar
+click .campaign-action Attack with Scimitar
 settle 10
-click .vtt-choice Wren
+click .campaign-choice Wren
 settle 6
-click .vtt-send Attack with Scimitar
+click .campaign-send Attack with Scimitar
 settle 30
 wait 300
 assert text Snag attacks Wren

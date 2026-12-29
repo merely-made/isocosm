@@ -186,9 +186,22 @@ fn effect(table: &mut Table, actor: u64, id: TokenId, target: Option<u64>, spell
         ruling: Some(format!("casting total {total}")),
         resisted: false,
     };
-    let context = CastContext { clock: clock(table.session), feet_per_tile: 5, in_combat: false, line_of_effect: &|_, _| true };
+    let context = WorldCast {
+        clock: clock(table.session), in_combat:false,
+        check_range: &|_,_,feet| {
+            if actor == target {return Ok(())}
+            super::super::frame::reach_with(table.state, table.session, table.sections,
+                table.access, actor, target, &[], &mut |start,end,scale| {
+                    let cells=(0..3).map(|a|start[a].abs_diff(end[a])).max().unwrap_or(0);
+                    if scale==0 || cells.saturating_mul(5)>u64::from(feet)*u64::from(scale) {
+                        return Err("The spell cannot reach that far.".into());
+                    }
+                    Ok((cells.div_ceil(u64::from(scale)) as u32,format!("spell reach: {cells} cells")))
+                }).map(|_|())
+        },
+    };
     let mut spare = table.state.rng.clone();
-    let receipt = cast(table.map, &table.state.inventories, defs, &request, &context, &mut spare)?;
+    let receipt = cast_in_world(table.map, &table.state.inventories, defs, &request, &context, &mut spare)?;
     let by = cosmograph::schema::EditBy::Effect { effect: super::super::world::use_id(table.session, table.state), caster: actor };
     let world = super::super::world::emitted(table.session, table.sections, table.state, actor, target, &receipt.world, by)?;
     Ok(format!(": {}{world}", receipt.outcome))

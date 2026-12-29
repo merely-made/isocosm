@@ -1,4 +1,5 @@
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+use std::time::{Duration, Instant};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use cosmograph::Session;
 use cosmograph_host::world::{Cut, NativeRevision, World};
@@ -8,7 +9,7 @@ use crate::{continuation::VerifiedQuestion, spatial::{Game, GeometryCache}};
 type Out = Result<(String, Vec<cosmograph::flows::Flow>, Option<VerifiedQuestion>), String>;
 
 pub(crate) struct Pending {
-    native: NativeRevision, physical: u64, cut: Cut, minute: Option<Arc<MinuteWalks>>,
+    native: NativeRevision, physical: u64, pub(super) staged: u64, cut: Cut, minute: Option<Arc<MinuteWalks>>,
     cancel: Option<Arc<AtomicBool>>, done: Receiver<Done>,
 }
 
@@ -22,7 +23,7 @@ impl Pending {
     }
 }
 
-struct Done { session: Session, game: Game, geometry: GeometryCache, stop: Option<Need>, out: Out }
+struct Done { remaining: u64, session: Session, game: Game, geometry: GeometryCache, stop: Option<Need>, out: Out }
 
 impl Mesocosm {
     pub(super) fn interrupt_span(&self) {
@@ -36,7 +37,12 @@ impl Mesocosm {
         let settings = self.passage.settings.unwrap_or_default();
         let passing = self.fault.is_none() && self.passage.settings.is_some() && settings.enabled && !self.passage.held
             && self.lp.pace.round == 1 && settings.max_ticks > 1 && self.need(world).is_none();
-        let cancel = passing.then(|| Arc::new(AtomicBool::new(false)));
+        self.begin_stretch(world, passing.then_some(settings.max_ticks))
+    }
+
+    fn begin_stretch(&mut self, world: &World, limit: Option<u64>) -> Result<(), String> {
+        let settings = self.passage.settings.unwrap_or_default();
+        let cancel = limit.is_some().then(|| Arc::new(AtomicBool::new(false)));
         let signal = cancel.clone();
         self.sync_loop(world);
         let native = world.native_revision()?;
@@ -49,16 +55,26 @@ impl Mesocosm {
         let participant = self.lp.participant;
         let (send, done) = mpsc::channel();
         std::thread::Builder::new().name("mesocosm-round".into()).spawn(move || {
+            let clock = Instant::now();
+            let budget = Duration::from_millis(settings.stretch_ms);
+            let mut remaining = 0;
             let mut session = snapshot.as_ref().clone();
             let first = worker_minute.as_deref().map(|minute| (minute, cut));
             let started = session.sim.state().tick;
             let mut stop = None;
-            let out = if let Some(signal) = signal {
+            let out = if let (Some(signal), Some(limit)) = (signal, limit) {
                 crate::continuation::round::advance_span(&mut session, &mut game, &mut geometry, first,
                     |s, game, flows| {
                         stop = settings.stop.read(s, game, flows);
-                        stop.is_some() || signal.load(Ordering::Acquire)
-                            || s.sim.state().tick - started >= settings.max_ticks
+                        let elapsed = s.sim.state().tick - started;
+                        if stop.is_some() || signal.load(Ordering::Acquire) || elapsed >= limit {
+                            return true;
+                        }
+                        if clock.elapsed() >= budget {
+                            remaining = limit - elapsed;
+                            return true;
+                        }
+                        false
                     })
             } else {
                 let result = crate::continuation::round::advance_with_flows_cached(
@@ -68,9 +84,10 @@ impl Mesocosm {
                 }
                 result
             }.map_err(|why| format!("{why:?}"));
-            let _ = send.send(Done { session, game, geometry, stop, out });
+            let _ = send.send(Done { remaining, session, game, geometry, stop, out });
         }).map_err(|why| why.to_string())?;
-        self.pending = Some(Pending { native, physical: self.physical_revision, cut, minute, cancel, done });
+        self.pending = Some(Pending { native, physical: self.physical_revision, staged: world.revision()?,
+            cut, minute, cancel, done });
         Ok(())
     }
 
@@ -129,6 +146,7 @@ impl Runtime {
             return Some(if self.driver.product().pending.is_some() { 0 } else { taken });
         }
         let before = self.tick();
+        let remaining = result.as_ref().map_or(0, |done| done.remaining);
         let product = self.driver.product_mut();
         let outcome = result.and_then(|done| product.finish_computation(&world, pending.cut, done));
         if let Err(why) = outcome {
@@ -138,6 +156,12 @@ impl Runtime {
             return Some(0);
         }
         self.publish();
+        if remaining > 0 && self.driver.queued_len() == 0 && self.fault().is_none()
+            && !self.play_speed_held() && self.needs_you().is_none()
+            && let Err(why) = self.driver.product_mut().begin_stretch(&world, Some(remaining))
+        {
+            self.driver.restore_fault(Some(why));
+        }
         Some(self.tick().saturating_sub(before).max(1))
     }
 }

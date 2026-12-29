@@ -1,5 +1,5 @@
 use isocosm_campaign::{Inventory, ItemId};
-use isocosm_core::{FieldValue, MapDocument, Rng, SheetData, TokenId};
+use isocosm_core::{FieldValue, MapDocument, RuleRecords, Rng, SheetData, TokenId};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -12,7 +12,7 @@ mod lifecycle;
 mod procedures;
 mod projection;
 
-pub use casting::cast;
+pub use casting::{cast, cast_in_world, WorldCast};
 pub use copies::{Settled, copy_creature, settle_copy};
 pub(crate) use damage::damage_expression;
 pub use definitions::{Definition, Definitions, Duration, Edition, Kind};
@@ -131,7 +131,7 @@ impl Records {
     pub fn revision(&self) -> String {
         cosmograph::digest(self)
     }
-    pub fn read(map: &MapDocument) -> Result<Option<Self>, String> {
+    pub fn read(map: &RuleRecords) -> Result<Option<Self>, String> {
         let (value, old) = match (map.system_data.get(KEY), map.system_data.get(OLD_KEY)) {
             (Some(value), _) => (value, false),
             (None, Some(value)) => (value, true),
@@ -148,7 +148,7 @@ impl Records {
         records.validate()?;
         Ok(Some(records))
     }
-    pub fn at(map: &MapDocument, clock: Clock) -> Result<Self, String> {
+    pub fn at(map: &RuleRecords, clock: Clock) -> Result<Self, String> {
         if clock.tick_microseconds == 0 {
             return Err("zero world clock unit".into());
         }
@@ -220,7 +220,7 @@ impl Records {
         }
         Ok(())
     }
-    fn store(&self, map: &mut MapDocument) -> Result<(), String> {
+    fn store(&self, map: &mut RuleRecords) -> Result<(), String> {
         self.validate()?;
         map.system_data.insert(
             KEY.into(),

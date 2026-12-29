@@ -1,6 +1,6 @@
 use cosmograph::{
     Execution, Founding, Session,
-    history::{Command, SAVE_VERSION},
+    history::Command,
     rules::AccountKind,
     simulation::Genesis,
 };
@@ -57,46 +57,14 @@ fn planted(seed: u64, plant: bool) -> (Session, u64) {
 }
 
 #[test]
-fn old_saves_load_and_save_again_as_current_version() {
-    for old in [V1, V2] {
-        for mode in MODES {
-            let session = Session::load_json(old.as_bytes(), mode).unwrap();
-            let saved = session.save();
-            assert_eq!(saved.version, SAVE_VERSION);
-            let ticks: Vec<_> = saved.checkpoints.iter().map(|c| c.tick).collect();
-            assert_eq!(ticks, [4, 8, 12], "{mode:?}");
-            let json = serde_json::to_vec(&saved).unwrap();
-            let again = Session::load_json(&json, mode).unwrap();
-            assert_eq!(again.save(), saved);
+fn pre_snapshot_archives_before_v6_are_rejected_by_version() {
+    for mode in MODES {
+        for json in [V1, V2] {
+            assert!(Session::load_json(json.as_bytes(), mode).unwrap_err().contains("retired"));
         }
-    }
-}
-
-#[test]
-fn old_saves_are_checked_at_every_checkpoint() {
-    let flip = |hash: &mut Value| {
-        let flipped = match &*hash {
-            Value::String(s) => {
-                let first = if s.starts_with('0') { "1" } else { "0" };
-                format!("{first}{}", &s[1..]).into()
-            },
-            other => (other.as_u64().unwrap() ^ 1).into(),
-        };
-        *hash = flipped;
-    };
-    for old in [V1, V2] {
-        let middle = edited(old, |s| flip(&mut s["checkpoints"][1]["state_hash"]));
-        let dropped = edited(old, |s| {
-            s["checkpoints"].as_array_mut().unwrap().remove(1);
-        });
-        let last = edited(old, |s| flip(&mut s["state_hash"]));
-        for mode in MODES {
-            for bad in [&middle, &dropped] {
-                let why = Session::load_json(bad, mode).unwrap_err();
-                assert_eq!(why, "checkpoint history mismatch", "{mode:?}");
-            }
-            let why = Session::load_json(&last, mode).unwrap_err();
-            assert_eq!(why, "save state hash mismatch", "{mode:?}");
+        for version in 1..=5 {
+            let bytes = format!(r#"{{"version":{version}}}"#);
+            assert!(Session::load_json(bytes.as_bytes(), mode).unwrap_err().contains("retired"));
         }
     }
 }
@@ -113,7 +81,7 @@ fn the_state_hash_is_the_entries_digest() {
 }
 
 #[test]
-fn a_v3_save_names_the_entry_that_was_changed() {
+fn a_snapshot_rejects_changed_witnesses_and_preserves_divergence_labels() {
     let (mut session, _) = planted(6, false);
     session.advance(7).unwrap();
     let json = serde_json::to_string(&session.save()).unwrap();
@@ -128,28 +96,30 @@ fn a_v3_save_names_the_entry_that_was_changed() {
     };
     let middle = edited(&json, |s| flip_sites(&mut s["checkpoints"][1]["witness"]));
     let why = Session::load_json(&middle, Execution::Grouped).unwrap_err();
-    assert_eq!(why, "checkpoint at tick 8 diverges first at sites");
+    assert_eq!(why, "snapshot or retained history was changed");
     let last = edited(&json, |s| {
         flip_sites(&mut s["witness"]);
         let witness: Witness = serde_json::from_value(s["witness"].clone()).unwrap();
         s["state_hash"] = witness.digest().into();
     });
     let why = Session::load_json(&last, Execution::Grouped).unwrap_err();
-    assert_eq!(why, "save state diverges first at sites");
+    assert_eq!(why, "snapshot or retained history was changed");
     let unfolded = edited(&json, |s| flip_sites(&mut s["witness"]));
     let why = Session::load_json(&unfolded, Execution::Grouped).unwrap_err();
     assert_eq!(why, "save state hash mismatch");
 }
 
 #[test]
-fn a_planted_site_change_is_named_on_load() {
+fn a_missing_command_is_detected_on_load_and_localized_by_the_replay_oracle() {
     let (mut session, _) = planted(7, true);
     session.advance(7).unwrap();
     let mut saved = session.save();
     assert_eq!(saved.entries.len(), 1);
     saved.entries.clear();
+    let replay_error = Session::replay_save(saved.clone(), Execution::Grouped).unwrap_err();
+    assert_eq!(replay_error, "checkpoint at tick 8 diverges first at sites");
     let why = Session::load(saved, Execution::Grouped).unwrap_err();
-    assert_eq!(why, "checkpoint at tick 8 diverges first at sites");
+    assert_eq!(why, "snapshot or retained history was changed");
 }
 
 #[test]
@@ -233,4 +203,33 @@ fn the_witness_is_deterministic_and_follows_the_world() {
     };
     assert_eq!(hash(1), hash(1));
     assert_ne!(hash(1), hash(2));
+}
+
+#[test]
+fn snapshot_resumes_without_replaying_and_preserves_the_next_turn() {
+    let (mut original, _) = planted(8, true);
+    original.advance(7).unwrap();
+    let saved = original.save();
+    assert_eq!(saved.version, 8);
+    assert_eq!(saved.snapshot.as_ref().unwrap().state.tick, saved.tick);
+    let bytes = serde_json::to_vec(&saved).unwrap();
+    let mut restored = Session::load_json(&bytes, Execution::Grouped).unwrap();
+    let mut replay = Session::replay_save(saved.clone(), Execution::Grouped).unwrap();
+    assert_eq!(saved, restored.save());
+    for session in [&mut restored, &mut replay, &mut original] {
+        session.advance(9).unwrap();
+    }
+    assert_eq!(original.sim.witness(), restored.sim.witness());
+    assert_eq!(original.sim.witness(), replay.sim.witness());
+    assert_eq!(original.sim.matter(), restored.sim.matter());
+    let mut changed = saved.clone();
+    changed.snapshot.as_mut().unwrap().state.next_action += 1;
+    assert!(Session::load(changed.clone(), Execution::Grouped).is_err());
+    assert!(restored.load_after(&changed).is_err());
+    let mut downgrade = saved.clone();
+    downgrade.version = 7;
+    assert!(Session::load(downgrade, Execution::Grouped).is_err());
+    let mut missing = saved;
+    missing.snapshot = None;
+    assert!(Session::load(missing, Execution::Grouped).unwrap_err().contains("snapshot"));
 }

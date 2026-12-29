@@ -7,6 +7,7 @@ use cambium::{
 use isocosm_core::table_map::{MapPerson, OPEN_VALUE};
 use serde_json::{Value, json};
 
+pub(crate) mod panels;
 mod build;
 mod fight;
 mod files;
@@ -69,7 +70,6 @@ pub(crate) const CSS: &str = r#"
 .story-who { font-size: 11px; color: #8a90a0; }
 .story-words { font-size: 13px; color: #cfd3dd; white-space: pre-wrap; }
 .story-entry { display: block; width: 100%; text-align: left; }
-.map-family .vtt-page { left: auto; right: 12px; top: 52px; max-height: 86%; }
 .map-tools { position: absolute; left: 12px; bottom: 38px; display: flex; gap: 5px; }
 .map-log { position: absolute; left: 12px; bottom: 76px; width: 420px; max-width: 48%; padding: 6px 10px; background-color: rgba(27,30,39,0.94); border: 1px solid #2c3347; border-radius: 4px; }
 .map-fight { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background-color: rgba(27,30,39,0.94); border: 1px solid #2c3347; border-radius: 4px; }
@@ -188,14 +188,13 @@ fn board(ui: &UiState, shown: &Shown) -> UiChild {
                 .attr("style", format!("left: {left}px; top: {}px;", y - 18.)),
         ));
     }
-    living::figures(ui, shown, &mut nodes);
     nodes.extend(fight::strip(ui, shown));
     nodes.push(tools(ui, shown));
     nodes.extend(results::latest(ui, shown));
     nodes.extend(build::labels(ui, shown));
     nodes.push(line("map-hint", hint(ui, shown)));
     if !ui.status.is_empty() {
-        nodes.push(line("map-status", crate::vtt_page::plain_words(&ui.status)));
+        nodes.push(line("map-status", crate::table_map::page::panels::plain_words(&ui.status)));
     }
     Box::new(el("div", nodes).attr("class", "map-board").attr("style", size))
 }
@@ -215,6 +214,7 @@ fn tools(ui: &UiState, shown: &Shown) -> UiChild {
         offered.push(button("Show less", false, |ui| ui.move_cutaway(-2)));
         offered.push(button("Show more", false, |ui| ui.move_cutaway(2)));
     }
+    offered.extend(panels::sections(ui));
     Box::new(el("div", offered).attr("class", "map-tools"))
 }
 
@@ -297,19 +297,23 @@ fn waiting(ui: &UiState, view: &VttProjectionView) -> UiChild {
     Box::new(el("div", body).attr("class", "map-side"))
 }
 
-fn sides(ui: &UiState, build: bool) -> UiChild {
+fn sides(ui: &UiState, build: bool, gm:bool) -> UiChild {
     let on = ui.table_map.side;
     let offered = [
         (Side::People, "People"),
         (Side::Build, "Build"),
         (Side::Story, "Story"),
+        (Side::World,"World tools"),
         (Side::Share, "Friends"),
         (Side::Files, "Files"),
     ];
-    let offered = offered.into_iter().filter(|(side, _)| build || *side != Side::Build);
-    let offered = offered
-        .map(|(side, label)| button(label, on == side, move |ui| ui.table_map.side = side))
+    let authoring = ui.vtt_projections.iter().any(|v| v.id == "vtt:authoring");
+    let offered = offered.into_iter().filter(|(side, _)| (build || *side != Side::Build)&&((gm && !authoring) || *side!=Side::World));
+    let in_map = ui.vtt_selected_projection == super::MAP && !ui.drafts.open;
+    let mut offered = offered
+        .map(|(side, label)| button(label, in_map && on == side, move |ui| {ui.open_map(false); ui.table_map.side = side;}))
         .collect::<Vec<_>>();
+    offered.extend(panels::sections(ui));
     Box::new(el("div", offered).attr("class", "map-row map-sides"))
 }
 
@@ -322,20 +326,35 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         "" => vec![line("map-title", place)],
         _ => vec![line("map-title", campaign), line("map-place", place)],
     };
-    top.extend(crate::vtt_page::tabs(ui));
+    top.extend(crate::table_map::page::panels::tabs(ui));
     if ui.net_mode == crate::NetMode::Remote && !ui.invited_table {
         top.push(button("Campaigns", false, |ui| ui.leave_requested = true));
     }
     let mut screen: Vec<UiChild> = vec![Box::new(el("div", top).attr("class", "map-top"))];
+    let panel = panels::panel(ui);
     match &shown {
+        None if panel.is_some() => {
+            let mut side = vec![sides(ui, false, false)];
+            side.extend(panel);
+            screen.push(Box::new(el("div",side).attr("class","map-side")));
+        }
         None if ui.table_map.side == Side::Story => {
             screen.push(Box::new(el("div", story::panel(ui, None)).attr("class", "map-side")));
         },
         None => screen.push(waiting(ui, view)),
         Some(shown) => {
-            let mut side = vec![sides(ui, shown.map.build)];
-            match ui.table_map.side {
+            let mut side = vec![sides(ui, shown.map.build,shown.map.gm)];
+            let in_map = panel.is_none();
+            if let Some(panel) = panel {
+                side.push(panel);
+            } else { match ui.table_map.side {
                 Side::Story => side.extend(story::panel(ui, Some(shown))),
+                Side::World if shown.map.gm => {
+                    side.push(line("map-head","World tools"));
+                    side.push(line("map-help","Review the founding, change a body or compare a different past. Back returns to this table."));
+                    side.push(go("Edit world",|ui|ui.world_request=Some(crate::world_editor::WorldRequest::Open)));
+                },
+                Side::World => side.push(line("map-help","Only a seated GM can change the world.")),
                 Side::Share => side.extend(share::panel(ui, Some(shown))),
                 Side::Files => side.extend(files::panel(ui, Some(shown))),
                 Side::Build => side.extend(build::panel(ui, shown)),
@@ -345,12 +364,11 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
                     side.extend(living::nearby(shown));
                     side.extend(people(ui, shown));
                 },
-            }
+            }}
             screen.push(Box::new(el("div", side).attr("class", "map-side")));
             screen.push(board(ui, shown));
-            screen.extend(sheet::beside(ui, shown));
+            if in_map {screen.extend(sheet::beside(ui, shown));}
         },
     }
-    screen.extend(crate::vtt_page::drawer(ui));
-    Some(Box::new(el("div", screen).attr("class", "app vtt-table map-family")))
+    Some(Box::new(el("div", screen).attr("class", "app map-family")))
 }

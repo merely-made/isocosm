@@ -1,6 +1,6 @@
 use isometer_lens::{
     AtlasLimits, BrickChange, BrickDiagnostics, BrickFrameInput, BrickMap, BrickRevision,
-    BrickTracer, CritterPose, FRAME_FORMAT, Grade, PageTracer, TerrainAppearance, TerrainPalette,
+    CritterPose, FRAME_FORMAT, Grade, PageTracer, TerrainAppearance, TerrainPalette,
 };
 use isometer_render::light::{LightBlock, LightError};
 
@@ -62,7 +62,6 @@ pub struct SceneStats {
 pub struct Scene {
     pub(crate) device: wgpu::Device,
     pub(crate) queue: wgpu::Queue,
-    tracer: BrickTracer,
     page_tracer: PageTracer,
     map: Option<BrickMap>,
     query_terrain: query_terrain::TerrainQueryCache,
@@ -97,8 +96,6 @@ impl Scene {
         width: u32,
         height: u32,
     ) -> Result<Self, String> {
-        let tracer =
-            BrickTracer::with_format(device.clone(), queue.clone(), width, height, FRAME_FORMAT);
         let page_tracer = PageTracer::with_format(device.clone(), queue.clone(), FRAME_FORMAT);
         let bodies = BodyLayer::new(&device, width, height, 1.0);
         let (traced, traced_view) = target(&device, width, height, FRAME_FORMAT, "traced scene");
@@ -111,7 +108,6 @@ impl Scene {
         Ok(Self {
             device,
             queue,
-            tracer,
             page_tracer,
             map: None,
             query_terrain: Default::default(),
@@ -144,7 +140,6 @@ impl Scene {
         self.invalidate_query();
         self.width = width.max(1);
         self.height = height.max(1);
-        self.tracer.resize(self.width, self.height);
         self.page_tracer.invalidate_prepass();
         if let Some(outer) = &mut self.outer {
             outer.tracer.invalidate_prepass();
@@ -206,11 +201,10 @@ impl Scene {
     pub fn last_trace_diagnostics(&self) -> Option<BrickDiagnostics> {
         self.terrain_diagnostics
             .or_else(|| self.page_tracer.last_diagnostics())
-            .or_else(|| self.tracer.last_diagnostics())
     }
 
     pub fn atlas_limits(&self) -> AtlasLimits {
-        self.tracer.atlas_limits()
+        isometer_lens::AtlasLimits {max_texture_dimension_3d:self.device.limits().max_texture_dimension_3d,max_atlas_bytes:isometer_lens::ATLAS_BUDGET_BYTES}
     }
 
     pub fn terrain_map(&self) -> Option<&BrickMap> {
@@ -430,7 +424,7 @@ impl Scene {
                 .ok_or("a capsule frame still needs terrain")?
                 .revision();
             let Self {
-                tracer,
+                page_tracer,
                 map,
                 bodies,
                 traced_view,
@@ -454,7 +448,7 @@ impl Scene {
             if let Some(pose) = &played {
                 input = input.with_pose(pose);
             }
-            let diagnostics = if outer.is_some() {
+            let diagnostics = {
                 drop(encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                     label: Some("clear capsule terrain depth"),
                     color_attachments: &[],
@@ -468,14 +462,13 @@ impl Scene {
                     }),
                     ..Default::default()
                 }));
-                tracer.encode_with_depth(
+                page_tracer.encode_with_prepass(
                     encoder,
                     traced_view,
                     &bodies.depth_view,
+                    None, false,
                     input.with_clip_from_world(scaled.clip_from_world()),
                 )
-            } else {
-                tracer.encode(encoder, traced_view, input)
             };
             self.terrain_diagnostics = Some(diagnostics.map_err(|e| e.to_string())?);
             if let Some(source) = outer {

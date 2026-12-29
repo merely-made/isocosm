@@ -356,6 +356,19 @@ impl FamilyTable {
         self.host.revision()
     }
 
+    pub(crate) fn may_edit_world(&self)->Result<bool,String>{
+        if !self.local_seat_live(){return Ok(false)}
+        let game=isocosm_native::native::GameBindings::decode(&self.vtt_section()?)?;
+        Ok(game.seats().is_some_and(|seats|seats.holds_gm(self.local_seat.0)))
+    }
+
+    pub(crate) fn editor_projection(&self)->Result<cosmograph::Session,String>{
+        self.host.ensure_confirmed()?;
+        if !self.may_edit_world()? {return Err("Only a seated GM can open the world editor.".into())}
+        let saved=self.host.world().save()?;
+        cosmograph::Session::load(saved.native,Execution::Grouped)
+    }
+
     pub(crate) fn vtt_section(&self) -> Result<Vec<u8>, String> {
         self.host
             .world()

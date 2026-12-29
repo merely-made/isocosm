@@ -10,7 +10,7 @@ use cosmograph::{
 use cosmograph_host::founding::{Purpose, campaign};
 use cosmograph_overlay::{OrdinaryAccess, ParticipantHandle, Seat};
 use isocosm_campaign::{
-    DraftMap, LocalMapProposal, MapScale, StoryletProposal, StoryletRequirements,
+    StoryletProposal, StoryletRequirements,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -84,6 +84,49 @@ pub struct BlankTable {
     pub session: Session,
     pub sections: BTreeMap<String, Vec<u8>>,
     pub host: Id,
+}
+
+impl BlankTable {
+    /// Import a verified projection. Seating can add a participant and a window,
+    /// but never changes an authored rule, reconstructs a population or runs a tick.
+    pub fn projected(name:&str,edition:&PackSet,save:cosmograph_host::save::WorldSave,participant:Option<Id>,site:Option<Id>,cells_per_square:u32)->Result<Self,String>{
+        if cells_per_square==0{return Err("A square must contain at least one cell.".into())}
+        if save.sections.contains_key(crate::MODE) || save.sections.contains_key(CAMPAIGN_SECTION) {
+            return Err("Open the existing campaign rather than replacing its seats.".into());
+        }
+        let world=cosmograph_host::world::World::resume(save,Execution::Grouped)?;
+        let (mut session,extra)=world.into_parts()?;
+        let seed=session.sim.genesis().seed;
+        let tick=session.sim.state().tick;
+        let content=content(name,edition)?;
+        let host=if let Some(id)=participant {
+            if !session.sim.state().population.get(id).is_some_and(cosmograph::directing::is_participant) {
+                return Err("The selected deployment has no participant in this world.".into())
+            }
+            id
+        } else {
+            if session.sim.state().population.groups.values().any(|group|cosmograph::directing::is_participant(&group.entity)){
+                return Err("Open this world's existing seats instead of joining it again.".into())
+            }
+            joined(session.command(Command::Join)?)?
+        };
+        if let Some(site)=site {
+            session.sim.site(site)?;
+            session.attach_window(host,"vtt".into(),cosmograph::attention::WindowAttention{
+                examined:Some(cosmograph::attention::Region::Site(site)),..Default::default()
+            })?;
+        }
+        let mut table=seated(session,host,GameBindings::decode(&[])?.encode()?,&content,seed,cells_per_square)?;
+        for (name,bytes) in extra {
+            if table.sections.insert(name,bytes).is_some(){return Err("Projection already carries table metadata.".into())}
+        }
+        let bindings=GameBindings::decode(&table.sections[crate::MODE])?;
+        bindings.validate(&table.session)?;
+        if table.session.sim.state().tick!=tick||!bindings.seats().is_some_and(|s|s.holds_gm(host)) {
+            return Err("Seating the projection changed its time or failed to grant its founding seat.".into())
+        }
+        Ok(table)
+    }
 }
 
 impl Blank {
@@ -212,21 +255,8 @@ pub(super) fn content(name: &str, edition: &PackSet) -> Result<Content, String> 
     let content = Content {
         id: name.to_lowercase().replace(char::is_whitespace, "-"),
         name: name.into(),
-        maps: vec![DraftMap {
-            scale: MapScale::Local,
-            map: LocalMapProposal {
-                id: "start".into(),
-                name: name.into(),
-                width: 4,
-                height: 3,
-                default_ground: "grass".into(),
-                cells: vec![],
-                spawn_zones: vec![],
-                transitions: vec![],
-                encounter_anchors: vec![],
-            },
-            inhabitants: vec![],
-        }],
+        // The region grid and local sites belong to the native world.
+        maps: vec![],
         storylets: BTreeMap::from([(
             "start".into(),
             StoryletProposal {
@@ -243,7 +273,7 @@ pub(super) fn content(name: &str, edition: &PackSet) -> Result<Content, String> 
             },
         )]),
         rewards: vec![],
-        starting_map: "start".into(),
+        starting_map: String::new(),
         final_storylet: "start".into(),
         table: TableMetadata::default(),
         edition: edition.clone(),

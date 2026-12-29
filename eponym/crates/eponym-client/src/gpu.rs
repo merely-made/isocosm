@@ -6,7 +6,7 @@ use isometer::lens::{
 };
 use isometer::render::geometry::Vertex as MeshVertex;
 #[cfg(feature = "r1-proof")]
-use modulus::BrickMap;
+use isometer::lens::BrickMap;
 use netrender::{
     Compositor, ExternalTextureComposite, ExternalTexturePlacement, NetrenderOptions,
     PresentedFrame, Renderer, Scene, SurfaceKey, WgpuHandles, create_netrender_instance,

@@ -28,3 +28,15 @@ pub use runtime::{
 };
 pub use succession::{Birth, Boundary, Checkpoint, Loss, Occasion};
 pub use tactile::{TactileCapsule, TactileError, TactileHit, TactilePick, TactileWorld};
+
+pub fn parse_rings(value: &str) -> Result<Vec<cosmograph::population::dynamics::Ring>, String> {
+    use cosmograph::population::dynamics::Ring;
+    if value.trim().is_empty() || value.trim() == "none" {
+        return Ok(Vec::new());
+    }
+    value.split(',').map(|pair| {
+        pair.trim().split_once(':').and_then(|(reach, step)| {
+            Some(Ring { hops: reach.trim().parse().ok()?, step: step.trim().parse().ok()? })
+        }).ok_or_else(|| "Use reach:minutes for each ring, such as 1:15, 3:60, or none.".to_string())
+    }).collect()
+}

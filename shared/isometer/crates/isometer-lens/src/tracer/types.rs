@@ -1,5 +1,5 @@
 use bytemuck::{Pod, Zeroable};
-use modulus::BrickMap;
+use crate::BrickMap;
 
 use super::{LeasedAtlas, LightBlock, LightError};
 use crate::{CritterPose, Flight, Grade, TerrainAppearance, TerrainPalette};

@@ -6,7 +6,7 @@ use isometer::{
     SceneVolumes, SubjectKey, TerrainSource,
 };
 use isometer::lens::Grade;
-use crate::producer::{BODY_BUDGET,PALETTE};
+use crate::producer::BODY_BUDGET;
 
 pub struct Producer {handle:SceneHandle,inner:SceneProducer<Source>}
 
@@ -162,7 +162,7 @@ impl SceneSource for Source {
             scene.render_with_outer(
                 &mut encoder,
                 SceneFrame {camera:rebased_camera,bodies:&bodies,volumes:SceneVolumes::DeclaredSolid(&volumes),
-                    terrain:Some(&near as &dyn TerrainSource),dirty:&[],grade:Grade::retro(PALETTE),
+                    terrain:Some(&near as &dyn TerrainSource),dirty:&[],grade:Grade::clay(),
                     terrain_appearance:None,body_budget:BODY_BUDGET,capsules:None},
                 &mut body_presentation,
                 outer.as_ref().map(|s| s as &dyn TerrainSource),

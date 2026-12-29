@@ -15,7 +15,7 @@ pub struct Function {
     pub seeding: Seeding,
 }
 
-pub const SHAPES: [&str; 8] = [
+pub const SHAPES: [&str; 16] = [
     "part-shape:lump",
     "part-shape:rod",
     "part-shape:sheet",
@@ -24,6 +24,14 @@ pub const SHAPES: [&str; 8] = [
     "part-shape:branch",
     "part-shape:shell",
     "part-shape:joint",
+    "part-shape:snout",
+    "part-shape:jaw",
+    "part-shape:ear",
+    "part-shape:horn",
+    "part-shape:wing",
+    "part-shape:fin",
+    "part-shape:crest",
+    "part-shape:pincer",
 ];
 
 pub fn default_shapes() -> BTreeSet<Key> {
@@ -37,12 +45,12 @@ pub fn default_functions() -> BTreeMap<Key, Function> {
     };
     let grown = |shapes: &[&str]| function(shapes, Seeding::Grown);
     [
-        ("contract", grown(&["rod"])),
-        ("intake", grown(&["lump", "tube"])),
-        ("sense", grown(&["point"])),
+        ("contract", grown(&["rod", "jaw", "fin", "wing", "pincer"])),
+        ("intake", grown(&["lump", "tube", "snout", "jaw"])),
+        ("sense", grown(&["point", "ear", "snout"])),
         ("fix", grown(&["sheet"])),
         ("secrete", function(&["sheet"], Seeding::Acquired)),
-        ("support", grown(&["rod", "shell", "joint", "branch"])),
+        ("support", grown(&["horn", "crest", "rod", "shell", "joint", "branch"])),
         ("conduct", grown(&["tube", "branch"])),
         ("gate", grown(&["joint", "tube"])),
         ("store", grown(&["lump"])),
@@ -50,7 +58,7 @@ pub fn default_functions() -> BTreeMap<Key, Function> {
         ("respire", grown(&["sheet", "branch"])),
         ("excrete", grown(&["tube"])),
         ("reproduce", grown(&["lump"])),
-        ("grip", grown(&["rod", "branch", "joint"])),
+        ("grip", grown(&["pincer", "jaw", "rod", "branch", "joint"])),
         ("adhesion", grown(&["sheet", "point"])),
     ]
     .into_iter()

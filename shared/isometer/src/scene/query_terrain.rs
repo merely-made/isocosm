@@ -41,26 +41,24 @@ impl Scene {
     pub fn query_snapshot(&self) -> Option<crate::QuerySnapshot> {
         let frame = self.presented?;
         let terrain = self.map.as_ref().filter(|_| frame.terrain);
-        let (terrain, copied) = self.query_terrain.capture(terrain);
+        let (terrain, _) = self.query_terrain.capture(terrain);
         let mut maps: Vec<_> = terrain
             .into_iter()
             .map(|m| (m, self.terrain_cell))
             .collect();
-        let mut copied = copied;
         if frame.terrain
             && self.outer_drawn
             && let Some(outer) = &self.outer
         {
-            let (held, changed) = outer.query.capture(outer.map.as_ref());
+            let (held, _) = outer.query.capture(outer.map.as_ref());
             maps.extend(held.map(|m| (m, outer.cell)));
-            copied |= changed;
         }
         Some(crate::QuerySnapshot::new(
             frame,
             [self.width, self.height],
             self.bodies.query_snapshot(),
             maps,
-            copied,
+            false, // Capturing a new handle never copies the page payload.
             self.bodies.stats.fallback_bodies != 0,
         ))
     }

@@ -1,7 +1,7 @@
 use cosmograph::Session;
 use cosmograph_overlay::{OrdinaryAccess, Seat};
 use isocosm_campaign::{Inventory, ItemId};
-use isocosm_core::{FieldValue, MapDocument, Rng, RollRecord, SheetData, TokenId};
+use isocosm_core::{FieldValue, RuleRecords, Rng, RollRecord, SheetData, TokenId};
 use isocosm_system::active_effects::{self as effects, Clock, Records};
 use isocosm_system::pf2e::{self, draft::Draft};
 use serde::{Deserialize, Serialize};
@@ -381,7 +381,7 @@ impl State {
                     pathfinder::check(&state)?;
                 }
                 initiative::check(&state, sections)?;
-                Records::read(&state.map())?;
+                Records::read(&state.records())?;
                 Ok(state)
             })
             .transpose()
@@ -411,31 +411,21 @@ impl State {
         });
         self.folded += (before - self.log.len()) as u64;
     }
-    pub fn map(&self) -> MapDocument {
-        let mut map = MapDocument::new("Edition rules input", 1, 1);
-        map.sheets = self.sheets.clone();
-        map.conditions = self.conditions.clone();
-        map.system_data = self.system_data.clone();
-        map.tokens = self
-            .sheets
-            .keys()
-            .map(|id| isocosm_core::Token {
-                id: *id,
-                at: (0, 0),
-                facing: Default::default(),
-                sprite: String::new(),
-                owner: None,
-            })
-            .collect();
-        map
+    pub fn records(&self) -> RuleRecords {
+        RuleRecords {
+            sheets: self.sheets.clone(),
+            conditions: self.conditions.clone(),
+            system_data: self.system_data.clone(),
+            ..Default::default()
+        }
     }
-    pub fn current_map(&self, session: &Session) -> Result<MapDocument, String> {
+    pub fn current_map(&self, session: &Session) -> Result<RuleRecords, String> {
         elapsed_clock(session, Some(self))?;
-        let mut map = self.map();
+        let mut map = self.records();
         effects::advance(&mut map, clock(session))?;
         Ok(map)
     }
-    fn take_map(&mut self, map: MapDocument) {
+    fn take_map(&mut self, map: RuleRecords) {
         self.sheets = map.sheets;
         self.conditions = map.conditions;
         let sheets = &self.sheets;

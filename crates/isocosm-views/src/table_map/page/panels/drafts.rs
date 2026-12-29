@@ -7,9 +7,9 @@ use crate::{
 
 pub(super) fn tab(selected: bool) -> UiChild {
     let class = if selected {
-        "vtt-tab vtt-tab-selected"
+        "campaign-tab campaign-tab-selected"
     } else {
-        "vtt-tab"
+        "campaign-tab"
     };
     Box::new(clickable(
         el("button", text("Drafts")).attr("type", "button").attr("class", class),
@@ -39,7 +39,7 @@ pub(super) fn review(ui: &UiState, pane: &DraftPane) -> Vec<UiChild> {
                 "Select fact"
             };
             body.push(Box::new(clickable(
-                el("button", text(label)).attr("type", "button").attr("class", "vtt-action"),
+                el("button", text(label)).attr("type", "button").attr("class", "campaign-action"),
                 move |ui: &mut UiState, _| ui.drafts.toggle_fact(id),
             )));
         }
@@ -64,7 +64,7 @@ pub(super) fn review(ui: &UiState, pane: &DraftPane) -> Vec<UiChild> {
                     "Choose this draft"
                 };
                 body.push(Box::new(clickable(
-                    el("button", text(label)).attr("type", "button").attr("class", "vtt-action"),
+                    el("button", text(label)).attr("type", "button").attr("class", "campaign-action"),
                     move |ui: &mut UiState, _| ui.drafts.choose(group_id, id),
                 )));
             }
@@ -78,26 +78,26 @@ pub(super) fn review(ui: &UiState, pane: &DraftPane) -> Vec<UiChild> {
         rows.push(Box::new(clickable(
             el("button", text("Publish selected"))
                 .attr("type", "button")
-                .attr("class", "vtt-action"),
+                .attr("class", "campaign-action"),
             |ui: &mut UiState, _| ui.drafts.request_publish(),
         )));
     }
     rows.push(Box::new(
-        el("div", text(ui.status.clone())).attr("class", "vtt-status"),
+        el("div", text(ui.status.clone())).attr("class", "campaign-status"),
     ));
     rows
 }
 
 fn line(value: &str) -> UiChild {
-    Box::new(el("div", text(value.to_owned())).attr("class", "vtt-value"))
+    Box::new(el("div", text(value.to_owned())).attr("class", "campaign-value"))
 }
 
 fn card(label: String, body: Vec<UiChild>) -> UiChild {
     Box::new(
         el(
             "div",
-            (el("div", text(label)).attr("class", "vtt-card-title"), body),
+            (el("div", text(label)).attr("class", "campaign-card-title"), body),
         )
-        .attr("class", "vtt-card"),
+        .attr("class", "campaign-card"),
     )
 }

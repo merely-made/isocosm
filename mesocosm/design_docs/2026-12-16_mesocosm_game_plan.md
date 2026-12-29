@@ -170,7 +170,9 @@ reasoning.
 3. **See who learns and who helps.** Read how many responses the body
    can remember and how many it can keep ready. Lock a memory against
    replacement, even while dormant. Edit the conditions for members who
-   already know the response. Each still chooses how to act. A tactic
+   already know the response. Rank what to keep ready, or delegate the
+   sheet from blank or from an existing ranking. Each still chooses how
+   to act. A tactic
    can emerge from several choices. A line your creatures feed or help
    regards you better, one they harm regards you worse. Individuals can
    become precious for what they do for the rest.
@@ -258,6 +260,13 @@ record. Check actual population renewal under
 
 ## What a lineage keeps
 
+A session bookmark reads a named path through the world. Going back to a
+save point and directing the lineage differently produces another path.
+The changed path retains the memories, deeds, stocks, expedition and
+obligations present at that cut. It cannot learn from the abandoned future.
+The original path remains playable. See [Final Shape, W5](../../design_docs/2026-12-28_final_shape_plan.md#saved-paths)
+for the local library, editing commands and standalone export (1535–1540).
+
 **One template is a starting point, not a population average.** One lineage
 can express many individuals through variation, mutation, development and
 experience. Most differences need no permanent subdivision. Branch when
@@ -274,6 +283,19 @@ share anatomy with its siblings and pursue a different way of surviving.
 Show what would change for which descendants before applying an edit.
 Changing inherited development must not reconstruct an adult, heal a wound
 or rewrite who parented an earlier birth.
+
+**Who sets the priorities?** In the [priority table](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+inspect the ability, conditions, readiness and priority. Open any row
+as nodes to edit compound conditions. Save and combine bundles. Keep
+some rows or bundles explicit and **delegate** others. Inspect and edit
+the combined order: a shared response takes its highest applicable
+priority once. A creature may suggest changes to your rows, not rewrite
+them. Hand over a cleared sheet to see how a member sets its own
+priorities, or existing priorities it can change.
+Show what changed and on whose experience. Clearing the sheet leaves
+abilities, memories, locks and temperament intact. Leaving the site
+does not hand over control of the sheet. Ranking governs readiness;
+standing advice on which act to take remains advice.
 
 **When two subclades of the same lineage interbreed (D7),** show both
 parents in the family history and **shared** in the editor. The child's
@@ -301,6 +323,22 @@ An ordinary animal acts on its own priorities, perceptions and experience
 without requiring colony management. A lineage organized as a collective
 can have collective controls. Advice, practice and inherited ability remain
 distinct even when they produce similar behaviour.
+
+**Roles can overlap (1201, 1421).** Read a grazer's contributions to
+defence, a breeder's care of young and a provider's actual deliveries.
+Show how a member's preferences and work changed with its condition and
+surroundings. The same individual can do several of these or relinquish
+one. Being called a defender cannot confer fighting ability. Being called
+a brooder cannot summon food. Follow who knew of the need, who acted and
+what was received. Distinguish current work from retained expertise.
+
+[Who can cover?](../../design_docs/2026-12-28_composition_and_behavior_plan.md#how-others-learn-to-cover)
+Concern for a particular other, even across species, can motivate effort.
+Some members respond to distress, others anticipate a partner's arrival.
+Where they can signal or arrange relief, distinguish a call from a
+promise and both from actual cover. Ask for rotation, joint practice or
+an apprenticeship. A member can decline. Show what else went undone,
+who learned and whether a substitute can succeed when the expert leaves.
 
 **Open, not ruled: reuse across lineages.** Case 1265 already places
 the character's learned habits in the player's hands. Mark raised
@@ -361,11 +399,11 @@ An ordinary New World, with no options given:
 
 | Built | What is missing |
 |---|---|
-| Starting a world from a seed you name | W8 joined Play and Watch on one recipe. A stand or reachable food may still be missing. An occupied lineage alone is insufficient. |
+| Starting a world from a seed you name | W8 joined Play and Watch on one recipe. Living-world D14–D19 admit the living line. Choose residents at a home, watch an unplaced home or take Quick Play. A stand is required to deploy; report food separately. |
 | Individual requests, lineage-wide heirs and party membership | Track one expedition across sites, accept group requests locally and priorities at lineage scale, and keep relaunch separate from review. |
 | Draft, systems sheet, movement scorer and act bonuses | Check template ability bindings against developed parts. Bound learned responses by traits. Keep a deed when its last teacher dies without transmitting the response. |
 | Shadows on far terrain and on sprite images | The coarse outer ground and the images `--bodies hybrid` draws far away take no shadow |
-| [Automatic passage](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you) | W9 passes and interrupts on need or input. The three played timing seeds failed the food check. Measure a played day and round; an unattended run is a different workload. |
+| [Automatic passage](../../design_docs/2026-12-26_living_world_plan.md#w9-time-passes-quickly-when-nothing-needs-you) | W9 publishes after a second of worker time by default and continues to the original cap. A need or input interrupts it (living-world D23–D24). All three diagnostic days exceeded the timing reading before drawing. Measure the whole played day and round; an unattended run is a different workload. |
 | Climate, hosting, exertion, the mass law, and the food and defence rules | W4 measured unattended starters with and without microbial return. Losses persist. This is not a test of all these rules together. |
 | The sim's regard for world-scale lines | Holding one needs climate on to change anything |
 
@@ -450,7 +488,13 @@ the accounts. Confirm that an autonomous body can still decline a request.
 - Compare a migrant with six remembered responses and three ready with
   a specialist supporting three of each. Verify the cost in the grown
   body. Recall a dormant locked response on a sensed cue. A full locked
-  bank can improvise but cannot add a memory. See [M3.6](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
+  bank can improvise but needs more support to keep another response.
+  Disconnect a locked memory and restore access, then destroy its support
+  and verify that regrowth alone cannot restore it. See [M3.6](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play).
+- Compare explicit ranking with both delegation bases. Edit a compound
+  cue from both views. Preserve it on a change of attention. Interrupt
+  provisioning, check the consequences for both parties, and verify
+  that a role description alone changes neither choices nor intake.
 - With two competing requests for five and resources for six, show one
   whole party and a refusal with one available. See [LR9](2026-11-09_lineage_rounds_plan.md#lr9-shared-lineages-and-adopt-or-branch).
 
@@ -550,3 +594,9 @@ the accounts. Confirm that an autonomous body can still decline a request.
 - **2026-12-28.** D26–D29 distinguish paid memory from readiness, protect
   dormant responses against replacement and scope an edit to actual
   learners. Heritable adoption is a separate earned option at review.
+- **2026-12-28.** Living-world D14–D22 (1497–1504, 1516) distinguish
+  the managed lineage, selected residents, physical placement and
+  camera. Quick Play follows one. Follow a newborn to recruit it, or
+  leave it among the residents. Losing a deployment that represents
+  the whole expedition can leave surviving relatives to recruit. Travel
+  advice lasts for a decision; a member can still decline.

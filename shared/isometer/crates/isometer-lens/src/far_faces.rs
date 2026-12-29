@@ -5,7 +5,8 @@ use web_time::Instant;
 
 use bytemuck::{Pod, Zeroable};
 use isometer_render::shadow::{ShadowMap, shadow_layout, shadow_wgsl};
-use modulus::{BRICK_EDGE, BrickMap as SharedBrickMap, BrickProjectionRevision};
+use modulus::{BRICK_EDGE, BrickProjectionRevision};
+use crate::BrickMap as SharedBrickMap;
 
 use crate::{
     BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision, BrickTraceError,
@@ -428,7 +429,7 @@ fn merge_brick_faces(map: &SharedBrickMap, brick_key: [i32; 3]) -> Vec<FarVertex
                     }
                     let mut n = p;
                     n[w_axis] += dir;
-                    if map.material_at(n) == 0 {
+                    if map.material_at(n) == 0 && !map.missing(n.map(|v|v.div_euclid(8))) {
                         mask[v as usize][u as usize] = m;
                         any = true;
                     }

@@ -20,6 +20,7 @@ pub mod author_spread;
 pub mod graft;
 pub mod ecology;
 mod founding;
+pub use founding::LineageStart;
 pub(crate) mod translate;
 pub mod keymap;
 mod pointing;
@@ -82,6 +83,7 @@ impl Founded {
         if draft.played.is_some() && genesis.founding.as_ref().is_some_and(|f| f.played.is_some()) {
             rules.apply(&mut genesis)?;
             if let Some(directing) = &mut genesis.rules.directing {
+                directing.travel_through_decision = true;
                 if !rules.learning { directing.learning = None; }
                 if !rules.drift { directing.drift = false; }
                 if !rules.draft { directing.draft = None; }
@@ -90,7 +92,12 @@ impl Founded {
         }
         if genesis.rules.spatial_templates.is_some() {
             if whole_site {
-                cosmograph::spatial::embodiment::declare_site(&mut genesis)?;
+                use cosmograph::spatial::embodiment;
+                embodiment::declare_site(&mut genesis)?;
+                if draft.played.is_some() && let Some(t) = &mut genesis.rules.spatial_templates
+                    && t.version == embodiment::BANDS {
+                    t.version = embodiment::RETRY_STANDS;
+                }
             } else {
                 cosmograph::spatial::embodiment::declare(&mut genesis)?;
             }
@@ -349,7 +356,9 @@ impl Runtime {
 
     fn refresh(&mut self) {
         let world = self.driver.world().share();
-        if self.seen.is_some_and(|seen| world.revision().is_ok_and(|now| now == seen)) { return; }
+        if let Ok(now) = world.revision()
+            && (self.seen == Some(now) || self.product().pending.as_ref().is_some_and(|p| p.staged == now))
+        { return; }
         self.seen = None;
         self.published_phase = None;
         let Ok(Some(bytes)) = world.section(MODE) else { return };
@@ -495,6 +504,7 @@ impl Runtime {
 
     pub fn founded(&self) -> &Founded { &self.product().founded }
 
+    pub fn participant(&self) -> Id { self.product().lp.participant }
     pub fn critter(&self) -> Option<Id> { self.product().critter(self.driver.world()) }
 
     pub fn played(&self) -> Option<Ref<'_, Entity>> {
@@ -506,10 +516,20 @@ impl Runtime {
         let lp = &self.product().lp;
         let session = self.session();
         if let Some(watched) = self.watched_critter() {
-            return crate::continuation::watch_view(&session.sim, watched);
+            let mut view = crate::continuation::watch_view(&session.sim, watched);
+            if let Some(line) = self.product().spatial.continuation.as_ref().and_then(|c| c.managed.as_ref()) {
+                view.things.retain(|id, _| session.sim.state().population.get(*id).is_some_and(|e| &e.lineage == line));
+            }
+            return view;
         }
         if let Some(site) = self.founding_site() {
-            return crate::continuation::site_view(&session.sim, Some(site));
+            let line = self.product();
+            let managed = line.spatial.continuation.as_ref().and_then(|c| c.managed.as_deref());
+            return crate::continuation::home_view(&session.sim, site, managed);
+        }
+        if self.managed_lineage().is_some() {
+            return crate::continuation::admission::visible(&session, self.spatial(),
+                self.product().loop_access(self.driver.world())).unwrap_or_default();
         }
         let critter = session.sim.plays(lp.participant).unwrap_or(cosmograph::directing::PLACELESS);
         cosmograph::directing::readings::view(&session.sim, critter, lp.mode)
@@ -520,7 +540,8 @@ impl Runtime {
         if self.critter() != Some(sight.observer) {
             return Err("sight observer is not the currently played critter".into());
         }
-        site.refine(&self.sim(), self.product().lp.mode, sight)
+        let mode = if self.managed_lineage().is_some() { Mode::Survival } else { self.product().lp.mode };
+        site.refine(&self.sim(), mode, sight)
     }
 
     pub fn physical_view(&self) -> Result<View, String> {

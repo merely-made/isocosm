@@ -1,5 +1,5 @@
 use cosmograph::Session;
-use isocosm_core::MapDocument;
+use isocosm_core::RuleRecords;
 
 fn authored(session: &Session, id: u64) -> Option<String> {
     let body = session.sim.state().population.get(id)?;
@@ -44,7 +44,7 @@ pub(super) fn roller(by: &str, session: &Session) -> String {
     }
 }
 
-pub(super) fn name_sheets(map: &mut MapDocument, session: &Session) {
+pub(super) fn name_sheets(map: &mut RuleRecords, session: &Session) {
     for (id, sheet) in &mut map.sheets {
         if let Some(name) = authored(session, u64::from(id.0)) {
             sheet.set_text("name", name);

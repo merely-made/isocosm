@@ -102,6 +102,13 @@ impl StartScreen {
         self
     }
 
+    pub fn founding_campaign(&self)->Result<(String,String,bool),String>{
+        let name=self.name.text().trim().to_owned();
+        if let Some(problem)=self.problem_with(&name){return Err(problem)}
+        let (edition,_)=self.editions.get(self.edition).ok_or("The rules edition isn't available.")?;
+        Ok((name,edition.clone(),self.keeps_everywhere()))
+    }
+
     fn made(&self) -> Option<usize> {
         self.land.checked_sub(self.lands.len()).filter(|index| *index < self.worlds.len())
     }
@@ -374,6 +381,9 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         start.everywhere = Some(index == 1);
     }));
     make.push(go("Make campaign", UiState::create_campaign));
+    make.push(go("New world", |ui| {
+        ui.world_request=Some(crate::world_editor::WorldRequest::New);
+    }));
     make.push(line("start-status", ui.status.clone()));
     let columns = (
         el("div", held).attr("class", "start-column"),
@@ -392,13 +402,13 @@ impl UiState {
     }
 
     pub fn start_name(&self) -> &TextInput {
-        self.start.as_ref().map_or(&self.vtt_action_payload, |start| &start.name)
+        self.start.as_ref().map_or(&self.inactive_start_name, |start| &start.name)
     }
 
     pub fn start_name_mut(&mut self) -> &mut TextInput {
         match &mut self.start {
             Some(start) => &mut start.name,
-            None => &mut self.vtt_action_payload,
+            None => &mut self.inactive_start_name,
         }
     }
 }

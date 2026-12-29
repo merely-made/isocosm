@@ -47,6 +47,10 @@ pub struct Skin {
     pub motions: BTreeMap<SubjectKey, u64>,
 }
 
+/// Resolution of presentation documents, relative to an anatomy cell.
+/// Apply its inverse exactly once at placement, not to the simulated pose.
+pub const SKIN_GRAIN:i32=3;
+
 const RAMP_LEN: usize = (MATERIAL_EDGE - MATERIAL_BODY + 1) as usize;
 
 pub fn skin<'a>(
@@ -90,7 +94,15 @@ pub fn skin<'a>(
             };
             let genes = pskin.map_or(&[][..], |s| s.form_genes.as_slice());
             let form_seed = pskin.map_or(0, |s| s.form_seed);
-            let volume = form_v2(part.half_extent, shape_name, genes, form_seed, ramp_base);
+            let half=part.half_extent;
+            let scale=|v:[i32;3]|->Result<[i32;3],String>{
+                if v.iter().any(|n|n.checked_mul(SKIN_GRAIN).is_none()){return Err("part outside the drawing grid".into())}
+                Ok(v.map(|n|n*SKIN_GRAIN))
+            };
+            part.half_extent=scale(half)?;
+            part.pivot=scale(part.pivot)?;
+            if let Some(link)=&mut part.attachment {link.offset=scale(link.offset)?;}
+            let volume = form_v2(half, shape_name, genes, form_seed, ramp_base);
             let reference = volume.content_ref();
             out.volumes.insert(reference, volume);
             part.volume = reference;
@@ -159,11 +171,13 @@ fn form_v2(
     form_seed: u64,
     ramp_base: u8,
 ) -> Volume {
+    let role=classify(half);
+    let half=half.map(|v|v*SKIN_GRAIN);
     let extent = half.map(|h| (h.max(0) as u32) * 2);
     if extent.contains(&0) {
         return Volume::empty(extent);
     }
-    let expressed = form::express(classify(half), shape_name, half, genes, form_seed);
+    let expressed = form::express(role, shape_name, half, genes, form_seed);
     let mut volume = Volume::empty(extent);
     for (v, slot, _) in form::solid(&expressed, half) {
         let offset = slot.saturating_sub(MATERIAL_BODY).min((RAMP_LEN - 1) as u8);

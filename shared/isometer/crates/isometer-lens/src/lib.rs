@@ -81,6 +81,8 @@ pub struct TerrainPalette {
     surfaces: Vec<Surface>,
     #[serde(default)]
     origin: [u8; 3],
+    #[serde(default)]
+    grid: [u32; 3],
 }
 
 impl TerrainPalette {
@@ -101,6 +103,16 @@ impl TerrainPalette {
         self.surfaces = surfaces.into_iter().take(self.len()).collect();
         self
     }
+
+    /// A tactical checker is a surface cue, not a second material.
+    /// Store two squares of phase so moving a window across zero keeps parity.
+    pub fn with_grid(mut self, origin:[i64;3], spacing:u32)->Self {
+        let period=i64::from(spacing.max(1))*2;
+        self.grid=[spacing,origin[0].rem_euclid(period) as u32,origin[2].rem_euclid(period) as u32];
+        self
+    }
+
+    pub fn grid(&self) -> [u32; 3] { self.grid }
 
     pub fn with_material(mut self, material: u8, colour: [f32; 3]) -> Self {
         let index = material as usize;

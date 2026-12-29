@@ -18,14 +18,16 @@ fn view(id: &str) -> VttProjectionView {
 }
 
 #[test]
-fn only_the_map_characters_and_story_stand_before_more() {
+fn all_disclosed_sections_are_one_click_away() {
     let mut ui = UiState::default();
     ui.set_vtt_projections(
         pages().into_iter().map(view).collect(),
     );
-    assert_eq!(tabs(&ui).len(), 4);
-    ui.pages.more = true;
-    assert_eq!(tabs(&ui).len(), 10);
+    assert_eq!(tabs(&ui).len(), 3);
+    assert_eq!(sections(&ui).len(), 6);
+    assert!(panel(&ui).is_none());
+    ui.select_vtt_projection("vtt:knowledge");
+    assert!(panel(&ui).is_some());
 }
 
 fn pages() -> [&'static str; 8] {

@@ -20,6 +20,19 @@ if ($Product -eq 'isocosm' -and (Test-Path -LiteralPath $localConfig)) {
 if (-not $CargoArguments) { $CargoArguments = @('check') }
 Push-Location -LiteralPath $workspacePath
 try {
+    # A virtual root now spans all three products. Keep the product shortcuts
+    # package-scoped unless callers supplied package or workspace selectors.
+    if ($CargoArguments[0] -in @('build','check','clippy','test','doc','bench','run') -and
+        -not ($CargoArguments -match '^(?:-p.*|--package(?:=.*)?|--all|--workspace)$')) {
+        $defaults = switch ($Product) {
+            'isocosm' { if ($CargoArguments[0] -eq 'run') { 'isocosm-genet' } else { 'isocosm-*'; 'isonetry'; 'campaign-*' } }
+            'formats' { 'wing-formats' }
+            'integration' { 'wing-integration' }
+            default { if ($CargoArguments[0] -eq 'run') { if ($Product -eq 'eponym') { 'eponym-client' } else { 'mesocosm-genet' } } else { $Product; "$Product-*" } }
+        }
+        $select = foreach ($package in $defaults) { '-p'; $package }
+        $CargoArguments = @($CargoArguments[0]) + @($select) + @($CargoArguments | Select-Object -Skip 1)
+    }
     & cargo @cargoPrefix @CargoArguments
     $result = $LASTEXITCODE
 } finally {

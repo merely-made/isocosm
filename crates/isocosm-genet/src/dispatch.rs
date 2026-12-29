@@ -10,6 +10,7 @@ impl App {
             ctx.runner.update(|ui| ui.address_copied(copied));
         }
         self.pump_tables(ctx);
+        self.pump_editor(ctx);
         self.pump_devices(ctx);
         self.pump_files(ctx);
     }

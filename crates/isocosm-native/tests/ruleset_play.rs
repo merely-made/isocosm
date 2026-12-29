@@ -125,7 +125,7 @@ fn casting_attack_concentration_save_and_family_replay_use_one_authority() {
         IntentResult::Stale { .. }
     ));
     assert_eq!(state(&host), after, "retry spends neither slot nor dice");
-    let map = after.map();
+    let map = after.records();
     let effect = Records::read(&map).unwrap().unwrap().effects[&1].clone();
     let Target::Item(item) = &effect.target else {
         panic!("weapon target")
@@ -144,13 +144,13 @@ fn casting_attack_concentration_save_and_family_replay_use_one_authority() {
     );
     for _ in 0..8 {
         let current = state(&host);
-        if !effects::weapon(&current.map(), item).unwrap().magical {
+        if !effects::weapon(&current.records(), item).unwrap().magical {
             break;
         }
         fill(&mut endpoint, &format!("sheet:{}", bodies[0]), "vtt.hurt", serde_json::json!({"amount": 1}));
     }
     let current = state(&host);
-    assert!(!effects::weapon(&current.map(), item).unwrap().magical);
+    assert!(!effects::weapon(&current.records(), item).unwrap().magical);
     assert!(
         current
             .log
@@ -244,7 +244,7 @@ fn native_time_expires_the_spell_and_refusals_publish_no_prefix() {
         );
     }
     let current = state(&host);
-    let map = current.map();
+    let map = current.records();
     let records = Records::read(&map).unwrap().unwrap();
     assert_eq!(records.tick, 60);
     assert!(!records.effects[&1].applies(60));

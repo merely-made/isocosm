@@ -67,7 +67,7 @@ pub(crate) fn strides(state: &State, session: &cosmograph::Session, sections: &s
     out
 }
 
-pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::MapDocument, id: u64,
+pub(crate) fn body(built: &mut Built, state: &State, map: &isocosm_core::RuleRecords, id: u64,
     token: TokenId, title: &str, seat: &Seat) -> Result<(), String> {
     let control = seat.control;
     let r = records::builtin();
@@ -293,7 +293,7 @@ fn patients(id: u64, seat: &Seat) -> impl Iterator<Item = (u64, &str)> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn table(built: &mut Built, state: &State, map: &isocosm_core::MapDocument, session: &cosmograph::Session,
+pub(crate) fn table(built: &mut Built, state: &State, map: &isocosm_core::RuleRecords, session: &cosmograph::Session,
     gm: bool, clock: ruleset::ElapsedClock, propose: bool, visible: &std::collections::BTreeSet<u64>) -> Result<(), String> {
     let shows = |token: u32| gm || visible.contains(&u64::from(token));
     let mut values = vec![value("Ruleset", RULESET), value("Skill check DC", state.check_dc.unwrap_or(15))];

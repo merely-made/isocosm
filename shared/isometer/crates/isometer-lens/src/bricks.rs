@@ -3,7 +3,8 @@ use std::ops::Deref;
 use std::sync::Arc;
 
 use isometer_core::ground::{BRICK, Ground};
-use modulus::BrickMap as SharedBrickMap;
+mod sparse;
+use sparse::Selection;
 
 mod ray;
 
@@ -11,7 +12,7 @@ pub use modulus::{AtlasLimits, BrickMapError, BrickProjectionRevision, RetargetD
 pub use ray::{BrickRayError, BrickRayHit};
 
 #[derive(Clone, Debug)]
-pub struct BrickMap(SharedBrickMap, BrickQueryVersion);
+pub struct BrickMap(Arc<Selection>, BrickQueryVersion);
 
 #[derive(Clone, Debug)]
 pub struct BrickQueryVersion(Arc<()>);
@@ -40,7 +41,7 @@ impl BrickMap {
         projection_revision: BrickProjectionRevision,
         keys: impl IntoIterator<Item = [i16; 3]>,
     ) -> Result<Self, BrickMapError> {
-        SharedBrickMap::from_keys(projection_revision, keys, |key| {
+        Selection::from_keys(projection_revision, keys, |key| {
             ground.brick_materials(key).map(|(brick, _)| brick.raw())
         })
         .map(Self::from)
@@ -72,7 +73,7 @@ impl BrickMap {
                 retained.insert(key, materials);
             }
         }
-        SharedBrickMap::from_keys(projection_revision, retained.keys().copied(), |key| {
+        Selection::from_keys(projection_revision, retained.keys().copied(), |key| {
             retained.get(&key).map(Vec::as_slice)
         })
         .map(Self::from)
@@ -93,7 +94,7 @@ impl BrickMap {
         changed: impl IntoIterator<Item = [i16; 3]>,
         brick: impl FnMut([i16; 3]) -> Option<&'a [u8]>,
     ) -> Result<Vec<u32>, BrickMapError> {
-        let slots = self.0.refresh(changed, brick)?;
+        let slots = Arc::make_mut(&mut self.0).refresh(changed, brick)?;
         if !slots.is_empty() {
             self.1 = BrickQueryVersion::new();
         }
@@ -105,8 +106,7 @@ impl BrickMap {
         capacity_rows: u32,
         pointer_extent: [u32; 3],
     ) -> Result<Self, BrickMapError> {
-        SharedBrickMap::with_capacity(projection_revision, capacity_rows, pointer_extent)
-            .map(Self::from)
+        Selection::with_capacity(projection_revision, capacity_rows, pointer_extent).map(Self::from)
     }
 
     pub fn with_limits(
@@ -115,8 +115,7 @@ impl BrickMap {
         pointer_extent: [u32; 3],
         limits: AtlasLimits,
     ) -> Result<Self, BrickMapError> {
-        SharedBrickMap::with_limits(projection_revision, bricks, pointer_extent, limits)
-            .map(Self::from)
+        Selection::with_limits(projection_revision, bricks, pointer_extent, limits).map(Self::from)
     }
 
     pub fn retarget(
@@ -136,7 +135,7 @@ impl BrickMap {
         keys: impl IntoIterator<Item = [i16; 3]>,
         brick: impl FnMut([i16; 3]) -> Option<&'a [u8]>,
     ) -> Result<RetargetDelta, BrickMapError> {
-        let delta = self.0.retarget(projection_revision, keys, brick)?;
+        let delta = Arc::make_mut(&mut self.0).retarget(projection_revision, keys, brick)?;
         if !delta.loaded_slots.is_empty() || delta.evicted != 0 {
             self.1 = BrickQueryVersion::new();
         }
@@ -153,22 +152,25 @@ impl BrickMap {
                 && self.pointer_extent() == other.pointer_extent()
                 && self.slots() == other.slots()
                 && self.pointers() == other.pointers()
-                && self.atlas() == other.atlas())
+                && self.0.same_cells(&other.0))
     }
 
-    pub fn shared(&self) -> &SharedBrickMap {
-        &self.0
+    /// A hole inside the source domain must not be traced as empty space.
+    pub fn set_coverage(&mut self, expected: impl FnMut([i16; 3]) -> bool) {
+        if Arc::make_mut(&mut self.0).set_coverage(expected) {
+            self.1 = BrickQueryVersion::new();
+        }
     }
 }
 
-impl From<SharedBrickMap> for BrickMap {
-    fn from(map: SharedBrickMap) -> Self {
-        Self(map, BrickQueryVersion::new())
+impl From<Selection> for BrickMap {
+    fn from(map: Selection) -> Self {
+        Self(Arc::new(map), BrickQueryVersion::new())
     }
 }
 
 impl Deref for BrickMap {
-    type Target = SharedBrickMap;
+    type Target = Selection;
 
     fn deref(&self) -> &Self::Target {
         &self.0

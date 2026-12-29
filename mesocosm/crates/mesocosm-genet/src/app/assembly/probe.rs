@@ -423,6 +423,7 @@ impl mandrake::Product for Probe {
         if let Some(why) = s.picture.last_error() {
             return Err(why);
         }
+        crate::played::history::save(&s.host.config, &s.host.runtime)?;
         if let Some(path) = &s.host.config.trace {
             crate::played::write_world_trace(path, &s.host.runtime)?;
         }

@@ -25,6 +25,8 @@ struct SkinIn {
     @location(2) palette: u32,
     @location(3) joints: vec4<u32>,
     @location(4) weights: vec4<f32>,
+    @location(5) local_ao: vec4<f32>,
+    @location(6) extent: vec3<u32>,
 };
 
 fn bone_apply(bone: Bone, p: vec4<f32>) -> vec3<f32> {
@@ -62,11 +64,13 @@ fn vs_skin(input: SkinIn) -> VertexOut {
         frame.clip_from_world * world,
         base * shade * own.tint.xyz,
         world.xyz,
-        input.position,
+        input.local_ao.xyz,
         own.expression,
         vec4<f32>(own.expression_tail.x, skin.lanes.x, skin.lanes.y, 0.0),
         own.tint.w,
         u32(skin.lanes.x),
         vec4<f32>(normalize((skin.model * vec4<f32>(normal, 0.0)).xyz), shade),
+        vec4<u32>(input.extent, bitcast<u32>(skin.lanes.z)),
+        input.local_ao.w,
     );
 }

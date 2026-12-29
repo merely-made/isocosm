@@ -41,6 +41,7 @@ impl Mesocosm {
             expression: self.authored.as_ref().map(|authored| authored.saved()),
             watched_critter: prior.and_then(|p| p.watched_critter),
             founding_site: prior.and_then(|p| p.founding_site),
+            managed: prior.and_then(|p| p.managed.clone()),
             ended_lineage: self.happenings.iter().find_map(|h| match h {
                 Happening::LineageEnded { lineage } => Some(lineage.clone()), _ => None,
             }).or_else(|| prior.and_then(|p| p.ended_lineage.clone())),

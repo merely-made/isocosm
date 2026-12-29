@@ -95,7 +95,9 @@ function Read-Metadata {
 function Assert-MetadataIntegrity {
     param($Metadata, [string] $Manifest)
 
-    $expectedRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $Manifest)).Path
+    $expectedRoot = if ($ManifestPath) {
+        (& cargo locate-project --workspace --manifest-path $Manifest --message-format plain | Split-Path -Parent)
+    } else { $scriptRoot }
     if (-not $Metadata.Contains('workspace_root') -or -not $Metadata.workspace_root) {
         throw "cargo metadata for $Manifest has no workspace_root. Regenerate the saved metadata from this workspace."
     }
@@ -150,9 +152,24 @@ function Assert-MetadataIntegrity {
 }
 
 function Get-ReachablePackageIds {
-    param($Metadata)
-    $byId = @{}
-    foreach ($package in @($Metadata.packages)) { $byId[$package.id] = $package }
+    param($Metadata, $Consumer)
+    # Each product owns the packages in its subtree, not every workspace member.
+    # Follow dependencies into shared crates only when a product reaches them.
+    $directory = switch ($Consumer) {
+        'isocosm' { 'crates' }
+        'explicit' { $null }
+        default { $Consumer }
+    }
+    $roots = @($Metadata.workspace_members)
+    if ($directory) {
+        $prefix = (Join-Path $scriptRoot $directory) + [IO.Path]::DirectorySeparatorChar
+        $comparison = if ($IsWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+        $roots = @($Metadata.packages | Where-Object {
+            $_.id -in $Metadata.workspace_members -and
+            [IO.Path]::GetFullPath($_.manifest_path).StartsWith($prefix, $comparison)
+        } | ForEach-Object { $_.id })
+        if (-not $roots.Count) { throw "No workspace packages for $Consumer." }
+    }
 
     $edges = @{}
     foreach ($node in @($Metadata.resolve.nodes)) {
@@ -161,7 +178,7 @@ function Get-ReachablePackageIds {
 
     $seen = [Collections.Generic.HashSet[string]]::new()
     $pending = [Collections.Generic.Queue[string]]::new()
-    foreach ($id in @($Metadata.workspace_members)) { $pending.Enqueue([string]$id) }
+    foreach ($id in $roots) { $pending.Enqueue([string]$id) }
     while ($pending.Count -gt 0) {
         $id = $pending.Dequeue()
         if (-not $seen.Add($id)) { continue }
@@ -178,7 +195,10 @@ foreach ($name in $family) { [void]$familyNames.Add($name) }
 $index = 0
 foreach ($entry in $manifests.GetEnumerator()) {
     $jsonPath = if ($MetadataPath) { $MetadataPath[$index] } else { $null }
-    $metadata = Read-Metadata -Manifest $entry.Value -JsonPath $jsonPath
+    if ($jsonPath -or $ManifestPath -or $index -eq 0) {
+        $manifest = if ($ManifestPath) { $entry.Value } else { $manifestByScope.isocosm }
+        $metadata = Read-Metadata -Manifest $manifest -JsonPath $jsonPath
+    }
     Assert-MetadataIntegrity -Metadata $metadata -Manifest $entry.Value
     $metadataByConsumer[$entry.Key] = $metadata
     foreach ($package in @($metadata.packages)) {
@@ -195,7 +215,7 @@ foreach ($entry in $manifests.GetEnumerator()) {
     $metadata = $metadataByConsumer[$entry.Key]
     $packageById = @{}
     foreach ($package in @($metadata.packages)) { $packageById[$package.id] = $package }
-    $reachable = Get-ReachablePackageIds $metadata
+    $reachable = Get-ReachablePackageIds $metadata $entry.Key
     $rows = @()
     foreach ($name in $family) {
         $matches = @($reachable | ForEach-Object { $packageById[$_] } | Where-Object { $_.name -eq $name } |

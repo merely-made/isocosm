@@ -147,6 +147,7 @@ impl Residency {
             brick_in(&framed.keys, &bytes, key)
         })
         .map_err(|error| format!("paged brick map: {error}"))?;
+        classify_coverage(&mut map,source);
         let resident: BTreeSet<_> = framed.keys.iter().copied().collect();
         self.stats = ResidencyStats {
             horizon: Default::default(),
@@ -211,6 +212,7 @@ impl Residency {
                     brick_in(&incoming, &bytes, key)
                 })
                 .map_err(|error| format!("paged brick map: {error}"))?;
+            classify_coverage(map,source);
             stats.loaded = delta.loaded_slots.len();
             stats.evicted = delta.evicted;
             slots.extend(delta.loaded_slots);
@@ -270,6 +272,14 @@ pub(super) fn span_of(keys: &[[i16; 3]]) -> [u32; 3] {
         }
     }
     [0, 1, 2].map(|axis| (i32::from(high[axis]) - i32::from(low[axis]) + 1) as u32)
+}
+
+fn classify_coverage(map:&mut BrickMap,source:&dyn BrickSource) {
+    let Some([low,high])=source.bounds() else{return};
+    map.set_coverage(|[x,y,z]| {
+        (low[0]..=high[0]).contains(&x) && (low[2]..=high[2]).contains(&z)
+            && source.layers([x,z]).contains(&y)
+    });
 }
 
 fn fill(source: &dyn BrickSource, keys: &[[i16; 3]]) -> Vec<u8> {

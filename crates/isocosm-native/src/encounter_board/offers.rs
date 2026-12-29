@@ -3,7 +3,7 @@ use crate::native::{GameBindings, PositionBinding, eye};
 use crate::ruleset::{self, Action, State, dnd, fight, pathfinder::play};
 use cosmograph::Session;
 use cosmograph_overlay::OrdinaryAccess;
-use isocosm_core::{MapDocument, TokenId};
+use isocosm_core::{RuleRecords, TokenId};
 use isocosm_system::{ars, pf2e::{combat, records}};
 use std::collections::BTreeMap;
 
@@ -14,7 +14,7 @@ pub(super) struct TurnAt<'a> {
     pub access: OrdinaryAccess,
     pub game: &'a GameBindings,
     pub eye: Option<&'a eye::Eye>,
-    pub map: &'a MapDocument,
+    pub map: &'a RuleRecords,
     pub p: &'a PositionBinding,
     pub actor: u64,
     pub token: TokenId,

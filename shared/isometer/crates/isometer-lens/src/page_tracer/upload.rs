@@ -1,11 +1,8 @@
 use std::sync::Arc;
 
-use modulus::{
-    BrickMap as SharedBrickMap, BrickProjectionRevision,
-    pages::{Cells, Directory, Limits, Pages},
-};
+use modulus::{BrickProjectionRevision, pages::Pages};
 
-use crate::{ATLAS_BUDGET_BYTES, BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision};
+use crate::{BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision};
 
 #[cfg(feature = "resident-atlas")]
 pub use conatus::resident::PagedView;
@@ -15,7 +12,6 @@ pub(super) struct ResidentPages {
     pub(super) atlas_extent: [u32; 3],
     pub(super) revision: BrickRevision,
     pub(super) projection_revision: BrickProjectionRevision,
-    pub(super) slot_cells: Vec<Option<Box<Cells>>>,
     pub(super) pages: Arc<Pages>,
     pub(super) buffer: wgpu::Buffer,
     pub(super) capacity_bytes: u64,
@@ -38,11 +34,8 @@ impl ResidentPages {
         diagnostics: &mut BrickDiagnostics,
     ) {
         let shared = input.map;
-        let capacity = shared.capacity();
         let shape_recreated = slot.as_ref().is_none_or(|r| {
-            r.pointer_extent != shared.pointer_extent()
-                || r.atlas_extent != shared.atlas_extent()
-                || r.slot_cells.len() != capacity + 1
+            r.pointer_extent != shared.pointer_extent() || r.atlas_extent != shared.atlas_extent()
         });
         let full = shape_recreated || matches!(input.change, BrickChange::Full);
         let projection_changed = slot
@@ -60,63 +53,15 @@ impl ResidentPages {
         diagnostics.projection_replaced = projection_changed && !shape_recreated;
         diagnostics.full_map_upload = full;
 
-        let slot_cells = if full {
-            let mut all = vec![None; capacity + 1];
-            for s in 1..=capacity as u32 {
-                all[s as usize] = extract_slot_yzx(shared, s);
-            }
-            all
-        } else {
-            let mut prev = std::mem::take(&mut slot.as_mut().expect("resident checked").slot_cells);
-            if let BrickChange::Slots(slots) = input.change {
-                diagnostics.changed_slots_declared = slots.len();
-                for &s in slots {
-                    if (s as usize) < prev.len() {
-                        prev[s as usize] = extract_slot_yzx(shared, s);
-                    }
-                }
-            }
-            prev
-        };
-
-        let [sx, sy, sz] = shared.pointer_extent();
-        let total_entries = (sx * sy * sz).max(1);
-        let empty: Cells = [0u8; 512];
-        let mut refs: Vec<Option<&Cells>> = Vec::with_capacity(total_entries as usize);
-        for by in 0..sy {
-            for bz in 0..sz {
-                for bx in 0..sx {
-                    let s = shared.pointer_at([bx, by, bz]).unwrap_or(0) as usize;
-                    let cell_ref = if s == 0 {
-                        Some(&empty)
-                    } else {
-                        slot_cells
-                            .get(s)
-                            .and_then(|c| c.as_deref())
-                            .or(Some(&empty))
-                    };
-                    refs.push(cell_ref);
-                }
-            }
+        if let BrickChange::Slots(slots) = input.change {
+            diagnostics.changed_slots_declared = slots.len();
         }
-
         let max_binding = u64::from(ctx.device.limits().max_storage_buffer_binding_size);
-        let budget = (u64::from(total_entries) * 544 + 4096)
-            .max(ATLAS_BUDGET_BYTES * 2)
-            .min(max_binding);
-        let mut directory = Directory::new(Limits {
-            budget,
-            max_binding,
-            max_entries: total_entries.max(512),
-            alignment: 16,
-        });
-        let candidate = directory
-            .stage(0, [sx, sy, sz], &refs)
-            .expect("staged within computed page budget");
-        let pages = directory.publish(candidate).expect("fresh directory");
+        let pages = Arc::clone(shared.pages());
         let byte_len = pages.bytes().max(16);
 
         let need_buffer = slot.as_ref().is_none_or(|r| r.capacity_bytes < byte_len);
+        let previous = slot.as_ref().map(|r| Arc::clone(&r.pages));
         let (buffer, capacity_bytes, bind) = if need_buffer {
             let alloc = byte_len.next_power_of_two().max(65_536).min(max_binding);
             let buffer = ctx.device.create_buffer(&wgpu::BufferDescriptor {
@@ -151,17 +96,43 @@ impl ResidentPages {
             (prev.buffer, prev.capacity_bytes, prev.bind)
         };
 
-        ctx.queue
-            .write_buffer(&buffer, 0, bytemuck::cast_slice(pages.words()));
-        diagnostics.brick_upload_bytes += pages.bytes();
-        diagnostics.atlas_write_calls += 1;
+        // A class change may move payloads after the edited slot. Compare
+        // the published words, not the slot number. Leave equal prefixes
+        // and suffixes in place, including on camera-only changes.
+        let words = pages.words();
+        let (start, end) = if !full && !need_buffer {
+            let old = previous.as_ref().expect("resident").words();
+            let start = words.iter().zip(old).take_while(|(a, b)| a == b).count();
+            let end = if words.len() == old.len() {
+                words.len()
+                    - words[start..]
+                        .iter()
+                        .rev()
+                        .zip(old[start..].iter().rev())
+                        .take_while(|(a, b)| a == b)
+                        .count()
+            } else {
+                words.len()
+            };
+            (start, end)
+        } else {
+            (0, words.len())
+        };
+        if end > start {
+            ctx.queue.write_buffer(
+                &buffer,
+                (start * 4) as u64,
+                bytemuck::cast_slice(&words[start..end]),
+            );
+            diagnostics.brick_upload_bytes += ((end - start) * 4) as u64;
+            diagnostics.atlas_write_calls += 1;
+        }
 
         *slot = Some(Self {
             pointer_extent: shared.pointer_extent(),
             atlas_extent: shared.atlas_extent(),
             revision: input.revision,
             projection_revision: input.map.projection_revision(),
-            slot_cells,
             pages,
             buffer,
             capacity_bytes,
@@ -188,22 +159,4 @@ impl ResidentPages {
         view.copy_range(encoder, 0, destination, dest_offset, len)
             .map_err(|e| format!("PagedView copy: {e:?}"))
     }
-}
-
-fn extract_slot_yzx(map: &SharedBrickMap, slot: u32) -> Option<Box<Cells>> {
-    let [base_x, base_y, base_z] = map.atlas_slot_origin(slot)?;
-    let [width, height, _] = map.atlas_extent();
-    let atlas = map.atlas();
-    let mut cells = Box::new([0u8; 512]);
-    let mut any_solid = false;
-    for y in 0..8u32 {
-        for z in 0..8u32 {
-            let row_start = (((base_z + z) * height + (base_y + y)) * width + base_x) as usize;
-            let dst_start = ((y * 8 + z) * 8) as usize;
-            let slice = &atlas[row_start..row_start + 8];
-            cells[dst_start..dst_start + 8].copy_from_slice(slice);
-            any_solid |= slice.iter().any(|&m| m != 0);
-        }
-    }
-    any_solid.then_some(cells)
 }

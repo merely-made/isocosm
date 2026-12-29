@@ -135,9 +135,9 @@ fn pending_scene_keeps_accepted_queries_and_promotes_only_its_frozen_input() {
         .as_ref()
         .unwrap()
         .capture_stats();
-    assert!(copied.terrain_payload_copied);
-    assert_eq!(prepared_a.counters["query_terrain_maps_copied"], 1);
-    assert_eq!(prepared_a.counters["query_terrain_maps_reused"], 0);
+    assert!(!copied.terrain_payload_copied);
+    assert_eq!(prepared_a.counters["query_terrain_maps_copied"], 0);
+    assert_eq!(prepared_a.counters["query_terrain_maps_reused"], 1);
     assert_eq!(
         prepared_a.counters["query_placed_records_copied"],
         copied.placed_bodies as u64
@@ -148,8 +148,7 @@ fn pending_scene_keeps_accepted_queries_and_promotes_only_its_frozen_input() {
     );
     assert_eq!(
         prepared_a.counters["query_terrain_dense_payload_bytes_copied"],
-        (copied.terrain_pointer_words * std::mem::size_of::<u32>() + copied.terrain_atlas_bytes)
-            as u64
+        0
     );
 
     assert_eq!(leaf.renders(), 1);
@@ -296,6 +295,8 @@ fn pending_scene_keeps_accepted_queries_and_promotes_only_its_frozen_input() {
             .is_some()
     );
     let fresh_same_terrain = leaf.preparation_costs();
+    // One previous size, then two alternating publication targets at this size.
+    assert!(fresh_same_terrain.counters["target_textures_created"] <= 3);
     assert_eq!(
         fresh_same_terrain.counters["fresh_query_snapshots"],
         retained_work.counters["fresh_query_snapshots"] + 1

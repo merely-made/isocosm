@@ -33,7 +33,7 @@ pub(crate) fn numbers(sheet: &SheetData, key: &str) -> Option<(i64, i64)> {
     Some((base, base.saturating_add(8)))
 }
 
-pub(super) fn cast(state: &mut State, map: &mut MapDocument, session: &Session, access: OrdinaryAccess,
+pub(super) fn cast(state: &mut State, map: &mut RuleRecords, session: &Session, access: OrdinaryAccess,
     actor: u64, key: &str, slot: u8) -> Result<(String, Vec<RollRecord>), String> {
     let id = frame::authorize(session, access, actor)?;
     let name = super::super::character_name(session, actor);

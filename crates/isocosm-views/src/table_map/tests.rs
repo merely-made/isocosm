@@ -205,11 +205,13 @@ fn open_soil_is_drawn_as_grass_in_squares_and_covered_soil_is_not() {
     let ui = ui(&[([190, FLOOR + 1, 190], 4)]);
     let shown = ui.table_map.shown.clone().unwrap();
     let slot = |at: Cell| shown.ground.material(shown.local(at)).unwrap();
-    assert_eq!(palette::plain(slot([192, FLOOR, 200])), palette::TURF);
-    assert_eq!(palette::plain(slot([190, FLOOR, 190])), 2);
+    assert_eq!(slot([192, FLOOR, 200]), palette::TURF);
+    assert_eq!(slot([190, FLOOR, 190]), 2);
     assert_eq!(slot([190, FLOOR, 195]), slot([194, FLOOR, 199]));
-    assert_ne!(slot([190, FLOOR, 195]), slot([195, FLOOR, 195]));
-    assert_eq!(palette::drawn(&shown.map.materials, shown.origin).len(), 64);
+    assert_eq!(slot([190, FLOOR, 195]), slot([195, FLOOR, 195]));
+    let palette=palette::drawn(&shown.map.materials, [-11,0,12],5);
+    assert_eq!(palette.len(), 32);
+    assert_eq!(palette.grid(),[5,9,2]);
 }
 
 #[test]
@@ -312,7 +314,7 @@ fn choosing_a_character_shows_their_sheet_and_a_fight_offers_the_turn() {
     use isocosm_core::table_sheet::{FIGHT_VALUE, FightTurn, FightView};
     let mut ui = ui(&[]);
     let sheets = VttProjectionView {
-        id: crate::vtt_page::SHEETS.into(),
+        id: crate::table_map::page::panels::SHEETS.into(),
         label: "Characters".into(),
         epoch: 1,
         revision: 1,

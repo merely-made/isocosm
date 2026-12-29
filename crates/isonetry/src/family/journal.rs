@@ -6,7 +6,7 @@ use std::{
 use cosmograph::Session;
 use cosmograph_host::{
     save::{FORMAT_VERSION as WORLD_FORMAT_VERSION, WorldSave},
-    world::{CommitGate, ReplicationSnapshot},
+    world::{BatchCommit, CommitGate, ReplicationSnapshot},
 };
 
 use super::{
@@ -180,6 +180,11 @@ impl FamilyJournal {
 }
 
 impl CommitGate for FamilyJournal {
+    fn before_batch(&self, batch: BatchCommit<'_>) -> Result<(), String> {
+        self.publish(batch.before, batch.before_sections, batch.before_revision,
+            batch.candidate, batch.sections, batch.revision, Some(batch.cut.state_hash))
+    }
+
     fn before_publish(
         &self,
         before: &Session,
@@ -188,6 +193,22 @@ impl CommitGate for FamilyJournal {
         candidate: &Session,
         candidate_sections: &std::collections::BTreeMap<String, Vec<u8>>,
         candidate_revision: u64,
+    ) -> Result<(), String> {
+        self.publish(before, before_sections, before_revision, candidate, candidate_sections,
+            candidate_revision, None)
+    }
+}
+
+impl FamilyJournal {
+    fn publish(
+        &self,
+        before: &Session,
+        before_sections: &std::collections::BTreeMap<String, Vec<u8>>,
+        before_revision: u64,
+        candidate: &Session,
+        candidate_sections: &std::collections::BTreeMap<String, Vec<u8>>,
+        candidate_revision: u64,
+        batch_hash: Option<u64>,
     ) -> Result<(), String> {
         self.ensure_confirmed()?;
         if self.state.borrow().frozen {
@@ -213,24 +234,18 @@ impl CommitGate for FamilyJournal {
 
         let suffix = &candidate.entries[before.entries.len()..];
         let final_tick = candidate.sim.state().tick;
-        let replayed = replay_suffix(before, suffix, final_tick)?;
-        if replayed.save() != candidate.save() {
-            return Err("family commit native suffix does not reproduce its candidate".into());
-        }
-
-        let before_save = WorldSave {
-            format: WORLD_FORMAT_VERSION,
-            native: before.save(),
-            sections: before_sections.clone(),
+        let native_hash = if let Some(hash) = batch_hash {
+            hash
+        } else if std::ptr::eq(before, candidate) {
+            before.sim.state_hash()
+        } else {
+            let replayed = replay_suffix(before, suffix, final_tick)?;
+            if !replayed.same_authority(candidate) {
+                return Err("family commit native suffix does not reproduce its candidate".into());
+            }
+            candidate.sim.state_hash()
         };
-        let candidate_save = WorldSave {
-            format: WORLD_FORMAT_VERSION,
-            native: candidate.save(),
-            sections: candidate_sections.clone(),
-        };
-        if before_save.native == candidate_save.native
-            && before_save.sections == candidate_save.sections
-        {
+        if suffix.is_empty() && final_tick == before.sim.state().tick && before_sections == candidate_sections {
             return Err("empty family commit".into());
         }
 
@@ -246,13 +261,17 @@ impl CommitGate for FamilyJournal {
             .filter(|durable| durable.checkpoint_due())
         {
             let snapshot = ReplicationSnapshot {
-                save: before_save.clone(),
+                save: WorldSave {
+                    format: WORLD_FORMAT_VERSION,
+                    native: before.save(),
+                    sections: before_sections.clone(),
+                },
                 revision: before_revision,
             };
             durable.compact(super::checkpoint(session, anchor, head, snapshot).seal())?;
         }
         let (section_updates, section_changes) =
-            section_diff(&before_save.sections, &candidate_save.sections);
+            section_diff(before_sections, candidate_sections);
         let record = AcceptedRecord {
             format: FAMILY_FORMAT_VERSION,
             session: self.session,
@@ -260,10 +279,10 @@ impl CommitGate for FamilyJournal {
             parent_digest: state.head_digest.clone(),
             native_cut: candidate.entries.len(),
             final_tick,
-            native_hash: candidate.sim.state_hash(),
+            native_hash,
             section_updates,
             section_changes,
-            section_digest: cosmograph::digest(&candidate_save.sections),
+            section_digest: cosmograph::digest(candidate_sections),
             revision: candidate_revision,
             native_suffix: suffix.to_vec(),
             digest: String::new(),

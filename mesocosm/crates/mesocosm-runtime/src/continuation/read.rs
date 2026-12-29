@@ -24,6 +24,15 @@ pub(crate) fn site_view(sim: &Simulation, site: Option<Id>) -> View {
     view
 }
 
+pub(crate) fn home_view(sim: &Simulation, site: Id, managed: Option<&str>) -> View {
+    let mut view = site_view(sim, Some(site));
+    if let Some(lineage) = managed {
+        view.things.retain(|id, _| sim.state().population.get(*id).is_some_and(|e|
+            e.lineage == lineage && e.alive && !sim.genesis().rules.dormant(e)));
+    }
+    view
+}
+
 pub fn read_loop(session: &Session, game: &Game, access: OrdinaryAccess, visible: &View)
     -> Result<LoopReading, String> {
     game.validate(session)?;
@@ -91,8 +100,28 @@ pub fn read_loop(session: &Session, game: &Game, access: OrdinaryAccess, visible
         _ => None,
     }).collect();
     if saved.world_end.is_none() && matches!(saved.phase, LoopPhase::LineageEnded | LoopPhase::Watching) {
+        if let Some(lineage) = &saved.managed
+            && saved.phase == LoopPhase::Watching
+        {
+            let roster = session.sim.deployment(saved.participant);
+            if !roster.is_empty() {
+                out.lineages = roster.into_iter().filter(|id| session.sim.state().population.get(*id)
+                    .is_some_and(|e| e.alive && &e.lineage == lineage)).map(EntityHandle).collect();
+            } else {
+                let homes = readings::starts::homes(&session.sim, lineage);
+                for (site, home) in homes {
+                    if home.placed.is_empty() && !session.sim.settled_places().contains(&site) { continue; }
+                    let Some(&id) = home.placed.first().or_else(|| session.sim.state().population.groups.iter()
+                        .find(|(_,g)| g.entity.alive && g.entity.resident_site() == Some(site)
+                            && &g.entity.lineage == lineage && g.entity.method == Method::Deliberative)
+                        .map(|(id,_)| id)) else { continue };
+                    out.starts.push(LoopStart { lineage: lineage.clone(), site, critter: EntityHandle(id), journey: false });
+                }
+            }
+            return Ok(out);
+        }
         let watching = saved.watched_critter.map(|id| watch_view(&session.sim, id))
-            .or_else(|| saved.founding_site.map(|site| site_view(&session.sim, Some(site))));
+            .or_else(|| saved.founding_site.map(|site| home_view(&session.sim, site, saved.managed.as_deref())));
         if let Some(view) = watching {
             out.lineages = view.things.keys().filter(|&&id| {
                 session.sim.state().population.get(id)

@@ -1,5 +1,6 @@
+use super::super::Selection;
 use super::*;
-use modulus::{BrickMap as SharedBrickMap, BrickProjectionRevision};
+use modulus::BrickProjectionRevision;
 
 fn map(cells: &[([i32; 3], u8)]) -> BrickMap {
     let mut bricks = std::collections::BTreeMap::new();
@@ -10,7 +11,7 @@ fn map(cells: &[([i32; 3], u8)]) -> BrickMap {
         raw[(local[1] * 8 + local[2]) * 8 + local[0]] = material;
     }
     BrickMap::from(
-        SharedBrickMap::from_keys(BrickProjectionRevision(0), bricks.keys().copied(), |k| {
+        Selection::from_keys(BrickProjectionRevision(0), bricks.keys().copied(), |k| {
             bricks.get(&k).map(|raw| raw.as_slice())
         })
         .unwrap(),
@@ -146,4 +147,18 @@ fn rounded_boundary_start_is_clamped_to_the_near_voxel() {
     assert_eq!((hit.voxel, hit.material), ([262_143, 0, 0], 9));
     assert_eq!(hit.normal, [0.0, 1.0, 0.0]);
     assert_eq!(hit.distance, 0.0001);
+}
+
+#[test]
+fn missing_coverage_blocks_picks_but_known_air_does_not() {
+    let mut scene = map(&[([0, 0, 0], 0), ([16, 0, 0], 9)]);
+    let pick = |scene: &BrickMap| scene.trace_ray([0.5; 3], [1., 0., 0.], 30.);
+    assert_eq!(pick(&scene).unwrap().unwrap().material, 9);
+    let saved = scene.clone();
+    assert!(std::sync::Arc::ptr_eq(saved.pages(), scene.pages()));
+    scene.set_coverage(|key| key == [1, 0, 0]);
+    assert_eq!(pick(&scene), Err(BrickRayError::Missing));
+    assert_eq!(pick(&saved).unwrap().unwrap().material, 9);
+    scene.set_coverage(|_| false);
+    assert_eq!(pick(&scene).unwrap().unwrap().material, 9);
 }

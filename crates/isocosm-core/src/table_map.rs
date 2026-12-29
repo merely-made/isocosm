@@ -53,7 +53,19 @@ pub struct Wildlife {
     pub at: Cell,
     pub count: u64,
     pub doing: String,
-    pub outlines: Vec<[[i16; 2]; 6]>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    pub exterior: Option<Exterior>,
+}
+
+/// Exposed runs of microvoxels, not an inspectable anatomy or a lineage recipe.
+/// Each run holds x, y, z, length along x and an index into the visible palette.
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+pub struct Exterior {
+    pub size:[u32;3],
+    pub runs:Vec<[u32;5]>,
+    pub palette:Vec<[u8;3]>,
+    pub pattern:u32,
+
 }
 
 impl TableMap {

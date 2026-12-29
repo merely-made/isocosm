@@ -10,7 +10,7 @@ use crate::{binding::Binding, native_attention, save::{WorldSave, FORMAT_VERSION
 mod replication;
 pub use replication::ReplicationSnapshot;
 mod commit_gate;
-pub use commit_gate::CommitGate;
+pub use commit_gate::{BatchCommit, CommandBatch, CommitGate};
 #[cfg(test)]
 mod authority_tests;
 #[cfg(test)]
@@ -68,11 +68,9 @@ impl OpenWorld {
     }
 }
 
-fn same_authority(a: &Session, b: &Session) -> bool {
-    a.sim.state() == b.sim.state()
-        && a.branch == b.branch && a.entries == b.entries && a.checkpoints == b.checkpoints
-        && a.life_history == b.life_history
-        && (std::ptr::eq(a.sim.genesis(), b.sim.genesis()) || a.sim.genesis() == b.sim.genesis())
+enum SectionEdit {
+    CommandBatch,
+    Product(Cut),
 }
 
 impl World {
@@ -186,7 +184,7 @@ impl World {
         }
         let mut candidate = world.session.as_ref().clone();
         let accepted = admit(&mut candidate)?;
-        if !same_authority(&candidate, &world.session) {
+        if !candidate.same_authority(&world.session) {
             let revision = world.revision.checked_add(1).ok_or("world revision overflow")?;
             let native_revision = world.native_revision.next()?;
             if let Some(gate) = world.commit_gate.clone() {
@@ -224,27 +222,64 @@ impl World {
         admit: impl FnOnce(&mut Session, &BTreeMap<String, Vec<u8>>)
             -> Result<(T, BTreeMap<String, Vec<u8>>), String>,
     ) -> Result<T, String> {
+        self.apply_sections(SectionEdit::Product(before), admit)
+    }
+
+    pub fn command_batch<T>(
+        &self,
+        admit: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> Result<CommandBatch<T>, String>,
+    ) -> Result<(T, Vec<String>), String> {
+        self.apply_sections(SectionEdit::CommandBatch, |session, sections| {
+            let plan = admit(session, sections)?;
+            let mut outcomes = Vec::with_capacity(plan.commands.len());
+            for command in plan.commands {
+                outcomes.push(session.command(command)?);
+            }
+            if let Some(tick) = plan.final_tick {
+                let ticks = tick.checked_sub(session.sim.state().tick)
+                    .ok_or("host admission moves time backwards")?;
+                if ticks > 0 { session.replay_interval(ticks)?; }
+            }
+            let mut updated = sections.clone();
+            for (key, bytes) in plan.section_updates {
+                if let Some(bytes) = bytes { updated.insert(key, bytes); }
+                else { updated.remove(&key); }
+            }
+            Ok(((plan.value, outcomes), updated))
+        })
+    }
+
+    fn apply_sections<T>(
+        &self, edit: SectionEdit,
+        admit: impl FnOnce(&mut Session, &BTreeMap<String, Vec<u8>>)
+            -> Result<(T, BTreeMap<String, Vec<u8>>), String>,
+    ) -> Result<T, String> {
         let mut world = self.0.try_borrow_mut().map_err(|_| "world is being read")?;
-        if world.cut() != before { return Err("prepared binding is stale".into()); }
+        if let SectionEdit::Product(cut) = edit && cut != world.cut() { return Err("prepared binding is stale".into()); }
         let mut candidate = world.session.as_ref().clone();
         let (value, sections) = admit(&mut candidate, &world.sections)?;
-        let native_changed = !same_authority(&candidate, &world.session);
+        let native_changed = !candidate.same_authority(&world.session);
         if native_changed || sections != world.sections {
             let revision = world.revision.checked_add(1).ok_or("world revision overflow")?;
             let native_revision = native_changed.then(|| world.native_revision.next()).transpose()?;
+            let mut published = None;
             if let Some(gate) = world.commit_gate.clone() {
-                gate.before_publish(
-                    &world.session,
-                    &world.sections,
-                    world.revision,
-                    &candidate,
-                    &sections,
-                    revision,
-                )?;
+                if matches!(edit, SectionEdit::Product(_)) {
+                    gate.before_publish(&world.session, &world.sections, world.revision,
+                        &candidate, &sections, revision)?;
+                } else {
+                    let cut = if native_changed { cut(&candidate) } else { world.cut() };
+                    gate.before_batch(BatchCommit {
+                        before: &world.session, before_sections: &world.sections,
+                        before_revision: world.revision, candidate: &candidate, sections: &sections,
+                        revision, cut,
+                    })?;
+                    published = Some(cut);
+                }
             }
             world.session = Arc::new(candidate);
             if let Some(native_revision) = native_revision {
-                world.native_cut.set(None);
+                world.native_cut.set(published);
                 world.native_revision = native_revision;
             }
             world.sections = sections;

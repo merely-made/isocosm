@@ -4,6 +4,7 @@ use crate::simulation::Genesis;
 pub const VERSION: u32 = 5;
 pub const ENTERING: u32 = 6;
 pub const BANDS: u32 = 7;
+pub const RETRY_STANDS: u32 = 8;
 pub const MAX_STANDS: usize = 256;
 const STRIDE: i64 = 128;
 const MARGIN: i64 = 64;

@@ -4,6 +4,9 @@ use isometer_core::{PartId, Role, form::FORM_GRAMMAR_V2};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod founding;
+pub(crate) use founding::seed_forms;
+
 pub const GENE_UNIT: i32 = 4096;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

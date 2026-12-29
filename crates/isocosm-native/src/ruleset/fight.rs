@@ -2,7 +2,7 @@ use super::{Action, State, character_name, controls, dnd, frame, initiative, pat
 use cosmograph::Session;
 use cosmograph_overlay::{EntityHandle, Intent, OrdinaryAccess, PlaceHandle, Seat, Tick, WorldPoint,
     vtt::{Cell, TableAct, TableActKind, TableBatch, VttIntent, VttIntentEnvelope}};
-use isocosm_core::{MapDocument, RollRecord, SheetData, TokenId, table_sheet::{FightTurn, FightView}};
+use isocosm_core::{RuleRecords, RollRecord, SheetData, TokenId, table_sheet::{FightTurn, FightView}};
 use isocosm_system::{ars, pf2e, pf2e::play::{Encounter, Turn}};
 use std::collections::BTreeMap;
 
@@ -32,7 +32,7 @@ pub(crate) fn moved(state: &State, actor: u64) -> u64 {
     state.encounter.as_ref().and_then(|e| e.turn(actor as u32)).map_or(0, |turn| turn.moved)
 }
 
-pub(crate) fn left(edition: &str, state: &State, map: &MapDocument, actor: u64) -> u64 {
+pub(crate) fn left(edition: &str, state: &State, map: &RuleRecords, actor: u64) -> u64 {
     let Ok(id) = super::token(actor) else { return 0 };
     if edition != ars::SYSTEM && edition != pf2e::SYSTEM {
         return dnd::movement_left(state, map, id);
@@ -41,7 +41,7 @@ pub(crate) fn left(edition: &str, state: &State, map: &MapDocument, actor: u64) 
     u64::try_from(pace).unwrap_or(0).saturating_sub(moved(state, actor))
 }
 
-pub(crate) fn view(edition: &str, state: &State, map: &MapDocument, session: &Session,
+pub(crate) fn view(edition: &str, state: &State, map: &RuleRecords, session: &Session,
     shows: impl Fn(u64) -> bool) -> Option<FightView> {
     let encounter = state.encounter.as_ref()?;
     let order = encounter.order.iter().filter(|turn| shows(u64::from(turn.token))).map(|turn| {
@@ -87,7 +87,7 @@ fn stress_die(state: &mut State) -> (i64, Vec<u16>, bool) {
     }
 }
 
-fn initiative_roll(edition: &str, state: &mut State, map: &MapDocument, id: TokenId, name: &str)
+fn initiative_roll(edition: &str, state: &mut State, map: &RuleRecords, id: TokenId, name: &str)
     -> Result<(i64, RollRecord), String> {
     let sheet = map.sheet(id).ok_or_else(|| format!("{name} needs a finished character sheet"))?;
     let (total, expr, dice) = if edition == ars::SYSTEM {
@@ -112,14 +112,14 @@ fn initiative_roll(edition: &str, state: &mut State, map: &MapDocument, id: Toke
     Ok((total, roll))
 }
 
-fn fresh(edition: &str, map: &MapDocument, turn: &Turn) -> Turn {
+fn fresh(edition: &str, map: &RuleRecords, turn: &Turn) -> Turn {
     let id = TokenId(turn.token);
     let able = !map.sheet(id).is_some_and(|sheet| down(edition, sheet))
         && (edition == ars::SYSTEM || dnd::incapacitated(map, id).is_none());
     Turn { actions: u8::from(able), reaction: able, attacks: 0, shield_raised: false, moved: 0, ..turn.clone() }
 }
 
-fn begin_turn(edition: &str, state: &mut State, map: &MapDocument, session: &Session) -> Result<String, String> {
+fn begin_turn(edition: &str, state: &mut State, map: &RuleRecords, session: &Session) -> Result<String, String> {
     let encounter = state.encounter.as_mut().ok_or("no fight is running")?;
     let current = encounter.current;
     let turn = encounter.order.get_mut(current).ok_or("nobody is in the fight")?;
@@ -132,7 +132,7 @@ fn begin_turn(edition: &str, state: &mut State, map: &MapDocument, session: &Ses
 }
 
 #[allow(clippy::too_many_arguments)]
-fn start(edition: &str, state: &mut State, map: &MapDocument, session: &Session, site: u64,
+fn start(edition: &str, state: &mut State, map: &RuleRecords, session: &Session, site: u64,
     bodies: &[u64], joining: bool) -> Result<Outcome, String> {
     if joining && state.encounter.is_none() {
         return Err("there is no fight to join".into());
@@ -211,7 +211,7 @@ pub(crate) fn move_body(session: &mut Session, sections: &mut Sections, access: 
 }
 
 #[allow(clippy::too_many_arguments)]
-fn stride(edition: &str, state: &mut State, map: &MapDocument, session: &mut Session, sections: &mut Sections,
+fn stride(edition: &str, state: &mut State, map: &RuleRecords, session: &mut Session, sections: &mut Sections,
     access: OrdinaryAccess, actor: u64, to: [i64; 3], ruled: bool) -> Result<Outcome, String> {
     let id = frame::authorize(session, access, actor)?;
     let name = character_name(session, actor);
@@ -259,7 +259,7 @@ fn stride(edition: &str, state: &mut State, map: &MapDocument, session: &mut Ses
     Ok((format!("{name} {verb} {needed} feet"), Vec::new()))
 }
 
-fn end_turn(edition: &str, state: &mut State, map: &mut MapDocument, session: &mut Session,
+fn end_turn(edition: &str, state: &mut State, map: &mut RuleRecords, session: &mut Session,
     sections: &mut Sections, access: OrdinaryAccess, actor: u64) -> Result<Outcome, String> {
     if access.seat != Seat::Dm && !controls(session, access, actor) {
         return Err("only its player or a GM may end this turn".into());
@@ -301,7 +301,7 @@ fn roll_dice(state: &mut State, session: &Session, access: OrdinaryAccess, dice:
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn apply(edition: &str, state: &mut State, map: &mut MapDocument, session: &mut Session,
+pub(super) fn apply(edition: &str, state: &mut State, map: &mut RuleRecords, session: &mut Session,
     sections: &mut Sections, access: OrdinaryAccess, action: &Action, payload: &[u8])
     -> Result<Option<Outcome>, String> {
     if let Action::Roll { dice } = action {

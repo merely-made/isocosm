@@ -27,7 +27,7 @@ impl Product for Isocosm {
     const PUBLISHES_ERROR: bool = false;
 
     fn viewport_keys(&self, ctx: &Ctx<'_>, keys: &mut Vec<u64>) {
-        ctx.runner.state().encounter_keys(keys);
+        if !ctx.runner.state().editing_world() { ctx.runner.state().encounter_keys(keys); }
     }
 
     fn producer(&self, ctx: &Ctx<'_>, key: u64) -> Option<Self::Producer> {
@@ -37,13 +37,10 @@ impl Product for Isocosm {
     fn frame(&mut self, ctx: &mut Ctx<'_>) -> bool {
         let mut app = self.0.borrow_mut();
         app.sync_viewport(ctx);
-        let profile = app.profile;
-        app.family_scenes.set_profile(profile);
-        app.family_scenes.sync(ctx.runner.state())
-    }
-
-    fn capture_ready(&self, _ctx: &Ctx<'_>) -> bool {
-        !self.0.borrow().family_scenes.moving()
+        let changed = app.editor.present(ctx);
+        if ctx.runner.state().editing_world() { return changed; }
+        app.family_scenes.sync(ctx.runner.state());
+        changed
     }
 
     fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {

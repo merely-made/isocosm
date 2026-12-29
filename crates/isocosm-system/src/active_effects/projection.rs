@@ -60,7 +60,7 @@ pub struct WeaponChange {
     pub penetration: Option<i64>,
 }
 
-pub fn weapon(map: &MapDocument, item: &ItemId) -> Result<WeaponChange, String> {
+pub fn weapon(map: &RuleRecords, item: &ItemId) -> Result<WeaponChange, String> {
     let Some(records) = Records::read(map)? else {
         return Ok(WeaponChange::default());
     };
@@ -94,7 +94,7 @@ pub fn weapon(map: &MapDocument, item: &ItemId) -> Result<WeaponChange, String> 
 }
 
 pub fn project_sheet(
-    map: &MapDocument,
+    map: &RuleRecords,
     token: TokenId,
     inventory: Option<&Inventory>,
     base: &SheetData,

@@ -23,6 +23,42 @@ pub fn cast(
     context: &CastContext<'_>,
     rng: &mut Rng,
 ) -> Result<Receipt, String> {
+    let source = map.token(request.caster).map(|t|t.at);
+    let target = match &request.target {
+        Target::Creature(id) => Some(*id),
+        Target::Item(id) => item(inventories, id).ok().map(|(id,_)|id),
+    }.and_then(|id|map.token(id)).map(|t|t.at);
+    cast_in_world(map,inventories,definitions,request,&WorldCast {
+        clock:context.clock, in_combat:context.in_combat,
+        check_range:&|_,_,range|{
+            let starts = source.ok_or("caster token is absent")?;
+            let end = target.ok_or("target's physical position is absent")?;
+            if context.feet_per_tile == 0 {
+                return Err("board distance calibration is undeclared".into());
+            }
+            let distance=u64::from(isocosm_core::distance(starts,end))*u64::from(context.feet_per_tile);
+            if distance>u64::from(range) || !(context.line_of_effect)(starts,end) {
+                return Err("effect target is out of range or line of effect".into());
+            }
+            Ok(())
+        },
+    },rng)
+}
+
+pub struct WorldCast<'a> {
+    pub clock: Clock,
+    pub in_combat: bool,
+    pub check_range: &'a dyn Fn(TokenId,TokenId,u32)->Result<(),String>,
+}
+
+pub fn cast_in_world(
+    map: &mut RuleRecords,
+    inventories: &BTreeMap<TokenId, Inventory>,
+    definitions: &Definitions,
+    request: &Cast,
+    context: &WorldCast<'_>,
+    rng: &mut Rng,
+) -> Result<Receipt,String> {
     let mut records = Records::at(map, context.clock)?;
     if let Some(prior) = records
         .casts
@@ -52,17 +88,10 @@ pub fn cast(
     if def.edition == Edition::Pathfinder2 && def.kind == Kind::Size && request.rank >= 6 {
         return Err("multi-target heightening needs a single group transaction; use the supported single-target ranks".into());
     }
-    let starts = map
-        .token(request.caster)
-        .ok_or("caster token is absent")?
-        .at;
     let target_id = match &request.target {
         Target::Creature(id) => *id,
         Target::Item(id) => item(inventories, id)?.0,
     };
-    let target = map
-        .token(target_id)
-        .ok_or("target's physical position is absent")?;
     let target_sheet = map.sheets.get(&target_id).ok_or("target has no sheet")?;
     if target_sheet.system != def.edition.system() {
         return Err("cross-edition targeting requires a named hybrid procedure".into());
@@ -79,14 +108,7 @@ pub fn cast(
     } else {
         def.range_ft
     };
-    if context.feet_per_tile == 0 {
-        return Err("board distance calibration is undeclared".into());
-    }
-    let distance =
-        u64::from(isocosm_core::distance(starts, target.at)) * u64::from(context.feet_per_tile);
-    if distance > u64::from(range) || !(context.line_of_effect)(starts, target.at) {
-        return Err("effect target is out of range or line of effect".into());
-    }
+    (context.check_range)(request.caster,target_id,u32::from(range))?;
     let ruled = request
         .ruling
         .as_ref()

@@ -1,7 +1,7 @@
 use super::*;
 use cosmograph::Command;
 use cosmograph::asserted::{Assertion, HistoryLine};
-use isocosm_system::active_effects::{CastContext, Target, cast, Cast};
+use isocosm_system::active_effects::{WorldCast, Target, cast_in_world, Cast};
 use isocosm_system::ars::{self, draft, records, rules};
 use std::{collections::BTreeSet, sync::{Arc, Mutex}};
 
@@ -117,7 +117,7 @@ fn native(session: &mut Session, command: Command) -> Result<(), String> {
     session.command(command).map(|_| ()).map_err(|e| format!("character refused: {e}"))
 }
 
-fn unfinished<'a>(state: &'a mut State, map: &MapDocument, id: TokenId) -> Result<&'a mut draft::Draft, String> {
+fn unfinished<'a>(state: &'a mut State, map: &RuleRecords, id: TokenId) -> Result<&'a mut draft::Draft, String> {
     if map.sheets.contains_key(&id) {
         return Err("this character is already finished".into());
     }
@@ -149,7 +149,7 @@ pub(crate) fn book_pose(
 pub(super) fn apply(
     catalog: &records::Catalog,
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,

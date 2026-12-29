@@ -17,14 +17,12 @@ fn occupancy(terrain: &BrickMap, slot: u32) -> Option<Bits> {
 }
 
 fn occupancy_masked(terrain: &BrickMap, slot: u32, water_mask: u64) -> Option<Bits> {
-    let map = terrain.shared();
-    let [x, y, z] = map.atlas_slot_origin(slot)?.map(|v| v as usize);
-    let [width, height, _] = map.atlas_extent().map(|v| v as usize);
+    let cells=terrain.slot_cells(slot)?;
     let mut bits = [0; WORDS];
     for dz in 0..8 {
         for dy in 0..8 {
-            let start = ((z + dz) * height + y + dy) * width + x;
-            let row = &map.atlas()[start..start + 8];
+            let start = (dy * 8 + dz) * 8;
+            let row = &cells[start..start + 8];
             let mut mask = 0u32;
             for (dx, &material) in row.iter().enumerate() {
                 let is_water = material < 64 && ((water_mask >> material) & 1) != 0;
@@ -193,7 +191,7 @@ impl Shadows {
         bodies: impl Iterator<Item = LiveBody<'a>>,
         cell: f32,
     ) -> Option<&ShadowMap> {
-        let shared = terrain.shared();
+        let shared = terrain;
         let extent = shared.pointer_extent();
         let low = shared.origin().map(i64::from);
         let high = [0, 1, 2].map(|k| low[k] + i64::from(extent[k]));
@@ -273,7 +271,7 @@ impl super::Scene {
         changed: Option<&[u32]>,
         cell: Option<f32>,
     ) {
-        let Self { device, queue, tracer, page_tracer, map, terrain_palette, bodies: layer, light, shadows, .. } = self;
+        let Self { device, queue, page_tracer, map, terrain_palette, bodies: layer, light, shadows, .. } = self;
         let water_mask = terrain_palette.as_ref().map_or(0, isometer_lens::TerrainPalette::water_mask);
         let lights: Vec<&LightBlock> = std::iter::once(&*light).chain(bodies).collect();
         let resident = match (map, cell) {
@@ -291,7 +289,6 @@ impl super::Scene {
         if resident.is_none() {
             shadows.clear();
         }
-        tracer.set_shadows(resident.as_ref().map(|(cells, _)| cells));
         page_tracer.set_shadows(resident.as_ref().map(|(cells, _)| cells));
         layer.set_shadows(resident.as_ref().map(|(_, world)| world));
     }

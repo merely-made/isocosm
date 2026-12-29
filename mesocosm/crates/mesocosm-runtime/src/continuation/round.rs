@@ -51,7 +51,8 @@ pub(crate) fn advance_span(session: &mut Session, game: &mut Game,
         let start = session.entries.len();
         let mut flows = advance_one(session, game, geometry, first_minute.take())?;
         let saved = game.continuation.as_ref().expect("round continuation");
-        let done = stop(session, game, &flows);
+        let done = saved.happenings.iter().any(|h| matches!(h, Happening::Died { next: None, .. }))
+            || stop(session, game, &flows);
         all.append(&mut flows);
         if done || saved.checkpoint.is_some() || saved.review.is_some()
             || saved.world_end.is_some() || !matches!(saved.phase, LoopPhase::Running | LoopPhase::Watching)
@@ -175,6 +176,18 @@ fn advance_one(session: &mut Session, game: &mut Game, geometry: &mut crate::spa
         saved.phase = if world_ended { LoopPhase::WorldEnded } else if saved.ended_lineage.is_some() {
             LoopPhase::LineageEnded
         } else if saved.checkpoint.is_some() { LoopPhase::Held } else { LoopPhase::Running };
+        if !world_ended && saved.managed.is_some() && saved.ended_lineage.is_none()
+            && let Some(id) = happenings.iter().find_map(|h| match h {
+                Happening::Died { critter, next: None } => Some(*critter),
+                _ => None,
+            })
+        {
+            session.command(cosmograph::Command::Leave { participant, critter: id }).map_err(Refusal::Sim)?;
+            crate::runtime::frame::deploy(session, participant, []).map_err(Refusal::Sim)?;
+            saved.checkpoint = None;
+            saved.phase = LoopPhase::Watching;
+            saved.watched_critter = Some(id);
+        }
         saved.review = if saved.checkpoint.as_ref().is_some_and(|c|
             matches!(&c.occasion, succession::Occasion::Epoch(_))) {
             let epoch = session.sim.genesis().rules.epoch_ticks;

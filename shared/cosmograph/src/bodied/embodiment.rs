@@ -9,6 +9,7 @@ pub(crate) fn embody_within(
     b: &Bodies,
     plants: Option<crate::ecology::world_time::Plants>,
 ) -> Result<()> {
+    crate::lineage::form::seed_forms(g);
     let root_stores = !g.rules.root_stores.is_empty();
     let aligned_food = root_stores && g.founding.as_ref().is_some_and(|f| f.web == crate::ecology::Web::Diets);
     let bounded;

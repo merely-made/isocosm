@@ -115,7 +115,7 @@ fn fixture(
         limits,
     )
     .unwrap();
-    old.retarget(
+    old.retarget_with(
         BrickProjectionRevision(1),
         keys[..old_count].iter().copied(),
         |_| Some(&soil[..]),
@@ -128,17 +128,17 @@ fn fixture(
         limits,
     )
     .unwrap();
-    new.retarget(
+    new.retarget_with(
         BrickProjectionRevision(3),
         keys[..old_count].iter().copied(),
         |_| Some(&soil[..]),
     )
     .unwrap();
-    new.retarget(BrickProjectionRevision(4), keys.iter().copied(), |_| {
+    new.retarget_with(BrickProjectionRevision(4), keys.iter().copied(), |_| {
         Some(&soil[..])
     })
     .unwrap();
-    new.refresh([keys[0]], |_| Some(&changed[..])).unwrap();
+    new.refresh_with([keys[0]], |_| Some(&changed[..])).unwrap();
     let retained: Vec<_> = keys[1..old_count]
         .iter()
         .map(|&key| {

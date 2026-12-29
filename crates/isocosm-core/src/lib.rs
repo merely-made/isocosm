@@ -22,6 +22,6 @@ pub use sheet::{FieldValue, SheetData, SheetDelta};
 pub use template::{away, compass, distance, push_path};
 pub use grid::TileGrid;
 pub use iso::{IsoGeometry, TileCoord};
-pub use map::{Facing, MapDocument, TileKindId, Token, TokenId};
+pub use map::{Facing, MapDocument, RuleRecords, TileKindId, Token, TokenId};
 pub use path::{path_to, reachable, MoveRules};
 pub use visibility::{visible_from_height, visible_tiles, HeightSightRules, SightRules};

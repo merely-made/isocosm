@@ -1,7 +1,7 @@
 use super::{State, elapsed::SECONDS_PER_ROUND, elapsed_clock};
 use crate::native::{GameBindings, Passage};
 use cosmograph::Session;
-use isocosm_core::{MapDocument, TokenId};
+use isocosm_core::{RuleRecords, TokenId};
 use isocosm_system::pf2e::play::{Encounter, Turn};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -252,7 +252,7 @@ pub(super) fn reopen(
 }
 
 pub(super) fn set_off_guard(
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     target: TokenId,
     on: bool,
 ) -> Result<(), String> {
@@ -263,7 +263,7 @@ pub(super) fn set_off_guard(
 
 fn resolve(
     event: &mut Event,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &Session,
     sections: &mut Sections,
 ) -> Result<(), String> {
@@ -299,7 +299,7 @@ fn resolve(
 pub(super) fn end_turn(
     actor: u32,
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &mut Session,
     sections: &mut Sections,
 ) -> Result<(), String> {
@@ -346,7 +346,7 @@ pub(super) fn leave(state: &mut State, session: &Session) -> Result<(), String> 
 
 pub(super) fn settle(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &Session,
     sections: &mut Sections,
 ) -> Result<(), String> {

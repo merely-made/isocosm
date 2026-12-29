@@ -4,25 +4,25 @@ pub(crate) fn shield_key(item: &ItemId) -> String {
     format!("shield_hp:{}", item.0)
 }
 
-fn held(state: &State, map: &MapDocument, id: TokenId) -> Option<(ItemId, &'static Item, i64)> {
+fn held(state: &State, map: &RuleRecords, id: TokenId) -> Option<(ItemId, &'static Item, i64)> {
     let item = state.inventories.get(&id)?.equipped.get(&EquipmentSlot::OffHand)?.clone();
     let record = item_of(state, id, &item).filter(|i| i.kind == "shield")?;
     let hp = map.sheet(id).and_then(|s| s.int(&shield_key(&item))).unwrap_or(record.hp.unwrap_or(0));
     Some((item, record, hp))
 }
 
-pub(crate) fn broken(state: &State, map: &MapDocument, id: TokenId) -> bool {
+pub(crate) fn broken(state: &State, map: &RuleRecords, id: TokenId) -> bool {
     held(state, map, id).is_some_and(|(_, record, hp)| hp * 2 <= record.hp.unwrap_or(0))
 }
 
-pub(super) fn available(state: &State, map: &MapDocument, id: TokenId) -> bool {
+pub(super) fn available(state: &State, map: &RuleRecords, id: TokenId) -> bool {
     let turn = state.encounter.as_ref().and_then(|e| e.turn(id.0));
     turn.is_some_and(|t| t.shield_raised && t.reaction)
         && build(state, id).is_ok_and(|b| b.feats.iter().any(|f| f == "shield-block"))
         && held(state, map, id).is_some() && !broken(state, map, id)
 }
 
-pub(super) fn decide(state: &mut State, map: &mut MapDocument, session: &mut Session, access: OrdinaryAccess,
+pub(super) fn decide(state: &mut State, map: &mut RuleRecords, session: &mut Session, access: OrdinaryAccess,
     target: u64, block: bool) -> Result<String, String> {
     let id = frame::authorize(session, access, target)?;
     let pending = state.pending.clone().ok_or("no hit is waiting on a reaction")?;

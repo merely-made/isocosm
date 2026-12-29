@@ -24,44 +24,44 @@ const FAILURES: &str = "dnd:death_failures";
 const STABLE: &str = "dnd:stable";
 const DEAD: &str = "dnd:dead";
 
-pub(crate) fn has(map: &MapDocument, id: TokenId, condition: &str) -> bool {
+pub(crate) fn has(map: &RuleRecords, id: TokenId, condition: &str) -> bool {
     map.condition_value(id, condition) > 0
 }
 
-fn first(map: &MapDocument, id: TokenId, among: &[&str]) -> Option<&'static str> {
+fn first(map: &RuleRecords, id: TokenId, among: &[&str]) -> Option<&'static str> {
     CONDITIONS.iter().find(|(key, _)| among.contains(key) && has(map, id, key)).map(|(key, _)| *key)
 }
 
-pub(crate) fn incapacitated(map: &MapDocument, id: TokenId) -> Option<&'static str> {
+pub(crate) fn incapacitated(map: &RuleRecords, id: TokenId) -> Option<&'static str> {
     first(map, id, &HELPLESS).or_else(|| first(map, id, &["incapacitated"]))
 }
 
-pub(crate) fn immobile(map: &MapDocument, id: TokenId) -> Option<&'static str> {
+pub(crate) fn immobile(map: &RuleRecords, id: TokenId) -> Option<&'static str> {
     first(map, id, &STILL)
 }
 
-pub(crate) fn helpless(map: &MapDocument, id: TokenId) -> Option<&'static str> {
+pub(crate) fn helpless(map: &RuleRecords, id: TokenId) -> Option<&'static str> {
     first(map, id, &HELPLESS)
 }
 
-pub(crate) fn labels(map: &MapDocument, id: TokenId) -> Vec<&'static str> {
+pub(crate) fn labels(map: &RuleRecords, id: TokenId) -> Vec<&'static str> {
     CONDITIONS.iter().filter(|(key, _)| has(map, id, key)).map(|(_, label)| *label).collect()
 }
 
-pub(crate) fn require_able(map: &MapDocument, id: TokenId, name: &str) -> Result<(), String> {
+pub(crate) fn require_able(map: &RuleRecords, id: TokenId, name: &str) -> Result<(), String> {
     match incapacitated(map, id) {
         Some(condition) => Err(format!("{name} is {condition} and cannot act")),
         None => Ok(()),
     }
 }
 
-pub(crate) fn dodging(state: &State, map: &MapDocument, id: TokenId) -> bool {
+pub(crate) fn dodging(state: &State, map: &RuleRecords, id: TokenId) -> bool {
     state.turns.get(&id).is_some_and(|turn| turn.dodging)
         && incapacitated(map, id).is_none()
         && immobile(map, id).is_none()
 }
 
-pub(crate) fn attack_lean(state: &State, map: &MapDocument, attacker: TokenId, target: TokenId,
+pub(crate) fn attack_lean(state: &State, map: &RuleRecords, attacker: TokenId, target: TokenId,
     adjacent: bool, long: bool) -> (bool, bool) {
     let mine = |among: &[&str]| first(map, attacker, among).is_some();
     let theirs = |among: &[&str]| first(map, target, among).is_some();
@@ -76,7 +76,7 @@ pub(crate) fn attack_lean(state: &State, map: &MapDocument, attacker: TokenId, t
     (advantage, disadvantage)
 }
 
-pub(crate) fn check_disadvantage(map: &MapDocument, id: TokenId) -> bool {
+pub(crate) fn check_disadvantage(map: &RuleRecords, id: TokenId) -> bool {
     first(map, id, &["frightened", "poisoned"]).is_some()
 }
 
@@ -131,7 +131,7 @@ pub(crate) fn succeeded(sheet: &mut SheetData) -> bool {
     false
 }
 
-pub(crate) fn settle(map: &mut MapDocument, id: TokenId) {
+pub(crate) fn settle(map: &mut RuleRecords, id: TokenId) {
     let Some(sheet) = map.sheets.get_mut(&id) else { return };
     if !character(sheet) {
         return;
@@ -150,7 +150,7 @@ pub(crate) fn settle(map: &mut MapDocument, id: TokenId) {
     }
 }
 
-pub(crate) fn wounded(map: &mut MapDocument, id: TokenId, before: i64, amount: u32) -> &'static str {
+pub(crate) fn wounded(map: &mut RuleRecords, id: TokenId, before: i64, amount: u32) -> &'static str {
     let Some(sheet) = map.sheets.get_mut(&id) else { return "" };
     if !character(sheet) || dead(sheet) || amount == 0 {
         return "";

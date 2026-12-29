@@ -181,3 +181,146 @@ fn taking_a_life_after_a_projection_step_wakes_it_before_play_checks_its_stand()
     assert_eq!(sim.state().spatial_poses[&actor].site, site);
     assert_eq!(sim.matter(), initial);
 }
+
+fn travel_from_a_chosen_home(span: u64) -> Result<(), String> {
+    use cosmograph::{Execution, Session};
+    use cosmograph_overlay::mesocosm::NudgeMeaning;
+    use mesocosm_runtime::{Passing, Stops, runtime::{LineageStart, keymap::nudge}};
+    use std::time::{Duration, Instant};
+
+    let founded = Founded::starter(1)?;
+    let session = Session::new(founded.genesis.clone(), Execution::Grouped)?;
+    let start = LineageStart::prepare(session, founded.start, founded.mode, founded.pace)?;
+    let (actor, home, destination) = (199, 62, 2);
+    let mut runtime = start.deploy(founded, 10, home, [actor].into(), actor)?;
+    let began = runtime.tick();
+    let wall = Instant::now();
+    let bands = runtime.sim().bands_in(&[destination].into())?.remove(&destination).unwrap();
+    let members: Vec<_> = bands.iter().flat_map(|b| b.first..b.first + b.count).collect();
+    assert_eq!(members.len(), 7);
+    let stop = Stops { birth: false, meal: false, wound: false, hunger: false,
+        fight: false, threat: false, request: false };
+    runtime.offer(nudge(actor, destination, None, NudgeMeaning::MoveToward)).map_err(|e| format!("{e:?}"))?;
+    while runtime.tick() - began < span {
+        let before = runtime.tick();
+        let elapsed = before - began;
+        let max_ticks = match elapsed {
+            0 => 160,
+            160..=162 => 1,
+            _ => (span - elapsed).min(1440),
+        };
+        runtime.configure_passing(Passing { max_ticks, stretch_ms: u64::MAX, hold_ms: 0, stop, ..Default::default() });
+        runtime.advance(100_000);
+        while runtime.tick() == before {
+            if let Some(why) = runtime.fault() { return Err(why.to_string()); }
+            assert!(runtime.checkpoint().is_none(), "unexpected checkpoint at {before}");
+            std::thread::sleep(Duration::from_millis(1));
+            runtime.advance(0);
+        }
+        let tick = runtime.tick() - began;
+        eprintln!("+{tick} {:?} {:?}", runtime.travel_status(), wall.elapsed());
+        if tick == 160 { assert_eq!(runtime.travel_status(), Some("Travel awaiting a decision")); }
+        if tick == 162 {
+            let sim = runtime.sim();
+            assert_eq!(runtime.played().unwrap().resident_site(), Some(destination));
+            assert_eq!(runtime.travel_status(), Some("Travel request acted on"));
+            let view = cosmograph::directing::readings::View {
+                things: members.iter().map(|&id| (id, 1)).collect(), ..Default::default()
+            };
+            let count = sim.residents_at(destination, &view);
+            assert_eq!(count.placed + count.unplaced, 7);
+            assert!(count.placed > 0);
+            eprintln!("known prior residents {count:?}");
+            for id in &members {
+                assert_eq!(sim.state().spatial_poses.contains_key(id), runtime.spatial().members.contains_key(id));
+            }
+        }
+    }
+    assert_eq!(runtime.tick(), began + span);
+    let hash = runtime.sim().state_hash();
+    let reopened = Runtime::resume_world(runtime.save_world()?, 10, None)?;
+    assert_eq!(reopened.sim().state_hash(), hash);
+    assert_eq!(reopened.deployment(), [actor].into());
+    assert_eq!(runtime.deployment(), reopened.deployment());
+    assert_eq!(Runtime::replayed_game(runtime.save_game())?.state_hash, hash);
+    eprintln!("reopened and replayed {hash:x} after {span} ticks");
+    Ok(())
+}
+
+#[test]
+#[ignore = "played crossing with foreground motion and full replay"]
+fn a_request_at_entry_reaches_a_decision_and_the_destination_wakes_on_arrival() {
+    travel_from_a_chosen_home(164).unwrap();
+}
+
+#[test]
+#[ignore = "ten played days with foreground motion and full replay"]
+fn a_chosen_resident_crosses_and_replays_ten_days() {
+    travel_from_a_chosen_home(14400).unwrap();
+}
+
+#[test]
+#[ignore = "whole played days on the W9 timing seeds, excluding the renderer"]
+fn followed_days_from_quick_play() {
+    use cosmograph::{Execution, Session};
+    use mesocosm_runtime::{Passing, runtime::LineageStart};
+    use std::time::{Duration, Instant};
+
+    for seed in [1, 42, 1403] {
+        let founding = Founded::starter(seed).unwrap();
+        let session = Session::new(founding.genesis.clone(), Execution::Grouped).unwrap();
+        let start = LineageStart::prepare(session, founding.start, founding.mode, founding.pace).unwrap();
+        let mut runtime = start.quick_play(founding, 10).unwrap();
+        runtime.configure_passing(Passing::default());
+        let tick = runtime.tick();
+        let started = Instant::now();
+        runtime.advance(100_000);
+        while runtime.passing() {
+            std::thread::sleep(Duration::from_millis(1));
+            runtime.advance(0);
+        }
+        assert!(runtime.fault().is_none(), "{:?}", runtime.fault());
+        let elapsed = runtime.tick() - tick;
+        let need = runtime.needs_you();
+        let hash = runtime.sim().state_hash();
+        eprintln!("seed {seed}, member {:?}, {elapsed} ticks in {:?}, {need:?}, {hash:x}",
+            runtime.critter(), started.elapsed());
+        assert!(elapsed > 0 && elapsed <= 1440);
+        assert!(elapsed == 1440 || need.is_some());
+        let reopened = Runtime::resume_world(runtime.save_world().unwrap(), 10, None).unwrap();
+        assert_eq!(hash, reopened.sim().state_hash());
+        assert_eq!(hash, Runtime::replayed_game(runtime.save_game()).unwrap().state_hash);
+    }
+}
+
+#[test]
+#[ignore = "the W8 starter census and one explicit fringe request"]
+fn every_starter_offers_its_placed_residents_without_a_food_gate() {
+    use cosmograph::{Execution, Session, directing::readings::starts};
+    use mesocosm_runtime::runtime::LineageStart;
+    for seed in 1..=24 {
+        let mut world = Founded::starter(seed).unwrap();
+        let session = Session::new(world.genesis.clone(), Execution::Grouped).unwrap();
+        let range = LineageStart::prepare(session.clone(), world.start, world.mode, world.pace).unwrap();
+        let focus = range.quick.unwrap();
+        let site = range.home_of(focus).unwrap();
+        assert!(range.residents(site).unwrap().contains(&focus));
+        let quick = range.play(world.clone(), 10).unwrap();
+        assert_eq!(quick.critter(), Some(focus));
+        assert_eq!(quick.deployment(), [focus].into());
+        assert_eq!(quick.played().unwrap().resident_site(), Some(site));
+        eprintln!("seed {seed}: member {focus} at {site}, detected food {}", quick.local_food().len());
+        if seed == 3 {
+            let line = quick.managed_lineage().unwrap();
+            let target = starts::starts(&session.sim, line).into_iter().find(|at| at.journey).unwrap().site;
+            world.start.pick = Some(target);
+            let fringe = LineageStart::prepare(session, world.start, world.mode, world.pace).unwrap();
+            assert!(!fringe.homes.contains_key(&target));
+            let journey = fringe.play(world, 10).unwrap();
+            let from = journey.played().unwrap().resident_site().unwrap();
+            assert_ne!(from, target);
+            assert!(journey.sim().state().sites[&from].routes.iter().any(|r| r.to == target));
+            assert_eq!(journey.travel_status(), Some("Travel awaiting a decision"));
+        }
+    }
+}

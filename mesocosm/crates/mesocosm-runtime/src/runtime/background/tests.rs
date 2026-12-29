@@ -132,3 +132,62 @@ fn input_interrupts_a_pass_at_the_last_published_tick() {
     complete(&mut runtime);
     assert_eq!(runtime.tick(), before + 2);
 }
+
+#[test]
+fn a_frames_own_attention_change_does_not_discard_the_first_pass() {
+    use crate::runtime::LineageStart;
+    let founding = Founded::starter(1).unwrap();
+    let session = Session::new(founding.genesis.clone(), cosmograph::Execution::Grouped).unwrap();
+    let start = LineageStart::prepare(session, founding.start, founding.mode, founding.pace).unwrap();
+    let mut runtime = start.quick_play(founding, 10).unwrap();
+    runtime.configure_passing(crate::Passing { max_ticks: 3, hold_ms: 0, ..Default::default() });
+    let before = runtime.tick();
+    assert_eq!(runtime.advance(100_000), 0);
+    let pending = runtime.product().pending.as_ref().unwrap();
+    let physical = pending.physical;
+    assert_ne!(runtime.seen, Some(pending.staged));
+    runtime.refresh();
+    assert_eq!(physical, runtime.product().physical_revision);
+    complete(&mut runtime);
+    assert_eq!(runtime.tick(), before + 3);
+    assert_eq!(physical, runtime.product().physical_revision);
+}
+
+#[test]
+fn stretches_publish_before_continuing_and_input_keeps_completed_time() {
+    for interrupt in [false, true] {
+        let mut runtime = automatic(5);
+        let mut settings = runtime.passing_settings().unwrap();
+        assert_eq!(settings.stretch_ms, 1000);
+        settings.stretch_ms = 0;
+        runtime.configure_passing(settings);
+        let before = runtime.tick();
+        runtime.advance(1_000_000);
+        let deadline = Instant::now() + Duration::from_secs(120);
+        while runtime.tick() == before {
+            assert!(runtime.passing() && Instant::now() < deadline);
+            runtime.advance(0);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert_eq!(runtime.tick(), before + 1);
+        assert!(runtime.passing());
+        let snapshot = Runtime::resume_world(runtime.save_world().unwrap(), 1, None).unwrap();
+        assert_eq!(snapshot.tick(), before + 1);
+        if interrupt { queue_nudge(&mut runtime); }
+        complete(&mut runtime);
+        if interrupt {
+            assert_eq!(runtime.tick(), before + 1);
+            assert_eq!(runtime.sim().state_hash(), snapshot.sim().state_hash());
+            assert_eq!(runtime.queued_len(), 1);
+            runtime.advance(1_000_000);
+            complete(&mut runtime);
+            assert_eq!(runtime.trace()[0].0.tick.0, before + 1);
+        } else {
+            assert_eq!(runtime.tick(), before + 5);
+            let mut ordinary = Runtime::bench(Founded::generated(9, 256).unwrap(), 1).unwrap();
+            assert_eq!(ordinary.step(5), 5);
+            assert_eq!(runtime.sim().state_hash(), ordinary.sim().state_hash());
+            assert_eq!(Runtime::replayed_game(runtime.save_game()).unwrap().state_hash, runtime.sim().state_hash());
+        }
+    }
+}

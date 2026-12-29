@@ -7,7 +7,7 @@ $secondFixture = [IO.Path]::GetTempFileName()
 $valid = @{
     workspace_root = $repo
     workspace_members = @('root')
-    packages = @(@{ id = 'root'; name = 'fixture'; version = '0.1.0'; source = $null })
+    packages = @(@{ id = 'root'; manifest_path = Join-Path $repo 'crates/fixture/Cargo.toml'; name = 'fixture'; version = '0.1.0'; source = $null })
     resolve = @{ nodes = @(@{ id = 'root'; deps = @() }) }
 }
 $features = [Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)
@@ -58,11 +58,20 @@ try {
     Assert-Audit $unlisted $false 'unlisted platform package duplicate refused'
     $renderer.resolve.nodes[0].deps = @(@{ pkg = 'renderer-a' })
     $other = $renderer | ConvertTo-Json -Depth 20 | ConvertFrom-Json -AsHashtable
-    $other.workspace_root = Join-Path $repo 'mesocosm'
+    $other.packages[0].manifest_path = Join-Path $repo 'mesocosm/Cargo.toml'
     $other.resolve.nodes[0].deps = @(@{ pkg = 'renderer-b' })
     Assert-Audit $renderer $false 'cross-product identity mismatch refused' $other
     $other.resolve.nodes[0].deps = @()
     Assert-Audit $renderer $true 'legitimate cross-product absence allowed' $other
+    $shared = $renderer | ConvertTo-Json -Depth 20 | ConvertFrom-Json -AsHashtable
+    $shared.workspace_members += 'module'
+    $shared.packages += @{ id='module'; manifest_path=Join-Path $repo 'mesocosm/Cargo.toml'; name='module'; source=$null; version='0.1.0' }
+    $shared.resolve.nodes += @{ id='module'; deps=@(@{pkg='renderer-b'}) }
+    Assert-Audit $shared $true 'other product is not an implicit dependency'
+    Assert-Audit $shared $false 'two consumers reach different renderers in one workspace' $shared
+    $shared.resolve.nodes[-1].deps = @(@{pkg='renderer-a'})
+    Assert-Audit $shared $true 'two consumers share one renderer' $shared
+    Assert-Audit $valid $false 'reject missing module roots' $valid
     foreach ($case in @('wrong-root', 'null-resolve', 'missing-member', 'unknown-package', 'unknown-edge')) {
         $metadata = $valid | ConvertTo-Json -Depth 20 | ConvertFrom-Json -AsHashtable
         switch ($case) {

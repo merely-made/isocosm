@@ -2,7 +2,8 @@ use super::*;
 use cosmograph::attention::{Region, WindowAttention};
 use cosmograph::population::dynamics::Doing;
 use isocosm_core::table_map::Wildlife;
-use isometer_core::figure::{Figure, Posture};
+#[path="living/exterior.rs"]
+mod exterior;
 
 pub(super) fn whereabouts(game: &[u8], body: Id) -> Result<Option<Look>, String> {
     let game = GameBindings::decode(game)?;
@@ -131,30 +132,25 @@ pub(super) fn wildlife(
         {
             return;
         }
-        let Some(doc) = life.body.as_ref() else {
+        let Some(_) = life.body.as_ref() else {
             return;
         };
-        let (pose, doing) = match activity {
-            None => (Posture::Upright, ""),
-            Some(Doing::Growing) => (Posture::Upright, "growing"),
-            Some(Doing::Feeding) => (Posture::Bent, "feeding"),
-            Some(Doing::Searching) => (Posture::Reaching, "searching"),
-            Some(Doing::Resting) => (Posture::Low, "resting"),
-            Some(Doing::Dormant) => (Posture::Curled, "dormant"),
+        let doing = match activity {
+            None => "",
+            Some(Doing::Growing) => "growing",
+            Some(Doing::Feeding) => "feeding",
+            Some(Doing::Searching) => "searching",
+            Some(Doing::Resting) => "resting",
+            Some(Doing::Dormant) => "dormant",
             Some(Doing::Dead) => return,
         };
-        let figure = Figure::of(doc, pose);
         out.push(Wildlife {
             name: view::named(view.session, id).unwrap_or_else(|| life.lineage.clone()),
             at,
             site,
             count,
             doing: doing.into(),
-            outlines: figure
-                .outlines
-                .into_iter()
-                .map(|part| part.map(|point| point.map(|v| (v * 1024.).round() as i16)))
-                .collect(),
+            exterior: (site==view.site).then(||exterior::project(sim,life)).flatten(),
         });
     };
     for (&id, resident) in &sim.state().spatial_poses {

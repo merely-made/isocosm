@@ -1,32 +1,24 @@
 use isometer::{FrameRequest, Scene, SceneProducer, SceneSignature, SceneSource, SlabCamera};
 
+pub(crate) mod family;
 mod tokens;
 
 pub use tokens::{LookBodies, owner_tint};
 
 pub(crate) enum Leaf {
-    Encounter(crate::encounter::Pass),
     Map(Box<crate::table_map::Pass>),
 }
 
 impl Leaf {
     fn inputs(&self, request: &FrameRequest<'_>) -> SceneSignature {
         match self {
-            Leaf::Encounter(pass) => pass.inputs(request),
             Leaf::Map(pass) => pass.inputs(request),
         }
     }
 
     fn matches(&self, signature: &SceneSignature) -> bool {
         match self {
-            Leaf::Encounter(pass) => pass.matches(signature),
             Leaf::Map(pass) => pass.matches(signature),
-        }
-    }
-
-    fn accepted(&self, signature: Option<&SceneSignature>) {
-        if let Leaf::Encounter(pass) = self {
-            pass.accepted(signature);
         }
     }
 
@@ -36,7 +28,6 @@ impl Leaf {
         scene: &mut Scene,
     ) -> Result<wgpu::TextureView, String> {
         match self {
-            Leaf::Encounter(pass) => pass.draw(request, scene),
             Leaf::Map(pass) => pass.draw(request, scene),
         }
     }
@@ -61,6 +52,12 @@ pub struct MapSource {
 pub type MapProducer = SceneProducer<MapSource>;
 
 impl MapSource {
+    fn finish_output(&mut self, accepted: bool) {
+        if let Some(Leaf::Map(pass)) = &mut self.family {
+            pass.finish_output(accepted);
+        }
+    }
+
     fn ensure_scene(&mut self, request: &FrameRequest<'_>) -> Result<(), String> {
         let size = [request.size[0].max(1), request.size[1].max(1)];
         match &mut self.scene {
@@ -94,7 +91,7 @@ impl MapSource {
             },
             Err(why) => {
                 if self.error.as_ref() != Some(&why) {
-                    eprintln!("[isocosm] encounter scene: {why}");
+                    eprintln!("[isocosm] table scene: {why}");
                     self.error = Some(why);
                 }
                 self.withdrawn(request)
@@ -179,21 +176,22 @@ impl SceneSource for MapSource {
     }
 
     fn stage_retained(&mut self, request: &FrameRequest<'_>) -> Result<(), String> {
-        let pass = self.family.as_ref().ok_or("retired encounter")?;
+        let pass = self.family.as_ref().ok_or("retired table map")?;
         self.pending = Some(pass.inputs(request));
         Ok(())
     }
 
     fn publish_staged(&mut self) {
+        self.finish_output(self.staged_is_live());
         if let Some(pass) = &self.family {
             if let Some(signature) = self.pending.take().filter(|held| pass.matches(held)) {
                 self.camera = signature.camera;
-                pass.accepted(Some(&signature));
             }
         }
     }
 
     fn discard_staged(&mut self) {
+        self.finish_output(false);
         self.pending = None;
     }
 
@@ -208,7 +206,7 @@ impl SceneSource for MapSource {
         self.family
             .as_ref()
             .map(|pass| pass.inputs(request))
-            .ok_or_else(|| "retired encounter".into())
+            .ok_or_else(|| "retired table map".into())
     }
 
     fn needs_animation_frame(&self) -> bool {
@@ -217,13 +215,11 @@ impl SceneSource for MapSource {
 
     fn frame(&mut self, request: &FrameRequest<'_>) -> Result<Option<wgpu::TextureView>, String> {
         if self.family.is_none() {
-            return Err("retired encounter".into());
+            return Err("retired table map".into());
         }
         let view = self.drawn(request);
+        self.finish_output(true);
         self.camera = self.scene.as_ref().and_then(Scene::presented_camera);
-        if let Some(pass) = &self.family {
-            pass.accepted(None);
-        }
         Ok(Some(view))
     }
 

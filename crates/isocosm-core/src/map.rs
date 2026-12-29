@@ -38,6 +38,14 @@ pub struct MapDocument {
     pub props: TileGrid<TileKindId>,
     pub elevation: TileGrid<u8>,
     pub tokens: Vec<Token>,
+    #[serde(flatten)]
+    pub rules: RuleRecords,
+}
+
+// Sheet rules are also applied in worlds with their own spatial authority.
+// The tile editor retains the same serialized fields as before.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct RuleRecords {
     #[serde(default)]
     pub sheets: BTreeMap<TokenId, SheetData>,
     #[serde(default)]
@@ -61,15 +69,20 @@ impl MapDocument {
             props: TileGrid::new(width, height, TileKindId(0)),
             elevation: TileGrid::new(width, height, 0),
             tokens: Vec::new(),
-            sheets: BTreeMap::new(),
-            defeated: BTreeSet::new(),
-            conditions: BTreeMap::new(),
-            mobility: BTreeMap::new(),
-            turn_counters: BTreeMap::new(),
-            system_data: BTreeMap::new(),
+            rules: RuleRecords::default(),
         }
     }
+}
 
+impl std::ops::Deref for MapDocument {
+    type Target = RuleRecords;
+    fn deref(&self) -> &RuleRecords { &self.rules }
+}
+impl std::ops::DerefMut for MapDocument {
+    fn deref_mut(&mut self) -> &mut RuleRecords { &mut self.rules }
+}
+
+impl RuleRecords {
     pub fn has_condition(&self, id: TokenId, name: &str) -> bool {
         self.conditions
             .get(&id)
@@ -110,6 +123,9 @@ impl MapDocument {
         self.sheets.insert(id, sheet);
     }
 
+}
+
+impl MapDocument {
     pub fn intern_tile_kind(&mut self, name: &str) -> TileKindId {
         if let Some(i) = self.tile_kinds.iter().position(|k| k == name) {
             TileKindId(i as u16)

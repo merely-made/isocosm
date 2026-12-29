@@ -37,6 +37,8 @@ pub struct HostConfig {
     pub frames: Option<u32>,
     pub capture: Option<PathBuf>,
     pub trace: Option<PathBuf>,
+    pub parent_bookmark: Option<cosmograph_host::history::Bookmark>,
+    pub bookmark: Option<(PathBuf, String)>,
     pub receipt: Option<PathBuf>,
     pub scenario: Option<String>,
     pub slab_half_height: f32,
@@ -71,6 +73,9 @@ pub struct HostConfig {
 pub use mesocosm_runtime::world_rules::WorldRules;
 
 impl HostConfig {
+    pub fn parse_rings(value: &str) -> Result<Vec<cosmograph::population::dynamics::Ring>, String> {
+        mesocosm_runtime::parse_rings(value)
+    }
     pub fn round_flags_refused(&self, replay: bool, bench: bool) -> Option<&'static str> {
         let set = self.rounds != Rounds::Capped || self.condition || self.world_rules != WorldRules::generated()
             || self.daily.is_some() || self.real_time.is_some() || self.rings.is_some()
@@ -79,18 +84,6 @@ impl HostConfig {
             || self.ecology_witness.is_some() || replay || bench)).then_some(
             "--rounds, --condition, --drift, --no-drift, --draft, --no-draft, --sheet, --no-sheet, --climate, --regard, --no-regard, --exertion, --hosting, --daily, --no-daily, --rings, --real-time, --no-real-time, --stock-death, --no-stock-death, --learning, --no-learning, --mass-law, --dormancy, --no-dormancy, --limits, --no-limits, --rot, --no-rot, --inherit, --no-inherit, --inherited-variation, --cohort-births, --foreground-walks, --route-refusal-limit, --population-band, --no-spoilage, --no-repertoire, --no-categories, --no-guard, --no-mutualism, --no-detritus, --no-nutrients and --turn require an ordinary new generated world; \
 a resumed save, authored spread, candidate, witness, replay or bench declares its own")
-    }
-
-    pub fn parse_rings(value: &str) -> Result<Vec<cosmograph::population::dynamics::Ring>, String> {
-        use cosmograph::population::dynamics::Ring;
-        if value.trim().is_empty() || value.trim() == "none" {
-            return Ok(Vec::new());
-        }
-        value.split(',').map(|pair| {
-            pair.trim().split_once(':').and_then(|(reach, step)| {
-                Some(Ring { hops: reach.trim().parse().ok()?, step: step.trim().parse().ok()? })
-            }).ok_or_else(|| "Use reach:minutes for each ring, such as 1:15, 3:60, or none.".to_string())
-        }).collect()
     }
 
     pub fn parse_rounds(value: &str) -> Option<Rounds> {
@@ -155,6 +148,8 @@ impl Default for HostConfig {
             frames: None,
             capture: None,
             trace: None,
+            parent_bookmark: None,
+            bookmark: None,
             receipt: None,
             scenario: None,
             slab_half_height: 0.0,

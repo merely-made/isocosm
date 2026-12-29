@@ -1,3 +1,6 @@
+#[path = "portable/month.rs"]
+mod month;
+
 use chirograph::{
     IntentInvocation, IntentResult, PortableCardV1, ProjectionSnapshot, ResourceRequest,
 };
@@ -520,26 +523,41 @@ fn a_living_world_follows_seats_not_camera_motion_and_obeys_the_time_vote() {
     assert_eq!(table.world.session().unwrap().sim.settled_places().len(), 2);
     done(&mut table.gm, "vtt.propose-month", Value::Null);
     done(&mut guest, "vtt.consent", Value::Null);
+    let mut last = std::collections::BTreeMap::from_iter(cosmograph::profile_totals());
+    let mut report = |stage: &str| {
+        for (label, totals) in cosmograph::profile_totals() {
+            let prior = last.insert(label.clone(), totals).unwrap_or_default();
+            let ns = totals[0] - prior[0];
+            if ns != 0 {
+                eprintln!("month {stage} {label} {} {ns}ns", totals[1] - prior[1]);
+            }
+        }
+    };
     let start = Instant::now();
     done(&mut table.gm, "vtt.advance", Value::Null);
     eprintln!("host month {:?}", start.elapsed());
+    report("host");
     let start = Instant::now();
     let changes = authority.drain_records();
     assert!(!changes.is_empty());
     for accepted in changes { replica.apply(accepted).unwrap(); }
     eprintln!("guest records {:?}", start.elapsed());
+    report("guest");
     let hosted = table.world.save().unwrap();
     assert_eq!(replica.snapshot().unwrap().save, hosted);
     assert_eq!(hosted.native.tick - paused.native.tick, 43_830);
     assert_eq!(table.world.session().unwrap().sim.biological_tick(), hosted.native.genesis.started + 43_830);
     eprintln!("living month hash: {}", hosted.native.state_hash);
     let copy = table.world.save().unwrap().encode().unwrap();
+    report("snapshot");
     let start = Instant::now();
     let restored = World::resume(cosmograph_host::save::WorldSave::decode(&copy).unwrap(), Execution::Grouped).unwrap();
-    eprintln!("guest reopen and replay {:?}", start.elapsed());
+    eprintln!("guest snapshot restore {:?}", start.elapsed());
+    report("restore");
     assert_eq!(restored.cut().unwrap(), table.world.cut().unwrap());
     let mut seat = VttEndpoint::for_table(&restored, ParticipantHandle(player), Seat::Player).unwrap();
     assert_eq!(shown(&mut seat, MAP).map, shown(&mut guest, MAP).map);
+    month::reopen(&table.world, &hosted);
 }
 
 #[test]

@@ -149,6 +149,7 @@ pub(crate) struct Source {
     section: Option<Section>,
     ground: Option<Rc<section::SiteScene>>,
     target: Option<Target>,
+    spare: Option<Target>,
     accepted: Option<Accepted>,
     staged: Option<Staged>,
     transactional: bool,
@@ -172,6 +173,7 @@ impl Source {
             section: None,
             ground: None,
             target: None,
+            spare: None,
             accepted: None,
             staged: None,
             transactional: false,
@@ -302,7 +304,7 @@ impl SceneSource for Source {
         if self.staged.is_some() {
             self.costs.count("explicit_staged_discards", 1);
         }
-        self.staged = None;
+        self.recycle_stage();
     }
     fn staged_is_live(&self) -> bool {
         self.staged
@@ -319,6 +321,7 @@ impl SceneSource for Source {
         self.staged = None;
         self.accepted = None;
         self.target = None;
+        self.spare = None;
         self.presented = None;
         self.presented_input = None;
     }

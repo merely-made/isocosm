@@ -68,3 +68,47 @@ fn srgb(linear: vec3<f32>) -> vec3<f32> {
     let high = 1.055 * pow(max(linear, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.4)) - 0.055;
     return select(high, low, linear <= vec3<f32>(0.0031308));
 }
+
+fn march_hash(seed: u32, p: vec3<i32>) -> u32 {
+    var h = seed ^ (u32(p.x) * 73856093u) ^ (u32(p.y) * 19349663u) ^ (u32(p.z) * 83492791u);
+    h = (h ^ (h >> 16u)) * 0x45d9f3bu;
+    h = (h ^ (h >> 16u)) * 0x45d9f3bu;
+    return h ^ (h >> 16u);
+}
+
+fn body_pattern_factor(local_pos: vec3<f32>, part_size: vec3<u32>, pattern_seed: u32) -> vec3<f32> {
+    if (pattern_seed == 0u) {
+        return vec3(1.0);
+    }
+    let ext = max(vec3<f32>(part_size), vec3(1.0));
+    let uvw = clamp(local_pos / ext, vec3(0.0), vec3(1.0));
+    // Dorsal-ventral countershading: sunlit dorsal ridge, cooler soft belly.
+    let dv = (uvw.y - 0.45) * 0.16;
+    var factor = vec3(1.0 + dv * 1.05, 1.0 + dv * 0.95, 1.0 + dv * 0.78);
+
+    let cell = vec3<i32>(floor(local_pos));
+    let macro_cell = vec3<i32>(floor(local_pos * 0.5));
+    let h_fine = f32(march_hash(pattern_seed, cell) & 0xffffu) / 65535.0;
+    let h_macro = f32(march_hash(pattern_seed ^ 0x9e3779b9u, macro_cell) & 0xffffu) / 65535.0;
+    let motif = pattern_seed & 3u;
+    if (motif == 0u) {
+        // Transverse / chevron bands along longest part axis.
+        let axis_coord = select(select(local_pos.z, local_pos.x, ext.x >= ext.z), local_pos.y, ext.y > max(ext.x, ext.z) * 1.35);
+        let phase = fract((axis_coord + (h_macro - 0.5) * 1.4) * 0.28);
+        let band = select(1.04, 0.80, phase < 0.34);
+        factor *= vec3(band, band * 0.99, band * 0.97);
+    } else if (motif == 1u) {
+        // Dappled body-space rosettes / spots.
+        let spot = h_macro > 0.74 && h_fine > 0.32;
+        factor *= select(vec3(1.03), vec3(0.76, 0.78, 0.82), spot);
+    } else if (motif == 2u) {
+        // Dorsal saddle cape + mottled flank speckle.
+        let saddle = uvw.y > 0.58 + (h_macro - 0.5) * 0.18;
+        factor *= select(vec3(1.06, 1.04, 1.00), vec3(0.82, 0.84, 0.88), saddle);
+    } else {
+        // Crisp micro-scale / plumage fleck variation.
+        let scale_fleck = 0.90 + 0.20 * (0.65 * h_macro + 0.35 * h_fine);
+        factor *= vec3(scale_fleck);
+    }
+    return factor;
+}

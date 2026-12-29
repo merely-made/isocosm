@@ -1,5 +1,4 @@
 use super::*;
-use modulus::BrickTrace;
 
 #[path = "tests/far_window_measurement.rs"]
 mod far_window_measurement;
@@ -257,7 +256,7 @@ fn view(scene: &ResidencyScene, distance: f32) -> (i32, TraceCamera) {
     (visible_range(distance, aspect), scene.camera(distance, aspect))
 }
 
-fn assert_exact_view(source: &BrickMap, resident: &BrickMap, camera: TraceCamera, size: [u32; 2]) {
+fn assert_exact_view(source: &modulus::BrickMap, resident: &BrickMap, camera: TraceCamera, size: [u32; 2]) {
     for y in 0..size[1] {
         for x in 0..size[0] {
             let ndc = [
@@ -267,10 +266,10 @@ fn assert_exact_view(source: &BrickMap, resident: &BrickMap, camera: TraceCamera
             let (origin, direction) = camera.ray_at(ndc).unwrap();
             match (
                 source.trace(origin, direction, camera.far()),
-                resident.trace(origin, direction, camera.far()),
+                resident.trace_ray(origin, direction, camera.far()).unwrap(),
             ) {
-                (BrickTrace::Hit(s), BrickTrace::Hit(r)) => assert_eq!(s.voxel, r.voxel, "pixel ({x},{y})"),
-                (BrickTrace::Clear, BrickTrace::Clear) => {},
+                (modulus::BrickTrace::Hit(s), Some(r)) => assert_eq!(s.voxel, r.voxel, "pixel ({x},{y})"),
+                (modulus::BrickTrace::Clear, None) => {},
                 (s, r) => panic!("pixel ({x},{y}) differs: source={s:?}, resident={r:?}"),
             }
         }

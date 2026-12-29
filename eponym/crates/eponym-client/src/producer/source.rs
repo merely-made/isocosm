@@ -14,7 +14,6 @@ use super::handle::{SceneHandle, SceneModel};
 #[cfg(feature = "r1-proof")]
 use crate::residency::HorizonPool;
 
-pub(crate) const PALETTE: u32 = 3;
 pub(crate) const BODY_BUDGET: usize = 256;
 
 pub struct SceneModelSource {
@@ -286,7 +285,7 @@ impl SceneModel {
                 volumes: SceneVolumes::DeclaredSolid(&volumes),
                 terrain: terrain.as_ref().map(|source| source as &dyn TerrainSource),
                 dirty: &[],
-                grade: Grade::retro(PALETTE),
+                grade: Grade::clay(),
                 terrain_appearance: None,
                 body_budget: BODY_BUDGET,
                 capsules: None,

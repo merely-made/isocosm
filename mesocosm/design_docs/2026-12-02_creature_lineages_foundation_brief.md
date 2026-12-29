@@ -282,8 +282,12 @@ the weights and never reruns the reducer.
 
 A member chooses by `θ_m = θ_L + ε(drawn, size) + δ_m`: the lineage's
 weights, a perturbation regenerated from its `drawn` seed (never stored),
-and its learned delta (stored, sparse, fading). `Simulation::expressed`
-computes this today, with `δ_m` on drives and acts only.
+and its learned delta (stored, sparse, fading). This is the fixed-structure
+case. `Simulation::expressed` reads the applicable branch or lineage
+and adds learned drive changes. `consider` separately adds learned act
+bonuses. With personal structural growth (§6.4), resolve the supported
+units and connections before applying deltas to matching origins. The
+illustrative indices below are local to one compiled arrangement.
 
 ```rust
 // cosmograph::directing::pool (MPL-2.0)
@@ -360,16 +364,24 @@ change options within that branch, shared edits across the lineage
 | Scope | When it runs | Input | Output |
 | --- | --- | --- | --- |
 | Member | Each chosen act settles (`learn_from`) | Served or bettered, pressing needs, the act | `δ_m` |
-| Group | A teaching or imitation act runs (Processes 14, 1053) | Band members' `δ_m`, weighted by trust | `δ_B`, which learners add at the act's cost |
+| Social contact | A member participates, observes, studies a record or takes a lesson (Processes 14) | What reaches this learner and what it can use, at the actual cost | The learner's own adjustment. Across lineages use L4. Complementary responses can sustain a practice without pooling (L6) |
 | Lineage or ecological branch | The epoch boundary | Its members' `ε_m` and fresh practice where culture admits it | Its own pooled baseline (1292, 1340, 1354) |
 
-`absorb` is zero unless a world turns on a culture mechanism (1262): by
-default learning changes who prospers and only draws pass on. A nonzero
-`absorb` is the named, costed mechanism the founding record requires before
-learned technique becomes heritable, and a world setting as Schema 10
-requires of new rules.
+`absorb` is zero unless a world enables that mechanism (1262). By
+default only draws enter the pooled baseline. The separate birth
+share (1058) and [learning through participation](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+do not depend on absorption. A nonzero share admits eligible new
+learning once, under the world's rules (Schema 10). It does not
+install a group's repertoire in its offspring.
 
 ### 6.4 Hidden units, hybrids, capacity
+
+**Scope, 2026-12-28.** The boundary rule below governs the inherited
+design. [Adaptive policies L](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies)
+also permits paid additions and retirements during life. Distinguish an
+inherited unit mark from a developed copy and a personal addition. The
+fields and learning rule below are proposals, not the current save schema.
+A common ancestor alone cannot align two unrelated units.
 
 - In-life learning reaches hidden weights by a reward-modulated Hebbian
   step, `Δw[i][j] = sign(r) · x[j] · h[i] / LIMIT²`, using the inputs and
@@ -391,8 +403,11 @@ requires of new rules.
   body (speed, reach, senses) changes the save format under Schema 9 and
   carries a version.
 - A player's carried habits are a member's `δ_m` plus its line's ancestry.
-  Applied to another line, drives and acts transfer by catalogue key;
-  hidden deltas transfer only where `tree::common_ancestor` finds one.
+  Distinguish porting a design from a lesson in the world. Within a
+  lineage, match drives and acts by compatible catalogue key and hidden
+  deltas by shared origin. Between lineages, teaching can convey a
+  reproducible construction pattern, not the teacher's weights (L4).
+  A matching label is not evidence of compatible support.
 
 ### 6.5 Size, and where burn fits
 
@@ -442,13 +457,12 @@ preset chooses among them and every threshold is a setting.
 
 The pixel-art finish is the low-resolution target plus `isometer-lens`'s
 grade pass (palette quantization, ordered dither) and an outline pass, both
-as netrender tasks over the tenant's target. The source's motor splits
-three ways here. Drive and facing are the sim's position and `Yaw`. Gait
-timing, foot planning and balance stay with `isometer-core::legs` in fixed
-point, which takes the source's gait tables (a duty factor and a phase per
-leg); `implicit::gait` forbids a second planner in presentation. Secondary
-motion (idle channels, spring chains, the serpentine trail) is presentation
-f32 beside `critter.rs`, and may move neither a planted sole nor the root.
+as netrender tasks over the tenant's target. For motion, [W4](../../design_docs/2026-12-28_final_shape_plan.md)
+supersedes the earlier division here. The sim admits the stand. The shared
+motor runs developed coordination and solves the feet with `legs`. Gait
+tables supply starting duty and phase. A propulsive wave is control;
+a decorative trail is secondary motion. Presentation cannot move a
+planted sole or the root.
 Idle channels are allowed, behind a setting (1300; §11.1).
 
 The shared body pass already draws instances keyed by `VolumeRef` (case
@@ -478,7 +492,7 @@ fact read from code; none is a new ruling, and cases 1262 to 1264 stand.
 | A group maps one to one onto an isometer part | A bone maps onto a part; a group is a set of parts that share a blend; plates across three bones have no rigid part (§5.2) | `Families/QuadrupedFamily.cs`, `Shapes/Limbs.cs`, `Anatomy/AnatomyModel.cs` |
 | Rigid parts match the source exactly | Exact between blend sets, creased at joints inside one (§7.1) | the same |
 | Pooling members into the lineage net is not built | `lineage::drift::policy` pools members' draws and `drift::commands` commits it under `directing.drift`; it is `pool` at `absorb = 0` (§2, §4, §6.1) | `shared/cosmograph/src/lineage/drift.rs`, `drift_tests.rs`, `lineage/boundary.rs`, `rules/directing.rs` |
-| The motor is reimplemented as presentation f32 | Foot planning stays native in `legs`; only secondary motion is presentation (§7.1) | `isometer-core/src/legs/stride.rs`, `isometer-render/src/implicit/gait.rs` |
+| The motor is reimplemented as presentation f32 | The shared W4 motor uses `legs`; presentation follows, Cosmograph admits (§7.1) | `isometer-core/src/legs/stride.rs`, `isometer-render/src/implicit/gait.rs` |
 | Every stage of the source is a pure function | By design; its Core breaks the rule in twelve places and its goldens are same-machine (§3) | the files named in §3 |
 
 Ecology 1 now records the built success-weighted average. Case 1292 settles

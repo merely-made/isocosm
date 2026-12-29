@@ -89,6 +89,7 @@ pub(super) struct HostBodies {
     pub fallback: Vec<CritterPose>,
     pub played_fallback: Option<CritterPose>,
     pub examined: Vec<u64>,
+    pub inspecting: Option<u64>,
     pub light_step: f32,
     pub display: isometer::BodyDisplay,
 }
@@ -100,6 +101,7 @@ impl HostBodies {
             fallback: Vec::new(),
             played_fallback: None,
             examined: Vec::new(),
+            inspecting: None,
             light_step: DEFAULT_LIGHT_STEP,
             display: isometer::BodyDisplay::Srgb,
         }
@@ -116,10 +118,10 @@ impl HostBodies {
                     .as_ref()
                     .map_or(0.0, |p| yaw_radians(p.yaw)),
             },
-            scale: self.scale,
+            scale: self.scale / isometer::SKIN_GRAIN as f32,
             grounded: body.physical.is_none(),
-            tint: body.tint,
-            materials: &body.materials,
+            tint: body.tint.map(|v| 0.9 + 0.1 * v),
+            materials: if self.inspecting==Some(body.id) { &body.materials } else { &[] },
             always_visible: Some(body.id) == played,
             damage: &[],
         }

@@ -390,8 +390,13 @@ fn trace_sample(in: VsOut) -> TraceSample {
         );
     }
 
-    let light = light_ambient(params.light) * (ambient_open(surface, hit.normal, face) * cavity_ao)
-        + light_direct(params.light, surface, hit.normal, face);
+    // The occlusion volume contains whole cells. Start lighting at its
+    // outward face, but retain the carved hit for depth and material detail.
+    let centre = vec3<f32>(hit_voxel) + vec3(0.5);
+    let exit_distance = max(0.0, 0.5 - dot(surface - centre, hit.normal));
+    let shade_surface = surface + hit.normal * exit_distance;
+    let light = light_ambient(params.light) * (ambient_open(shade_surface, hit.normal, face) * cavity_ao)
+        + light_direct(params.light, shade_surface, hit.normal, face);
 
     if (params.terrain[0].x > 0.5) {
         var albedo = material_colour(hit.material);
@@ -401,6 +406,14 @@ fn trace_sample(in: VsOut) -> TraceSample {
             let cut_normal = select(-ray.direction, -normalize(horiz_dir), dot(horiz_dir, horiz_dir) > 1e-5);
             let surf_normal = select(hit.normal, cut_normal, in_wall);
             albedo = surface_colour(finish, surface + origin_phase, surf_normal, albedo, footprint);
+        }
+        let spacing = params.terrain[0].w;
+        if (spacing > 0.0 && !in_wall) {
+            let phase = vec2(params.terrain[4].w, params.terrain[5].w);
+            let tile = vec2<i32>(floor((surface.xz - hit.normal.xz * 0.001 + phase) / spacing));
+            if (((tile.x + tile.y) & 1) != 0) {
+                albedo *= 0.948;
+            }
         }
         var linear = albedo * light;
         if (rich_surfaces) {

@@ -23,7 +23,7 @@ impl Succession {
                 ),
             ],
             stay: "stay in the parent".into(),
-            take: offerable.then(|| format!("become critter {offspring}")),
+            take: offerable.then(|| format!("recruit and follow critter {offspring}")),
         }
     }
 

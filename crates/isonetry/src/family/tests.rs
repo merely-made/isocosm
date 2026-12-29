@@ -492,3 +492,33 @@ fn wire_limit_is_checked_before_decoding() {
             .contains("wire limit")
     );
 }
+
+#[test]
+fn native_migration_preserves_the_sealed_campaign_and_applies_its_suffix() {
+    let mut original = host();
+    join(&mut original);
+    let point = original.checkpoint().unwrap();
+    let next = join(&mut original);
+    for version in [6, 7, 8] {
+        let mut checkpoint = point.clone();
+        assert_eq!(checkpoint.world.native.version, 8);
+        assert!(checkpoint.world.native.genesis.rules.continuity.is_none());
+        if version < 8 {
+            checkpoint.world.native.version = version;
+            checkpoint.world.native.snapshot = None;
+        }
+        let bytes = serde_json::to_vec(&checkpoint.seal()).unwrap();
+        let incoming: Checkpoint = serde_json::from_slice(&bytes).unwrap();
+        let replica = FamilyReplica::install(
+            incoming, std::slice::from_ref(&next), Execution::Grouped,
+        ).unwrap();
+        assert_converged(&original, &replica);
+        let upgraded = replica.snapshot().unwrap().save;
+        assert_eq!(upgraded.native.version, 8);
+        assert!(upgraded.native.snapshot.is_some());
+        assert_eq!(upgraded.sections, point.world.sections);
+    }
+    let mut bad = point;
+    bad.world.native.snapshot = None;
+    assert!(FamilyReplica::install(bad.seal(), &[], Execution::Grouped).is_err());
+}

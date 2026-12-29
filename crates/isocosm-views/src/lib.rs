@@ -1,17 +1,16 @@
 pub mod appearance;
 mod board;
-mod encounter;
+pub mod world_editor;
 mod fields;
 mod scene;
 mod start;
 mod state;
 mod table_map;
 mod theme;
-mod vtt_page;
 mod widgets;
 
 pub use board::{UiChild, app_root};
-pub use encounter::FamilyScenes;
+pub use scene::family::FamilyScenes;
 pub use fields::Fields;
 pub use scene::MapProducer;
 pub use start::{

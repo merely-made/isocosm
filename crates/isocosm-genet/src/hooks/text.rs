@@ -6,7 +6,6 @@ use super::super::{Runner, UiState};
 
 #[derive(Clone, PartialEq, Eq)]
 pub(super) enum Lane {
-    VttPayload,
     MapName,
     StartName,
     Field(String),
@@ -19,7 +18,6 @@ pub(super) fn focused_lane(runner: &Runner) -> Option<(NodeId, Lane)> {
     dom.attribute(node, &Namespace::from(""), &LocalName::from("data-cambium-text-value"))?;
     let parent = dom.parent(node)?;
     let lane = match dom.attribute(parent, &Namespace::from(""), &LocalName::from("class"))? {
-        "vtt-payload" => Lane::VttPayload,
         "map-name-field" => Lane::MapName,
         "start-name" => Lane::StartName,
         "field-box" => {
@@ -32,13 +30,16 @@ pub(super) fn focused_lane(runner: &Runner) -> Option<(NodeId, Lane)> {
 }
 
 pub(crate) fn focused_text(runner: &Runner) -> Option<FocusedTextSlot<UiState>> {
+    if runner.state().editing_world() {
+        let node = runner.focus()?;
+        let dom = runner.dom();
+        let dom = dom.borrow();
+        let key = dom.attribute(dom.parent(node)?, &Namespace::from(""), &LocalName::from("class"))?;
+        let (get, get_mut) = isocosm_views::world_editor::field_access(key)?;
+        return Some(FocusedTextSlot { node, get: Box::new(get), get_mut: Box::new(get_mut) });
+    }
     let (node, lane) = focused_lane(runner)?;
     Some(match lane {
-        Lane::VttPayload => FocusedTextSlot {
-            node,
-            get: Box::new(|ui: &UiState| &ui.vtt_action_payload),
-            get_mut: Box::new(|ui: &mut UiState| &mut ui.vtt_action_payload),
-        },
         Lane::MapName => FocusedTextSlot {
             node,
             get: Box::new(UiState::table_map_name),

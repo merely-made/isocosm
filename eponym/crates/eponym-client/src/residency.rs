@@ -6,7 +6,7 @@ use glam::Vec3;
 use isometer::core::ground::{BRICK, Ground};
 use isometer::lens::{BrickMap as SceneMap, TraceCamera};
 use isometer::{GroundBacking, HorizonResidency as IsometerHorizon, HorizonStats, SlabCamera};
-use modulus::{AtlasLimits, BrickMap, BrickMapError, BrickProjectionRevision};
+use isometer::lens::{AtlasLimits, BrickMap, BrickMapError, BrickProjectionRevision};
 
 mod camera_policy;
 mod footprint;

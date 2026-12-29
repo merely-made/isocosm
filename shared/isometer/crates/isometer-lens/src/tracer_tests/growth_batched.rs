@@ -190,14 +190,14 @@ fn patterned_fixture(
         "every brick has distinct content"
     );
     let index = |key: [i16; 3]| key[0] as usize * 80 + key[2] as usize;
-    old.refresh(keys[..old_count].iter().copied(), |key| {
+    old.refresh_with(keys[..old_count].iter().copied(), |key| {
         Some(&values[index(key)][..])
     })
     .unwrap();
-    new.refresh(keys.iter().copied(), |key| Some(&values[index(key)][..]))
+    new.refresh_with(keys.iter().copied(), |key| Some(&values[index(key)][..]))
         .unwrap();
     let changed = values[0].map(|value| ((u32::from(value) + 10) % 255 + 1) as u8);
-    new.refresh([keys[0]], |_| Some(&changed[..])).unwrap();
+    new.refresh_with([keys[0]], |_| Some(&changed[..])).unwrap();
     (old, new, retained, patches)
 }
 

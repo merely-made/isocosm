@@ -58,6 +58,28 @@ fn ids(s: &Session) -> Vec<Id> {
 }
 
 #[test]
+fn homes_do_not_wake_the_range_or_offer_a_fringe_or_a_stale_stand() {
+    use Method::{Deliberative as D, Reactive as R};
+    use crate::spatial::foraging::Resident;
+    let mut s = line(&[(1, R), (1, D), (1, D), (4, D)]);
+    let m = ids(&s);
+    for (i, site) in [1, 1, 4, 4].into_iter().enumerate() {
+        let arrived = s.sim.state.population.get(m[i]).unwrap().arrived + u64::from(i == 3);
+        s.sim.state.spatial_poses.insert(m[i], Resident { site, arrived, pose: Default::default(), travel: None });
+    }
+    let hash = s.sim.state_hash();
+    let homes = readings::starts::homes(&s.sim, LINEAGE);
+    assert_eq!(homes.keys().copied().collect::<Vec<_>>(), [1, 4]);
+    assert_eq!(homes[&1].residents, 3);
+    assert_eq!(homes[&1].placed, [m[1]].into());
+    assert_eq!(homes[&4].residents, 1);
+    assert!(homes[&4].placed.is_empty());
+    assert_eq!(s.sim.state_hash(), hash);
+    s.sim.state.population.lift(m[1]).unwrap().alive = false;
+    assert!(readings::starts::homes(&s.sim, LINEAGE)[&1].placed.is_empty());
+}
+
+#[test]
 fn starts_list_the_range_then_the_fringe_with_the_nearest_body() {
     use Method::{Deliberative as D, Reactive as R};
     let s = line(&[(1, R), (1, D), (1, D), (4, D)]);
@@ -159,4 +181,21 @@ fn starts_read_the_same_from_a_replayed_run() {
     for at in &live {
         assert_eq!(start_at(&i.session.sim, LINEAGE, at.site), Ok(*at));
     }
+}
+
+#[test]
+fn an_expedition_has_no_successor_outside_the_roster() {
+    use crate::attention::{DEPLOYMENT, Target, WindowAttention};
+    use Method::Deliberative as D;
+    let mut s = line(&[(1, D), (1, D), (4, D)]);
+    let m = ids(&s);
+    let p: Id = s.command(Command::Join).unwrap().strip_prefix("participant:").unwrap().parse().unwrap();
+    s.command(Command::Take { participant: p, critter: m[0] }).unwrap();
+    let roster = WindowAttention { examined: None, pinned: [m[0], m[2]].map(Target::Entity).into() };
+    s.attach_window(p, DEPLOYMENT.into(), roster).unwrap();
+    let successors = |s: &Session| readings::heirs::successors(&s.sim, p, m[0]);
+    assert_eq!(successors(&s), [m[2]]);
+    s.sim.state.population.lift(m[2]).unwrap().alive = false;
+    assert!(successors(&s).is_empty());
+    assert!(readings::heirs(&s.sim, m[0]).contains(&m[1]));
 }

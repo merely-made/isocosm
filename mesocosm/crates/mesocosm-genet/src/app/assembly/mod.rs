@@ -40,6 +40,7 @@ pub(super) struct State {
     presentation: presentation::Publication,
     frame_us: Vec<u64>,
     commands: isomere::host::WindowCommands,
+    observations: String,
     map_key: Option<(cosmograph_host::world::NativeRevision, Option<u64>)>,
     minimap: Option<mesocosm_views::MinimapLeaf>,
     refreshed_revision: Option<u64>,
@@ -73,6 +74,7 @@ impl State {
             presentation: Default::default(),
             frame_us: Vec::new(),
             commands: Default::default(),
+            observations: String::new(),
             map_key: None,
             minimap: None,
             refreshed_revision: None,
@@ -144,7 +146,11 @@ impl State {
         let surfaces = mesocosm_views::held_surfaces(sim, r.interim().participant);
         let map_key = (native, r.critter());
         if self.map_key.as_ref() != Some(&map_key) {
-            self.minimap = Some(mesocosm_views::minimap::disclosed_map(sim, r.critter(), &surfaces, Some(&r.view().sites)));
+            self.minimap = Some(match r.managed_lineage() {
+                Some(line) => mesocosm_views::minimap::lineage_map(sim, r.critter(), &surfaces, line),
+                None => mesocosm_views::minimap::disclosed_map(sim, r.critter(), &surfaces, Some(&r.view().sites)),
+            });
+            self.observations = r.local_observations();
             self.map_key = Some(map_key);
         }
         self.vitals = mesocosm_views::vitals_of_with_terms(

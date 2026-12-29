@@ -2,7 +2,10 @@
 
 **Status · 2026-12-28:** in progress. [Response capacity](#response-capacity)
 is a new design requirement on grown bodies, not a reading supplied by
-the current nervous system.
+the current nervous system. BO7 owns legal articulation, BO2 strength
+limits and BO17 driven joints and simultaneous uses. See
+[final shape W4](../../design_docs/2026-12-28_final_shape_plan.md#w4-shared-60-hz-motor-circuit-locomotion-terrain-foothold-ik-and-places-grain-minute-foraging)
+for the one foreground motor and cases 1489 and 1494 for the division of work.
 
 **Status:** 2026-10-28: cut from `2026-10-22_body_appearance_plan.md`,
 `2026-10-22_foot_placement_plan.md`, `2026-10-23_senses_foraging_plan.md` and
@@ -99,7 +102,7 @@ mass by voxel volume. Unbuilt: area-scaled actuation and weight-bearing stance
 admission. This phase proposes the constants with their measured range and builds
 nothing until Mark numbers them. Force and load dynamics stay out: muscle force,
 actuator capacity, force balance, friction, momentum, per-foot reaction forces.
-Root transfers are kinematic.
+Root transfers are kinematic in BO2. BO17 owns those dynamics.
 - Done when: "the gait refuses a stance whose feet cannot bear the body and chooses another; the same seeds still reproduce; a proposal of the constants with evidence has gone to Mark and come back numbered."
 - Needs: BO3 (calibration evidence); Mark numbering the constants
 - Rulings: Mark, 2026-10-22: "Adopt both: actuation by area, mass by volume." "The constants are Mark's to number."
@@ -112,7 +115,11 @@ quasi-static readings, not per-foot reaction forces or a strength law. Growth
 beyond the founding mass in a walking pose is not established. The posed-balance
 draw is short and "cannot calibrate strength constants". A per-foot force split is
 not invented here.
-- Done when: not stated ("the fuller-body calibration gate remains open"); owed
+- Done when: report the measured range of tissue fill, inventory placement,
+  total mass and support loads across growth stages, including full-density
+  draws. Separate unplaced inventory and report failures rather than treating
+  missing mass as zero or fitting strength from an empty fixture. Return
+  the ranges and suggested constants to Mark under BO2.
 - Needs: -
 - Rulings: -
 - From: `archive_docs/2026-10-28/2026-10-22_body_appearance_plan.md:196-209, 280-286`
@@ -156,17 +163,27 @@ Startup still rejects many candidates for physical stands or nearby food
 ### Footing
 
 #### BO7. Articulation in native admission
-Native joint limits and articulated occupied geometry must participate in stand,
-route, birth and occupancy admission before a pose may lower a rigid trunk or
-extend a limb outside its declared or cleared envelope. The paid
-upper/lower/foot chain capsules now used in native admission meet part of this;
-arbitrary joint graphs and declared joint limits are not met. The chain
-convention is that paid graph, "not arbitrary anatomical-joint solving". Also open:
-declared joints and limits, richer generated body plans, and ankle yaw (and
-friction), which are unmodelled.
-- Done when: not stated; the gap is stated as "must participate in stand, route, birth and occupancy admission before..."
-- Needs: `BO13`'s boundary (native versus Conatus); `BO17`
-- Rulings: -
+The question here is whether a pose is legal, independent of how it was
+reached. Derive joint axes, limits, connections, occupied spans and support
+requirements at the current body revision. Use the same description for
+birth, standing, occupancy and end-of-minute admission. The current paid
+upper/lower/foot chain is one supported case. A missing chain does not
+establish either a particular alternative gait or an inability to move.
+
+At route grain publish the clearance envelope, allowed modes and speed
+bound to the `Places` search. Recheck the next passage on a relevant edit.
+A route is a candidate. Check the actual stand at placement and handback;
+an end pose does not prove swept clearance. Swept contact and forces are
+foreground work (BO17), never a limb simulation inside each search edge.
+
+- Done when: the same legal, overlapping and out-of-range poses have the
+  same verdict at every applicable admission point. Changing one joint,
+  support or passage invalidates the old reading. Test a nonstandard chain,
+  asymmetric injury and a body without feet. Compare against the existing
+  paid chain and refuse a stale body or terrain revision without mutation.
+- Needs: Bodies 2 and 16, the grown geometry and declared joint ranges.
+  A native check does not require a Conatus body or an operating motor.
+- Rulings: 1088, 1489, 1494
 - From: `archive_docs/2026-10-28/2026-09-11_orthographic_voxel_presentation_plan.md:407-411, 569-573, 657-660`; `archive_docs/2026-10-28/2026-10-22_foot_placement_plan.md:164-167`
 
 #### BO8. Gait: turns, stages and sampling
@@ -180,9 +197,13 @@ for the original gait; at least 128 or 16 per moving foot for explicit strides),
 so unsampled continuous trajectories and other engines' physics are not qualified.
 Continuous moving-body contact dynamics are not qualified; the sample qualifies
 three ticks, not long-term ecology or force-bearing locomotion.
-- Done when: not stated; owed
-- Needs: -
-- Rulings: -
+- Done when: the W4 motor can turn and change support on a slope, preserve
+  a planted contact until release and report a lost foothold. Compare the
+  same accepted stands at different render rates; include a moving limb that
+  would collide between two clear endpoint poses. Distinguish conservative
+  search refusal from a physically observed failure.
+- Needs: BO7 for native limits and support, W4 for the common motor.
+- Rulings: 1489, 1494
 - From: `archive_docs/2026-10-28/2026-10-22_foot_placement_plan.md:164-174, 292-294, 454-498`
 
 #### BO9. Controlled-intent and bench remainders
@@ -261,6 +282,12 @@ Case 1079 ("Yes, one prior reading per sense"): a member keeps one previous read
 - From: `design_docs/archive_docs/2026-11-02/2026-11-01_living_worlds_research.md` section B and section C, question 2.
 
 #### BO20. Use shapes a body's conducting network
+Distinguish a used pathway changing caliber from practice inducing
+new support for a processing unit. The latter follows the lineage's
+developmental rules: whether, under which conditions, and how much.
+Compare the same practice with spare capacity, growth prohibited,
+supply interrupted and growth funded in competition with repair.
+
 Case 1079 ("Yes, use shapes growth"): a system's conducting cells grow where flow runs and idle routes shrink (Physarum's rule), a development touching Bodies 6 and 10, the matter paid for along the route and returned when a route shrinks (doctrine Processes 15).
 - Done when: in a seeded draw a body's conducting cells widen where a process routes flow and an idle route narrows over the same run; every cell's matter is paid for or returned, so the account balances; a narrowed trunk shorts what lies beyond as Bodies 10 has it; and the run replays exactly.
 - Needs: -
@@ -296,6 +323,13 @@ functional measurements to limits in world rules. Do not count a shared
 part's mass twice because it supports two functions. Test reach separately
 from storage: loss of sight can make a visual condition unreadable
 without establishing that the creature forgot the response.
+
+[Personal structure and support](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l2-what-a-learner-can-change)
+require a map from each memory to actual support and access paths.
+Check which stored responses are reachable before considering readiness.
+A lock prevents replacement; even a locked memory can be destroyed
+with the tissue it requires. Test a signal cut, reconnection, destruction
+and regrowth separately. Regrown capacity does not recover lost content.
 
 **Done when** the preview and the grown form agree on both limits and
 upkeep. Hold readiness at three; compare bodies funded for three and six
@@ -347,7 +381,9 @@ them. Pointer picks on a drawn frame stay isometer's (347).
 
 #### BO15. The VTT adopts the module
 When its first conatus consumer opens: tokens as conatus bodies, tiles lowered
-through `BoardWorld::stand`.
+through `BoardWorld::stand`. That consumer is now planned: F6 of
+[falling debris](../../design_docs/2026-12-28_falling_debris_plan.md) stands
+characters in the solver through BO14's adapter, keyed by the sim's entity.
 - Done when: "the retired profile's four tests (`lib.rs:366-469`), ported to the board's lowering, pass against the module, and a token's conatus body and its drawn body stand at the same world point for every tile and elevation of a seeded draw of maps."
 - Needs: BO13; a VTT conatus consumer; the key question below
 - Rulings: 243, 299, 346
@@ -368,21 +404,47 @@ comparison, and its question whether body bindings belong in that ledger.
 - From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:329-339, 511-722`
 
 #### BO17. Articulated and multi-part binding
-A generic Conatus binding adapter, native joint state, articulated collision
-admission, force-based actuation, weight balance and jointed native collision
-admission remain unbuilt; the shared pose controller consumes native support
-witnesses over admitted root poses. Also open: `Entity.skills` is keyed numerics
-and `rules/body.rs` binds a required function to one live part, so storage and
-multi-part binding (skills and abilities supported by several parts and
-equipment) are not designed.
-- Done when: not stated; owed
-- Needs: BO13; BO7; BO2
-- Rulings: 346 to 352, 804; 405
+BO13–14 associate product keys with physics bodies. They do not decide
+which tissues can drive a joint. [Falling debris](../../design_docs/2026-12-28_falling_debris_plan.md)
+uses the admitted pose to receive impacts; its colliders can work without
+muscles. Neither supplies the following two contracts.
+
+**Uses.** Resolve the requirements of [LR7](2026-11-09_lineage_rounds_plan.md#lr7-abilities-and-their-routes)
+against the living parts, items, partners, medium and available time together.
+Return a complete binding or the unsatisfied requirements. Reserve the
+whole use once, including exclusive parts shared by two techniques.
+Knowledge, custody, available force and actual contact are different
+readings. Revalidate on loss of a part, tool, partner or support.
+
+**Coordination.** [Developmental control M](../../design_docs/2026-12-28_composition_and_behavior_plan.md#m-developmental-control)
+assigns local controllers and connections during growth. Feedback and
+practice can change how a use recruits its parts. They cannot supply a
+missing support or increase a part's permitted load.
+
+**Actuation.** Bind each mechanical output to its real attachments, allowed
+motion, load and working tissue. Use BO2 for capacity, BO7 for geometry.
+The shared foreground solver owns force balance, friction, momentum,
+slip and reaction loads. Check occupied motion between stands. Preserve
+the struck component through the result. Rebuild the affected joints
+after a physics body is replaced; a solver handle never identifies tissue.
+A handback proposes a pose and contacts. Apply exertion and harm through
+their native processes or the chosen edition resolver, once (Processes 1).
+Do not debit a pose change or animated swing as well.
+
+- Done when: a two-part use cannot spend its first part after its second
+  failed to bind. Losing one support changes the available force and can
+  interrupt the use. Exercise slipping under load and regaining support,
+  replacing a collider, and losing a borrowed tool. Check contact, payment,
+  pose and replay against a cold reconstruction; a rejected proposal
+  changes none of them. Include an edition-resolved hit and a native one.
+- Needs: LR7 for the use; BO7, BO2 and BO13–14 for the driven physical
+  binding. BO7 can be checked using supplied poses independently.
+- Rulings: 346 to 352, 405, 804, 1233, 1234, 1471, 1489, 1494
 - From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:3-24`; `mesocosm/design_docs/archive_docs/2026-10-28/2026-09-22_sim_plan.md:186-190`
 
 ## Remaining limits
 One merged list; each names the phase that owns it.
-1. Force and load dynamics: muscle force, actuator capacity, friction, momentum, any strength law (BO2).
+1. Strength and static load limits (BO2); force, friction, momentum and reaction loads during motion (BO17).
 2. Posed mass at realistic density; growth beyond founding mass in a walking pose (BO3).
 3. Arbitrary anatomical joints, declared joint limits, ankle yaw (BO7).
 4. One swinging foot, conservative turns, unsampled continuous trajectories (BO8).
@@ -400,9 +462,15 @@ One merged list; each names the phase that owns it.
 ## Questions for Mark
 - **Strength constants**: the constants for BO2 are Mark's to number once the proposal with evidence reaches him. From: `archive_docs/2026-10-28/2026-10-22_body_appearance_plan.md:138-140`.
 - **Binding key for the VTT**: `(map, TokenId)`, or the site `PlaceHandle` under ruling 243. From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:307-317`.
-- **Two bodies overlapping**: nothing in movement keeps two bodies from overlapping (a reading, not ruled); shared fixtures space bodies at native bounds instead (case 941). Whether movement should prevent it is open. From: `eponym/design_docs/archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:491`.
+- **Two bodies overlapping**: with embodiment enabled Cosmograph already rejects a handback intersecting a posed resident. The earlier question concerns motion between admitted poses and shared fixtures (case 941), not whether to accept an overlapping stand. From: `eponym/design_docs/archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:491`.
 
 ## Findings
+
+- **2026-12-28.** [Admission](../../shared/cosmograph/src/spatial/handback.rs)
+  checks source revisions, reach, final pose and contacts, not the force
+  history. [Function lookup](../../shared/cosmograph/src/rules/body.rs)
+  returns one living part. Separate BO7 from BO17 so neither a drawn pose
+  nor that lookup certifies a multi-part use. BO2 excludes dynamics.
 
 - **2026-12-28.** Where nearby creatures' movement lives is not open: case 1084
   (2026-11-02) split it by grain, and `sim-execution` D50 put the shared stepper
@@ -410,7 +478,8 @@ One merged list; each names the phase that owns it.
 - **2026-12-28.** Only tests put a creature into a Conatus world
   (`set_critter` has no other caller). Loose pieces are solved against ground
   and other pieces (`cosmograph-host/src/drive/hunks/region.rs`), so a falling
-  piece passes through a creature.
+  piece passes through a creature. Connecting the two is planned in
+  [falling debris](../../design_docs/2026-12-28_falling_debris_plan.md).
 - **2026-12-28.** [Carriage](../../shared/cosmograph/src/systems/carry.rs)
   measures tissue throughput. [Joining](../../shared/cosmograph/src/systems/nerves.rs)
   counts the share of cells reached through living connections.

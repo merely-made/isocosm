@@ -125,19 +125,22 @@ impl UiState {
                 .and_then(|item| item.actions.iter().find(|candidate| candidate.id == action))
         });
         if let (Some(view), Some(action_view)) = (view, action_view) {
-            if action_view.requires_payload() && self.mismatched_aim(card, action) {
-                self.status = "Choose a target on this board. Fire Bolt needs a solid cell.".into();
-                return;
-            }
+            let payload = if action_view.requires_payload() {
+                let Some(payload) = self.aim_payload(card, action, cut).filter(|_|projection=="vtt:table") else {
+                    self.status = if crate::table_map::fight::targeted(action) {
+                        "Choose a target on the map. Fire Bolt needs a solid cell."
+                    } else {
+                        "This action needs a supported form."
+                    }.into();
+                    return;
+                };
+                payload
+            } else {Vec::new()};
             self.vtt_action_request = Some(VttActionRequest {
                 projection: projection.to_owned(),
                 card: card.to_owned(),
                 action: action.to_owned(),
-                payload: if action_view.requires_payload() {
-                    self.vtt_action_payload.text().as_bytes().to_vec()
-                } else {
-                    Vec::new()
-                },
+                payload,
                 epoch: view.epoch,
                 revision: view.revision,
             });
@@ -175,7 +178,7 @@ mod tests {
                     id: action.into(),
                     label: "Act".into(),
                     explanation: String::new(),
-                    payload_schema: "{\"type\":\"object\"}".into(),
+                    payload_schema: r#"{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}"#.into(),
                 }],
             }],
         }
@@ -185,8 +188,12 @@ mod tests {
     fn only_currently_advertised_actions_can_be_drained_and_refresh_clears_them() {
         let mut ui = UiState::default();
         ui.set_vtt_projections(vec![view("vtt:table", "vtt.join")]);
-        ui.vtt_action_payload = cambium::TextInput::new("{\"name\":\"Mira\"}");
-        ui.request_vtt_action("vtt:table", "card-1", "vtt.join", (2, 7));
+        let key = crate::table_map::page::panels::form::FormKey{
+            projection:"vtt:table".into(),card:"card-1".into(),action:"vtt.join".into()
+        };
+        ui.toggle_form(key.clone());
+        ui.fields.set(&key.field("name"), "Mira");
+        ui.send_form(&key);
         assert_eq!(
             ui.take_vtt_action_request(),
             Some(VttActionRequest {
@@ -200,7 +207,8 @@ mod tests {
         );
         ui.request_vtt_action("vtt:table", "card-1", "invented", (2, 7));
         assert!(ui.take_vtt_action_request().is_none());
-        ui.request_vtt_action("vtt:table", "card-1", "vtt.join", (2, 7));
+        ui.send_form(&key);
+        assert!(ui.vtt_action_request.is_some());
         ui.set_vtt_projections(vec![view("vtt:table", "vtt.leave")]);
         assert!(ui.take_vtt_action_request().is_none());
     }
@@ -232,7 +240,7 @@ mod tests {
         let mut view = view("vtt:table", "vtt.join");
         view.cards[0].actions[0].payload_schema = r#"{"type":"null"}"#.into();
         ui.set_vtt_projections(vec![view]);
-        ui.vtt_action_payload = cambium::TextInput::new("stale details");
+        ui.fields.set("name", "stale details");
         ui.request_vtt_action("vtt:table", "card-1", "vtt.join", (2, 7));
         assert!(ui.take_vtt_action_request().unwrap().payload.is_empty());
     }

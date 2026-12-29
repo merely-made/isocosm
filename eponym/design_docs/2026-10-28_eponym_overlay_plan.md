@@ -340,6 +340,11 @@ a later animation does not count.
 
 ### J2. Keep a collision neighbourhood alive
 
+The persistent neighborhood feeds the [shared motor](../../design_docs/2026-12-28_composition_and_behavior_plan.md#m-developmental-control).
+An accepted drive and an autonomous act supply different aims to the
+same local controllers. Keep consent, refusal and revocation here. A
+revocation cancels further input, not settled work or learned history.
+
 Retire the mover's fresh `BodyWorld` and repeated fixed box of terrain
 lookups. Borrow the live host neighbourhood under
 [H22](../../design_docs/2026-12-07_hunks_plan.md#h22-motion-without-spectator-effects).
@@ -348,6 +353,11 @@ Predict swept bounds including accelerating supports, extended limbs, carried
 loads and joints. Refresh dirty matter and topology before any query, including
 a zero-time pick. Refuse or extend an uncovered sweep before committing it.
 Keep the sim free of Rapier and keep the existing handback authority.
+
+Nothing in Eponym steps a loose piece yet, so what a player cuts free hangs
+where it was cut (found 2026-12-28). The bodies, hits and wounds of
+[falling debris](../../design_docs/2026-12-28_falling_debris_plan.md) are what
+a collapse here should call.
 
 **Done when** a stair, doorway, collapse underfoot, cooperative carry and fast
 cross-border strike agree across rebases, split/merge, cold and retained
@@ -466,6 +476,11 @@ acceptance remains open."
 - From: `archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:540`.
 
 ### E3.8. Techniques: one combat, by hand and alone (D1)
+The [personal policy](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies)
+can retain a technique while the current grip makes it impossible. Check
+a release under load, a missing actuator and a restored grip. Reuse the
+binding, effort and outcome from J2 and native harm, not animation events.
+
 The four things D1 leaves owed. A technique is composed from parts (a direction, a limb or held thing, a timing, a follow-on), so the vocabulary grows by combination as fights grow more complicated and a technique can be modified; it is neither a fixed list nor a recording of raw input. An intention persists across steps, so a technique of several steps is one choice the sim carries through (the creature minds brief's "persist intentions through their constituent actions"). The character imitates its player: directional combat by hand yields the techniques it then chooses alone (1056). A character keeps a limited set; one it drops fades (Record 3), surviving only as the parts newer techniques share, unless it was written down or taught (`mesocosm-overlay` M3.7).
 - Done when: over seeded fights nobody chose, a technique performed by hand appears in the character's own choices when it next fights alone, and not before; two techniques sharing a part are both recalled more readily than one sharing none; a set at its limit refuses a new technique until one is dropped, and the dropped one is gone after its fade unless a note or a companion holds it, from which it can be relearned; a technique of several steps resolves as one recorded choice with a hit at a named step and a recorded quality; a better-timed and better-placed strike by hand records a higher quality and does more harm, within the range the technique and body allow, and a proposed quality outside that range is refused; two peers given the same technique choices record the same hits while their drawn motion may differ (`sim-host` D8); every run replays.
 - Needs: `mesocosm-overlay` M3.6 (built) and M3.7; E3.2's native harm; `sim-host` D8's admission of outcomes

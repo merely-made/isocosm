@@ -18,7 +18,7 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
     if let Some((_, lane)) = focused_lane(runner) {
         if named(press, NamedKey::Escape) {
             match lane {
-                Lane::VttPayload | Lane::StartName | Lane::Field(_) => {},
+                Lane::StartName | Lane::Field(_) => {},
                 Lane::MapName => runner.update(|ui| {
                     ui.map_key("escape", false);
                 }),
@@ -27,7 +27,6 @@ pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
         }
         if named(press, NamedKey::Enter) {
             match lane {
-                Lane::VttPayload => {},
                 Lane::MapName => runner.update(|ui| ui.map_name_entered()),
                 Lane::StartName => runner.update(|ui| ui.create_campaign()),
                 Lane::Field(key) => runner.update(|ui| ui.field_entered(&key)),

@@ -242,6 +242,17 @@ impl Simulation {
         }
         if !self.chosen.by.contains_key(&actor) {
             let choice = self.choose(actor);
+            if self.genesis.rules.directing_ref().travel_through_decision && !self.state.nudges.is_empty() {
+                for i in self.live_nudges(actor, tick) {
+                    let n = &self.state.nudges[i];
+                    if n.travel_request() && n.considered.is_none() {
+                        if let Some(j) = &mut self.journal {
+                            j.nudges(&self.state.nudges);
+                        }
+                        self.state.nudges[i].considered = Some(tick);
+                    }
+                }
+            }
             #[cfg(test)]
             self.record_choice_attempt(actor, &process.id, &choice);
             if let Some(otherwise) = choice.otherwise {
@@ -291,6 +302,9 @@ impl Simulation {
         self.genesis.rules.directing.is_some()
             && self.live_nudges(actor, self.state.tick).into_iter().any(|i| {
                 let n = &self.state.nudges[i];
+                if self.genesis.rules.directing_ref().travel_through_decision && n.travel_request() {
+                    return n.participant == participant && n.answer.as_ref().is_some_and(|a| a.served);
+                }
                 n.participant == participant && n.answer.as_ref().is_none_or(|a| a.served)
             })
     }

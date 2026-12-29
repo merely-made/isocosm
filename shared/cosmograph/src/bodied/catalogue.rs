@@ -1,6 +1,7 @@
 use super::*;
 use crate::{Founding, ecology::Role, process::{Carried, IntakePort, NisKind, Trade}, repertoire::Lowered};
 
+mod profile;
 pub(super) mod growth;
 
 const LEAST_LIGHT: u64 = 4 * 64;
@@ -213,6 +214,9 @@ pub(crate) fn maps(
                 axis.segments = 1 + (draw("founder-axis-length") % 4) as u8;
                 axis.facing = [Facing::Front, Facing::Right, Facing::Left, Facing::Above]
                     [(draw("founder-axis-facing") % 4) as usize];
+            }
+            if role.consumer() {
+                profile::articulate(&mut map.grammar,draw("founder-profile"));
             }
             if let Some(weights) = crate::catalog::catalog().kingdom(kingdom) {
                 let mut grammar = std::mem::replace(&mut map.grammar, Grammar { seed: Vec::new(), rules: Vec::new() });

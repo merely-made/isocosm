@@ -1,7 +1,6 @@
 use cosmograph::{
     Execution, Founding, Session, Simulation,
     geometry::{Body, Sketch},
-    history::SAVE_VERSION,
     rules::*,
     schema::*,
     simulation::{Genesis, Outcome},
@@ -11,18 +10,9 @@ use std::collections::{BTreeMap, BTreeSet};
 const PRE_CAUSATION: &str = include_str!("data/pre-causation-world.json");
 
 #[test]
-fn a_world_saved_before_the_rename_still_loads() {
+fn the_pre_causation_archive_is_retired() {
     for mode in [Execution::Individuals, Execution::Grouped] {
-        let session = Session::load_json(PRE_CAUSATION.as_bytes(), mode).unwrap();
-        let rules = &session.sim.genesis().rules;
-        let causation = |id: &str| rules.processes[id].causation;
-        assert_eq!(causation("sim:remember"), Causation::Choice);
-        assert_eq!(causation("ecology:death-0"), Causation::Transition);
-        let saved = session.save();
-        assert_eq!(saved.version, SAVE_VERSION);
-        let json = serde_json::to_string(&saved).unwrap();
-        assert!(json.contains(r#""shape":"Transition""#));
-        assert!(!json.contains("causation"));
+        assert!(Session::load_json(PRE_CAUSATION.as_bytes(), mode).unwrap_err().contains("retired"));
     }
 }
 

@@ -5,7 +5,33 @@ use cosmograph_host::world::World;
 
 const PROFILE: &str = "mesocosm";
 
+use cosmograph::attention::DEPLOYMENT;
+
+fn pinned(sim: &cosmograph::Simulation, participant: u64, profile: &str) -> std::collections::BTreeSet<Target> {
+    sim.window_for(participant, profile)
+        .and_then(|w| sim.attention_window(participant, w.id()).ok())
+        .map(|(_, _, attention)| attention.pinned)
+        .unwrap_or_default()
+}
+
 pub(super) const FRAME_TIER: bool = true;
+
+pub(super) fn pins(sim: &cosmograph::Simulation, participant: u64) -> std::collections::BTreeSet<Target> {
+    pinned(sim, participant, PROFILE)
+}
+
+pub(crate) fn deploy(session: &mut cosmograph::Session, participant: u64,
+    members: impl IntoIterator<Item = u64>) -> Result<(), String> {
+    let attention = WindowAttention {
+        examined: None, pinned: members.into_iter().map(Target::Entity).collect(),
+    };
+    match session.sim.window_for(participant, DEPLOYMENT) {
+        Some(window) if attention.pinned.is_empty() => session.close_attention(participant, window).map(drop),
+        Some(window) => session.replace_attention(participant, window, DEPLOYMENT.into(), attention).map(drop),
+        None if attention.pinned.is_empty() => Ok(()),
+        None => session.attach_window(participant, DEPLOYMENT.into(), attention).map(drop),
+    }
+}
 
 impl Mesocosm {
     pub(super) fn frame_attention(&self, world: &World) {
@@ -58,11 +84,11 @@ fn desired(
     if examined.is_none() && watched.is_none() && !follows_site {
         return None;
     }
-    let pinned = watched
-        .filter(|id| sim.state().population.get(*id).is_some_and(|e| e.alive))
-        .map(Target::Entity)
-        .into_iter()
-        .collect();
+    let mut pinned = pins(sim, participant);
+    if saved.is_none_or(|s| s.managed.is_none())
+        && let Some(id) = watched.filter(|id| sim.state().population.get(*id).is_some_and(|e| e.alive)) {
+        pinned.insert(Target::Entity(id));
+    }
     let attention = WindowAttention { examined, pinned };
     let held = sim
         .window_for(participant, PROFILE)

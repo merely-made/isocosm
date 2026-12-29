@@ -5,6 +5,23 @@ use std::collections::{BTreeMap, VecDeque};
 const CHILD: &str = "sim:child";
 const PARENT: &str = "sim:parent";
 
+pub fn successors(sim: &Simulation, participant: Id, lost: Id) -> Vec<Id> {
+    let mut found = heirs(sim, lost);
+    let roster = sim.deployment(participant);
+    if !roster.is_empty() {
+        found.retain(|id| roster.contains(id));
+        let pop = &sim.state().population;
+        for id in roster {
+            if id != lost && !found.contains(&id) && pop.get(id).is_some_and(|e| e.alive
+                && e.method == Method::Deliberative && !sim.genesis().rules.dormant(e)
+                && pop.get(lost).is_some_and(|old| e.lineage == old.lineage)) {
+                found.push(id);
+            }
+        }
+    }
+    found
+}
+
 pub fn heirs(sim: &Simulation, lost: Id) -> Vec<Id> {
     let state = sim.state();
     let pop = &state.population;

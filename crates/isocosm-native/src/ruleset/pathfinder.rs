@@ -22,7 +22,7 @@ pub(super) fn check(state: &State) -> Result<(), String> {
     Ok(())
 }
 
-fn unfinished<'a>(state: &'a mut State, map: &MapDocument, id: TokenId) -> Result<&'a mut Draft, String> {
+fn unfinished<'a>(state: &'a mut State, map: &RuleRecords, id: TokenId) -> Result<&'a mut Draft, String> {
     if map.sheets.contains_key(&id) {
         return Err("this character is already finished".into());
     }
@@ -41,7 +41,7 @@ fn character_build(state: &State, id: TokenId) -> Result<pf2e::draft::Build, Str
 
 pub(super) fn apply(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &mut Session,
     sections: &mut BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,

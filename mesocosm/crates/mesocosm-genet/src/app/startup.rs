@@ -181,10 +181,9 @@ fn generated_world(config: &HostConfig, affinity: Option<cosmograph::rules::Affi
     setup.offer(config.ticks_per_second)
 }
 
-use mesocosm_runtime::{Founded, runtime::ecology::GeneratedSetupError as EntryError};
-use cosmograph::directing::interim::Interim;
+use mesocosm_runtime::{Founded, runtime::LineageStart};
 
-pub(super) fn play_founding(config: &HostConfig, seed: u64) -> Result<Founded, String> {
+pub fn play_founding(config: &HostConfig, seed: u64) -> Result<Founded, String> {
     let mut draft = cosmograph::Founding::starter(seed);
     draft.stock_death = config.stock_death;
     if let Some(real_time) = config.real_time { draft.real_time = real_time; }
@@ -242,87 +241,19 @@ fn play(config: &HostConfig, affinity: Option<cosmograph::rules::Affinity>) -> R
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
             .map_err(|why| why.to_string())?.as_nanos() as u64
     } else { config.seed };
-    let selected = select_a1_candidate(seed, config.candidate_attempts, config.unchosen_seed, config.population,
-        |candidate| {
-            let founded = play_founding(config, candidate).map_err(EntryError::Invalid)?;
-            let session = cosmograph::Session::new(founded.genesis.clone(), cosmograph::Execution::Grouped)
-                .map_err(EntryError::Invalid)?;
-            let interim = preflight_site_starter(session, founded.start, founded.mode, founded.pace)?;
-            let runtime = Runtime::play_interim(interim, founded, config.ticks_per_second)
-                .map_err(EntryError::Invalid)?;
-            check_play(runtime)
-        }).map_err(entry_message)?;
-    eprintln!("play: seed {}, epoch {} ticks, {} ticks a second, starting at {}:00, soil {}%.",
-        selected.seed, selected.setup.sim().genesis().rules.epoch_ticks, config.ticks_per_second, config.play_hour, config.play_soil);
-    Ok(selected.setup.with_max_steps(1).with_background())
-}
-
-fn entry_message(error: EntryError) -> String {
-    match error {
-        EntryError::Invalid(message) | EntryError::WitnessIncomplete(message) => message,
-        EntryError::MissingViableConsumerFood => "The played creature has no food within reach.".into(),
-        EntryError::MissingPlayedPlacement => "The played creature has no stand in this world.".into(),
+    let founded = play_founding(config, seed)?;
+    let session = cosmograph::Session::new(founded.genesis.clone(), cosmograph::Execution::Grouped)?;
+    let start = LineageStart::prepare(session, founded.start, founded.mode, founded.pace)?;
+    let runtime = start.play(founded, config.ticks_per_second)?;
+    eprintln!("play: seed {seed}, epoch {} ticks, {} ticks a second, starting at {}:00, soil {}%.",
+        runtime.sim().genesis().rules.epoch_ticks, config.ticks_per_second, config.play_hour, config.play_soil);
+    if let Some(id) = runtime.critter() {
+        let site = runtime.played().and_then(|e| e.resident_site()).ok_or("Missing starting site.")?;
+        eprintln!("Member {id} at site {site} detects {} possible food targets.", runtime.local_food().len());
+    } else {
+        eprintln!("Watching the lineage: nobody has a stand at this home.");
     }
-}
-
-fn check_play(runtime: Runtime) -> Result<Runtime, EntryError> {
-    if runtime.critter().is_none_or(|id| !runtime.spatial().members.contains_key(&id)) {
-        return Err(EntryError::MissingPlayedPlacement);
-    }
-    if !placed_food_near_starter(&runtime) {
-        return Err(EntryError::MissingViableConsumerFood);
-    }
-    Ok(runtime)
-}
-
-pub(super) fn projection_entry(session: &cosmograph::Session) -> Result<Interim, String> {
-    preflight_site_starter(session.clone(), Default::default(), cosmograph::directing::readings::Mode::Creative,
-        cosmograph::directing::interim::Pace { round: 1, scoring: 6 }).map_err(entry_message)
-}
-
-pub(super) fn play_projection(session: &cosmograph::Session, ticks: u32) -> Result<Runtime, String> {
-    let runtime = Runtime::play_projection(projection_entry(session)?, ticks)?;
-    check_play(runtime).map_err(entry_message)
-}
-
-fn placed_food_near_starter(runtime: &Runtime) -> bool {
-    let Some(id) = runtime.critter() else { return false; };
-    let sim = runtime.sim();
-    let game = runtime.spatial();
-    let Some(actor) = game.members.get(&id) else { return false; };
-    starter_food_near(&sim,id,actor.site.0,|food| game.members.get(&food)
-        .filter(|at| at.site==actor.site).map(|at|at.pose.clone()))
-}
-
-fn starter_food_near(sim:&cosmograph::Simulation,id:u64,site:u64,
-    mut pose:impl FnMut(u64)->Option<cosmograph::spatial::Pose>) -> bool {
-    use cosmograph::spatial::{embodiment, foraging};
-    let Some(at)=pose(id) else {return false};
-    let Some(doc) = sim.state().population.get(id).and_then(|e|e.body.as_ref()) else { return false; };
-    let Ok(occupied) = embodiment::boxes(doc, &at) else { return false; };
-    sim.placement_food(id, site).into_iter().any(|(food, range)| {
-        let Some(at) = pose(food) else { return false; };
-        let Some(doc) = sim.state().population.get(food).and_then(|e|e.body.as_ref()) else { return false; };
-        embodiment::boxes(doc, &at).is_ok_and(|boxes|foraging::gap(&occupied, &boxes) <= range)
-    })
-}
-
-fn preflight_site_starter(session: cosmograph::Session, start: cosmograph::directing::interim::Start,
-    mode: cosmograph::directing::readings::Mode, pace: cosmograph::directing::interim::Pace)
-    -> Result<Interim, EntryError> {
-    if session.sim.genesis().founding.as_ref().and_then(|f| f.played).is_none() {
-        return Err(EntryError::Invalid("This world has no played lineage.".into()));
-    }
-    let interim = Interim::found_session(session, start, mode, pace).map_err(EntryError::Invalid)?;
-    let actor = interim.critter().ok_or(EntryError::MissingPlayedPlacement)?;
-    let sim = &interim.session.sim;
-    let poses = &sim.state().spatial_poses;
-    let site = poses.get(&actor).ok_or(EntryError::MissingPlayedPlacement)?.site;
-    if !starter_food_near(sim, actor, site, |id| poses.get(&id)
-        .filter(|p| p.site == site).map(|p| p.pose.clone())) {
-        return Err(EntryError::MissingViableConsumerFood);
-    }
-    Ok(interim)
+    Ok(runtime.with_max_steps(1).with_background())
 }
 
 fn read_setup(path: &std::path::Path) -> Result<mesocosm_runtime::runtime::ecology::Setup, String> {
@@ -357,7 +288,12 @@ pub(super) fn configured(config: &HostConfig, authored: &mesocosm_runtime::Autho
                 .map_err(|why| format!("{}: {why}", path.display()))
                 .and_then(|bytes| Runtime::enter_founding_at(&bytes, config.ticks_per_second, config.mode, config.watch_site)),
             (Some(path), None) => {
-                crate::played::resume_with_mode(path, config.ticks_per_second, config.mode)
+                if let Some(book) = &config.parent_bookmark {
+                    let save = cosmograph_host::history::History::beside(path)?.export(book)?;
+                    Runtime::resume_world(save, config.ticks_per_second, config.mode)
+                } else {
+                    crate::played::resume_with_mode(path, config.ticks_per_second, config.mode)
+                }
             },
             (None, None) => generated(config, authored.affinity().cloned()),
         }?;

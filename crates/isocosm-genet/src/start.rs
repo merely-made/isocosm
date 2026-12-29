@@ -257,6 +257,57 @@ impl App {
         true
     }
 
+    pub(crate) fn enter_projection(&mut self,ctx:&mut Ctx<'_>,request:isocosm_views::world_editor::WorldRequest)->Result<String,String>{
+        use isocosm_views::world_editor::WorldRequest;
+        use isocosm_native::founding::BlankTable;
+        let ui=ctx.runner.state();
+        let (save,player,site)=match request{
+            WorldRequest::Watch(session,site)=>(cosmograph_host::world::World::new(*session).save()?,None,Some(site)),
+            WorldRequest::Play(runtime)=>{
+                let site=runtime.critter().and_then(|id|runtime.session().sim.state().population.get(id).and_then(|e|e.resident_site()));
+                (runtime.save_world()?,Some(runtime.participant()),site)
+            }
+            _=>return Err("Choose a world to enter.".into())
+        };
+        let (name,edition,shared)=match ui.start.as_ref() {
+            Some(start)=>{
+                let (name,id,keep)=start.founding_campaign()?;
+                (name,books(&id)?,keep)
+            }
+            None=>{
+                let table=self.family_table.as_ref().ok_or("The table closed.")?;
+                let old=table.editor_projection()?;
+                if old.save()==save.native {
+                    ctx.runner.update(|ui|ui.close_editor());
+                    return Ok(String::new())
+                }
+                return Err("Save this projection separately before leaving your current campaign.".into())
+            }
+        };
+        let path=family_path(&name);
+        let mut table=FamilyTable::found(&path,||{
+            let seated=BlankTable::projected(&name,&edition,save,player,site,isocosm_native::founding::CELLS_PER_SQUARE)?;
+            if player.is_some() {
+                let snapshot=cosmograph_host::world::World::with_sections(seated.session.clone(),seated.sections.clone()).save()?;
+                mesocosm_runtime::Runtime::resume_world(snapshot,10,None)?;
+            }
+            Ok(seated)
+        })?;
+        let projections=table.projections()?;
+        let problem=if shared { self.devices.keep(&path).err() }else{None};
+        self.close_table();
+        self.family_table=Some(table);
+        ctx.runner.update(|ui|{
+            ui.close_editor();
+            ui.start=None;
+            ui.name_campaign(name);
+            ui.net_mode=NetMode::Remote;
+            ui.set_vtt_projections(projections);
+            ui.status=problem.unwrap_or_default();
+        });
+        Ok(String::new())
+    }
+
     fn close_table(&mut self) {
         self.family_request_pumps.clear();
         self.family_host_net = None;

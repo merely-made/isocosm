@@ -134,6 +134,7 @@ impl App {
             campaign_arg: following("--campaign"),
             last_viewport: (0.0, 0.0),
             family_scenes: Default::default(),
+            editor: Default::default(),
             family_table: None,
             family_request_pumps: Vec::new(),
             family_wake: None,

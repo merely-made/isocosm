@@ -181,7 +181,7 @@ impl Site {
         &self,
         session: &Session,
         sections: &BTreeMap<String, Vec<u8>>,
-        map: &MapDocument,
+        map: &RuleRecords,
         shape: &Shape,
         centre: Point,
     ) -> Result<Vec<TokenId>, String> {

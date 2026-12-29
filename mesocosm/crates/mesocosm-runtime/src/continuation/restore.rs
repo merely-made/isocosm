@@ -3,6 +3,12 @@ use crate::succession::{self, Occasion};
 use cosmograph::{Session, Command, lineage::{Review, boundary}};
 
 pub(crate) fn validate_question(saved: &Continuation, session: &Session) -> Result<(), String> {
+    if let Some(line) = &saved.managed {
+        let played = session.sim.genesis().founding.as_ref().and_then(|f| f.played);
+        if !played.is_some_and(|p| *line == format!("lineage:{}", p.lineage)) {
+            return Err("managed lineage differs from the played founding".into());
+        }
+    }
     if let Some(site) = saved.founding_site {
         if !matches!(saved.phase, LoopPhase::Watching | LoopPhase::NewWorldRequested | LoopPhase::WorldEnded)
             || session.sim.site(site).is_err() || saved.watched_critter.is_some()
@@ -70,7 +76,7 @@ pub(crate) fn validate_question(saved: &Continuation, session: &Session) -> Resu
         },
         Occasion::Loss(loss) => {
             let lost = session.sim.state().population.get(loss.critter).ok_or("saved lost member absent")?;
-            if lost.alive || checkpoint.heirs != succession::heirs(session, loss.critter, loss.next)
+            if lost.alive || checkpoint.heirs != succession::heirs(session, saved.participant, loss.critter, loss.next)
                 || (saved.phase == LoopPhase::LineageEnded
                     && (!checkpoint.heirs.is_empty() || saved.ended_lineage.as_ref() != Some(&lost.lineage))) {
                 return Err("saved death/lineage hold lacks its native loss/cohort".into());

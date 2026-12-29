@@ -12,6 +12,7 @@ mod campaign_authoring;
 mod devices;
 mod dispatch;
 mod exchange;
+mod editor;
 mod family_guest;
 mod family_table;
 mod hooks;
@@ -47,6 +48,7 @@ struct App {
     campaign_arg: Option<String>,
     last_viewport: (f32, f32),
     family_scenes: isocosm_views::FamilyScenes,
+    editor: editor::Presentation,
     family_table: Option<family_table::FamilyTable>,
     family_request_pumps: Vec<AdmittedRequestPump>,
     pub(crate) family_wake: Option<cambium_genet_winit_host::HostWake>,

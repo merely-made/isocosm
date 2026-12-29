@@ -54,7 +54,7 @@ impl Deed {
 pub(super) struct Table<'a> {
     pub catalog: &'a records::Catalog,
     pub state: &'a mut State,
-    pub map: &'a mut MapDocument,
+    pub map: &'a mut RuleRecords,
     pub session: &'a mut Session,
     pub sections: &'a BTreeMap<String, Vec<u8>>,
     pub access: OrdinaryAccess,

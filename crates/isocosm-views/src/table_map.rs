@@ -18,6 +18,7 @@ mod cutaway;
 mod follow;
 mod keys;
 pub(crate) mod page;
+pub(crate) mod fight;
 mod palette;
 mod pointer;
 mod probe;
@@ -40,6 +41,7 @@ pub enum Side {
     People,
     Build,
     Story,
+    World,
     Share,
     Files,
 }

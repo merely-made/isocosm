@@ -91,6 +91,10 @@ impl UiState {
     pub(crate) fn map_press(&mut self, at: (f32, f32)) {
         let hit = self.map_hit(at);
         self.table_map.hover = hit;
+        if self.aim_on_map(hit.map(|h|(h.at,h.open()))) {
+            self.table_map.press = None;
+            return;
+        }
         if let Some(dropping) = self.table_map.dropping {
             if let Some(hit) = hit {
                 self.drop_person(dropping, hit);

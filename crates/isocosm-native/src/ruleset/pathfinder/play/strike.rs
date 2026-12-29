@@ -38,7 +38,7 @@ pub(crate) fn strike_reach(state: &State, session: &Session, sections: &BTreeMap
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn strike(state: &mut State, map: &mut MapDocument, session: &mut Session,
+pub(super) fn strike(state: &mut State, map: &mut RuleRecords, session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>, access: OrdinaryAccess, action: &Action, payload: &[u8],
     rolls: &mut Vec<RollRecord>) -> Result<String, String> {
     use frame::authorize;
@@ -136,7 +136,7 @@ fn spend_ammunition(state: &mut State, id: TokenId, weapon: &Item) -> Result<Str
     Ok(if thrown { format!("the {name} lands near the target; ") } else { format!("{name}: {left} left; ") })
 }
 
-fn flanking(state: &State, map: &MapDocument, session: &Session, sections: &BTreeMap<String, Vec<u8>>,
+fn flanking(state: &State, map: &RuleRecords, session: &Session, sections: &BTreeMap<String, Vec<u8>>,
     actor: TokenId, target: TokenId) -> Result<Option<u32>, String> {
     let Some(scale) = state.cells_per_square else { return Ok(None) };
     let sim = &session.sim;

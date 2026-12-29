@@ -16,6 +16,8 @@ viewer = ["endpoint", "society", "dep:graphshell-client", "dep:graphshell-host",
     "dep:cambium", "dep:cambium-desktop", "dep:mandrake", "dep:cambium-rootstock", "dep:taproot", "dep:netrender"]
 
 [dependencies]
+muniment = { git = "https://github.com/merely-made/eidetic.git", branch = "main", default-features = false, features = ["directory"] }
+pollster = "1"
 chirograph = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true }
 graphshell-endpoint = { git = "https://github.com/merely-made/graphshell.git", branch = "main", optional = true, features = ["stdio", "local"] }
 sceno = { git = "https://github.com/merely-made/scenograph.git", branch = "main", optional = true }

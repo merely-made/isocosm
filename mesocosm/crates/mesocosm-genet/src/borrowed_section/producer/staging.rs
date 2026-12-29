@@ -46,16 +46,23 @@ pub(super) struct Staged {
 }
 
 impl Source {
+    pub(super) fn recycle_stage(&mut self) {
+        if let Some(target) = self.staged.take().and_then(|stage| stage.target) {
+            self.spare = Some(target);
+        }
+    }
+
     pub(super) fn stage_candidate(
         &mut self,
         request: &FrameRequest<'_>,
     ) -> Result<Option<wgpu::TextureView>, String> {
         self.costs.count("native_stage_calls", 1);
-        self.staged = None;
+        self.recycle_stage();
         self.transactional = true;
         let lifetime = self.handle.lifetime();
         let accepted = self.accepted.take();
-        let target = self.target.take();
+        // The submitted candidate must never overwrite the accepted view.
+        let target = std::mem::replace(&mut self.target, self.spare.take());
         let camera = self.presented.take();
         let fingerprint = self.presented_input.take();
         let was_animating = self.section.as_ref().is_some_and(Section::animating);
@@ -76,6 +83,7 @@ impl Source {
             self.costs.count("staged_candidates_ready", 1);
             self.staged = Some(candidate);
         } else {
+            self.spare = candidate.target;
             self.costs.count("staged_candidates_refused", 1);
         }
         result
@@ -136,7 +144,7 @@ impl Source {
         self.costs.count("staged_candidates_published", 1);
         self.accepted = stage.accepted;
         if let Some(target) = stage.target {
-            self.target = Some(target);
+            self.spare = self.target.replace(target);
         }
         self.presented = stage.camera;
         self.presented_input = stage.fingerprint;

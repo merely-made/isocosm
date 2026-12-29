@@ -31,7 +31,7 @@ fn owned(effect: &Active, body: TokenId, items: &BTreeSet<ItemId>) -> bool {
 }
 
 pub fn copy_creature(
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     from: TokenId,
     to: TokenId,
     items: &BTreeMap<ItemId, ItemId>,
@@ -68,7 +68,7 @@ pub struct Settled<'a> {
     pub items: &'a BTreeSet<ItemId>,
 }
 
-pub fn settle_copy(map: &mut MapDocument, settled: &Settled) -> Result<(), String> {
+pub fn settle_copy(map: &mut RuleRecords, settled: &Settled) -> Result<(), String> {
     let Some(mut records) = Records::read(map)? else { return Ok(()) };
     let Settled { copy, to, first, kept, copy_items, items } = *settled;
     let now = records.tick;

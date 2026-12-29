@@ -29,6 +29,8 @@ const GHOST_BRICK: i32 = 32;
 const SKY: [f32; 3] = [0.60, 0.74, 0.88];
 const TABLE_LIGHT_STEP: f32 = 1.0 / 32.0;
 
+mod wildlife;
+
 struct Ghost {
     document: BodyDocument,
     at: [f32; 3],
@@ -41,6 +43,7 @@ pub(crate) struct Pass {
     people: Vec<(SubjectKey, TokenId, Pose, f32, [f32; 3], bool)>,
     examined: BTreeSet<u64>,
     ghosts: Vec<Ghost>,
+    wildlife: Vec<wildlife::Animal>,
     ghost_cells: Option<(Vec<Cell>, Tool, u16)>,
     ghost_colour: [u8; 3],
     drawn: Option<u64>,
@@ -53,6 +56,9 @@ pub(crate) struct Pass {
     last_horizon: HorizonStats,
     hybrid_enabled: bool,
     hybrid_stats: HybridStats,
+    presented: Option<(wgpu::Texture, wgpu::TextureView)>,
+    candidate: Option<(wgpu::Texture, wgpu::TextureView)>,
+    pending_output: bool,
 }
 
 fn daylight() -> LightBlock {
@@ -120,12 +126,16 @@ impl Pass {
             last_horizon: HorizonStats::default(),
             hybrid_enabled: true,
             hybrid_stats: HybridStats::default(),
+            presented: None,
+            candidate: None,
+            pending_output: false,
             shown,
             camera: ui.map_view()?,
             tokens: LookBodies::new(),
             people: Vec::new(),
             examined: BTreeSet::new(),
             ghosts: Vec::new(),
+            wildlife: Vec::new(),
             ghost_cells: None,
             ghost_colour: [255; 3],
             drawn: None,
@@ -207,6 +217,7 @@ impl Pass {
             people.push((SubjectKey(person.body), id, pose, scale, tint, always_visible));
         }
         self.people = people;
+        self.stand_wildlife();
     }
 
     fn haunt(&mut self) {
@@ -277,6 +288,12 @@ impl Pass {
         sig.terrain_revision == Some(self.revision()) && sig.camera == Some(self.camera)
     }
 
+    pub(crate) fn finish_output(&mut self, accepted: bool) {
+        if std::mem::take(&mut self.pending_output) && accepted {
+            std::mem::swap(&mut self.presented, &mut self.candidate);
+        }
+    }
+
     pub fn draw(
         &mut self,
         r: &FrameRequest<'_>,
@@ -288,7 +305,7 @@ impl Pass {
             self.horizon.update_ground(Arc::new((*self.shown.ground).clone()));
             self.near_residency.borrow_mut().rebuild();
             self.outer_residency.borrow_mut().rebuild();
-            scene.set_terrain_palette(Some(palette::drawn(&self.shown.map.materials, self.shown.origin)));
+            scene.set_terrain_palette(Some(palette::drawn(&self.shown.map.materials, self.shown.origin,self.shown.map.cells_per_square)));
             scene.set_light(daylight()).map_err(|error| format!("table lighting: {error}"))?;
             scene.set_ambient_occlusion(0.68);
             self.drawn = Some(self.shown.serial);
@@ -349,7 +366,12 @@ impl Pass {
             always_visible: true,
             damage: &[],
         });
-        let bodies: Vec<_> = people.chain(ghosts).collect();
+        for animal in &self.wildlife {
+            scene.bodies_mut().set_palette(animal.subject,Some(animal.palette.clone()));
+            scene.bodies_mut().set_pattern_seed(animal.subject,Some(animal.pattern));
+        }
+        let animals=self.wildlife.iter().map(wildlife::Animal::body);
+        let bodies: Vec<_> = people.chain(animals).chain(ghosts).collect();
         let mut encoder = r
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("Table map") });
@@ -385,7 +407,9 @@ impl Pass {
         )?;
         self.hybrid_stats = scene.hybrid_stats();
         let source = scene.display_texture();
-        let image = r.device.create_texture(&wgpu::TextureDescriptor {
+        let format = source.format().remove_srgb_suffix();
+        if self.candidate.as_ref().is_none_or(|(t, _)| t.size() != source.size() || t.format() != format) {
+            let image = r.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("Table map"),
             size: source.size(),
             mip_level_count: 1,
@@ -395,9 +419,14 @@ impl Pass {
             usage: wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
+            let view = image.create_view(&Default::default());
+            self.candidate = Some((image, view));
+        }
+        let (image, view) = self.candidate.as_ref().unwrap();
         let size = source.size();
         encoder.copy_texture_to_texture(source.as_image_copy(), image.as_image_copy(), size);
         r.queue.submit(Some(encoder.finish()));
-        Ok(image.create_view(&Default::default()))
+        self.pending_output = true;
+        Ok(view.clone())
     }
 }

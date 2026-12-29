@@ -27,6 +27,8 @@ struct VertexOut {
     @location(5) inspection_accent: f32,
     @location(6) @interpolate(flat) sprite_coverage: u32,
     @location(7) @interpolate(flat) normal_shade: vec4<f32>,
+    @location(8) @interpolate(flat) domain: vec4<u32>,
+    @location(9) local_ao: f32,
 };
 
 fn face_normal(shade: f32) -> vec3<f32> {
@@ -60,6 +62,8 @@ fn vs_main(input: VertexIn) -> VertexOut {
             normalize((model * vec4<f32>(face_normal(input.material_shade.y), 0.0)).xyz),
             input.material_shade.y,
         ),
+        vec4<u32>(1u, 1u, 1u, 0u),
+        1.0,
     );
 }
 
@@ -80,13 +84,13 @@ fn fs_main(input: VertexOut) -> @location(0) vec4<f32> {
         discard;
     }
     let mark = tissue_mark(input.local_position, input.expression, input.expression_tail.x);
-    var colour = input.color;
+    var colour = input.color * body_pattern_factor(input.local_position, input.domain.xyz, input.domain.w);
     if (all(mark >= vec3<f32>(0.0))) {
         let shade = max(max(input.color.x, input.color.y), input.color.z);
-        colour = mix(input.color, mark * shade, 0.72);
+        colour = mix(colour, mark * shade, 0.72);
     }
     if (frame.slab_max_enabled.y > 0.5) {
-        let lit = body_light(input.world_position, input.normal_shade.xyz);
+        let lit = body_light_recess(input.world_position, input.normal_shade.xyz, input.local_ao);
         colour = colour / max(input.normal_shade.w, 0.001) * lit;
     }
     colour = mix(colour, vec3<f32>(1.0, 0.55, 0.10), input.inspection_accent * 0.28);

@@ -12,12 +12,14 @@ pub struct BrickRayHit {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BrickRayError {
     InvalidRay,
+    Missing,
     TraversalLimit,
 }
 
 impl std::fmt::Display for BrickRayError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Missing => f.write_str("terrain has not loaded here"),
             Self::InvalidRay => f.write_str("invalid presented-terrain ray"),
             Self::TraversalLimit => f.write_str("presented-terrain traversal budget exhausted"),
         }
@@ -48,7 +50,15 @@ impl BrickMap {
             return Err(BrickRayError::InvalidRay);
         }
         let direction = direction.map(|v| (f64::from(v) / length) as f32);
-        match self.shared().trace(origin, direction, far) {
+        let pages = self.pages();
+        let space = pages.space(self.origin(), 0);
+        let modulus::pages::Trace::Resolved(trace) = pages
+            .trace_skip(&space, origin, direction, far, i32::MAX, 0)
+            .trace
+        else {
+            return Err(BrickRayError::Missing);
+        };
+        match trace {
             modulus::BrickTrace::Hit(hit) => Ok(Some(BrickRayHit {
                 material: hit.material,
                 voxel: hit.voxel,

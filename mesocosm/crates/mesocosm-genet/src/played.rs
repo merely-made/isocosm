@@ -4,6 +4,7 @@ use mesocosm_runtime::Runtime;
 use serde::Serialize;
 
 pub mod layout;
+pub mod history;
 pub mod components;
 pub mod scene;
 pub use scene::site_scene;
@@ -127,7 +128,7 @@ pub fn read_game_trace(path: &Path) -> Result<mesocosm_runtime::GameSave, String
 
 fn read_world_trace(path: &Path) -> Result<cosmograph_host::save::WorldSave, String> {
     let bytes = std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
-    Runtime::decode_world_save(&bytes).map_err(|error| format!("{}: {error}", path.display()))
+    history::decode(path, &bytes).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 pub fn resume(path: &Path, ticks_per_second: u32) -> Result<Runtime, String> {

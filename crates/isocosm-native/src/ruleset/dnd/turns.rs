@@ -182,7 +182,7 @@ pub(crate) fn spend_reaction(state: &mut State, access: OrdinaryAccess, id: Toke
     Ok(())
 }
 
-pub(crate) fn pace(state: &State, map: &MapDocument, id: TokenId) -> u64 {
+pub(crate) fn pace(state: &State, map: &RuleRecords, id: TokenId) -> u64 {
     let Some(sheet) = map.sheet(id) else { return 0 };
     if immobile(map, id).is_some() {
         return 0;
@@ -191,11 +191,11 @@ pub(crate) fn pace(state: &State, map: &MapDocument, id: TokenId) -> u64 {
     u64::try_from(speed_feet(sheet)).unwrap_or(0).saturating_mul(1 + u64::from(dashes))
 }
 
-pub(crate) fn movement_left(state: &State, map: &MapDocument, id: TokenId) -> u64 {
+pub(crate) fn movement_left(state: &State, map: &RuleRecords, id: TokenId) -> u64 {
     pace(state, map, id).saturating_sub(combatant(state, id).map_or(0, |turn| turn.moved))
 }
 
-pub(crate) fn words(state: &State, map: &MapDocument, id: TokenId) -> String {
+pub(crate) fn words(state: &State, map: &RuleRecords, id: TokenId) -> String {
     let mut out = Vec::new();
     let sheet = map.sheet(id);
     if let Some(turn) = combatant(state, id) {
@@ -258,7 +258,7 @@ pub(crate) fn multiattack(monster: &Monster) -> u8 {
 
 type Outcome = (String, Vec<RollRecord>);
 
-fn acting(state: &State, map: &MapDocument, session: &Session, access: OrdinaryAccess, actor: u64)
+fn acting(state: &State, map: &RuleRecords, session: &Session, access: OrdinaryAccess, actor: u64)
     -> Result<(TokenId, String), String> {
     let id = frame::authorize(session, access, actor)?;
     let name = super::super::character_name(session, actor);
@@ -272,7 +272,7 @@ fn acting(state: &State, map: &MapDocument, session: &Session, access: OrdinaryA
     Ok((id, name))
 }
 
-pub(crate) fn check(state: &mut State, map: &MapDocument, session: &Session, access: OrdinaryAccess,
+pub(crate) fn check(state: &mut State, map: &RuleRecords, session: &Session, access: OrdinaryAccess,
     actor: u64, skill: &str, lean: Lean) -> Result<Outcome, String> {
     let id = frame::authorize(session, access, actor)?;
     let sheet = map.sheet(id).ok_or("no character sheet")?;
@@ -295,7 +295,7 @@ pub(crate) fn check(state: &mut State, map: &MapDocument, session: &Session, acc
     Ok((format!("{name} rolls a {label} check: {total}{words}"), vec![roll]))
 }
 
-fn save(state: &mut State, map: &MapDocument, session: &Session, access: OrdinaryAccess,
+fn save(state: &mut State, map: &RuleRecords, session: &Session, access: OrdinaryAccess,
     actor: u64, ability: &str, lean: Lean) -> Result<Outcome, String> {
     let id = frame::authorize(session, access, actor)?;
     let sheet = map.sheet(id).ok_or("no character sheet")?;
@@ -323,7 +323,7 @@ fn save(state: &mut State, map: &MapDocument, session: &Session, access: Ordinar
     Ok((format!("{name} rolls a {label} saving throw: {total}{words}"), vec![roll]))
 }
 
-pub(crate) fn death_save(state: &mut State, map: &mut MapDocument, name: &str, id: TokenId)
+pub(crate) fn death_save(state: &mut State, map: &mut RuleRecords, name: &str, id: TokenId)
     -> Result<Outcome, String> {
     let die = state.rng.die(20) as u16;
     if combatant(state, id).is_some() {
@@ -365,7 +365,7 @@ pub(crate) fn death_save(state: &mut State, map: &mut MapDocument, name: &str, i
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn deed(state: &mut State, map: &mut MapDocument, session: &mut Session,
+pub(crate) fn deed(state: &mut State, map: &mut RuleRecords, session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>, access: OrdinaryAccess, deed: &Deed, payload: &[u8])
     -> Result<Outcome, String> {
     let actor = deed.actor();

@@ -168,6 +168,12 @@ upkeep and age, left by the reproduction lane), or move it to an example.
 - From: `archive_docs/2026-10-28/2026-10-08_directing_interim_m4_plan.md:143-145`.
 
 ### M3.5. The lineage policy, evolving (D1)
+[Adaptive policies L](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies)
+distinguishes the inherited policy, its local expression and a member's
+own changes. The founding scorer below is the present implementation,
+not a fixed ceiling on personal structure. M3.6 needs body-funded units,
+connections and their retirements as well as bounded weight changes.
+
 A lineage carries an optional policy, absent meaning the hand-written score (Schema 10). The
 deliberative chooser scores each offered Choice process with it: a direct path over the
 chooser's terms (each pressing need the process feeds, by a per-need weight that is the
@@ -188,8 +194,9 @@ comparisons, not as a second reproductive process.
   without it); a world without policies hashes as before; a varied run replays; in a world
   where every Choice process is due each tick, the boundary adopts the hand-written policy
   over one with its drives inverted and refuses the inverse; cost and the readout below
-  (Findings). The trace keeps each option's score and the choice; its inputs are not kept,
-  since `consider` re-derives them as readings already do.
+  (Findings). The existing trace can re-derive inputs at the same cut. For delayed
+  credit preserve the actual perceived differences and attempt, not a
+  later reconstruction from a changed world.
 - Done when: "with no noise, seeded runs hash as the hand-written chooser's do over draws;
   with noise, a seeded run replays to the same hash; a policy variant reaches
   offspring by actual reproduction, and an unchosen hypothetical winner
@@ -240,6 +247,10 @@ response is remembered. Every locked response is remembered. Neither
 set must contain the other. Count each remembered response once, whether
 ready or dormant. Locking protects against replacement, not against
 going dormant. The creature can improvise when the bank is full.
+A broken access path can isolate a locked memory. Loss of its actual
+support can erase it. Retiring a unit voluntarily must respect locks on
+dependent responses. Recovery of access and regrowth after destruction
+are different tests in [Bodies](2026-10-28_bodies_plan.md#response-capacity).
 
 Use a cue the member could sense to recall a dormant response. Sensing
 the cue for recall does not by itself meet every condition for use.
@@ -247,6 +258,18 @@ Keep recall independent of a map label, the player's camera and the
 number of times the UI inspects the member. Restoring a saved bank is
 not a demonstration. Preserve the same limits and eligibility when
 settling a population.
+
+**Priority sheets.** [L3](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+governs recall. Members can learn bundles of priorities. Players can
+save and combine them. Keep selected rows or bundles explicit and show
+suggestions separately. Delegate others from blank or an existing
+ranking. Merge by response identity, using the highest applicable
+priority once. Inspect and edit the combined order without granting
+an ability. Retain control of each part and each learner's changes
+through absence and re-entry. Do not clear earlier learning to observe
+a baseline. Keep the original advice about actions distinct. Display
+one rule through the priority table and its node view, including when
+the expression is too complex to show in a cell.
 
 **Editing and transmission (1487).** Within the authorized scope, only
 members who know the response receive its revised trigger. Preview the
@@ -308,9 +331,21 @@ levels of play:
   Keep explicit guidance as a separate influence so a policy can be
   evaluated with it removed. Do not train the same example again just
   because several observers, samples or replay passes read it.
+- [Complementary work](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l5-learning-a-role)
+  needs two different estimates: success with this body and how much
+  that success would change given other likely work. A carrier can get
+  better while becoming less necessary. Compare a shared shortage, a
+  watched interval and a two-bearer load. Vary who is present separately
+  from who the learner believes is present.
+- Read concern for an affected other separately from self-benefit,
+  including across species. Trace attempts to later observations, keeping
+  a recipient's actual intake separate from what the helper learned.
+  Compare unmet need, expected help and a confirmed handoff. Never reward
+  private knowledge the learner could not have had.
 - Use the resulting policy in autonomous choices. For population execution
-  use conditional choices over eligible members, not one inference per
-  hidden animal. Keep personal changes, the subclade's learned behaviour
+  use [conditional estimates](../../design_docs/2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
+  over eligible members. The outcomes and history matter; agreement with
+  individual choice frequencies is diagnostic. Keep personal changes, the subclade's learned behaviour
   and its inherited baseline distinguishable. Transfer practice through
   the existing teaching and cultural mechanisms (1340, 1354, 1365).
   A player's priority does not directly write hereditary weights.
@@ -341,10 +376,40 @@ change. Decline then, on a separate branch, accept an earned heritable
 version. Compare later offspring while holding parental learning fixed.
 
 ### M3.7. Culture's mechanisms: imitation, teaching and notes that travel
-An accepted priority (`functional-generation` D11, Mark 2026-11-12). Today a member learns only from its own acts and a third of its delta passes to each child (M3.6, 1058); nothing passes between creatures otherwise. This adds imitation of the successful (1053), teaching as a chosen act between two creatures, and a note as something one mind can pass to another, which a magical tradition is made of (`functional-generation` F13).
-- Done when: a member near a more successful one moves its delta toward that one's without being its child; a teaching act moves a named part of the teacher's delta or a note to the learner at a cost to both; a note held by no living member is lost; each replays, and none bypasses feasibility.
+The existing personal learning and birth share (M3.6, 1058) are distinct
+from deliberate teaching, imitation, and branch-local cultural credit.
+M3.7 carries successful kin's compatible changes, taught responses and
+notes (`functional-generation` F13). [L4](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l4-what-can-cross-lives)
+amends 1053: a reproducible construction pattern can cross lineages.
+The receiver must supply compatible functions, connections and the
+cost of growing the acquired structure. A lesson cannot directly install
+the teacher's weights across lineages. Otherwise imitate the act.
+
+[Local practice, L6](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l6-how-a-group-keeps-a-practice)
+adds a route through participation. The same subclade can sustain
+different customs. A learner can pick up just its part, come to value
+it or start training others. Show the difference between a player's
+retained row, an expectation learned from particular partners and a
+member's own priority. A saved bundle is not an in-world lesson.
+
+- Replace all founders by unrelated recruits with lineage absorption
+  off. Compare overlapping arrivals with a break in transmission.
+  End a player's request. Check what survives in later independent
+  work and which learners then train a successor themselves.
+- Also check two unrelated bodies with compatible functions, a close
+  relative missing a necessary function and a pupil unable to fund
+  growth. Distinguish being taught, realizing the circuit and using it.
+  A pupil's offspring must not inherit a copy by virtue of that lesson.
+- Done when: a member can learn compatible changes from successful kin
+  without being their child. A chosen lesson transfers a compatible
+  adjustment within a line, a construction pattern or a note at a cost
+  to both. Losing the last practitioner ends living transmission if
+  nobody else retains the method. A surviving record can still teach
+  a capable reader what it contains. Compare an intact instruction,
+  an unreadable one and reconstruction from traces. A deed alone
+  cannot restore a response. Each path replays and respects feasibility.
 - Needs: M3.6
-- Rulings: 1053, 1058; `functional-generation` D9, D11; `eponym-overlay` D1 (a fighting technique is kept by writing it down or teaching it, E3.8)
+- Rulings: 1053, 1058, 1523 to 1526; `functional-generation` D9, D11; `eponym-overlay` D1 (a fighting technique is kept by writing it down or teaching it, E3.8)
 
 ### M4i.1. The interim loop, headless (was D4)
 Certify founding from a seed, a start the player picks (179), rounds and epochs, a birth
@@ -529,8 +594,10 @@ modes.
   three epochs end to end on Cosmograph: rounds under directing, a birth keeping the parent by
   default, boundaries where every lineage adapts against the web and the player revises in the
   shop, and a local collapse played on; survival and creative modes both work; the receipts
-  replay to the same hash; and the fungible agree in distribution within the world's stated
-  tolerance (ruling 113)."
+  replay to the same hash" (original scope, 113). For unattended lives
+  apply [S4](../../design_docs/2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare)
+  and 1494 in place of the former distribution tolerance: check conservation,
+  survival, perturbations and continuity through changes of detail.
 - Needs: M3.1 to M3.3, M4i.1 to M4i.3, M4.1 to M4.5, EB1 and EB5 (where every lineage adapts)
 - Rulings: 57, 61, 113, 124, 178, 179, 181, 182, 183, 225, 226, 229, 230, 680, 800
 - From: `archive_docs/2026-10-28/2026-09-25_mesocosm_overlay_plan.md:274-281`, `:128-160`.

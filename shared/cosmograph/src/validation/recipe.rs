@@ -27,10 +27,7 @@ pub(super) fn kinds(rules: &Rules) -> Result<()> {
         if cells > u64::from(anatomy::capacity(kind.half_extent)) {
             return Err(format!("kind {id} gives more cells than its box holds"));
         }
-        if !matches!(
-            kind.shape.as_str(),
-            "" | "part-shape:tube" | "part-shape:shell"
-        ) {
+        if !kind.shape.is_empty() && crate::anatomy::declared_shape(&kind.shape)!=Some(kind.shape.as_str()) {
             return Err(format!("kind {id} declares a shape its box can read"));
         }
     }

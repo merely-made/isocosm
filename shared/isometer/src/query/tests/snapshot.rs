@@ -82,7 +82,7 @@ fn frozen_terrain_is_not_rebound_to_a_later_map_or_terrain_flag() {
     let frozen = scene.query_snapshot().unwrap();
     let captured = frozen.capture_stats();
     assert!(captured.terrain_present);
-    assert!(captured.terrain_payload_copied);
+    assert!(!captured.terrain_payload_copied);
     assert!(captured.terrain_pointer_words > 0 && captured.terrain_atlas_bytes > 0);
     let before = frozen.pick([0.0; 2]).unwrap();
     assert!(matches!(before, Some(Pick::Terrain(_))));
@@ -97,7 +97,7 @@ fn frozen_terrain_is_not_rebound_to_a_later_map_or_terrain_flag() {
     assert!(scene.query_snapshot().is_none());
     iso_render(&mut scene, &[], &volumes, Some(&ridge));
     let replacement = scene.query_snapshot().unwrap();
-    assert!(replacement.capture_stats().terrain_payload_copied);
+    assert!(!replacement.capture_stats().terrain_payload_copied);
     assert_ne!(
         replacement.pick([0.0; 2]).unwrap(),
         before,
@@ -191,7 +191,7 @@ fn refused_terrain_refresh_keeps_frozen_queries_and_retries_the_upload() {
     assert!(!uploaded.map_recreated);
     assert!(uploaded.full_map_upload && uploaded.brick_upload_bytes > 0);
     let retried = scene.query_snapshot().unwrap();
-    assert!(retried.capture_stats().terrain_payload_copied);
+    assert!(!retried.capture_stats().terrain_payload_copied);
     assert_eq!(
         retried.pick([0.0; 2]).unwrap(),
         Some(Pick::Terrain(TerrainHit { material, ..before }))

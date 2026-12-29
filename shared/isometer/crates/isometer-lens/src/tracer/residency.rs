@@ -1,4 +1,5 @@
-use modulus::{BrickMap, BrickProjectionRevision};
+use crate::BrickMap;
+use modulus::BrickProjectionRevision;
 
 use super::types::{BrickChange, BrickDiagnostics, BrickFrameInput, BrickRevision};
 use super::{BrickTracer, LeasedAtlas};

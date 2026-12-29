@@ -39,6 +39,8 @@ pub struct Directing {
     pub most: i64,
     pub step: i64,
     pub span: Tick,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub travel_through_decision: bool,
     #[serde(default = "one_hop", skip_serializing_if = "is_one_hop")]
     pub near_hops: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -126,6 +128,7 @@ impl Default for Directing {
             most: 1000,
             step: 50,
             span: 60,
+            travel_through_decision: false,
             near_hops: one_hop(),
             place_memory: None,
             sway: 1000,

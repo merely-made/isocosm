@@ -67,7 +67,7 @@ impl Runtime {
         saved.check()?;
         let execution=saved.spatial.ecology.as_ref().map(|seal|seal.witness.execution)
             .unwrap_or(Execution::Grouped);
-        let session=Session::load(saved.native,execution)?;
+        let session=Session::replay_save(saved.native,execution)?;
         let replayed=Replayed {state_hash:session.sim.state_hash(),session};
         saved.spatial.validate_replay(&replayed.session)?;
         Ok(replayed)
@@ -104,7 +104,7 @@ impl Runtime {
     }
 
     pub fn replayed(saved: Saved) -> Result<Replayed, String> {
-        let session = Session::load(saved, Execution::Grouped)?;
+        let session = Session::replay_save(saved, Execution::Grouped)?;
         let state_hash = session.sim.state_hash();
         Ok(Replayed {
             session,

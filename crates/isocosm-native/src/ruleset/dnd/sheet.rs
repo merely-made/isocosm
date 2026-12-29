@@ -121,7 +121,7 @@ pub(crate) fn equip(state: &mut State, id: TokenId, item_id: &ItemId) -> Result<
 
 pub(crate) fn apply(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &Session,
     access: OrdinaryAccess,
     action: &Action,

@@ -205,6 +205,7 @@ fn a_band_wakes_near_the_group_shown_before_following_and_settles_again() {
     founding.real_time = true;
     let mut g = founding.generate().unwrap();
     embodiment::declare_site(&mut g).unwrap();
+    g.rules.spatial_templates.as_mut().unwrap().version = embodiment::RETRY_STANDS;
     let window = g.rules.spatial_templates.as_ref().unwrap().window.clone();
     let mut sim = Simulation::new(g, Execution::Grouped).unwrap();
     let held = sim.matter();
@@ -236,6 +237,22 @@ fn a_band_wakes_near_the_group_shown_before_following_and_settles_again() {
         }
     }
     assert!(supported > 0, "no member stood at a band's position");
+    let stands = sim.occupied_stands().unwrap();
+    let id = stands.iter().find(|(_, s, _)| *s == site).unwrap().0;
+    let known = crate::directing::readings::View { things: [(id, 1)].into(), ..Default::default() };
+    let placed = sim.residents_at(site, &known);
+    assert_eq!((placed.placed, placed.unplaced), (1, 0));
+    assert_eq!(sim.residents_at(site, &Default::default()), Default::default());
+    let before = sim.state_hash();
+    sim.retry_stands(&stands, sim.state.tick).unwrap();
+    assert_eq!(before, sim.state_hash());
+    sim.state.spatial_poses.remove(&id);
+    sim.state.population.lift(id).unwrap().patch = None;
+    let missing = sim.residents_at(site, &known);
+    assert_eq!((missing.placed, missing.unplaced), (0, 1));
+    sim.retry_stands(&stands, sim.state.tick).unwrap();
+    assert_eq!(sim.state.spatial_poses[&id].site, site);
+    assert_eq!(sim.matter(), held);
     sim.release(next);
     sim.advance(60).unwrap();
     assert!(sim.settled_places().contains(&site));
@@ -292,6 +309,7 @@ fn cross_tiers(meals: bool) {
             g.sites[site].routes.iter().any(|r| by_place.contains_key(&r.to))
         }).max_by_key(|(_, members)| members.len()).unwrap();
         let near = g.sites[&home].routes.iter().find_map(|r| by_place.get(&r.to)).unwrap()[0];
+        let remembered = ids[0];
         let across = |tier| {
             let mut source = g.clone();
             if tier == SiteTier::Day {
@@ -314,7 +332,18 @@ fn cross_tiers(meals: bool) {
                 let pressed = ids.iter().filter(|&&id| !sim.minded(id).1.is_empty()).count();
                 eprintln!("seed {seed}: {pressed} of {} with a pressing need before the turn", ids.len());
             }
+            let mut child = sim.state.population.get(remembered).unwrap().clone();
+            sim.inherit_movement(&mut child, remembered);
+            let history = child.movement.unwrap();
+            sim.state.population.lift(remembered).unwrap().movement = Some(history.clone());
+            let matter = sim.matter();
+            let born = sim.state.population.get(remembered).unwrap().born;
             sim.advance(1).unwrap();
+            assert_eq!(sim.matter(), matter);
+            let member = sim.state.population.get(remembered).unwrap();
+            assert_eq!(member.born, born);
+            assert_eq!(member.movement.as_ref(), Some(&history));
+            assert!(ids[1..].iter().all(|&id| sim.state.population.get(id).unwrap().movement.is_none()));
             assert_eq!(sim.site_tier(home), Some(tier), "seed {seed}: {:?}", sim.daily_unread());
             let mut counts = BTreeMap::<Id, usize>::new();
             for &id in ids {

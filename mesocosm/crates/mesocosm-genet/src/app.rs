@@ -21,6 +21,7 @@ mod pointer;
 mod reading;
 mod scene_source;
 mod startup;
+pub use startup::play_founding;
 
 pub use config::{HostConfig, WorldRules};
 

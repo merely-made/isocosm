@@ -92,6 +92,26 @@ When the capabilities being lifted out of Graphshell's reference host land (899)
 - From: `archive_docs/2026-10-28/2026-10-14_sim_host_plan.md` H2 step 4, lines 187-189 and 82-87.
 
 ### H9. The world-graph viewer
+Distinguish the projection of a live world from the editable sources
+in [composition G](../../design_docs/2026-12-28_composition_and_behavior_plan.md#g-procedural-composition).
+Link a disclosed occurrence back to the rule and binding that contributed
+it. A preview submits through the same native endpoint as a form, against
+the source and world revisions. Test stale previews, redacted origins
+and diagram-only moves separately from changes to the world.
+
+For the [priority sheet](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice),
+both the table and the graph issue a change to one row revision.
+Round-trip nested conditions through both views, retain unseen clauses
+on a rank edit and reject a change based on a superseded revision. Show
+the reason for recall in the member's terms. Keep undisclosed causes
+out of suggestions and previews as well as the primary view.
+
+Include the contributing bundle and who can edit each row. Inspect and
+edit the combined order by distinct response. If one delegated source
+outranks a retained one, test that the retained revision did not change.
+Dropping the higher match exposes the other priority without a second
+memory allocation. Recheck disclosure on each contributing path.
+
 A standalone Cosmograph viewer (case 1038): a native Graphshell client of the core's inspection endpoint, on a seed or a save. The endpoint grows a graph projection (nodes for regions, sites, populations, entities of note and groups; edges for routes, kin, relations, membership and claims), with zoom opening clusters and filters narrowing by domain; a timeline advances, scrubs back by replay without changing the world, and forks a branch at any past tick (Record 4).
 - Done when: "from a seed nobody chose, the viewer shows the world's regions and routes, zooms into a place's residents, kin and groups, advances time and watches them change, scrubs back to an earlier tick and sees the earlier graph, and forks a branch there whose replay is its own"; one capture per step.
 - Needs: the rename (case 1037); the region lane's readings (World 10)

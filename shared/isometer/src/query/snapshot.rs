@@ -46,7 +46,7 @@ impl QuerySnapshot {
     pub fn capture_stats(&self) -> QuerySnapshotStats {
         let (placed_bodies, surfaces) = self.0.bodies.record_counts();
         let terrain_pointer_words = self.0.maps.iter().map(|(m, _)| m.pointers().len()).sum();
-        let terrain_atlas_bytes = self.0.maps.iter().map(|(m, _)| m.atlas().len()).sum();
+        let terrain_atlas_bytes = self.0.maps.iter().map(|(m, _)| m.pages().bytes() as usize).sum();
         QuerySnapshotStats {
             placed_bodies,
             surfaces,

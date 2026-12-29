@@ -29,12 +29,14 @@ fn founders() -> (Genesis, u64) {
 }
 
 #[test]
-fn an_old_subclade_still_encodes_and_replays_the_original_v6_bytes() {
+fn v6_and_v7_without_continuity_migrate_to_the_same_snapshot() {
     let (g, _) = founders();
     let mut s = Session::new(g, Execution::Individuals).unwrap();
     s.advance(3).unwrap();
     let mut save = s.save();
-    assert_eq!(save.version, 6);
+    assert_eq!(save.version, 8);
+    save.snapshot = None;
+    save.version = 6;
     assert_eq!(
         cosmograph::digest(&save),
         "2afa926a1451aa8507c6a8b06b78396e3f77b4bdecf60075d7de41d6310a362d"
@@ -43,8 +45,13 @@ fn an_old_subclade_still_encodes_and_replays_the_original_v6_bytes() {
     let replay = Session::load_json(&bytes, Execution::Grouped).unwrap();
     assert_eq!(s.sim.witness(), replay.sim.witness());
     save.version = 7;
+    let initial = Session::new(save.genesis.clone(), Execution::Grouped).unwrap();
+    let next = initial.load_after(&save).unwrap();
     let reread = Session::load(save, Execution::Individuals).unwrap();
-    assert_eq!(serde_json::to_vec(&reread.save()).unwrap(), bytes);
+    assert_eq!(reread.save().version, 8);
+    assert!(reread.sim.genesis().rules.continuity.is_none());
+    assert_eq!(next.save(), reread.save());
+    assert_eq!(reread.save(), replay.save());
 }
 
 #[test]
@@ -74,10 +81,15 @@ fn one_predecessor_two_disjoint_scopes_and_a_legacy_refusal() {
     assert_eq!(before, sim.state_hash());
     assert!(BoundaryInput::read(sim, scope.clone(), sim.state().tick + 1).is_err());
     let mut save = session.save();
-    assert_eq!(save.version, 7);
+    assert_eq!(save.version, 8);
+    assert!(save.snapshot.is_some());
+    let current = save.clone();
+    save.version = 7;
+    save.snapshot = None;
     let grouped =
         Session::load_json(&serde_json::to_vec(&save).unwrap(), Execution::Grouped).unwrap();
     assert_eq!(a, BoundaryInput::read(&grouped.sim, scope, 0).unwrap());
+    assert_eq!(grouped.save(), current);
     save.version = 6;
     assert!(Session::load(save, Execution::Grouped).is_err());
 }

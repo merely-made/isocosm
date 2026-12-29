@@ -15,6 +15,9 @@ pub struct SkinnedVertex {
     pub palette: u32,
     pub joints: [u16; 4],
     pub weights: [f32; 4],
+    /// Undeformed part coordinates and local occlusion, independent of bone blending.
+    pub local_ao: [f32; 4],
+    pub extent: [u32; 3],
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -23,6 +26,28 @@ pub struct SkinnedMesh {
     pub indices: Vec<u32>,
     pub parts: Vec<PartId>,
     pub key: [u8; 32],
+}
+
+fn local_domain(volume:Option<&isometer_mesh::Volume>,face:&Quad,mut point:[f32;3])->[f32;4] {
+    let axis=usize::from(face.axis);
+    let sign=if face.positive{1}else{-1};
+    point[axis]-=sign as f32*0.02;
+    let mut ao=1.0;
+    if let Some(volume)=volume{
+        let mut front=point.map(|v|v.floor() as i64);
+        for tangent in face.plane_axes(){
+            front[tangent]=front[tangent].clamp(i64::from(face.origin[tangent]),i64::from(face.origin[tangent])+i64::from(face.size[usize::from(tangent==face.plane_axes()[1])])-1);
+        }
+        front[axis]+=sign;
+        for tangent in face.plane_axes(){
+            for delta in [-1,1]{
+                let mut adjacent=front;
+                adjacent[tangent]+=delta;
+                if volume.get_signed(adjacent)!=0{ao-=0.075;}
+            }
+        }
+    }
+    [point[0],point[1],point[2],ao]
 }
 
 fn inverse(yaw: Yaw) -> Yaw {
@@ -211,6 +236,7 @@ impl SkinnedMesh {
                     .collect()
             };
             let near: Vec<Box3> = joined.iter().map(|j| j.1).collect();
+            let volume=mesh.mesh_for(mesh.placements[i].volume).and_then(|p|p.voxels.as_deref());
             for quad in quads[i] {
                 let [u, v] = quad.plane_axes();
                 let a = quad.origin;
@@ -253,6 +279,8 @@ impl SkinnedMesh {
                         let body = swing * rel + glam::Vec3::from_array(at.map(|c| c as f32));
                         vertices.push(SkinnedVertex {
                             position: body.to_array(),
+                            local_ao: local_domain(volume,quad,local),
+                            extent: volume.map_or([1;3],|v|v.size),
                             normal,
                             palette: u32::from(quad.material),
                             joints,

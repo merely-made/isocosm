@@ -754,8 +754,8 @@ identifies the process requiring refinement. Keep its unresolved interactions
 explicit and report the extra work. Count represented membership separately
 from evaluations. Ordinary computation sets the pace; explicit runaway
 protection still applies (1432).
-- 2026-11-08, case 1163 amends 440: nothing is fitted per rules digest. Interaction terms are derived from the processes' parameters after the field's models; a term is fitted per web shape, on the bench, only where 1165's checks fail. Certification is 1165's.
-- Done when: the cohort form passes 1165's checks against the unwatched fine sim; a term that fails is fitted per web shape and passes them; worlds whose form is uncertified stay exact.
+- Derive interactions from the processes' parameters (1163). Keep 1165's same-start perturbations, handoff controls and separate adaptation-copy checks. Compare resulting ecologies; the fine chooser's decision distribution is not a certification threshold (1494, [S4](../../design_docs/2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare)).
+- Done when: matter balances, lineages persist across seeds, disturbances have their expected effects and drawing out and folding back preserve totals and established histories. Include groups with equal marginal counts but different access to food. Count evaluations as well as members.
 - Needs: E4; the bench (W4); `sim` S5 for the region run it serves
 - Rulings: 207, 261, 266, 284, 439, 440, 441, 1163, 1165
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:142-143`; `archive_docs/2026-10-28/2026-09-22_sim_plan.md:727-745`, `:1713-1717`, `:1908-1912`.
@@ -1129,6 +1129,16 @@ rollback check (`journal.rs:66`) gets a form that does not clone the world.
 - Rulings: 482, 483, 600, D42
 
 ### E10. Rounds: the sixty-step foreground and movement by grain
+**Current target, 2026-12-28.** [W4](../../design_docs/2026-12-28_final_shape_plan.md)
+replaces the earlier stepper with one 60 Hz motor for [developed
+controllers](../../design_docs/2026-12-28_composition_and_behavior_plan.md#m-developmental-control).
+The earlier sixty steps per world minute describe the existing path,
+not the target frequency. Minute routing uses Places and body-derived
+speed. D64–65 retired D60 and D63 as gates: compare whole-run outcomes
+when changing attention, not individual trajectories. For Processes 1
+distinguish resolution of the same act from a different choice of meal
+or destination.
+
 Boundary with Presentation 2 (case 1161): L10's near-live/far-cached choice and
 cached-pose refresh are image settings. Current roots/depth still follow the
 foreground's authoritative motion; image refresh does not choose E8 decision
@@ -1140,8 +1150,8 @@ A round runs world time at 1, 2, 4 or 8 times real time (case 1080). Bodies
 in the foreground step sixty times a real second in the product, and the sim
 records only each minute's handback, checked by its invariants. The sim
 chooses at place grain; in view the foreground finds the path, and out of
-view a body arrives after its route's travel time (case 1084). Route search,
-walking plans and settling leave the tick. The tick runs off the frame thread
+view a body arrives after its route's travel time (case 1084). Keep
+place routing and final admission in the tick, limb planning outside it. The tick runs off the frame thread
 by default, or in step as a setting (case 1081). The foreground cap is a
 world rule whose default is set from a measured step (case 1082). In order:
 the handback contract and the foreground set (cosmograph); round pacing
@@ -1149,12 +1159,15 @@ the handback contract and the foreground set (cosmograph); round pacing
 foreground layer; Eponym's motion loop handing back through the same
 contract.
 - Done when: a round at each speed replays its save to the recorded hash; a
-  refused handback leaves the source unchanged; foreground and native
-  displacement agree in distribution; a played tick no longer runs route
-  search or walking plans, re-measured against the 2026-10-31 finding; a
+  refused handback leaves the source unchanged; the D64 whole-run check
+  holds; a minute route search no longer runs limb sweeps inside each edge,
+  re-measured against the 2026-10-31 finding; a
   Mesocosm round renders smooth walking (capture); a foreground step is
   timed and its cap brought to Mark.
-- **Where it stands, 2026-11-16.** Built: the handback contract, the
+- **Implementation today (2026-12-28).** [Mesocosm rounds](../crates/mesocosm-runtime/src/continuation/round.rs)
+  already carry foreground handbacks. The following November assessment
+  predates steps 3–5. W4 is a replacement of existing machinery.
+- **Baseline, 2026-11-16.** Built: the handback contract, the
   foreground set, round pacing and arrival by travel time (Progress,
   2026-11-02). Eponym uses the contract (`eponym-play/src/world/rounds.rs`,
   `contract/mode/clock/driver.rs`). Mesocosm does not: nothing under
@@ -1165,7 +1178,7 @@ contract.
   phase's own re-measurement. Unexplained and not rerun: the 2026-11-12
   profile's 109 to 158 s for 20 steps against 14.0 s on 2026-11-02 for the
   same command and seed.
-- **Remaining steps, 2026-11-16** (from a read-only assessment; D50 to
+- **Historical work list, 2026-11-16** (from a read-only assessment; D50 to
   D53). In view means in some participant's foreground, cut at
   `Limits::foreground` (16), so at most 16 bodies search for routes; walking
   plans are a search's inner work, about 70 a search.

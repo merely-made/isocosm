@@ -24,6 +24,12 @@ pub struct Band {
     pub doing: Doing,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Residents {
+    pub placed: u64,
+    pub unplaced: u64,
+}
+
 fn spread(seed: u64, domain: &str, keys: &[u64], reach: i64) -> i64 {
     (crate::draw(seed, domain, keys) % (2 * reach as u64 + 1)) as i64 - reach
 }
@@ -54,6 +60,53 @@ impl Row {
 }
 
 impl Simulation {
+    pub fn residents_at(&self, site: Id, known: &crate::directing::readings::View) -> Residents {
+        let mut result = Residents::default();
+        for (&id, &count) in &known.things {
+            let Some(e) = self.state.population.get(id) else { continue };
+            if !e.alive || e.resident_site() != Some(site) || self.genesis.rules.dormant(e) {
+                continue;
+            }
+            let placed = self.state.spatial_poses.range(id..id.saturating_add(count))
+                .filter(|(_, p)| p.site == site && p.arrived == e.arrived).count() as u64;
+            result.placed += placed;
+            result.unplaced += count - placed;
+        }
+        result
+    }
+
+    pub(crate) fn occupied_stands(&self) -> Option<Vec<(Id, Id, [i64; 3])>> {
+        if self.genesis.rules.spatial_templates.as_ref()?.version < crate::spatial::embodiment::RETRY_STANDS
+            || !self.places_bands() || !self.tiering() {
+            return None;
+        }
+        Some(self.state.spatial_poses.iter().map(|(&id, p)| (id, p.site, p.pose.at)).collect())
+    }
+
+    pub(crate) fn retry_stands(&mut self, before: &[(Id, Id, [i64; 3])], since: Tick) -> Result<()> {
+        let mut changed = BTreeSet::new();
+        for &(id, site, at) in before {
+            if self.state.spatial_poses.get(&id).is_none_or(|p| p.site != site || p.pose.at != at) {
+                changed.insert(site);
+            }
+        }
+        let leg = since / LEG != self.state.tick / LEG;
+        if !leg && changed.is_empty() { return Ok(()); }
+        let here = self.followed();
+        if leg { changed.extend(&here); }
+        changed.retain(|site| here.contains(site) && !self.state.settled.contains(site));
+        if changed.is_empty() { return Ok(()); }
+        let missing: BTreeSet<_> = self.state.population.groups.iter().filter_map(|(&id, g)| {
+            let site = g.entity.resident_site()?;
+            (changed.contains(&site) && g.entity.alive && g.entity.body.is_some()
+                && (g.count > 1 || !self.state.spatial_poses.contains_key(&id))).then_some(site)
+        }).collect();
+        for (site, bands) in self.bands_in(&missing)? {
+            self.place_bands(site, &bands);
+        }
+        Ok(())
+    }
+
     pub(super) fn wake_places(&mut self, sites: &[Id]) -> Result<()> {
         if sites.is_empty() || !self.places_bands() || !self.tiering() {
             return self.unsettle(sites);

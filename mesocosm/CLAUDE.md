@@ -3,7 +3,7 @@
 Derived, not authoritative (doctrine, Method 7): where the records are and
 how to work here. Read `../CLAUDE.md` first; it loads with this file.
 
-Mesocosm lives in `mesocosm/` with its own Cargo workspace. Git operations
+Mesocosm lives in `mesocosm/` in the root Cargo workspace. Git operations
 from here affect the whole repository: preserve other products' work and
 stage only the intended paths.
 

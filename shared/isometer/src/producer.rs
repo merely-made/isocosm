@@ -140,6 +140,7 @@ pub struct SceneProducer<S: SceneSource> {
     render_scale: u32,
     upscale: Option<Upscale>,
     display: Option<(wgpu::Texture, wgpu::TextureView, [u32; 2])>,
+    spare_display: Option<(wgpu::Texture, wgpu::TextureView, [u32; 2])>,
 }
 
 impl<S: SceneSource> SceneProducer<S> {
@@ -155,6 +156,7 @@ impl<S: SceneSource> SceneProducer<S> {
             render_scale: 1,
             upscale: None,
             display: None,
+            spare_display: None,
         }
     }
 
@@ -331,6 +333,7 @@ impl<S: SceneSource> TextureProducer for SceneProducer<S> {
         self.source.retire();
         self.forget();
         self.display = None;
+        self.spare_display = None;
         self.upscale = None;
     }
 }

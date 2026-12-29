@@ -19,7 +19,7 @@ pub(crate) const CSS: &str = r#"
 .sheet-line { font-size: 12px; color: #cfd3dd; margin: 3px 0; }
 .sheet-line-value { color: #e8ebf2; font-weight: bold; margin-left: 6px; }
 .sheet-rolls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 4px 0; }
-.sheet-rolls .vtt-action { padding: 3px 8px; background-color: #232734; border: 1px solid #3c8a5f; color: #cfe9d8; }
+.sheet-rolls .campaign-action { padding: 3px 8px; background-color: #232734; border: 1px solid #3c8a5f; color: #cfe9d8; }
 .sheet-roll-value { font-size: 12px; color: #cfd3dd; flex: 1 1 60px; }
 .sheet-note { font-size: 12px; color: #aeb8cf; margin-top: 4px; }
 "#;
@@ -44,7 +44,7 @@ fn line(
     card: &VttCardView,
     held: &SheetLine,
 ) -> UiChild {
-    let detail = (!held.detail.is_empty()).then(|| div("vtt-action-help", held.detail.clone()));
+    let detail = (!held.detail.is_empty()).then(|| div("campaign-action-help", held.detail.clone()));
     let started = held.action.as_ref().and_then(|id| card.actions.iter().find(|action| action.id == *id));
     let Some(action) = started else {
         let words = el(
@@ -152,7 +152,7 @@ pub(crate) fn draw(
         out.push(Box::new(clickable(
             el("button", text(if open { "Hide changes" } else { "Change" }))
                 .attr("type", "button")
-                .attr("class", "vtt-fold")
+                .attr("class", "campaign-fold")
                 .attr("aria-expanded", if open { "true" } else { "false" }),
             move |ui: &mut UiState, _| {
                 let held = ui.pages.changing.as_deref() == Some(id.as_str());

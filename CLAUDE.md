@@ -8,16 +8,16 @@ linked.
 
 One product over one simulator, Cosmograph: Isocosm (the VTT) at the root,
 with Mesocosm in `mesocosm/` and Eponym in `eponym/` as its modules since
-case 1253 (doctrine, Naming 1). Each still has its own Cargo workspace, kept
-separate to preserve source and patch policy; read the product's `CLAUDE.md`
-before editing it. Shared sim and wing crates are under `shared/`.
+case 1253 (doctrine, Naming 1). All three products, cosmograph-host and the shared libraries
+use the root Cargo workspace. Only the standalone entity-store benchmark is
+excluded. Read each product's `CLAUDE.md` before editing it.
 
-Use `./scripts/wing.ps1 isocosm <cargo arguments>` (or `mesocosm`/`eponym`)
-to select a product. Tabletop-only machine overrides live in the ignored
-`.cargo/tabletop-local.toml`, supplied explicitly by that command. Do not put
-product-specific patches in `.cargo/config.toml`: children inherit it. Direct
-Cargo commands from product directories also work. Runtime separation does
-not prohibit shared libraries or atomic changes across products.
+Use the checkout's stable target and Cargo from the root. Select a package
+with `-p` (for example, `cargo check -p mesocosm-genet`). The `wing.ps1`
+product shortcuts still work; only the tabletop shortcut explicitly applies
+the ignored `.cargo/tabletop-local.toml` overrides. Keep them out of shared
+Cargo configuration. The table host is `isocosm-genet`; `mesocosm-genet`
+runs scenarios directly without a launcher.
 
 ## Where the records are
 

@@ -55,7 +55,12 @@ impl TraceParams {
     pub(crate) fn from_input(input: BrickFrameInput<'_>) -> Result<Self, BrickTraceError> {
         Ok(Self {
             camera: input.camera,
-            space: BrickTraceSpace::from_map(input.map),
+            space: {
+                let [x,y,z]=input.map.origin().map(|n|f32::from(n)*8.);
+                let [w,h,d]=input.map.pointer_extent();
+                let [sx,sy,sz]=input.map.slots();
+                BrickTraceSpace{world_min:[x,y,z,0.],pointer_extent:[w,h,d,0],atlas_slots:[sx,sy,sz,0],pointer_base:[0;4]}
+            },
             fog: [
                 input.grade.fog[0],
                 input.grade.fog[1],
@@ -108,6 +113,10 @@ fn terrain_of(input: BrickFrameInput<'_>) -> [[f32; 4]; TERRAIN_ENTRIES] {
         for (axis, phase) in palette.origin.iter().enumerate() {
             terrain[1 + axis][3] = f32::from(*phase);
         }
+        let [spacing, x, z] = palette.grid();
+        terrain[0][3] = spacing as f32;
+        terrain[4][3] = x as f32;
+        terrain[5][3] = z as f32;
         terrain[0][1] = palette.len() as f32;
         if palette.has_surfaces() {
             terrain[0][2] = 1.0;

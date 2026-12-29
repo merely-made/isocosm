@@ -1,6 +1,6 @@
 use super::*;
 
-pub(super) fn settle(records: &mut Records, map: &MapDocument, clock: Clock) -> Vec<u64> {
+pub(super) fn settle(records: &mut Records, map: &RuleRecords, clock: Clock) -> Vec<u64> {
     records.tick = clock.tick;
     let mut ended = Vec::new();
     for effect in records.effects.values_mut().filter(|e| e.ended.is_none()) {
@@ -23,7 +23,7 @@ pub(super) fn settle(records: &mut Records, map: &MapDocument, clock: Clock) -> 
     ended
 }
 
-pub fn advance(map: &mut MapDocument, clock: Clock) -> Result<Vec<u64>, String> {
+pub fn advance(map: &mut RuleRecords, clock: Clock) -> Result<Vec<u64>, String> {
     if Records::read(map)?.is_none() {
         return Ok(Vec::new());
     }
@@ -33,7 +33,7 @@ pub fn advance(map: &mut MapDocument, clock: Clock) -> Result<Vec<u64>, String> 
     Ok(ended)
 }
 
-pub fn dismiss(map: &mut MapDocument, id: u64, by: TokenId, clock: Clock) -> Result<(), String> {
+pub fn dismiss(map: &mut RuleRecords, id: u64, by: TokenId, clock: Clock) -> Result<(), String> {
     let mut records = Records::at(map, clock)?;
     let effect = records.effects.get(&id).ok_or("unknown active effect")?;
     if effect.caster != by || !effect.concentration {
@@ -47,7 +47,7 @@ pub fn dismiss(map: &mut MapDocument, id: u64, by: TokenId, clock: Clock) -> Res
     records.store(map)
 }
 
-pub fn interrupt(map: &mut MapDocument, id: u64, clock: Clock, reason: End) -> Result<(), String> {
+pub fn interrupt(map: &mut RuleRecords, id: u64, clock: Clock, reason: End) -> Result<(), String> {
     if !matches!(&reason, End::Dispelled { ruling } | End::Replaced { ruling } if !ruling.trim().is_empty())
         && !matches!(&reason, End::Concentration | End::Incapacitated)
     {
@@ -66,7 +66,7 @@ pub fn interrupt(map: &mut MapDocument, id: u64, clock: Clock, reason: End) -> R
 }
 
 pub fn set_suppression(
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     id: u64,
     clock: Clock,
     source: &str,
@@ -92,7 +92,7 @@ pub fn set_suppression(
 }
 
 pub fn concentration_damage(
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     caster: TokenId,
     damage: u32,
     clock: Clock,
@@ -110,7 +110,7 @@ pub struct ConcentrationCheck {
 }
 
 pub fn concentration_check(
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     caster: TokenId,
     damage: u32,
     clock: Clock,

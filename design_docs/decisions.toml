@@ -8592,6 +8592,359 @@ draws_on = ["442", "1253", "1268", "1285", "1492", "final-shape D8"]
 plans = ["final-shape", "one-product", "sim-host"]
 stack = true
 
+[cases."1497"]
+title = "Admission follows the living lineage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate."
+draws_on = ["1469", "1473", "1475"]
+plans = ["living-world"]
+
+[cases."1498"]
+title = "Choose a home and its residents"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Respect the selected residents and site. Quick Play prefers the previous first member if placed."
+draws_on = ["1469", "1497"]
+plans = ["living-world"]
+
+[cases."1499"]
+title = "What the manager can see"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "The manager sees locations and counts of the line. Other knowledge needs sensing or a report."
+draws_on = ["1473", "1476", "1498"]
+plans = ["living-world"]
+
+[cases."1500"]
+title = "An occupied home without a stand"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Stay at the requested home and watch when nobody can deploy. A new selection is explicit."
+draws_on = ["1497", "1498"]
+plans = ["living-world"]
+
+[cases."1501"]
+title = "One focus for a deployment"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Keep the selected roster independently of camera focus. Quick Play deploys one member."
+draws_on = ["1469", "1477", "1498"]
+plans = ["living-world"]
+
+[cases."1502"]
+title = "An explicit request to travel from home"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "A fringe request starts at a real source. It never claims arrival."
+draws_on = ["1473", "1498"]
+plans = ["living-world"]
+
+[cases."1503"]
+title = "A travel request reaches a decision"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Record consideration separately from compliance. Never turn a travel request into forced movement."
+draws_on = ["1473", "1502"]
+plans = ["living-world"]
+
+[cases."1504"]
+title = "Following a newborn recruits it"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Recruit on acceptance, retaining the parent. An unselected newborn remains a resident."
+draws_on = ["1469", "1470", "1501"]
+plans = ["living-world"]
+
+[cases."1505"]
+title = "A common composition language"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Use the same reusable definitions for authored and generated content. Each domain compiles its own operations."
+draws_on = ["41", "114", "1014", "1259", "1495", "composition-and-behavior D1"]
+plans = ["composition-and-behavior", "functional-generation", "sim", "sim-host", "tabletop-application"]
+
+[cases."1506"]
+title = "Local controllers grow with the body"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits."
+draws_on = ["1079", "1088", "1123", "1489", "1494", "composition-and-behavior D2"]
+plans = ["bodies", "composition-and-behavior", "eponym-overlay", "final-shape", "lineage-rounds", "wing-phenotype-contract"]
+
+[cases."1507"]
+title = "Practice changes the structure of a personal policy"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit."
+draws_on = ["1051", "1079", "1302", "1399", "1484", "1485", "composition-and-behavior D3"]
+plans = ["biological-continuity", "bodies", "composition-and-behavior", "mesocosm-overlay", "mordial"]
+
+[cases."1508"]
+title = "Different choices at different scales"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions."
+draws_on = ["232", "1163", "1165", "1463", "1494", "composition-and-behavior D4"]
+plans = ["composition-and-behavior", "cosmograph-simplification", "daily-settlement", "living-world", "mordial", "sim-execution"]
+
+[cases."1509"]
+title = "Practice-induced growth varies by lineage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources."
+draws_on = ["1079", "1484", "1485", "1507", "composition-and-behavior D5"]
+plans = ["biological-continuity", "bodies", "composition-and-behavior", "lineage-rounds"]
+
+[cases."1510"]
+title = "A lock protects against replacement, not injury"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock."
+draws_on = ["1484", "1485", "1486", "1509", "composition-and-behavior D6"]
+plans = ["bodies", "composition-and-behavior", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1511"]
+title = "Explicit recall priorities and environmental cues"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Use explicit priorities and environmental triggers for recall. Learning may propose changes."
+draws_on = ["1400", "1401", "1482", "1485", "1486", "1487", "composition-and-behavior D7"]
+plans = ["composition-and-behavior", "lineage-rounds", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1512"]
+title = "Teaching can convey a construction pattern"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired."
+draws_on = ["1053", "1058", "1302", "1354", "1507", "1509", "composition-and-behavior D8"]
+plans = ["biological-continuity", "composition-and-behavior", "lineage-rounds", "mesocosm-overlay"]
+
+[cases."1513"]
+title = "Delegate a priority sheet to the creature"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421."
+draws_on = ["1201", "1400", "1401", "1421", "1511", "composition-and-behavior D9"]
+plans = ["composition-and-behavior", "cosmograph-simplification", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1514"]
+title = "One table and node view for recall"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "The priority table and the node view edit the same condition, in both directions."
+draws_on = ["1482", "1487", "1495", "1505", "1511", "1513", "composition-and-behavior D10"]
+plans = ["composition-and-behavior", "final-shape", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
+[cases."1515"]
+title = "Compatibility for teaching across lineages"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ."
+draws_on = ["1053", "1058", "1242", "1243", "1509", "1512", "composition-and-behavior D11"]
+amends = ["1053"]
+plans = ["biological-continuity", "composition-and-behavior", "lineage-rounds", "mesocosm-overlay"]
+
+[cases."1516"]
+title = "A resident without a stand still counts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Presentation"
+summary = "Distinguish known residents from those placed. Retry on changed conditions without inventing poses."
+draws_on = ["1497", "1499", "1500"]
+plans = ["living-world"]
+
+[cases."1517"]
+title = "Care can motivate action"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care."
+draws_on = ["526", "527", "566", "1401", "1421", "1513", "composition-and-behavior D12"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1518"]
+title = "Coordination depends on the creatures involved"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind."
+draws_on = ["1201", "1220", "1421", "1444", "1445", "1513", "1517", "composition-and-behavior D13"]
+plans = ["composition-and-behavior", "cosmograph-simplification", "everyday-life", "mesocosm-overlay"]
+
+[cases."1519"]
+title = "Composing priorities for a way of working"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses."
+draws_on = ["1201", "1485", "1487", "1505", "1513", "1514", "composition-and-behavior D14"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
+[cases."1520"]
+title = "Learning to cover for a specialist"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning."
+draws_on = ["1053", "1400", "1421", "1512", "1515", "1518", "composition-and-behavior D15"]
+plans = ["composition-and-behavior", "everyday-life", "mesocosm-game", "mesocosm-overlay"]
+
+[cases."1521"]
+title = "Partial delegation"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities."
+draws_on = ["1400", "1513", "1514", "1519", "composition-and-behavior D16"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
+[cases."1522"]
+title = "Overlapping priorities compete by response"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable."
+draws_on = ["1482", "1485", "1486", "1514", "1519", "1521", "composition-and-behavior D17"]
+plans = ["composition-and-behavior", "mesocosm-game", "mesocosm-overlay", "sim-host"]
+
+[cases."1523"]
+title = "A custom learned in parts"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole."
+draws_on = ["165", "167", "169", "1053", "1055", "1262", "1354", "1518", "1520", "composition-and-behavior D18"]
+plans = ["biological-continuity", "composition-and-behavior", "mesocosm-overlay", "sim"]
+
+[cases."1524"]
+title = "Learning to value a practice"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them."
+draws_on = ["169", "1006", "1271", "1517", "1523", "composition-and-behavior D19"]
+plans = ["composition-and-behavior", "everyday-life", "mesocosm-overlay"]
+
+[cases."1525"]
+title = "Passing on how to train replacements"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes."
+draws_on = ["1053", "1512", "1515", "1519", "1520", "1521", "1523", "composition-and-behavior D20"]
+plans = ["composition-and-behavior", "everyday-life", "mesocosm-overlay"]
+
+[cases."1526"]
+title = "What survives the last practitioner"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories."
+draws_on = ["129", "165", "171", "1476", "1487", "1523", "1525", "composition-and-behavior D21", "eponym-overlay D1"]
+plans = ["composition-and-behavior", "eponym-overlay", "mesocosm-overlay", "sim"]
+
+[cases."1527"]
+title = "Publishing a long passage"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick."
+draws_on = ["1477", "1501"]
+plans = ["living-world"]
+
+[cases."1528"]
+title = "The budget for one stretch"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Mesocosm"
+summary = "Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable."
+draws_on = ["1527"]
+plans = ["living-world"]
+
+[cases."1529"]
+title = "A group must found its polity"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding."
+draws_on = ["8", "63", "81", "133", "985", "986", "987", "1024", "1523", "1524", "everyday-life D13"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1530"]
+title = "Recognizing a faction’s office"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on."
+draws_on = ["56", "63", "986", "988", "1523", "1525", "1529", "everyday-life D14"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1531"]
+title = "What can count as law"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case."
+draws_on = ["64", "81", "134", "769", "988", "989", "1444", "1524", "1529", "everyday-life D15"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1532"]
+title = "Rival claims to an office"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled."
+draws_on = ["65", "134", "135", "136", "138", "990", "992", "1530", "1531", "everyday-life D16"]
+plans = ["composition-and-behavior", "everyday-life", "sim"]
+
+[cases."1533"]
+title = "One snapshot format for both kinds of world"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version."
+draws_on = ["1372", "1491", "1493"]
+plans = ["final-shape"]
+
+[cases."1534"]
+title = "Retiring pre-v6 saves"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats."
+draws_on = ["1493", "1533"]
+plans = ["final-shape"]
+
+[cases."1535"]
+title = "A session reads an ordered world history"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A session identifies an ordered path through world history. Playing differently at an earlier point forks the path."
+draws_on = ["104", "1269", "1493"]
+plans = ["final-shape"]
+
+[cases."1536"]
+title = "The unit of historical editing"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Give each stretch a name. Only verified save points can divide it."
+draws_on = ["1535"]
+plans = ["final-shape"]
+
+[cases."1537"]
+title = "Which links a bookmark needs"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future."
+draws_on = ["1535", "1536"]
+plans = ["final-shape"]
+
+[cases."1538"]
+title = "Replacing the past"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source."
+draws_on = ["1535", "1537"]
+plans = ["final-shape"]
+
+[cases."1539"]
+title = "Keeping prior paths"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Bound the working tail independently of immutable history referenced by other paths."
+draws_on = ["1493", "1538"]
+plans = ["final-shape"]
+
+[cases."1540"]
+title = "Where links live"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Store shared history beside session bookmarks. Standalone traces and campaign files stay portable."
+draws_on = ["1539"]
+plans = ["final-shape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -8837,6 +9190,153 @@ area = "Stack and engine"
 summary = "The body binding module is approved to build in Conatus, then adopted by the shared tactile adapter."
 draws_on = ["346", "348", "349", "350", "351", "352"]
 plans = ["bodies"]
+
+[decisions."composition-and-behavior D1"]
+title = "a common composition language (2026-12-28), refines schema.8 and applies host.2; promoted to case 1505"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "The sim's schema and saves"
+summary = "Use the same reusable definitions for authored and generated content. Each domain compiles its own operations."
+draws_on = ["1505"]
+
+[decisions."composition-and-behavior D2"]
+title = "local controllers grow with the body (2026-12-28), refines bodies.16 and applies stack.12; promoted to case 1506"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Bodies and anatomy"
+summary = "Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits."
+draws_on = ["1506"]
+
+[decisions."composition-and-behavior D3"]
+title = "practice changes the structure of a personal policy (2026-12-28), refines directing.4 and bodies.10; promoted to case 1507"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit."
+draws_on = ["1507"]
+
+[decisions."composition-and-behavior D4"]
+title = "different choices at different scales (2026-12-28), refines processes.6 and applies processes.1; promoted to case 1508"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions."
+draws_on = ["1508"]
+
+[decisions."composition-and-behavior D5"]
+title = "practice-induced growth varies by lineage (2026-12-28), refines bodies.10; promoted to case 1509"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Bodies and anatomy"
+summary = "Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources."
+draws_on = ["1509"]
+
+[decisions."composition-and-behavior D6"]
+title = "a lock protects against replacement, not injury (2026-12-28), refines bodies.10 and directing.4; promoted to case 1510"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Bodies and anatomy"
+summary = "Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock."
+draws_on = ["1510"]
+
+[decisions."composition-and-behavior D7"]
+title = "explicit recall priorities and environmental cues (2026-12-28), refines directing.4; promoted to case 1511"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Use explicit priorities and environmental triggers for recall. Learning may propose changes."
+draws_on = ["1511"]
+
+[decisions."composition-and-behavior D8"]
+title = "teaching can convey a construction pattern (2026-12-28), refines processes.14 and applies bodies.10; promoted to case 1512"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired."
+draws_on = ["1512"]
+
+[decisions."composition-and-behavior D9"]
+title = "delegate a priority sheet to the creature (2026-12-28), refines directing.4 and mesocosm.2 and applies bodies.1; promoted to case 1513"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421."
+draws_on = ["1513"]
+
+[decisions."composition-and-behavior D10"]
+title = "one table and node view for recall (2026-12-28), refines host.2 and applies directing.4; promoted to case 1514"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Host and network"
+summary = "The priority table and the node view edit the same condition, in both directions."
+draws_on = ["1514"]
+
+[decisions."composition-and-behavior D11"]
+title = "compatibility for teaching across lineages (2026-12-28), refines processes.14 and ecology.7 and amends case 1053; promoted to case 1515"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ."
+draws_on = ["1515"]
+
+[decisions."composition-and-behavior D12"]
+title = "care can motivate action (2026-12-28), refines directing.4 and applies bodies.9; promoted to case 1517"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care."
+draws_on = ["1517"]
+
+[decisions."composition-and-behavior D13"]
+title = "coordination depends on the creatures involved (2026-12-28), refines directing.4 and applies directing.9 and mesocosm.7; promoted to case 1518"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind."
+draws_on = ["1518"]
+
+[decisions."composition-and-behavior D14"]
+title = "composing priorities for a way of working (2026-12-28), refines mesocosm.2 and directing.4 and applies schema.8; promoted to case 1519"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Mesocosm"
+summary = "Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses."
+draws_on = ["1519"]
+
+[decisions."composition-and-behavior D15"]
+title = "learning to cover for a specialist (2026-12-28), refines processes.13 and mesocosm.2 and applies processes.14; promoted to case 1520"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning."
+draws_on = ["1520"]
+
+[decisions."composition-and-behavior D16"]
+title = "partial delegation (2026-12-28), refines mesocosm.2 and directing.4; promoted to case 1521"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Mesocosm"
+summary = "Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities."
+draws_on = ["1521"]
+
+[decisions."composition-and-behavior D17"]
+title = "overlapping priorities compete by response (2026-12-28), refines directing.4 and host.2; promoted to case 1522"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Directing and play"
+summary = "Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable."
+draws_on = ["1522"]
+
+[decisions."composition-and-behavior D18"]
+title = "a custom learned in parts (2026-12-28), refines schema.7 and processes.14 and applies directing.3; promoted to case 1523"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "The sim's schema and saves"
+summary = "Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole."
+draws_on = ["1523"]
+
+[decisions."composition-and-behavior D19"]
+title = "learning to value a practice (2026-12-28), refines schema.4 and applies schema.5 and processes.13; promoted to case 1524"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "The sim's schema and saves"
+summary = "Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them."
+draws_on = ["1524"]
+
+[decisions."composition-and-behavior D20"]
+title = "passing on how to train replacements (2026-12-28), refines processes.13 and applies processes.14 and mesocosm.2; promoted to case 1525"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes."
+draws_on = ["1525"]
+
+[decisions."composition-and-behavior D21"]
+title = "what survives the last practitioner (2026-12-28), refines schema.7 and applies record.3 and directing.4; promoted to case 1526"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "The sim's schema and saves"
+summary = "A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories."
+draws_on = ["1526"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -9156,6 +9656,41 @@ area = "Directing and play"
 summary = "Direct requests, word of mouth and public calls can carry different terms."
 draws_on = ["1445"]
 
+[decisions."everyday-life D13"]
+title = "a group must found its polity (2026-12-28), refines schema.2 and processes.12 and applies schema.5; promoted to case 1529"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Processes and rules"
+summary = "Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding."
+draws_on = ["1529"]
+
+[decisions."everyday-life D14"]
+title = "recognizing a faction’s office (2026-12-28), refines schema.4 and applies schema.5 and processes.12; promoted to case 1530"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on."
+draws_on = ["1530"]
+
+[decisions."everyday-life D15"]
+title = "what can count as law (2026-12-28), refines schema.5 and applies schema.1 and processes.12; promoted to case 1531"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "The sim's schema and saves"
+summary = "Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case."
+draws_on = ["1531"]
+
+[decisions."everyday-life D16"]
+title = "rival claims to an office (2026-12-28), refines processes.12 and applies schema.4 and schema.5; promoted to case 1532"
+source = "design_docs/2026-12-13_everyday_life_plan.md"
+area = "Processes and rules"
+summary = "Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled."
+draws_on = ["1532"]
+
+[decisions."falling-debris D1"]
+title = "plan creatures into the physics world (2026-12-28)"
+source = "design_docs/2026-12-28_falling_debris_plan.md"
+area = "Bodies and anatomy"
+summary = "Creatures stand in the physics world loose pieces fall through, so debris strikes them."
+draws_on = ["1084", "1388", "1465", "1489", "bodies D1"]
+
 [decisions."final-shape D1"]
 title = "three-layer locomotion split at `Handback` (2026-12-28), refines bodies.16, eponym.2 and stack.12; promoted to case 1489"
 source = "design_docs/2026-12-28_final_shape_plan.md"
@@ -9213,6 +9748,62 @@ area = "Stack and engine"
 summary = "Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness."
 draws_on = ["442", "1253", "1268", "1285", "1492", "1496"]
 stack = true
+
+[decisions."final-shape D9"]
+title = "one snapshot format for both kinds of world (2026-12-28), refines schema.9; promoted to case 1533"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The sim's schema and saves"
+summary = "Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version."
+draws_on = ["1533"]
+
+[decisions."final-shape D10"]
+title = "retiring pre-v6 saves (2026-12-28), refines schema.9; promoted to case 1534"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The sim's schema and saves"
+summary = "Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats."
+draws_on = ["1534"]
+
+[decisions."final-shape D11"]
+title = "a session reads an ordered world history (2026-12-28), refines record.4 and schema.9; promoted to case 1535"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "A session identifies an ordered path through world history. Playing differently at an earlier point forks the path."
+draws_on = ["1535"]
+
+[decisions."final-shape D12"]
+title = "the unit of historical editing (2026-12-28), refines record.4 and schema.9; promoted to case 1536"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Give each stretch a name. Only verified save points can divide it."
+draws_on = ["1536"]
+
+[decisions."final-shape D13"]
+title = "which links a bookmark needs (2026-12-28), refines record.4 and schema.9; promoted to case 1537"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future."
+draws_on = ["1537"]
+
+[decisions."final-shape D14"]
+title = "replacing the past (2026-12-28), refines record.4 and schema.9; promoted to case 1538"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source."
+draws_on = ["1538"]
+
+[decisions."final-shape D15"]
+title = "keeping prior paths (2026-12-28), refines record.4 and schema.9; promoted to case 1539"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Bound the working tail independently of immutable history referenced by other paths."
+draws_on = ["1539"]
+
+[decisions."final-shape D16"]
+title = "where links live (2026-12-28), refines record.4 and schema.9; promoted to case 1540"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Store shared history beside session bookmarks. Standalone traces and campaign files stay portable."
+draws_on = ["1540"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -10241,6 +10832,83 @@ summary = "Found movement rules for all deciding lines in new played starters an
 draws_on = ["1488"]
 plans = ["mordial"]
 governs = ["cosmograph::directing::found", "cosmograph::directing::rhythm::found"]
+
+[decisions."living-world D14"]
+title = "admission follows the living lineage (2026-12-28), refines mesocosm.1; promoted to case 1497"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate."
+draws_on = ["1497"]
+
+[decisions."living-world D15"]
+title = "choose a home and its residents (2026-12-28), refines mesocosm.1; promoted to case 1498"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Respect the selected residents and site. Quick Play prefers the previous first member if placed."
+draws_on = ["1498"]
+
+[decisions."living-world D16"]
+title = "what the manager can see (2026-12-28), refines mesocosm.1; promoted to case 1499"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "The manager sees locations and counts of the line. Other knowledge needs sensing or a report."
+draws_on = ["1499"]
+
+[decisions."living-world D17"]
+title = "an occupied home without a stand (2026-12-28), refines mesocosm.1; promoted to case 1500"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Stay at the requested home and watch when nobody can deploy. A new selection is explicit."
+draws_on = ["1500"]
+
+[decisions."living-world D18"]
+title = "one focus for a deployment (2026-12-28), refines mesocosm.1; promoted to case 1501"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Keep the selected roster independently of camera focus. Quick Play deploys one member."
+draws_on = ["1501"]
+
+[decisions."living-world D19"]
+title = "an explicit request to travel from home (2026-12-28), refines mesocosm.1; promoted to case 1502"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "A fringe request starts at a real source. It never claims arrival."
+draws_on = ["1502"]
+
+[decisions."living-world D20"]
+title = "a travel request reaches a decision (2026-12-28), refines mesocosm.2; promoted to case 1503"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Record consideration separately from compliance. Never turn a travel request into forced movement."
+draws_on = ["1503"]
+
+[decisions."living-world D21"]
+title = "following a newborn recruits it (2026-12-28), refines mesocosm.1; promoted to case 1504"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Recruit on acceptance, retaining the parent. An unselected newborn remains a resident."
+draws_on = ["1504"]
+
+[decisions."living-world D22"]
+title = "a resident without a stand still counts (2026-12-28), refines presentation.7; promoted to case 1516"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Presentation"
+summary = "Distinguish known residents from those placed. Retry on changed conditions without inventing poses."
+draws_on = ["1516"]
+
+[decisions."living-world D23"]
+title = "publishing a long passage (2026-12-28), refines mesocosm.5; promoted to case 1527"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick."
+draws_on = ["1527"]
+
+[decisions."living-world D24"]
+title = "the budget for one stretch (2026-12-28), refines mesocosm.5; promoted to case 1528"
+source = "design_docs/2026-12-26_living_world_plan.md"
+area = "Mesocosm"
+summary = "Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable."
+draws_on = ["1528"]
 
 [decisions."mesocosm-game D1"]
 title = "One document per game (Mark, 2026-12-16)"
@@ -11633,8 +12301,8 @@ draws_on = ["526", "527", "566", "processes.6"]
 title = "Systems"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Systems route through living parts. Sensing, memory and coordination support distinct remembered and ready capacities at a cost."
-draws_on = ["465", "477", "489", "560", "561", "562", "564", "565", "569", "574", "575", "581", "582", "587", "588", "589", "657", "659", "660", "661", "663", "664", "1079", "1484", "1485"]
+summary = "The lineage regulates practice-induced growth. The body pays for storage and readiness. Memory loss follows physical damage, not priority."
+draws_on = ["465", "477", "489", "560", "561", "562", "564", "565", "569", "574", "575", "581", "582", "587", "588", "589", "657", "659", "660", "661", "663", "664", "1079", "1484", "1485", "1507", "1509", "1510"]
 
 [statements."bodies.11"]
 title = "Variation"
@@ -11675,8 +12343,8 @@ draws_on = ["1071", "bodies.1", "bodies.10", "world.4"]
 title = "Speed follows the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Grown anatomy sets Froude speed and gait capability; minute travel uses Places clearance while one 60 Hz foreground motor and 2-bone IK hand back balanced stands."
-draws_on = ["1085", "1087", "1088", "1112", "1123", "1489", "1494", "final-shape D1", "final-shape D6", "bodies.1", "stack.12"]
+summary = "Growth produces local control. Feedback and practice modify coordination inside one shared motor's physical limits; coarse routes use Places."
+draws_on = ["1085", "1087", "1088", "1112", "1123", "1489", "1494", "1506", "final-shape D1", "final-shape D6", "bodies.1", "stack.12"]
 
 [statements."bodies.17"]
 title = "Parasites and symbionts"
@@ -11710,8 +12378,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "A lock protects even a dormant memory. Edit triggers for actual learners, not everyone. The body limits readiness and choices remain autonomous."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "sim-execution D6"]
+summary = "Members can care about others, anticipate help and coordinate as their capabilities permit. Rank each response once across bundles."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "1517", "1518", "1519", "1521", "1522", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -11794,8 +12462,8 @@ draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420", "daily
 title = "Routes to an ability"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Ten routes to an ability in three tiers: grown and heritable, borrowed while held, learned by teaching; watching gives acts and looks, never organs; a route's skill is inherited and read off the body."
-draws_on = ["1053", "1058", "1233", "1240", "1241", "1242", "1243", "bodies.6", "ecology.1"]
+summary = "Keep ten routes. A taught pattern is acquired even when it costs growth. Watching gives acts and looks, never organs."
+draws_on = ["1053", "1058", "1233", "1240", "1241", "1242", "1243", "1515", "bodies.6", "ecology.1"]
 
 [statements."eponym.1"]
 title = "Lives and co-op"
@@ -11843,8 +12511,8 @@ draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081
 title = "Inspection is endpoints"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "Inspection uses feature-gated Graphshell endpoints; player UI renders typed panels in player words without raw card drawers or JSON boxes."
-draws_on = ["896", "900", "901", "903", "910", "920", "1083", "1495", "final-shape D7", "record.1"]
+summary = "Typed endpoints respect disclosure. Table and nodes edit one condition. Inspect and edit the combined order by response."
+draws_on = ["896", "900", "901", "903", "910", "920", "1083", "1495", "1514", "1522", "final-shape D7", "record.1"]
 
 [statements."host.3"]
 title = "Only world keys go through the core"
@@ -11893,14 +12561,14 @@ title = "What the player plays"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage."
-draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268", "1469", "1470", "1473", "1475"]
+draws_on = ["155", "175", "183", "202", "671", "682", "1056", "1198", "1204", "1216", "1217", "1221", "1223", "1224", "1225", "1226", "1244", "1248", "1268", "1469", "1470", "1473", "1475", "1497", "1498", "1499", "1500", "1501", "1502", "1504"]
 
 [statements."mesocosm.2"]
 title = "Nudges and standing priorities"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
-summary = "Lineage, subclade and member priorities are advice. Local requests are weighed by each recipient under bond and trust."
-draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473"]
+summary = "Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise."
+draws_on = ["176", "177", "178", "205", "214", "215", "216", "228", "1054", "1214", "1400", "1473", "1503", "1513", "1519", "1520", "1521"]
 
 [statements."mesocosm.3"]
 title = "Starting, losing and going on"
@@ -11921,7 +12589,7 @@ title = "Defaults"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two."
-draws_on = ["961", "978", "1249", "1477", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D21"]
+draws_on = ["961", "978", "1249", "1477", "1527", "1528", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D21"]
 
 [statements."mesocosm.6"]
 title = "The edit and its sheet"
@@ -12118,7 +12786,7 @@ title = "Maps and remains"
 source = "design_docs/doctrine.md"
 area = "Presentation"
 summary = "Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command."
-draws_on = ["847", "868", "869", "870", "1442", "directing.1"]
+draws_on = ["847", "868", "869", "870", "1442", "1516", "directing.1"]
 
 [statements."processes.1"]
 title = "The foreground resolves; the sim keeps count"
@@ -12159,8 +12827,8 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Attended sites index individuals in Shipyard while ring and far sites settle hourly and daily; populations qualify on conservation, multi-seed persistence, and draw-out/fold-back invariance."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
+summary = "Choice models can differ by scale. Keep exact accounts and personal histories; qualify on multi-seed survival, disturbances and changes of detail."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
 
 [statements."processes.7"]
 title = "Time"
@@ -12201,22 +12869,22 @@ draws_on = ["87", "117", "118", "119", "241", "1001", "1295", "1352", "processes
 title = "Collective action"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Factions act by consent, never gated; a group-vested polity is gated per act; constitutions change by their own way; force founds anew."
-draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "986", "987", "990", "schema.5"]
+summary = "Only a group process can found a polity. Disputed claims can persist. Collective deadlock affects one act. Force outside the constitution founds anew."
+draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "986", "987", "990", "1529", "1532", "schema.5"]
 
 [statements."processes.13"]
 title = "Making and learning"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Value tracks scarcity, capability and need; acting is like crafting; skills rise four ways and decay to a floor; masters invent; items grow with maker and story."
-draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012", "schema.6"]
+summary = "Value and need are derived. Members weigh requests for practice and can pass on how to train others as well as how to do the work."
+draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012", "1520", "1525", "schema.6"]
 
 [statements."processes.14"]
 title = "How culture moves"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Only deliberate edits to unspecialized inherited weights propagate. Local practice counts once, independently of a parent's share."
-draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "1365", "schema.7"]
+summary = "Participation can transmit a practice within or across branches. Keep it separate from paid teaching, the birth share and branch-local cultural credit."
+draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "1365", "1512", "1515", "1523", "schema.7"]
 
 [statements."processes.15"]
 title = "Matter moves by declared processes"
@@ -12278,8 +12946,8 @@ draws_on = ["5", "55", "127", "129", "130", "131", "1265", "1286", "1410", "1411
 title = "Worlds fork and campaign sessions can branch"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Forks found worlds; satellites reserve dependencies and return proposals. Saves record rule changes. A guest copy brings only selected history."
-draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279", "1344"]
+summary = "Forks preserve prior paths. Campaign satellites reserve dependencies and return proposals. Changes of rules require verified cuts. Guest copies carry selected history."
+draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279", "1344", "1535", "1536", "1537", "1538", "1539", "1540", "final-shape D11", "final-shape D12", "final-shape D13", "final-shape D14"]
 
 [statements."record.5"]
 title = "The witness"
@@ -12313,8 +12981,8 @@ draws_on = ["757", "760", "769", "834", "867"]
 title = "State follows methodology"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Own state exactly where there is own method; agent kinds are compositions; method by tier; one ledger read coarser up the levels."
-draws_on = ["8", "9", "37", "38"]
+summary = "State follows method. Alignment can produce a faction. A polity requires a collective process establishing its method."
+draws_on = ["8", "9", "37", "38", "1529"]
 
 [statements."schema.3"]
 title = "Provenance and identity"
@@ -12327,15 +12995,15 @@ draws_on = ["36", "42", "43", "45", "144", "145", "146", "organs.1"]
 title = "Tenets, alignment and standing"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "A tenet relates a process to its effect with opinion and trust; alignment comes from acts at every rung; standing is alignment, reputation, rank."
-draws_on = ["50", "51", "56", "79", "151", "1271"]
+summary = "Alignment follows acts. Reputation and political rank differ. Recognizing a faction's office preserves its history without backdating authority."
+draws_on = ["50", "51", "56", "79", "151", "1271", "1524", "1530"]
 
 [statements."schema.5"]
 title = "Polities"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "A polity enforces with what it provides and asserts; efficacy is read; a focus not a size; contingency borrows enforcement; no will to continue."
-draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024"]
+summary = "A polity determines the sources of law and can borrow enforcement. Keep interpretation, efficacy and legitimacy distinct."
+draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024", "1531"]
 
 [statements."schema.6"]
 title = "Minds"
@@ -12348,22 +13016,22 @@ draws_on = ["62", "96", "158", "159", "160", "1345", "1348"]
 title = "Culture and knowledge"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Languages divide and meanings change with usage. Culture is read from people; art and ritual are crafts; technology is the world's tree and what is known."
-draws_on = ["165", "166", "170", "171", "1351", "record.6"]
+summary = "Read culture from people. A custom can outlive its members through complementary learning. Distinguish continuous practice, revival from records and reconstruction."
+draws_on = ["165", "166", "170", "171", "1351", "1523", "1526", "record.6"]
 
 [statements."schema.8"]
 title = "One rules language; each campaign picks who leads"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "World rules and rulesets are one language; each campaign picks at founding whether the sim or its ruleset leads, among those its worldset supports, defaulting to its ruleset; ledger and record stay inviolable."
-draws_on = ["41", "114", "218", "538", "1014", "1259"]
+summary = "One composition language, domain-specific native rules. At founding choose which leads, sim or ruleset, within the world's constraints."
+draws_on = ["41", "114", "218", "538", "1014", "1259", "1505"]
 
 [statements."schema.9"]
 title = "Saves stay readable"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Saves load directly from resumable state snapshots plus a configurable bounded log tail; pre-release v1..v5 readers retire behind a one-time v6/.cosm v1 migration reader."
-draws_on = ["270", "320", "345", "359", "371", "608", "634", "641", "651", "975", "1438", "1491", "1493", "final-shape D3", "final-shape D5", "sim-execution D5", "record.5"]
+summary = "Restore v8 directly. Upgrade v6 and v7 once. Bound the working tail separately from shared history."
+draws_on = ["270", "320", "345", "359", "371", "608", "634", "641", "651", "975", "1438", "1491", "1493", "1533", "1534", "1535", "1536", "1537", "1538", "1539", "1540", "final-shape D3", "final-shape D5", "final-shape D9", "final-shape D10", "final-shape D15", "final-shape D16", "sim-execution D5", "record.5"]
 
 [statements."schema.10"]
 title = "New rules are optional"

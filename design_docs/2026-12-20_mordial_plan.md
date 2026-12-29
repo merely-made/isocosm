@@ -5,7 +5,8 @@ shipping name. Cosmograph now records paid play on the native board.
 Host controls, audible output, succession, epochs and the founder handoff
 remain open. D6 adds a [movement rule](#f-a-lineages-movement-rule) derived
 from play, shared with the population solver. It is in verification under D7, last in
-the [living world plan](2026-12-26_living_world_plan.md) (W7). This plan
+the [living world plan](2026-12-26_living_world_plan.md) (W7). The refit
+matches on two machines. Human identification and pricing remain open. This plan
 activates the decisions in the
 [November brief](2026-11-15_mordial_brief.md), including answer 12.
 The source answers and examples remain there. This is an Isocosm module alongside Mesocosm and Eponym (D2).
@@ -369,7 +370,9 @@ life and small ones a wandering life, so a player's consistency carries
 over with their taste. A group samples its members' own expressed rules
 (cosmograph-simplification D8), counts their choices and scales to the
 group with the remainder settled by the existing draw. A group and the same
-members stepped singly therefore choose in the same proportions.
+members stepped singly therefore choose in the same proportions
+when given the same options, readings and opportunity to take a step.
+This says nothing about how many forgo a meal to travel.
 
 **Written by hand.** An author writes the same rule as a short list, "if
 food is smelled, go to it; otherwise hold the heading", and it compiles to
@@ -400,9 +403,13 @@ digest of its record. Replay reads the command and never fits again. An
 earned founder (E) can be checked by refitting; a rule whose weights do not
 follow from its record is *edited*.
 
-What a played life learned passes to its young as other learning does, and
-reaches the lineage only through its culture setting (1262), credited once
-(1340). Any driven creature can teach this way (1056), so Mesocosm and
+Keep a descendant's starting basis, the compatible personal share
+passed at birth (1058) and the cultural share of fresh practice distinct.
+Apply [L4](2026-12-28_composition_and_behavior_plan.md#l4-what-can-cross-lives)
+to the fit. Replaying a fitted command is not fresh practice. Cultural
+credit goes to the member's own subclade or unbranched lineage, once
+(1262, 1340, 1354, 1365). A fitted hidden row is not automatically a
+new inherited processing unit. Any driven creature can teach this way (1056), so Mesocosm and
 Eponym use the same path. Lineages nobody plays hold a founded rule. They
 vary it at birth and keep what survives. They do not get a simulated player.
 
@@ -454,8 +461,11 @@ go, read through whatever senses the new body has.
 - two rules with different habits and the same final territory earn
   different offers, and one habit on two different maps earns the same offer
   at different prices;
-- the same place by the minute, in a ring and by the day sends members down
-  each road in agreement across seeds, with movement rules in force.
+- hold the travel decision and alternatives fixed: destinations agree
+  across seeds between minute, ring and day within sampling error. Restore
+  competing meals and compare the resulting populations under [S4](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare).
+  Keep the mixed-choice discrepancy visible without requiring identical
+  rates of departure.
 
 ## Open design work
 
@@ -476,6 +486,11 @@ sample; the standard boards and the thresholds that turn a habit into an
 offer; and whether a player may read or edit their own rule during a run.
 
 ## Findings
+
+- **2026-12-28 · F.** The same ordered record produces the same fitted
+  rule on a second physical machine. Case 1508 permits different
+  competing choices by scale. Distinguish a member that ate before
+  travel was considered from a movement rule choosing to stay.
 
 - **2026-12-24 · a rule derived from play, tried outside the simulator.** Six
   scripted players each took one step a beat on a flat board. A small rule
@@ -600,3 +615,5 @@ offer; and whether a player may read or edit their own rule during a run.
   the refit vector on one machine. The forced road test matched across
   tiers, but the background meal estimate changed how many considered
   travel when feeding was due. See [cross-clock evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).
+- **2026-12-28, F.** Repeated the ordered demonstration and changed-record
+  control on a second computer. See [W7 evidence](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#checks-on-the-revised-path).

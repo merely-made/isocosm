@@ -240,7 +240,7 @@ pub(super) fn unmarked(
 
 pub(super) fn hurt(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &Session,
     target: TokenId,
     amount: u32,

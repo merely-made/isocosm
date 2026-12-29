@@ -69,13 +69,28 @@ pub fn sensing_part(e: &Entity) -> Option<PartId> {
         .map(|(_, id)| id)
 }
 
+/// Names that cannot be reconstructed from the occupied box alone.
+pub(crate) fn declared_shape(shape:&str)->Option<&'static str>{
+    match shape.strip_prefix("part-shape:").unwrap_or(shape) {
+        "tube" => Some("part-shape:tube"),
+        "shell" => Some("part-shape:shell"),
+        "snout" => Some("part-shape:snout"),
+        "jaw" => Some("part-shape:jaw"),
+        "ear" => Some("part-shape:ear"),
+        "horn" => Some("part-shape:horn"),
+        "wing" => Some("part-shape:wing"),
+        "fin" => Some("part-shape:fin"),
+        "crest" => Some("part-shape:crest"),
+        "pincer" => Some("part-shape:pincer"),
+        "branch" => Some("part-shape:branch"),
+        "joint" => Some("part-shape:joint"),
+        _=>None,
+    }
+}
+
 pub fn name(e: &Entity, id: PartId) -> Option<&'static str> {
     e.parts.get(&id)?;
-    match e.declared(id) {
-        "part-shape:tube" => return Some("part-shape:tube"),
-        "part-shape:shell" => return Some("part-shape:shell"),
-        _ => {},
-    }
+    if let Some(name)=declared_shape(e.declared(id)) {return Some(name)}
     let boxed = boxed(e.extent(id));
     let children = e.children_of(id).len();
     Some(match boxed {

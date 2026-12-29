@@ -36,7 +36,7 @@ impl BodyChange {
 }
 
 pub fn project_body(
-    map: &MapDocument,
+    map: &RuleRecords,
     token: TokenId,
     base: &BodyDocument,
     ars_scale: Option<BodyChange>,

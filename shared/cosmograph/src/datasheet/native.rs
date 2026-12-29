@@ -30,7 +30,7 @@ pub fn kinds_of(banks: &Banks) -> BTreeMap<Key, Template> {
             let template = Template {
                 half_extent: s.half_extent,
                 cells,
-                shape: String::new(),
+                shape: anatomy::declared_shape(&s.name).unwrap_or_default().into(),
                 port: None,
             };
             kinds.insert(kind(&s.name), template);

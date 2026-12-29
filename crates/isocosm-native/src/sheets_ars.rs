@@ -3,7 +3,7 @@ use crate::ruleset::{Action, State, ars::{Deed, UNREADABLE_DRAFT, UNREADABLE_HIS
 use chirograph::IntentEffect;
 use cosmograph_host::endpoint::disclosure::{Item, NULL, action, card, value};
 use cosmograph_overlay::vtt::{TimeIntent, VttIntent};
-use isocosm_core::{FieldValue, MapDocument, SheetData, TokenId};
+use isocosm_core::{FieldValue, RuleRecords, SheetData, TokenId};
 use isocosm_system::ars::{self, draft::{self, Progress, walk}, records};
 
 #[path = "sheets_ars/covenant.rs"]
@@ -75,7 +75,7 @@ fn starting(r: &records::Records, id: u64, seat: &Seat) -> Vec<Choice> {
     choices
 }
 
-pub(crate) fn body(built: &mut Built, catalog: &records::Catalog, state: &State, map: &MapDocument, session: &cosmograph::Session,
+pub(crate) fn body(built: &mut Built, catalog: &records::Catalog, state: &State, map: &RuleRecords, session: &cosmograph::Session,
     id: u64, token: TokenId, title: &str, seat: &Seat) -> Result<(), String> {
     let r = &catalog.records;
     let mut values = vec![value("Native body", id), value("Ruleset", RULESET)];
@@ -176,7 +176,7 @@ fn busy(r: &records::Records, state: &State, token: TokenId, tick: u64) -> Optio
     Some((format!("{kind}; {left} ticks to go"), left == 0))
 }
 
-fn finished(r: &records::Records, state: &State, map: &MapDocument, session: &cosmograph::Session, id: u64, token: TokenId,
+fn finished(r: &records::Records, state: &State, map: &RuleRecords, session: &cosmograph::Session, id: u64, token: TokenId,
     sheet: &SheetData, seat: &Seat) -> Vec<Choice> {
     let mut choices = Vec::new();
     let alive = seat.alive && sheet.int(&ars::field("dead")).unwrap_or(0) == 0;

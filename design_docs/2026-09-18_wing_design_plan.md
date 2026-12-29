@@ -16327,6 +16327,270 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Stack and engine · draws on 442, 1253, 1268, 1285, 1492, final-shape D8 · plans final-shape, one-product, sim-host · stack · summary Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness.
 
+1497. **Admission follows the living lineage.**
+      2026-12-28. Seed 1 has 84 placed residents and none within search range of a qualifying food target. Mark: "Admit the living lineage. Require a valid stand for deployment, not food. Report what members can sense. If nobody can deploy, keep management and watching available. (Recommended)"
+      Outcome: refines mesocosm.1. A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate.
+
+      Links: area Mesocosm · draws on 1469, 1473, 1475 · plans living-world · summary A living line can be managed. Only a deployed member needs a stand. Food is an observation, not a gate.
+
+1498. **Choose a home and its residents.**
+      2026-12-28. The founding page ignored the selected site. Seed 1 has 59 occupied sites. Mark: "Show occupied sites and let me choose residents there. For quick Play without a chosen site, keep the old first eligible member where possible, otherwise choose a placed resident deterministically. (Recommended)"
+      Outcome: refines mesocosm.1. Respect the selected residents and site. Quick Play prefers the previous first member if placed.
+
+      Links: area Mesocosm · draws on 1469, 1497 · plans living-world · summary Respect the selected residents and site. Quick Play prefers the previous first member if placed.
+
+1499. **What the manager can see.**
+      2026-12-28. Opening the lineage range should not give distant members knowledge. Mark: "Show the lineage’s own locations and counts. Use local perception or communicated reports for food, threats and other species. (Recommended)"
+      Outcome: refines mesocosm.1. The manager sees locations and counts of the line. Other knowledge needs sensing or a report.
+
+      Links: area Mesocosm · draws on 1473, 1476, 1498 · plans living-world · summary The manager sees locations and counts of the line. Other knowledge needs sensing or a report.
+
+1500. **An occupied home without a stand.**
+      2026-12-28. Seven of the 59 homes on seed 1 have nobody placed. Mark: "Open that site in management and watch mode. Explain why deployment is unavailable and let me choose another home. (Recommended)"
+      Outcome: refines mesocosm.1. Stay at the requested home and watch when nobody can deploy. A new selection is explicit.
+
+      Links: area Mesocosm · draws on 1497, 1498 · plans living-world · summary Stay at the requested home and watch when nobody can deploy. A new selection is explicit.
+
+1501. **One focus for a deployment.**
+      2026-12-28. The runtime admits one played subject. A home can have several placed residents. Mark: "Let me select one or more, with a single camera focus. Quick Play takes one. Keep the deployment roster separate from camera focus. (Recommended)"
+      Outcome: refines mesocosm.1. Keep the selected roster independently of camera focus. Quick Play deploys one member.
+
+      Links: area Mesocosm · draws on 1469, 1477, 1498 · plans living-world · summary Keep the selected roster independently of camera focus. Quick Play deploys one member.
+
+1502. **An explicit request to travel from home.**
+      2026-12-28. Seed 3 offers four adjacent destinations outside its homes. Mark: "Keep this as an explicit travel request from a placed resident. Identify the actual starting site. Only occupied homes go in the picker. (Recommended)"
+      Outcome: refines mesocosm.1. A fringe request starts at a real source. It never claims arrival.
+
+      Links: area Mesocosm · draws on 1473, 1498 · plans living-world · summary A fringe request starts at a real source. It never claims arrival.
+
+1503. **A travel request reaches a decision.**
+      2026-12-28. Seed 1 member 110 decides every 360 ticks. The first turn was 250 ticks away and the suggestion lasted 60. Mark: "Keep it through at least the next decision, then let it expire normally. The creature can decline. Show whether it had a chance to consider it. (Recommended)"
+      Outcome: refines mesocosm.2. Record consideration separately from compliance. Never turn a travel request into forced movement.
+
+      Links: area Mesocosm · draws on 1473, 1502 · plans living-world · summary Record consideration separately from compliance. Never turn a travel request into forced movement.
+
+1504. **Following a newborn recruits it.**
+      2026-12-28. The birth question could replace the followed parent. Mark: "Offer to recruit the newborn. Following it recruits it, keeping the parent in the expedition. Otherwise it stays in the local population. (Recommended)"
+      Outcome: refines mesocosm.1. Recruit on acceptance, retaining the parent. An unselected newborn remains a resident.
+
+      Links: area Mesocosm · draws on 1469, 1470, 1501 · plans living-world · summary Recruit on acceptance, retaining the parent. An unselected newborn remains a resident.
+
+1505. **A common composition language.**
+      2026-12-28. What can an author save and exchange with a generator, given native body recipes and proposed tabletop nodes? Mark: "(Recommended) One composition language with domain-specific operations. Authors and generators can exchange reusable subgraphs; each domain compiles its own native rules."
+      Outcome: refines schema.8 and applies host.2. Use the same reusable definitions for authored and generated content. Each domain compiles its own operations.
+
+      Links: area The sim's schema and saves · draws on 41, 114, 1014, 1259, 1495, composition-and-behavior D1 · plans composition-and-behavior, sim, sim-host, tabletop-application, functional-generation · summary Use the same reusable definitions for authored and generated content. Each domain compiles its own operations.
+
+1506. **Local controllers grow with the body.**
+      2026-12-28. W4 has starting patterns for zero, two, four and six or more legs. What controls other bodies? Mark: "(Recommended) Growth produces local controllers and their connections. Gaits are inherited starting patterns; feedback and practice can change coordination. Keep mechanical limits and foot placement in the shared motor."
+      Outcome: refines bodies.16 and applies stack.12. Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits.
+
+      Links: area Bodies and anatomy · draws on 1079, 1088, 1123, 1489, 1494, composition-and-behavior D2 · plans composition-and-behavior, final-shape, bodies, wing-phenotype-contract, lineage-rounds, eponym-overlay · summary Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits.
+
+1507. **Practice changes the structure of a personal policy.**
+      2026-12-28. The founding scorer starts with eight hidden units. Can a member change its own structure? Mark: "Practice can also create and retire processing units during life, paid for by the body. Keep acquired changes distinct from inheritance."
+      Outcome: refines directing.4 and bodies.10. Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit.
+
+      Links: area Directing and play · draws on 1051, 1079, 1302, 1399, 1484, 1485, composition-and-behavior D3 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, bodies, mordial · summary Practice may change weights, connections and processing units at bodily cost. Personal structure is not an inherited edit.
+
+1508. **Different choices at different scales.**
+      2026-12-28. In a forced comparison each background clock kept 12 of 68 home when meals were due; the minute kept zero. How closely must they agree? Mark: "3, 1 for inspiration if that works (or broad similarity with differences is ok too!), but three is totally fine!" Option 3 was “Allow different behavior models by scale. Qualify them on ecological outcomes and preserved personal history rather than matching decision distributions.” Option 1 was “Keep the same competing options and eligibility rules. Allow grouped estimates of choices, checked against individual behavior across seeds, with exact accounting.”
+      Outcome: refines processes.6 and applies processes.1. Option 3 governs: qualify different choice models by ecological outcomes and preserved histories. Option 1, common options and eligibility with grouped choices compared to individuals across seeds, is inspiration. Choice distributions need not match.
+
+      Links: area Processes and rules · draws on 232, 1163, 1165, 1463, 1494, composition-and-behavior D4 · plans composition-and-behavior, cosmograph-simplification, daily-settlement, sim-execution, living-world, mordial · summary Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions.
+
+1509. **Practice-induced growth varies by lineage.**
+      2026-12-28. If a creature remembers six responses and keeps three ready, how can it fund a new unit? Mark: "Let each lineage regulate whether, when and how much practice can induce growth, within physical and resource limits."
+      Outcome: refines bodies.10. Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources.
+
+      Links: area Bodies and anatomy · draws on 1079, 1484, 1485, 1507, composition-and-behavior D5 · plans composition-and-behavior, bodies, lineage-rounds, biological-continuity · summary Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources.
+
+1510. **A lock protects against replacement, not injury.**
+      2026-12-28. The body loses support for two of six memories. Which survive? Mark: "(Recommended) Follow the damage. A broken signal path can leave a memory unreachable; destruction of its physical support can erase it, even if locked."
+      Outcome: refines bodies.10 and directing.4. Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock.
+
+      Links: area Bodies and anatomy · draws on 1484, 1485, 1486, 1509, composition-and-behavior D6 · plans composition-and-behavior, bodies, mesocosm-overlay, mesocosm-game · summary Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock.
+
+1511. **Explicit recall priorities and environmental cues.**
+      2026-12-28. Which of six remembered responses should occupy three ready places? Mark: "3, until the suggestions are good enough, then perhaps 2, 1 for creatures the player isn't directing? i pictured environmental triggers that you could tie to abilities, which would also work off a prioritization system like a rimworld work tab. but that might be naive! a node based editor would probably work just as well, idk"
+      Outcome: refines directing.4. Option 3: explicit priorities govern recall. Learning can suggest changes. Option 2, learned ranking influenced by standing advice, is a possibility, not an automatic transition. Option 1 is autonomous learned ranking.
+
+      Links: area Directing and play · draws on 1400, 1401, 1482, 1485, 1486, 1487, composition-and-behavior D7 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, lineage-rounds · summary Use explicit priorities and environmental triggers for recall. Learning may propose changes.
+
+1512. **Teaching can convey a construction pattern.**
+      2026-12-28. What can a learner receive when it lacks the teacher's newly grown circuit? Mark: "Also let teaching convey a construction pattern within compatible lineages. The receiver must pay to grow it and the pattern stays acquired."
+      Outcome: refines processes.14 and applies bodies.10. A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired.
+
+      Links: area Processes and rules · draws on 1053, 1058, 1302, 1354, 1507, 1509, composition-and-behavior D8 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, lineage-rounds · summary A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired.
+
+1513. **Delegate a priority sheet to the creature.**
+      2026-12-28. When do explicit priorities stop governing, especially when a player leaves a group unattended? Mark: "let me delegate to the creature, so i can always get baseline behavior. that's a mode, and you can base it on a cleared priority sheet so they'll set their own, or off an existing one they'll modify as they go. that's something I always wanted from rimworld: colonists that learn their job (making those titles they have actually useful). here, i could see separate individuals assuming composable ecological roles (or, i guess, like character traits that they assume and release as their internal conditions change w/rt the external conditions?) within their abilities and temperaments, like a bigger than average one might be a grazer / defender, or a fertile one that manages young might be a breeder / brooder that gets food brought to it from others...? idk!"
+      Outcome: refines directing.4 and mesocosm.2 and applies bodies.1. Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421.
+
+      Links: area Directing and play · draws on 1201, 1400, 1401, 1421, 1511, composition-and-behavior D9 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, cosmograph-simplification · summary Delegate from a cleared sheet or let the learner change an existing one. Overlapping roles as descriptions of changing contributions are a reading under 1201 and 1421.
+
+1514. **One table and node view for recall.**
+      2026-12-28. How should a player edit an environmental trigger? Mark: "(Recommended) One editable priority table with environmental conditions per ability. Open a row as nodes for compound conditions; edits work both ways."
+      Outcome: refines host.2 and applies directing.4. The priority table and the node view edit the same condition, in both directions.
+
+      Links: area Host and network · draws on 1482, 1487, 1495, 1505, 1511, 1513, composition-and-behavior D10 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host, final-shape · summary The priority table and the node view edit the same condition, in both directions.
+
+1515. **Compatibility for teaching across lineages.**
+      2026-12-28. Case 1053 limited cross-lineage teaching to acts. When can a learner receive a construction pattern? Mark: "(Recommended) Allow teaching across lineages when the learner can reproduce the required functions and connections. Teach the pattern, not the teacher’s weights; otherwise imitate the act."
+      Outcome: refines processes.14 and ecology.7 and amends case 1053. Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
+
+      Links: area Processes and rules · draws on 1053, 1058, 1242, 1243, 1509, 1512, composition-and-behavior D11 · amends 1053 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, lineage-rounds · summary Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ.
+
+1516. **A resident without a stand still counts.**
+      2026-12-28. Seven residents remained at site 2 after the crossing. Five stood near the groups on the map. Two could not find a supported unoccupied stand within the search budget. Mark: "Keep seven residents. Show five placed and two unplaced when known. Retry placement when circumstances change. (Recommended)"
+      Outcome: refines presentation.7. Distinguish known residents from those placed. Retry on changed conditions without inventing poses.
+
+      Links: area Presentation · draws on 1497, 1499, 1500 · plans living-world · summary Distinguish known residents from those placed. Retry on changed conditions without inventing poses.
+
+1517. **Care can motivate action.**
+      2026-12-28. The learner checks the actor's mood and holdings. What can make a costly delivery worth learning? Mark: "(Recommended) Caring about particular others can itself be a drive. Lineage, temperament, bonds and experience shape whose outcomes matter, including partners of other species."
+      Outcome: refines directing.4 and applies bodies.9. A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
+
+      Links: area Directing and play · draws on 526, 527, 566, 1401, 1421, 1513, composition-and-behavior D12 · plans composition-and-behavior, mesocosm-overlay, mesocosm-game · summary A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care.
+
+1518. **Coordination depends on the creatures involved.**
+      2026-12-28. How can two potential providers avoid duplicating a trip when one delivery is already on its way? Mark: "(Recommended) Let capacity vary. Some react to unmet need, some learn who usually helps, and some can signal intent, request relief or arrange a handoff."
+      Outcome: refines directing.4 and applies directing.9 and mesocosm.7. Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind.
+
+      Links: area Directing and play · draws on 1201, 1220, 1421, 1444, 1445, 1513, 1517, composition-and-behavior D13 · plans composition-and-behavior, cosmograph-simplification, everyday-life, mesocosm-overlay · summary Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind.
+
+1519. **Composing priorities for a way of working.**
+      2026-12-28. Can a creature learn a set of priorities together, such as warming, calling and vigilance? Mark: "Also let the player save, combine and delegate such bundles explicitly as parts of a priority sheet. Each recipient needs the abilities."
+      Outcome: refines mesocosm.2 and directing.4 and applies schema.8. Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses.
+
+      Links: area Mesocosm · draws on 1201, 1485, 1487, 1505, 1513, 1514, composition-and-behavior D14 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Learn related priorities together. Players can also save, combine and delegate bundles. A recipient still needs the underlying abilities and responses.
+
+1520. **Learning to cover for a specialist.**
+      2026-12-28. When one specialist takes nearly all the opportunities to practise, what can prepare substitutes? Mark: "Also let a player request rotation, shared practice or apprenticeship. Members still weigh those requests against actual needs."
+      Outcome: refines processes.13 and mesocosm.2 and applies processes.14. Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning.
+
+      Links: area Processes and rules · draws on 1053, 1400, 1421, 1512, 1515, 1518, composition-and-behavior D15 · plans composition-and-behavior, everyday-life, mesocosm-game, mesocosm-overlay · summary Members can learn the value of keeping alternatives practised. Players can request rotation, shared practice or apprenticeship. Competence requires actual learning.
+
+1521. **Partial delegation.**
+      2026-12-28. Can a player retain some priorities and delegate the rest of the same sheet? Mark: "(Recommended) Yes. I can keep selected rows or bundles under my control and delegate the others. A creature can suggest changes to mine, but not write them."
+      Outcome: refines mesocosm.2 and directing.4. Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities.
+
+      Links: area Mesocosm · draws on 1400, 1513, 1514, 1519, composition-and-behavior D16 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Keep explicit rows or bundles beside delegated ones. Suggestions cannot rewrite player priorities.
+
+1522. **Overlapping priorities compete by response.**
+      2026-12-28. Brooding and defence each list three responses including vigilance. Which of the five distinct responses get three ready places? Mark: "(Recommended) Rank individual responses together. The highest applicable priority for a shared response counts once. I can inspect and edit the combined order."
+      Outcome: refines directing.4 and host.2. Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
+
+      Links: area Directing and play · draws on 1482, 1485, 1486, 1514, 1519, 1521, composition-and-behavior D17 · plans composition-and-behavior, mesocosm-game, mesocosm-overlay, sim-host · summary Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable.
+
+1523. **A custom learned in parts.**
+      2026-12-28. Can a custom arise before anyone can copy or explain it? Directing 3 treats copying an unfamiliar act without reward as evidence of sapience. Two creatures could instead learn opposite halves of a handoff through repeated, rewarded interactions. Mark: "(Recommended) Yes. Let each learn its part from the others’ responses. A custom can persist even if nobody knows the whole arrangement."
+      Outcome: refines schema.7 and processes.14 and applies directing.3. Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole.
+
+      Links: area The sim's schema and saves · draws on 165, 167, 169, 1053, 1055, 1262, 1354, 1518, 1520, composition-and-behavior D18 · plans composition-and-behavior, mesocosm-overlay, biological-continuity, sim · summary Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole.
+
+1524. **Learning to value a practice.**
+      2026-12-28. What can make a creature prefer the local way once two methods work equally well? Cases 169 and 1517 allow prestige and concern for others. Schema 4 distinguishes expecting something from approving of it. Mark: "(Recommended) Some can learn that the practice itself matters. They may approve, object or spend effort correcting others, depending on temperament, ties and experience."
+      Outcome: refines schema.4 and applies schema.5 and processes.13. Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them.
+
+      Links: area The sim's schema and saves · draws on 169, 1006, 1271, 1517, 1523, composition-and-behavior D19 · plans composition-and-behavior, everyday-life, mesocosm-overlay · summary Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them.
+
+1525. **Passing on how to train replacements.**
+      2026-12-28. Can a group pass on how it trains replacements? Case 1520 lets a player request 3 arrangements: rotation, shared practice and apprenticeship. A group could also learn to bring a novice on every second trip. Mark: "(Recommended) Yes. Members can learn, initiate and pass on the training arrangement itself, even if it costs them productive trips."
+      Outcome: refines processes.13 and applies processes.14 and mesocosm.2. Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes.
+
+      Links: area Processes and rules · draws on 1053, 1512, 1515, 1519, 1520, 1521, 1523, composition-and-behavior D20 · plans composition-and-behavior, mesocosm-overlay, everyday-life · summary Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes.
+
+1526. **What survives the last practitioner.**
+      2026-12-28. What can survive the last practitioner? The overlay plan says a note held by zero living members is lost; Record 3 lets physical records outlive their makers. A marked watch post and a readable instruction can preserve different things. Mark: "(Recommended) A surviving record can teach what it actually conveys to a capable reader. A worn path or layout can prompt reconstruction. Distinguish revival, reconstruction and continuous practice."
+      Outcome: refines schema.7 and applies record.3 and directing.4. A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
+
+      Links: area The sim's schema and saves · draws on 129, 165, 171, 1476, 1487, 1523, 1525, eponym-overlay D1, composition-and-behavior D21 · plans composition-and-behavior, sim, mesocosm-overlay, eponym-overlay · summary A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
+
+1527. **Publishing a long passage.**
+      2026-12-28. Intervening at second 40 could discard all 40 seconds of work on a quiet day that took 47 seconds before drawing. Mark: "Publish shorter stretches as they finish, then continue automatically. Input acts at the latest visible tick. A configurable wall-time budget per stretch can limit lost work. (Recommended)"
+      Outcome: refines mesocosm.5. Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick.
+
+      Links: area Mesocosm · draws on 1477, 1501 · plans living-world · summary Publish completed stretches and continue to the original tick limit. Intervene at the latest presented tick.
+
+1528. **The budget for one stretch.**
+      2026-12-28. Seeds 1 and 42 averaged 33 and 76 ms per simulated minute before drawing. Mark: "One second, about 30 or 13 minutes of simulation at those rates. Keep the duration adjustable. (Recommended)"
+      Outcome: refines mesocosm.5. Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable.
+
+      Links: area Mesocosm · draws on 1527 · plans living-world · summary Default to one second of work per stretch. Finish a minute already in progress and make the duration adjustable.
+
+1529. **A group must found its polity.**
+      2026-12-28. Can a group found a polity without anyone setting out to do it? Cases 81 and 987 require a constitutional act and choose the method by members’ preferences. Today FoundPolity takes a specified method and 1 or 2 initial members. Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction"
+      Outcome: refines schema.2 and processes.12 and applies schema.5. Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding.
+
+      Links: area Processes and rules · draws on 8, 63, 81, 133, 985, 986, 987, 1024, 1523, 1524, everyday-life D13 · plans everyday-life, composition-and-behavior, sim · summary Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding.
+
+1530. **Recognizing a faction’s office.**
+      2026-12-28. How does an office get its holder? The 3 current decision policies use constitutional members, named representatives or an authored deciding act. Case 56 makes office a rank the polity asserts. Mark: "Also allow a polity to recognize a recurring office that a faction already fills by consent, preserving its prior history without backdating authority."
+      Outcome: refines schema.4 and applies schema.5 and processes.12. An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on.
+
+      Links: area The sim's schema and saves · draws on 56, 63, 986, 988, 1523, 1525, 1529, everyday-life D14 · plans everyday-life, composition-and-behavior, sim · summary An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on.
+
+1531. **What can count as law.**
+      2026-12-28. Can custom itself supply law? Cosmograph stores a law’s text and parameters, but its 3 institutional requests are act, amend and end. A rationing dispute could turn on what ‘the young eat first’ has meant in practice. Mark: "(Recommended) Each polity can recognize enactments, prior judgments or living custom as sources. Record which source and interpretation governed each case."
+      Outcome: refines schema.5 and applies schema.1 and processes.12. Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case.
+
+      Links: area The sim's schema and saves · draws on 64, 81, 134, 769, 988, 989, 1444, 1524, 1529, everyday-life D15 · plans everyday-life, composition-and-behavior, sim · summary Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case.
+
+1532. **Rival claims to an office.**
+      2026-12-28. Who settles a disputed succession? The current code rejects a changed electorate and asks for a fresh proposal. Case 134 says force outside the constitution founds a new polity. What if 2 claimants each have a plausible case under the same rules? Mark: "(Recommended) Let rival claims attract different recognition. Keep contested acts and who honored them. Use the polity’s own means to settle them, if it can."
+      Outcome: refines processes.12 and applies schema.4 and schema.5. Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
+
+      Links: area Processes and rules · draws on 65, 134, 135, 136, 138, 990, 992, 1530, 1531, everyday-life D16 · plans everyday-life, sim, composition-and-behavior · summary Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
+
+1533. **One snapshot format for both kinds of world.**
+      2026-12-28. Ordinary saves use v6. Biological continuity already writes v7. Loading a v7 without continuity is valid in the full reader, but the incremental reader disagreed. Mark: "Use v8 for all snapshots. Upgrade v6 and v7 by replaying once, preserving the saved rules, including v7 with continuity off. (Recommended)"
+      Outcome: refines schema.9. Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version.
+
+      Links: area The sim's schema and saves · draws on 1372, 1491, 1493 · plans final-shape · summary Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version.
+
+1534. **Retiring pre-v6 saves.**
+      2026-12-28. All five checked-in native JSON saves predate v6. Refuge opens a v5 world in the product. Mark: "Convert the shipped opening and replace old replay tests with explicit rejection tests. Drop the old decoders entirely."
+      Outcome: refines schema.9. Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats.
+
+      Links: area The sim's schema and saves · draws on 1493, 1533 · plans final-shape · summary Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats.
+
+1535. **A session reads an ordered world history.**
+      2026-12-28. Asked about the boundary of the working tail. Mark: "Hm. What if world saves were a serial chain; such that you could selectively remove, replace, or reorganize the links? And a session save would be a reading of that chain, such that to continue a save, you need the correct world link order for that save, and you accept that changes to prefigured future from where you choose to play will fork it (like a mod order conflict in rimworld or mount and blade, but for historical continuity?)."
+      Outcome: refines record.4 and schema.9. A session identifies an ordered path through world history. Playing differently at an earlier point forks the path.
+
+      Links: area Record and history · draws on 104, 1269, 1493 · plans final-shape · summary A session identifies an ordered path through world history. Playing differently at an earlier point forks the path.
+
+1536. **The unit of historical editing.**
+      2026-12-28. One accepted month advances 43,830 ticks. Which unit should a player rearrange? Mark: "A named stretch between save points, with shorter checkpoints and commands inside. Split only at a verified point. (Recommended)"
+      Outcome: refines record.4 and schema.9. Give each stretch a name. Only verified save points can divide it.
+
+      Links: area Record and history · draws on 1535 · plans final-shape · summary Give each stretch a name. Only verified save points can divide it.
+
+1537. **Which links a bookmark needs.**
+      2026-12-28. A snapshot can resume without simulating the past. Which parts still have to be there? Mark: "Require the exact ordered links through the bookmark. Check the chain and restore the nearest snapshot. Later links are optional until you follow that future. (Recommended)"
+      Outcome: refines record.4 and schema.9. Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future.
+
+      Links: area Record and history · draws on 1535, 1536 · plans final-shape · summary Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future.
+
+1538. **Replacing the past.**
+      2026-12-28. A later action may name a life removed by a change to earlier events. Mark: "Treat a replacement as a new starting state. Discard the affected future on that path rather than trying to replay it."
+      Outcome: refines record.4 and schema.9. A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source.
+
+      Links: area Record and history · draws on 1535, 1537 · plans final-shape · summary A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source.
+
+1539. **Keeping prior paths.**
+      2026-12-28. How should a short working history coexist with links another session needs? Mark: "Keep immutable shared links for saved paths and a bounded working tail. Removing a link from one path leaves it available to the others. (Recommended)"
+      Outcome: refines record.4 and schema.9. Bound the working tail independently of immutable history referenced by other paths.
+
+      Links: area Record and history · draws on 1493, 1538 · plans final-shape · summary Bound the working tail independently of immutable history referenced by other paths.
+
+1540. **Where links live.**
+      2026-12-28. Option 1 was “Use a shared history directory beside local bookmarks. Keep existing standalone traces and campaign files portable, with import/export between them and the linked history.” Mark: "1; but has relevance to eidetic, hagiography, i bet..."
+      Outcome: refines record.4 and schema.9. Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
+
+      Links: area Record and history · draws on 1539 · plans final-shape · summary Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

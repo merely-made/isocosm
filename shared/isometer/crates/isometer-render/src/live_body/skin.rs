@@ -36,6 +36,8 @@ const LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
         2 => Uint32,
         3 => Uint16x4,
         4 => Float32x4,
+        5 => Float32x4,
+        6 => Uint32x3,
     ],
 };
 
@@ -253,7 +255,7 @@ impl SkinGpu {
             self.cache(device, skin.mesh, clock, limit, stats);
             let head = SlotHead {
                 model: model_matrix(body, Yaw::Zero, [0; 3], [0; 3]).to_cols_array_2d(),
-                lanes: [lanes[index][0], lanes[index][1], 0.0, 0.0],
+                lanes: [lanes[index][0], lanes[index][1], f32::from_bits(body.pattern_seed), 0.0],
             };
             let at = slot * STRIDE;
             bytes[at..at + size_of::<SlotHead>()].copy_from_slice(bytemuck::bytes_of(&head));

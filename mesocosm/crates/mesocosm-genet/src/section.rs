@@ -29,7 +29,6 @@ use isometer::{
 };
 
 pub const SLAB_HALF_HEIGHT: f32 = 28.0;
-const PALETTE: u32 = 3;
 
 pub const PAN_STEP: f32 = 2.0;
 
@@ -156,7 +155,7 @@ impl Section {
             column_half: 0.0,
             light_block: light::fixed(),
             body_light: 1.0,
-            grade: Grade::retro(PALETTE),
+            grade: Grade::clay(),
             terrain_appearance: None,
             width,
             height,

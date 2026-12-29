@@ -21,6 +21,16 @@ fn boxed(shape: &str) -> Result<([i32; 3], &'static str), String> {
         "part-shape:point" => ([1, 1, 1], ""),
         "part-shape:tube" => ([2, 1, 1], "part-shape:tube"),
         "part-shape:shell" => ([2, 2, 2], "part-shape:shell"),
+        "part-shape:snout" => ([2, 2, 3], "part-shape:snout"),
+        "part-shape:jaw" => ([2, 1, 3], "part-shape:jaw"),
+        "part-shape:ear" => ([1, 2, 1], "part-shape:ear"),
+        "part-shape:horn" => ([1, 3, 1], "part-shape:horn"),
+        "part-shape:wing" => ([4, 1, 3], "part-shape:wing"),
+        "part-shape:fin" => ([1, 3, 2], "part-shape:fin"),
+        "part-shape:crest" => ([1, 2, 3], "part-shape:crest"),
+        "part-shape:pincer" => ([1, 1, 3], "part-shape:pincer"),
+        "part-shape:branch" => ([4, 1, 1], "part-shape:branch"),
+        "part-shape:joint" => ([1, 1, 1], "part-shape:joint"),
         other => return Err(format!("a box cannot show {other}")),
     })
 }

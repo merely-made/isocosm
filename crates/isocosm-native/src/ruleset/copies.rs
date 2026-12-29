@@ -146,7 +146,7 @@ impl State {
             }
         }
         self.pass_place(from, to);
-        let mut map = self.map();
+        let mut map = self.records();
         let first = effects::copy_creature(&mut map, from, to, &ids)?;
         self.system_data = map.system_data;
         Ok(first)
@@ -157,7 +157,7 @@ impl State {
         self.awaits(copy)?;
         let theirs = items(self.inventories.get(&copy));
         let own: BTreeSet<ItemId> = items(self.inventories.get(&to)).difference(unique).cloned().collect();
-        let mut map = self.map();
+        let mut map = self.records();
         effects::settle_copy(&mut map, &Settled {
             copy, to, first, kept, copy_items: &theirs, items: &own,
         })?;

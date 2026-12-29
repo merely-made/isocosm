@@ -28,7 +28,7 @@ fn immune(state: &State, kind: &str, healer: TokenId, target: TokenId, now: Elap
     }
 }
 
-fn restore(map: &mut MapDocument, r: &records::Records, build: &Build, id: TokenId, amount: i64) -> Result<String, String> {
+fn restore(map: &mut RuleRecords, r: &records::Records, build: &Build, id: TokenId, amount: i64) -> Result<String, String> {
     let max = pf2e::derive::derive(r, build).hp_max;
     let sheet = map.sheets.get_mut(&id).ok_or("no sheet")?;
     if sheet.int("dead").unwrap_or(0) > 0 {
@@ -48,7 +48,7 @@ fn restore(map: &mut MapDocument, r: &records::Records, build: &Build, id: Token
     Ok(note)
 }
 
-fn medicine(state: &mut State, map: &mut MapDocument, session: &mut Session, healer: TokenId, target: TokenId,
+fn medicine(state: &mut State, map: &mut RuleRecords, session: &mut Session, healer: TokenId, target: TokenId,
     rolls: &mut Vec<RollRecord>) -> Result<(String, Degree), String> {
     let hb = build(state, healer)?;
     if !hb.trained("medicine") {
@@ -74,7 +74,7 @@ fn medicine(state: &mut State, map: &mut MapDocument, session: &mut Session, hea
     Ok((format!("{}: {note}", result.name()), result))
 }
 
-pub(super) fn battle_medicine(state: &mut State, map: &mut MapDocument, session: &mut Session,
+pub(super) fn battle_medicine(state: &mut State, map: &mut RuleRecords, session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>, access: OrdinaryAccess, actor: u64, target: u64,
     rolls: &mut Vec<RollRecord>) -> Result<String, String> {
     let a = frame::authorize(session, access, actor)?;
@@ -114,7 +114,7 @@ pub(super) fn battle_medicine(state: &mut State, map: &mut MapDocument, session:
     Ok(format!("Character {actor} uses Battle Medicine on {target} ({adjacent}): {note}"))
 }
 
-pub(super) fn begin(state: &mut State, map: &MapDocument, session: &Session, access: OrdinaryAccess,
+pub(super) fn begin(state: &mut State, map: &RuleRecords, session: &Session, access: OrdinaryAccess,
     actor: u64, target: u64, kind: &str) -> Result<String, String> {
     let a = frame::authorize(session, access, actor)?;
     let t = token(target)?;
@@ -145,7 +145,7 @@ pub(super) fn begin(state: &mut State, map: &MapDocument, session: &Session, acc
         if kind == "rest" { "8 hours' rest" } else { "Treat Wounds (10 minutes)" }))
 }
 
-pub(super) fn complete(state: &mut State, map: &mut MapDocument, session: &mut Session, access: OrdinaryAccess,
+pub(super) fn complete(state: &mut State, map: &mut RuleRecords, session: &mut Session, access: OrdinaryAccess,
     actor: u64, rolls: &mut Vec<RollRecord>) -> Result<String, String> {
     let a = frame::authorize(session, access, actor)?;
     let now = elapsed_clock(session, Some(state))?;

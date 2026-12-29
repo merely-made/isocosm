@@ -170,7 +170,7 @@ fn inspect(path: &str) -> Result<(), String> {
     )?;
     let report = host.read(|session, sections| -> Result<_, String> {
         let state=isocosm_native::ruleset::State::read(sections)?.ok_or("no saved edition state")?;
-        let map=state.map();
+        let map=state.records();
         if map.system_data != state.current_map(session)?.system_data {
             return Err("saved effect lifecycle differs from the accepted native clock".into());
         }

@@ -14,15 +14,26 @@ pub fn app_css() -> String {
 .overlay-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .overlay-title { font-size: 16px; font-weight: bold; color: #e8ebf2; }
 .overlay-actions { display: flex; gap: 6px; }
-.vtt-page { z-index: 1000004; }
 "#,
     );
-    css.push_str(crate::vtt_page::CSS);
-    css.push_str(crate::vtt_page::form::CSS);
-    css.push_str(crate::vtt_page::sheet::CSS);
-    css.push_str(crate::vtt_page::BOARD_CSS);
+    css.push_str(crate::table_map::page::panels::CSS);
+    css.push_str(crate::table_map::page::panels::form::CSS);
+    css.push_str(crate::table_map::page::panels::sheet::CSS);
     css.push_str(crate::table_map::page::CSS);
+    css.push_str(crate::world_editor::CSS);
     css.push_str(crate::start::CSS);
     css.push_str(crate::fields::CSS);
-    css
+    use isomere::{Seeds, Srgb};
+    let seeds = Seeds::anchors(
+        Srgb::rgb(0x14,0x16,0x1d), Srgb::rgb(0xcf,0xd3,0xdd),
+        Srgb::rgb(0x99,0xa5,0xb9), Srgb::rgb(0x72,0xc1,0xa4),
+    );
+    css.push_str(r#"
+.app { background-color: var(--isomere-background); color: var(--isomere-ink); }
+.map-side, .campaign-panel { background-color: var(--isomere-panel); color: var(--isomere-ink); }
+.campaign-card { background-color: var(--isomere-card); border-color: var(--isomere-card-border); }
+.campaign-tab-selected, .campaign-action { background-color: var(--isomere-accent); color: var(--isomere-accent-ink); }
+.campaign-action-help { color: var(--isomere-help); }
+"#);
+    isomere::sheet(&seeds,&css)
 }

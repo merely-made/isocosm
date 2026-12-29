@@ -1,4 +1,4 @@
-use super::{Grade, PALETTE, Section};
+use super::{Grade, Section};
 use isometer::lens::{Surface, TerrainAppearance, TerrainPalette};
 use isometer::space::Materials;
 
@@ -24,7 +24,7 @@ impl Section {
         let before = (self.grade, self.terrain_appearance);
         if style.resolved() == TerrainStyle::Classic {
             self.terrain_appearance = None;
-            self.grade = Grade::retro(PALETTE);
+            self.grade = Grade::clay();
             if before != (self.grade, self.terrain_appearance) {
                 self.invalidate_query();
             }

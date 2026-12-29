@@ -48,7 +48,7 @@ impl Shown {
     }
 
     pub fn material(&self, at: Cell) -> u8 {
-        palette::plain(self.whole.material(self.local(at)).unwrap_or(0))
+        self.whole.material(self.local(at)).unwrap_or(0)
     }
 
     pub fn person(&self, body: u64) -> Option<&MapPerson> {
@@ -92,9 +92,8 @@ fn painted(map: &TableMap, origin: Cell, cells: Vec<(Cell, u16)>) -> Vec<([i32; 
             "world:soil" if bare => palette::TURF,
             _ => palette::index(material),
         };
-        let built = !key(material).starts_with("world:");
         let local = [0, 1, 2].map(|k| (at[k] - origin[k]) as i32);
-        (local, palette::shaded(slot, at, map.cells_per_square, built))
+        (local, slot)
     });
     placed.collect()
 }

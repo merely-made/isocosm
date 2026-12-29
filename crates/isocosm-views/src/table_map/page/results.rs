@@ -1,5 +1,5 @@
 use super::*;
-use crate::vtt_page::SHEETS;
+use crate::table_map::page::panels::SHEETS;
 
 const NOTED: &str = "ruleset-log:";
 const RESULT: &str = "Result";
@@ -37,7 +37,7 @@ fn faces(roll: &str) -> String {
 }
 
 fn drawn(note: &Noted) -> UiChild {
-    let mut parts = vec![line("story-words", crate::vtt_page::plain_words(&note.words))];
+    let mut parts = vec![line("story-words", crate::table_map::page::panels::plain_words(&note.words))];
     if !note.dice.is_empty() {
         parts.push(line("story-who", note.dice.clone()));
     }

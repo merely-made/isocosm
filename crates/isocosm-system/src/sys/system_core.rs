@@ -212,7 +212,7 @@ impl System {
         effective
     }
 
-    pub fn effective_map_sheet(&self, map: &isocosm_core::MapDocument, token: TokenId,
+    pub fn effective_map_sheet(&self, map: &isocosm_core::RuleRecords, token: TokenId,
         sheet: &SheetData, inventory: Option<&Inventory>) -> Result<SheetData, String> {
         let equipped = self.effective_sheet(sheet, inventory);
         crate::active_effects::project_sheet(map, token, inventory, &equipped)

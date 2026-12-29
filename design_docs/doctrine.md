@@ -42,19 +42,20 @@ situation into an action; everything else is a relation, a record or a field
 over the things that do. The agent kinds are compositions: a creature; a
 faction, a relation acting through its members (one a person defines is a
 party); a polity, factions with a collective methodology and so a state; a
-lineage, kith and kin. A settlement is a faction until it has a methodology;
-a region is terrain. Method goes by tier: reactive creatures,
-belief-desire-intention denizens, normative characters; a creature becomes a
-denizen when the record keeps it, names it or relates it. State is one ledger
-read more coarsely up the levels, the collective providing the coarsening:
-body needs matter less as factions and polities grow.
+lineage, kith and kin. Alignment can spontaneously produce a faction.
+Only a group decision or process can establish a polity's own method.
+A settlement is a faction until then; a region is terrain.
+Method goes by tier: reactive creatures, belief-desire-intention denizens,
+normative characters; a creature becomes a denizen when the record keeps
+it, names it or relates it. State is one ledger read more coarsely up the
+levels, the collective providing the coarsening: body needs matter less
+as factions and polities grow.
 
 *Not each verified:* the tiers' agent methods.
 
-Links: draws on 8, 9, 37, 38 · summary Own state exactly where there is own method; agent kinds are compositions; method by tier; one ledger read coarser up the levels.
+Links: draws on 8, 9, 37, 38, 1529 · summary State follows method. Alignment can produce a faction. A polity requires a collective process establishing its method.
 
-*Refined 2026-10-22: the founding record's five nouns open it, from the
-design record's §3.1 (Mark: "Cite the founding record").*
+*Refined 2026-12-28 from case 1529. Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction"*
 
 ### Schema 3. Provenance and identity
 
@@ -86,39 +87,48 @@ it and the trust placed in it; whether a person may be owned is one, held or
 rejected like any other. Every agent's alignment comes from its acts: a
 sophont's; a faction's, weighting its members' by their influence; a
 polity's, from its decisions. Standing is alignment, reputation (the reach of
-one's deeds among those who know of them) and rank a polity asserts. A person's
-opinion follows the character. Direct dealings, reports, kinship and faction
-ties count insofar as the observer knows them. Lineage regard for a player's
-persona enters the creature bond under Mesocosm 2.
+one's deeds among those who know of them) and rank a polity asserts.
+A faction may fill a recurring office by consent. A polity can recognize
+that office. Preserve its history; polity authority starts at recognition.
+A person's opinion follows the character. Direct dealings, reports, kinship
+and faction ties count insofar as the observer knows them. Lineage regard
+for a player's persona enters the creature bond under Mesocosm 2.
+Some learn to value a practice for itself. Expecting it, approving of it
+and spending effort to correct others differ. Temperament, ties and
+experience matter. Approval grants no authority over another.
 
 *Status:* the sim folds direct deeds between two subjects into standing.
-Opinion from reports and known ties, and its use by sapient peers, are owed.
+Office recognition, learning to value a practice, opinion from reports
+and known ties and its use by sapient peers are owed.
 
-Links: draws on 50, 51, 56, 79, 151, 1271 · summary A tenet relates a process to its effect with opinion and trust; alignment comes from acts at every rung; standing is alignment, reputation, rank.
+Links: draws on 50, 51, 56, 79, 151, 1271, 1524, 1530 · summary Alignment follows acts. Reputation and political rank differ. Recognizing a faction's office preserves its history without backdating authority.
 
-*Refined 2026-12-02 from case 1271. Mark chose "all the recommendations".*
+*Refined 2026-12-28 from case 1530. Mark: "Also allow a polity to recognize a recurring office that a faction already fills by consent, preserving its prior history without backdating authority."*
 
 ### Schema 5. Polities
 
-A polity enforces with what it provides and asserts, withholding provision or
-revoking rank, office, membership, property, home or borders; force is one
-means among any, and its way of deciding suggests its means. Efficacy is read
-as a track record, never asserted, and the gap between the constitution and
-its members' preference is its legitimacy. A polity has a focus, not a size (a
-smiths' guild is one); a contingent one borrows its host's enforcement, so it
-is cheap to found, and a host's failure cascades through what rests on it.
-Polities under no host are a faction among themselves, a treaty their standing
-agreement. Asserting its constitution is a polity's definitive act. Its goals
-derive from its alignment, and no will to continue is built in: an institution
-seen clinging on is subordinated to its own officers, and an inactive one can
-be revived by whoever brings it support.
+Asserting its constitution is a polity's definitive act. It decides which
+enactments, prior judgments or living customs supply law. Preserve the
+source and interpretation used in each case. A polity enforces with what
+it provides and asserts, withholding provision or revoking rank, office,
+membership, property, home or borders. Force is one means among any; its
+way of deciding suggests its means. Read efficacy from the track record,
+never assert it. The gap between the constitution and members' preference
+is its legitimacy. A polity has a focus, not a size (a smiths' guild is
+one). A contingent polity borrows its host's enforcement, so it is cheap
+to found and the host's failure cascades through what rests on it.
+Polities under no host are a faction among themselves, a treaty their
+standing agreement. A polity's goals derive from its alignment. It has
+no built-in will to continue. An institution seen clinging on is
+subordinated to its officers. An inactive one can be revived by whoever
+brings it support.
 
-*Not verified:* enforcement. Polities are built behind the society feature.
+*Status:* polities are built behind the society feature. Sources of law
+and their application are owed. Enforcement is unverified.
 
-Links: draws on 64, 67, 68, 81, 988, 989, 991, 992, 1024 · summary A polity enforces with what it provides and asserts; efficacy is read; a focus not a size; contingency borrows enforcement; no will to continue.
+Links: draws on 64, 67, 68, 81, 988, 989, 991, 992, 1024, 1531 · summary A polity determines the sources of law and can borrow enforcement. Keep interpretation, efficacy and legitimacy distinct.
 
-*Applied 2026-10-30, case 1024: "any group decision-making" covers faction
-and polity (Mark: "Keep the split").*
+*Refined 2026-12-28 from case 1531. Mark: "(Recommended) Each polity can recognize enactments, prior judgments or living custom as sources. Record which source and interpretation governed each case."*
 
 ### Schema 6. Minds
 
@@ -146,57 +156,62 @@ plain-language trait portrait to anyone who knows the person well."*
 
 ### Schema 7. Culture and knowledge
 
-A culture is read from its people and named when noted. Languages divide:
-understanding needs a shared tongue, learned like a skill. Speakers give
-acts they know roots and compounds of their own. Usage can change the
-meaning; English glosses stay separate. Art and ritual are
-crafts, and any craft can be politicized or ritualized. Technology is both the
-world's generated tree and what minds and bearers know; an unheld technique
-is lost and can be found again. Ages, the epochs of cultures, are the
+A culture is read from its people and named when noted. Members can learn
+complementary parts of a custom from one another's responses before any
+can copy or explain the whole. Several customs can coexist in one subclade.
+Follow who learned what from whom, including across lineages.
+Languages divide: understanding needs a shared tongue, learned like a
+skill. Speakers give acts they know roots and compounds of their own.
+Usage can change the meaning; English glosses stay separate. Art and
+ritual are crafts, and any craft can be politicized or ritualized.
+Technology is both the world's generated tree and what minds and bearers
+know. An unheld technique is lost and can be found again. Distinguish
+continuous practice from revival through a surviving record, reconstruction
+from traces and independent invention. A record can teach a capable reader
+only what it conveys (Record 3). Ages, the epochs of cultures, are the
 record's (Record 6).
 
-*Not yet built:* culture, languages, technology.
+*Not yet built:* transmission of customs, languages, technology.
 
-Links: draws on 165, 166, 170, 171, record.6, 1351 · summary Languages divide and meanings change with usage. Culture is read from people; art and ritual are crafts; technology is the world's tree and what is known.
+Links: draws on 165, 166, 170, 171, record.6, 1351, 1523, 1526 · summary Read culture from people. A custom can outlive its members through complementary learning. Distinguish continuous practice, revival from records and reconstruction.
 
-*Refined 2026-12-13, case 1351. Mark: "Keep English as a separate gloss."*
+*Refined 2026-12-28 from case 1526. Mark: "(Recommended) A surviving record can teach what it actually conveys to a capable reader. A worn path or layout can prompt reconstruction. Distinguish revival, reconstruction and continuous practice."*
 
 ### Schema 8. One rules language; each campaign picks who leads
 
-World rules and game rulesets are one binding language, at founding and at
-play. Each campaign chooses at its founding whether the sim leads, rulesets
-calibrating to its background (114), or its ruleset leads, the sim's
-background following it wherever it specifies behaviour, among the
-directions its worldset supports; the ledger, the record and the derivation
-rule stay inviolable either way. A campaign founded at the table defaults to
-its ruleset leading, sim-led chosen at founding. A reading's bound and a
-competition's definition sit in the world's rules. Effects entailed by a
-world's composition, and a space scope, come later.
+World rules and game rulesets use one binding language at founding and
+at play. Authors and generators can exchange reusable subgraphs. The
+operations are specific to their domains and compile into native rules.
+A definition is not an admitted change. A reading's bound and a
+competition's definition sit in the world's rules. Effects entailed by
+composition and a space scope remain open.
 
-*Not yet built:* the per-campaign choice, and a worldset's list of the
-directions it supports.
+At founding choose a direction supported by the worldset: the sim leads
+and rulesets calibrate to its background (114), or the ruleset leads
+and the background follows it wherever it specifies behaviour. A table
+defaults to its ruleset leading. Ledger, record and derivation hold either way.
 
-Links: draws on 41, 114, 218, 538, 1014, 1259 · summary World rules and rulesets are one language; each campaign picks at founding whether the sim or its ruleset leads, among those its worldset supports, defaulting to its ruleset; ledger and record stay inviolable.
+*Owed:* shared composition, per-campaign choice and supported directions.
 
-*Refined 2026-10-30 from case 1014 (Mark: "Ruleset leads").*
+Links: draws on 41, 114, 218, 538, 1014, 1259, 1505 · summary One composition language, domain-specific native rules. At founding choose which leads, sim or ruleset, within the world's constraints.
 
-*Refined 2026-11-29 from case 1259 (Mark: "agreed.").*
+*Refined 2026-12-28 from case 1505. Mark: "(Recommended) One composition language with domain-specific operations. Authors and generators can exchange reusable subgraphs; each domain compiles its own native rules."*
 
 ### Schema 9. Saves stay readable
 
-Saves write a resumable world-state snapshot alongside a configurable bounded
-command-log tail (default 1,440 ticks or 4,096 records) for causes, undo and
-peer sync. Loading restores directly from the verified snapshot and replays
-only any uncheckpointed tail, keeping full Genesis replay as an opt-in test
-oracle. Pre-release `v1..v5` replay-only readers are retired; a one-time
-`v6` and `.cosm` v1 migration reader upgrades repo fixtures on open. The flow
-record sits outside state, and copy-on-write sharing never changes digests.
+Native v8 saves resume from verified state. Replay only changes beyond
+the checkpoint; keep full replay as an independent check. Migrate v6 and
+v7 by replay once, including inside .cosm v1. Saved rules determine
+biological continuity. Refuse v1 through v5. A local bookmark names an
+ordered path in a shared directory beside it (Record 4). Keep the working
+tail within both configured bounds (default 1,440 ticks and 4,096 records).
+Earlier commands remain in shared immutable pages. Standalone traces and
+campaigns travel independently of the directory. The flow record stays
+outside state. Copy-on-write sharing must preserve digests.
 
-*Owed:* snapshot serialization in `Saved` v7 and `.cosm` checkpoints (`final-shape`).
+Links: draws on 270, 320, 345, 359, 371, 608, 634, 641, 651, 975, 1438, 1491, 1493, 1533, 1534, 1535, 1536, 1537, 1538, 1539, 1540, record.5, sim-execution D5, final-shape D3, final-shape D5, final-shape D9, final-shape D10, final-shape D15, final-shape D16 · summary Restore v8 directly. Upgrade v6 and v7 once. Bound the working tail separately from shared history.
 
-Links: draws on 270, 320, 345, 359, 371, 608, 634, 641, 651, 975, 1438, 1491, 1493, record.5, sim-execution D5, final-shape D3, final-shape D5 · summary Saves load directly from resumable state snapshots plus a configurable bounded log tail; pre-release v1..v5 readers retire behind a one-time v6/.cosm v1 migration reader.
-
-*Refined 2026-12-28 from cases 1491 and 1493. Mark: "(Recommended) Rewrite Schema 9 to resumable state snapshots plus a configurable log tail (default 1,440 ticks / 4,096 records), dropping pre-snapshot v1..v5 readers while keeping a one-time v6 / .cosm v1 migration reader for repo fixtures"*
+*Refined 2026-12-28, cases 1533–1540. Mark: "Keep immutable shared links for saved paths and a bounded working tail. Removing a link from one path leaves it available to the others."*
 
 ### Schema 10. New rules are optional
 
@@ -366,24 +381,25 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs 
 
 ### Processes 6. Similitude and the crowd
 
-Populations act without representative bodies or IDs for every member. Track
-habitat, lineage, subclade, form, stage, stocks and joint variation under a
-configurable per-place group cap that merges the closest pair first so rare
-traits survive. Everyone in an attended site is an individual indexed by awake
-site in Shipyard (1463, 1491), alongside managed assignments, kin and
-commitments; surrounding ring sites settle by the hour and distant sites by
-the day, acting on what their line knows without standing in for player
-teaching. Derive rates from mass, interacting traits, overlap and actual
-eligibility. Draw by seed, restore accounts once and replay deterministically.
-Populations qualify when matter balances, lineages persist across seeded
-draws, disturbances move stocks in the expected direction, and drawing members
-out into the active cast and folding them back preserves valley totals.
+Populations act without representative bodies or IDs for every member.
+Track habitat, lineage, subclade, form, stage, stocks and joint variation.
+A configurable group cap per place merges the closest pair first to keep
+rare traits. Attended sites index individuals by awake site in Shipyard
+(1463, 1491). Surrounding sites settle hourly, distant sites daily.
+Respect what members know, their assignments, kin and commitments.
+Derive rates from mass, interacting traits, overlap and actual eligibility.
+Draw by seed, restore accounts once and replay deterministically.
+Choice models can differ by scale. Similarity helps diagnosis; matching
+decision distributions is not required. Processes 1 still compares the
+resolution of the same act. Preserve personal histories without inventing
+player teaching. Require conservation, persistence across seeds, expected
+responses to disturbances and unchanged totals on drawing out and folding back.
 
 *Owed:* awake-site Shipyard indexing in `cosmograph` (`final-shape`).
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6 · summary Attended sites index individuals in Shipyard while ring and far sites settle hourly and daily; populations qualify on conservation, multi-seed persistence, and draw-out/fold-back invariance.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508 · summary Choice models can differ by scale. Keep exact accounts and personal histories; qualify on multi-seed survival, disturbances and changes of detail.
 
-*Refined 2026-12-28 from cases 1491 and 1494. Mark: "(Recommended) Consolidate Processes 6 (<=18 lines) to matter conservation, multi-seed survival, and draw-out/fold-back invariance"*
+*Refined 2026-12-28 from case 1508. Mark: "3, 1 for inspiration if that works (or broad similarity with differences is ok too!), but three is totally fine!"*
 
 ### Processes 7. Time
 
@@ -485,73 +501,79 @@ Links: draws on 87, 117, 118, 119, 241, 1001, 1295, 1352, processes.19 · summar
 
 ### Processes 12. Collective action
 
-A faction acts by consent, peer to peer, and is never gated by disagreement:
-its members fall back on the way of deciding their alignments rank highest,
-and its general protocols belong to the world's ruleset. A polity adds a
-constitution (Schema 5). A form of governance is who qualifies to decide and
-by what act, data and never an enum, and the form a polity takes is chosen at
-its founding by ranked preference over its members' alignments, weighted by
-influence, ties on the seed. Where a polity vests ultimate authority in a
-group, disagreement gates its acts, one act at a time. A constitution changes
-by the polity's own way or its amendment rule; force outside it founds a new
-polity and never takes over the old; secession is the seceders' own act.
-Short of death a polity may be inactive (lacking support), suppressed (stopped
-by another's enforcement), superseded (another binding its focus) or
-subordinated (one faction's will running its methods), each read from the
-record; it dies by its own dissolution or when nothing holds it any more.
+A faction acts by consent, peer to peer. Disagreement does not gate it:
+for that act use the method its members' alignments rank highest under
+general world protocols. Founding a polity requires a group decision or
+process asserting a constitution (Schema 5), never drift. The form is who
+qualifies and what act decides, data rather than an enum. At founding rank
+forms by members' alignment preferences weighted by influence, seeded
+ties. Group authority can deadlock one act at a time. Rival claims to
+office can attract different recognition. Keep contested acts and who
+honored them. The polity may settle them by its own methods.
+Change a constitution by its own way or amendment rule. Force outside
+it founds a new polity; secession is the seceders' act. Read inactivity
+(lacking support), suppression (another's enforcement), supersession
+(another binding its focus) or subordination (a faction's will running
+its methods) from the record. A polity ends by dissolution or when
+nothing holds it any more.
 
-*Not yet built:* secession, the four polity conditions, death when nothing
-holds a polity. Constitutions are built behind the society feature.
+*Status:* constitutions are built behind the society feature. Group
+founding from preferences, rival claims, secession, the four conditions
+and death when nothing holds a polity are owed.
 
-Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990 · summary Factions act by consent, never gated; a group-vested polity is gated per act; constitutions change by their own way; force founds anew.
+Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532 · summary Only a group process can found a polity. Disputed claims can persist. Collective deadlock affects one act. Force outside the constitution founds anew.
 
-*Refined 2026-10-22 from cases 985, 986, 987 and 990 (Mark: "Both refined as
-drafted").*
+*Refined 2026-12-28 from case 1532. Mark: "(Recommended) Let rival claims attract different recognition. Keep contested acts and who honored them. Use the polity’s own means to settle them, if it can."*
 
 ### Processes 13. Making and learning
 
-Value bears on scarcity, capability and material need, a reading at a place
-and a time, never stored, and money is an asserted claim; need is derived from
-alignment, acts and predilection. Taking an action is like crafting: an act's
-score is need times trust times approval, every factor derived, and what gets
-made follows the same score; a fungible act folds into its cohort and leaves
-no note, so grinding yields competence and never a legend, and a fey mood is a
-triggered need. In aggregate, exchange is flow along routes from cheap to
-dear. A skill rises by doing, teaching, study and breakthroughs and decays
-slowly to a floor (Schema 6). Techniques are found in the canon and invented
-by masters, invention driven by need, contact, temperament and mastery. An
-item improves as far as its maker's skill and its story allow, never capped
-by its material.
+Value follows scarcity, capability and material need at a place and time;
+read it, never store it. Money is an asserted claim. Need derives from
+alignment, acts and predilection. An act's score is need times trust times
+approval, every factor derived. Making follows the same score. A fungible
+act folds into its cohort, so grinding yields competence, not a legend.
+A fey mood is a triggered need. Aggregate exchange flows along routes
+from cheap to dear. A skill rises by doing, teaching, study and breakthroughs
+and decays slowly to a floor (Schema 6). Members can learn the value of
+keeping alternatives practised. They can initiate rotation, shared practice
+or apprenticeship and pass on how to train successors. Teaching can cost
+productive work. Weigh each request against actual needs. Learning to do
+the work and learning to train others each require time and resources.
+Techniques come from the canon or masters' inventions driven by need,
+contact, temperament and mastery. An item improves as far as its maker's
+skill and its story allow, never capped by its material.
 
-*Not yet built:* value, fey moods, skill decay, techniques, invention, item
-improvement. Skills are held on every entity.
+*Not yet built:* value, fey moods, skill decay, practice arrangements,
+techniques, invention and item improvement. Skills are held on every entity.
 
-Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012 · summary Value tracks scarcity, capability and need; acting is like crafting; skills rise four ways and decay to a floor; masters invent; items grow with maker and story.
+Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012, 1520, 1525 · summary Value and need are derived. Members weigh requests for practice and can pass on how to train others as well as how to do the work.
 
-*Refined 2026-10-22 from cases 1005 and 1006 (Mark: "Both as drafted").*
+*Refined 2026-12-28 from case 1525. Mark: "(Recommended) Yes. Members can learn, initiate and pass on the training arrangement itself, even if it costs them productive trips."*
 
 ### Processes 14. How culture moves
 
-Tongues and cultures descend like lineages, dialects splitting when speakers
-part. Names come from the tongue, tales and namer. Culture spreads by
-contact, prestige and imposition, and drifts apart out of touch (Schema 7).
-The young imitate nearby kin's learned changes weighted by their success.
-Teaching costs time and matter, fastest from parent to young, among social
-or sapient lineages. Each subclade learns its own base policy
-and culture from its members. Deliberate shared edits reach only inherited
-weights that have not specialized. Drift, learned preferences, credit and
-fractional remainders stay with the subclade. Across lineages only acts
-can be imitated, slower and lossier. A parent passes a third of its
-learned change at birth, a world rule independent of cultural absorption.
-At a boundary members' seeded draws count. Only new learning can move
-the subclade or unbranched lineage through culture at the world's share,
-zero by default.
-Credit it once without erasing personal history. Further practice may
-earn new credit. A birth or the persistence of a habit is not practice.
+Tongues and cultures descend like lineages; dialects split as speakers
+part. Names come from tongue, tales and namer. Culture moves through
+contact, prestige and imposition and drifts apart out of touch (Schema 7).
+Newcomers can learn their part from partners and in turn shape what
+later arrivals learn. This can happen with lineage absorption off.
+Young imitate nearby kin's changes weighted by success. Teaching costs
+time and matter among social or sapient lines, fastest from parent to
+young. A pattern can cross lineages when the learner can reproduce the
+functions and connections. The learner funds growth; it stays acquired.
+A lesson cannot carry weights across lines. Otherwise imitate observable
+acts, slower and lossier.
+A parent passes a third of its compatible learned change at birth, apart
+from culture. Each subclade learns its own baseline from its members.
+Shared edits reach only unspecialized inherited weights. Drift, preferences,
+credit and fractional remainders stay local. Count seeded draws at a
+boundary. Only fresh learning shifts the branch or unbranched line by the
+world's cultural share, zero by default. Credit once and keep history.
+Further practice can earn credit; birth and keeping a habit cannot.
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365 · summary Only deliberate edits to unspecialized inherited weights propagate. Local practice counts once, independently of a parent's share.
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515, 1523 · summary Participation can transmit a practice within or across branches. Keep it separate from paid teaching, the birth share and branch-local cultural credit.
 
-*Refined 2026-12-13 from case 1365. Mark: "Drifting weights, learned preferences, credit and remainders stay branch-local."*
+*Refined 2026-12-28 from case 1523. Mark: "(Recommended) Yes. Let each learn its part from the others’ responses. A custom can persist even if nobody knows the whole arrangement."*
 
 ### Processes 15. Matter moves by declared processes
 
@@ -787,20 +809,18 @@ hybridizing with near kin; horizontal transfer of genes; and guise, the look
 of an ability the body lacks. Borrowed, lasting while held: kleptoplasty,
 the stolen part working in the body; symbiosis, a partner doing it, inside
 as a part or surface or alongside as a separate body held by regard; tools
-and farming; and riding, a parasite using its host's. Learned, passing by
-teaching: imitation, an act taken up by watching. Watching gives acts and
-looks, never organs. A route's skill is inherited as traits through the
-recipe and open to a critter when its grown body carries what the route
-needs, so siblings may differ.
+and farming; and riding, a parasite using its host's. Learned: imitation
+and its transmission. Watching gives acts and looks, never organs.
+A deliberate lesson may convey a construction pattern across lineages
+(Processes 14). Paying to grow a learned circuit does not put it in the
+heritable tier. A route's skill is inherited through the recipe and open
+where the grown body supplies what the route needs, so siblings may differ.
 
-*Not yet built:* the routes as such; ingestion's learning, incorporation by
-affinity and imitation's cases (1053, 1058) are ruled or built elsewhere.
+*Owed:* the routes as such, including pattern teaching.
 
-Links: draws on 1053, 1058, 1233, 1240, 1241, 1242, 1243, ecology.1, bodies.6 · summary Ten routes to an ability in three tiers: grown and heritable, borrowed while held, learned by teaching; watching gives acts and looks, never organs; a route's skill is inherited and read off the body.
+Links: draws on 1053, 1058, 1233, 1240, 1241, 1242, 1243, ecology.1, bodies.6, 1515 · summary Keep ten routes. A taught pattern is acquired even when it costs growth. Watching gives acts and looks, never organs.
 
-*New 2026-11-09 from cases 1240 to 1243 (Mark: "isn't like the trait -> body
-plan mapping part of how the body is generated?"), drafted without a card
-round at his word: "Brief, cases, doctrine (Recommended)".*
+*Refined 2026-12-28 from case 1515. Mark: "(Recommended) Allow teaching across lineages when the learner can reproduce the required functions and connections. Teach the pattern, not the teacher’s weights; otherwise imitate the act."*
 
 ## Bodies and anatomy
 
@@ -986,25 +1006,26 @@ apart"); checked built.*
 
 ### Bodies 10. Systems
 
-Organ systems are named networks of functions in roles (sources, stores,
-gates, effects). Read live parts and attachments on demand from the tree.
-Each cell has world-drawn capacity; a conducting cell carries more by
-cross-section. A process routes once, each part receiving its share as far
-as the route carries. A narrowed trunk shorts what lies beyond. Ten default
-systems pair with native processes. A native reads all carried systems
-routing its function as one network. Development supplies the defaults
-the body's cells realize. The nervous system carries no matter: it joins
-systems by degree where a sense reaches both. Without a connecting signal
-they work alone. Slower non-neural signals can serve this role (1079).
-Grown sensing, memory and coordination determine how many responses can
-be remembered and how many kept ready at once. A brain is one realization.
-Pay upkeep for the supporting tissue, including dormant memory capacity.
+Systems are networks of functions in roles (sources, stores, gates,
+effects). Read live parts and attachments from the tree. Capacity is
+world-drawn per cell, conducting capacity by cross-section. Route once
+per process. A narrowed trunk shorts what lies beyond. Ten default
+systems pair with native processes. Read all systems carrying a function
+as one network. Development supplies the defaults the cells realize.
+Nerves carry signals, not matter. Where a sense reaches both systems it
+joins them by degree. Slower signals can too (1079); otherwise they
+work alone. Grown sensing, memory and coordination limit remembered and
+ready responses separately. A brain is one realization. Pay for tissue
+including dormant storage. Each lineage regulates whether, when and how
+much practice induces growth within physical and resource limits.
+Follow damage: a broken route may isolate a memory; destroying its
+support can erase it, even if locked. Regrowth alone does not restore it.
 
-*Open:* The conversion from body functions to the two limits.
+*Open:* the conversion from functions to limits.
 
-Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485 · summary Systems route through living parts. Sensing, memory and coordination support distinct remembered and ready capacities at a cost.
+Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510 · summary The lineage regulates practice-induced growth. The body pays for storage and readiness. Memory loss follows physical damage, not priority.
 
-*Refined 2026-12-28 from case 1485. Mark: "Pay to remember all 6, plus enough capacity to keep 3 ready. Sensed conditions can bring dormant responses back. A specialist pays for only 3. (Recommended)"*
+*Refined 2026-12-28 from case 1510. Mark: "(Recommended) Follow the damage. A broken signal path can leave a memory unreachable; destruction of its physical support can erase it, even if locked."*
 
 ### Bodies 11. Variation
 
@@ -1099,17 +1120,20 @@ Links: draws on 1071, bodies.1, bodies.10, world.4 · summary Sensing separates 
 A legged body's speed is the world's baseline times the square root of its own
 leg over the reference leg (the Froude rule: walk near 0.25, gait change near
 0.5); legless bodies move at a world rate in body lengths per second. Grown
-anatomy, balance and drawn joint ranges determine which gait rows and top
-speed a body can coordinate. Minute and unwatched travel route over `Places`
-clearance and Froude speed, while watched locomotion runs one shared 60 Hz
-foreground motor circuit with 2-bone terrain-foothold IK across all products
-and submits balanced `Pose { at, yaw, feet }` stands at `Handback` (Stack 12).
+anatomy, balance and joint ranges bound speed and possible movements.
+Development supplies local controllers and their connections. Gait rows
+give inherited starting patterns. Feedback and practice can change their
+coordination. Leg count alone does not prescribe a gait.
+Minute and unwatched travel use `Places` clearance and body-derived speed.
+One 60 Hz foreground motor enforces mechanical limits and footholds, with
+two-bone terrain placement for applicable legs. Cosmograph checks balanced
+`Pose { at, yaw, feet }` stands at `Handback` (Stack 12).
 
-*Owed:* joint swing caps (1088), unified 60 Hz motor circuit and `Places`-grain minute foraging (`final-shape`).
+*Owed:* joint swing caps (1088), developed control and W4 integration.
 
-Links: draws on 1085, 1087, 1088, 1112, 1123, 1489, 1494, bodies.1, stack.12, final-shape D1, final-shape D6 · summary Grown anatomy sets Froude speed and gait capability; minute travel uses Places clearance while one 60 Hz foreground motor and 2-bone IK hand back balanced stands.
+Links: draws on 1085, 1087, 1088, 1112, 1123, 1489, 1494, bodies.1, stack.12, final-shape D1, final-shape D6, 1506 · summary Growth produces local control. Feedback and practice modify coordination inside one shared motor's physical limits; coarse routes use Places.
 
-*Refined 2026-12-28 from cases 1489 and 1494. Mark: "Yes, yes, yes, and yes."*
+*Refined 2026-12-28 from case 1506. Mark: "(Recommended) Growth produces local controllers and their connections. Gaits are inherited starting patterns; feedback and practice can change coordination. Keep mechanical limits and foot placement in the shared motor."*
 
 ### Bodies 17. Parasites and symbionts
 
@@ -1222,29 +1246,25 @@ Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411 · summary Mem
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
-Any state can found a world. A fork founds a new world with its own history,
-related by descent and never merging back; a branch is the same world played
-apart that returns as a proposal against the trunk, whose clock runs when
-played (Record 1). A satellite session has one parent campaign session and a
-prescribed scope of sites, subsites, entities and allowed actions. At the split
-the tables reserve what the satellite relies on. A conflicting act waits for
-handoff unless both tables agreed in advance to provisional play there. Unrelated
-parties may share a campaign. The parent keeps ambient history outside the grant.
-Reunion surfaces contradictions affecting played outcomes. Related worlds share
-a context without merging (branched worldlines, celestial neighbours). Where a merge would change lived outcomes
-the player chooses: keep the fork, let the replay adjust around them, or let
-it win and they become tales. One save holds the sim's history plus an opaque
-section per mode, carried unread by builds without that mode. At a verified
-checkpoint the same world may change persistent module rules. Conversion
-accounts for affected state and open obligations, records the effective cut,
-and preserves replay before it. An unsupported conversion leaves the save intact.
-Isocosm and Soothsayer keep separate worlds. A deliberate one-way guest
-copy brings selected history, not a branch to merge or a traveller in transit.
+Any state can found a world. Forks share ancestry, never merge back.
+A bookmark requires its exact ordered prefix of named stretches, not
+the future. Split only at a verified point. Play from there on a new path.
+Replacement or reordering starts from the selected state and drops the
+affected future from that path alone. Preserve opaque mode sections.
+At verified cuts, rule changes account for state and obligations, retain
+prior replay and leave the original intact on failure. A campaign branch
+instead returns a proposal to its trunk, whose clock runs when played.
+A satellite reserves sites, entities and acts with one parent. Conflicts
+wait for handoff unless both allow provisional play. Unrelated parties
+may share a campaign. The parent keeps ambient history outside the grant.
+Reunion exposes contradictions: keep the fork, adjust replay around lived
+outcomes or accept replay and keep those outcomes as tales. Related worlds
+can share context. Isocosm and Soothsayer exchange only deliberate one-way
+guest copies of selected history, never travellers or branches.
 
-Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344 · summary Forks found worlds; satellites reserve dependencies and return proposals. Saves record rule changes. A guest copy brings only selected history.
+Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344, 1535, 1536, 1537, 1538, 1539, 1540, final-shape D11, final-shape D12, final-shape D13, final-shape D14 · summary Forks preserve prior paths. Campaign satellites reserve dependencies and return proposals. Changes of rules require verified cuts. Guest copies carry selected history.
 
-*Refined 2026-12-13, case 1344. Mark: "Keep separate worlds by default.
-Allow a deliberate, one-way guest copy with selected history."*
+*Refined 2026-12-28, cases 1535–1540. Mark: "Treat a replacement as a new starting state. Discard the affected future on that path rather than trying to replay it."*
 
 ### Record 5. The witness
 
@@ -1734,28 +1754,28 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-Choose one Choice process per tick for a deliberative critter. Reconsider
-an empty choice at most once at a later pass start. The small integer
-recurrent lineage policy weighs needs by drives, mood, senses, state,
-bond-weighted nudges and priorities. Members learn personal deltas.
-Without a policy use hand-written scores; non-choosers grow by grammar.
-Log nudges as native commands. A bond weights a placeless participant's
-influence on a critter. Use what it knew and weighed. It may decline a
-journey. Separate standing advice from learning across demonstrations
-and outcomes. Sensed cues can recall dormant responses within the body's
-limits (Bodies 10). Locks prevent replacement, not dormancy. Members can
-improvise. Learning may suggest triggers. Edit explicit conditions including
-place and target for those who know the response. All required cues must
-match for it to influence a feasible choice. Resolution settles the act.
-One pursuit can help another without a shared aim or tactic at review.
-Collective acts require collectives. Keep deeds and earned options.
-A response needs transmission to pass on. See Mesocosm 6 for review.
+Choose one Choice per tick for a deliberative critter; reconsider an empty
+choice at most once at a later pass start. The integer recurrent policy
+weighs needs, drives, mood, senses, state and priorities. Otherwise use
+hand-written scores; non-choosers can grow by grammar. Log nudges as
+native commands. Bonds weight placeless participants' influence. Advice
+can be declined. Practice can change connections and add or retire personal
+units at bodily cost. Concern for particular others can be a drive, even
+across species. Lineage, temperament, bonds and experience shape it.
+Capacity varies from reacting to need to anticipating help, signalling and
+handoffs. Help need not imply a shared aim. Collective acts need a collective.
+Sensed cues recall responses within bodily limits. Rank distinct responses
+by highest applicable priority once across bundles (Mesocosm 2). Locks
+protect against replacement, not dormancy or damage. Allow improvisation.
+Edit conditions for actual learners. All required cues including place and
+target must match. Weigh feasible acts; resolution settles them. Keep deeds
+and earned options. Responses need transmission.
 
-*Open:* Response bank, recurrent context and generalization.
+*Owed:* response bank, delegation, social learning, recurrence and structural learning.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6 · summary A lock protects even a dormant memory. Edit triggers for actual learners, not everyone. The body limits readiness and choices remain autonomous.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522 · summary Members can care about others, anticipate help and coordinate as their capabilities permit. Rank each response once across bundles.
 
-*Refined 2026-12-28 from case 1487. Mark: "Edit the condition for members who know the response. Let the lineage adopt a heritable version at review through an earned option. Others still need transmission. (Recommended)"*
+*Refined 2026-12-28 from case 1522. Mark: "Rank individual responses together. The highest applicable priority for a shared response counts once."*
 
 ### Directing 5. Attention
 
@@ -1959,15 +1979,17 @@ Links: draws on 970, 22, 749, 1468, ecology.5, isometer-landscape D18 · summary
 
 Faction claims and biomes are independent, configurable layers over known
 regions. Keep landmarks to scale in the scene. A map or minimap may show
-enlarged drawings anchored to their actual locations.
+enlarged drawings anchored to their actual locations. Count known residents
+even when a stand cannot be found. Show placed and unplaced separately
+and retry when conditions change.
 Undisclosed edges clip sharply in every view, and every backdrop,
 baked thumbnails included, respects the clip. A resident corpse is seen by
 whoever is aware of its place, an in-transit one by no one, and seeing it
 gives no command over it. Each follows from Directing 1.
 
-Links: draws on 847, 868, 869, 870, 1442, directing.1 · summary Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command.
+Links: draws on 847, 868, 869, 870, 1442, 1516, directing.1 · summary Enlarge landmarks on the map or minimap, not in the scene. All map layers respect disclosure. Awareness of remains gives no command.
 
-*Applied 2026-12-24 from case 1442. Mark: "1, but honestly sounds like a job for a minimap-like thing."*
+*Refined 2026-12-28 from case 1516. Mark: "Keep seven residents. Show five placed and two unplaced when known. Retry placement when circumstances change. (Recommended)"*
 
 *Reviewed 2026-10-22, new: the specifics left here when Mark widened the principle into Directing 1.*
 
@@ -2117,6 +2139,8 @@ build target under `C:\t\cargo-targets\`, sets Cosmograph and spatial dev
 optimization to level 1, keeps `Cargo.lock` untracked with resolved versions
 recorded as git notes, and pins line endings narrowly where tests require them.
 
+*Owed:* merging the nested workspace manifests into root `Cargo.toml` (`final-shape`).
+
 Links: draws on 442, 643, 644, 648, 969, 1253, 1496, final-shape D8 · plans final-shape, one-product · stack · summary All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets.
 
 *Refined 2026-12-28 from case 1496. Mark: "(Recommended) Merge isocosm, mesocosm, eponym, cosmograph-host, and shared/* into the root Cargo workspace"*
@@ -2210,16 +2234,21 @@ Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1267, 1
 ### Host 2. Inspection is endpoints
 
 The core's inspection is a feature-gated Graphshell endpoint in
-`cosmograph-host`, and product panels project typed endpoints inside existing
-crates without inventing new crate names or exposing raw key-value drawers or
-JSON payload boxes in player UI (1495). Snapshots check revision and state
-witness boundaries so changes stale outdated views (Record 1). Outside play,
-the endpoints and world-graph viewer form one workbench; inside play, views
-stay in player words within the seat's disclosure, including the adaptation phase.
+`cosmograph-host`. Product panels project typed endpoints inside existing
+crates. Show player words within the seat's disclosure, including during
+adaptation. Keep raw key-value drawers and JSON payload boxes out of play
+(1495). Snapshots check revision and state witness boundaries (Record 1).
+Outside play the endpoints and world-graph viewer form one workbench.
+The priority table and a row's node view edit the same environmental
+conditions per ability. An edit in either is visible in both. Inspect and
+edit the combined response order across bundles. Show the source of
+the effective priority and count each response once.
 
-Links: draws on 896, 900, 901, 903, 910, 920, 1083, 1495, record.1, final-shape D7 · summary Inspection uses feature-gated Graphshell endpoints; player UI renders typed panels in player words without raw card drawers or JSON boxes.
+*Owed:* bidirectional condition editing and the combined priority order.
 
-*Refined 2026-12-28 from case 1495. Mark: "(Recommended) fold Overmap, Journeys, Knowledge, and World tools into clean table_map sidebar tabs in player words, and delete the floating .vtt-* drawer, raw JSON box"*
+Links: draws on 896, 900, 901, 903, 910, 920, 1083, 1495, record.1, final-shape D7, 1514, 1522 · summary Typed endpoints respect disclosure. Table and nodes edit one condition. Inspect and edit the combined order by response.
+
+*Refined 2026-12-28 from case 1522. Mark: "I can inspect and edit the combined order."*
 
 ### Host 3. Only world keys go through the core
 
@@ -2274,12 +2303,14 @@ its play at different scales.*
 
 ### Mesocosm 1. What the player plays
 
-A granted seat manages a whole lineage. A player can guide a party, follow
-individuals or watch. Priorities reach the lineage; direct suggestions reach
-individuals or groups where the player is playing. Distant members act on
-their own knowledge. Traits determine competition, cohorts or one organism.
-Members weigh nudges until sapient (Directing 3). A player can follow a
-parent or offspring after a birth. The last expedition member
+Manage a living line. Pick residents or Quick Play one. Keep one camera.
+Watch a home without stands or choose another. To start on the fringe,
+ask a resident to travel. Deployment requires a stand, not food.
+See the line’s locations and counts; other lives, threats and food require
+perception or reports. Set lineage priorities and suggest acts locally.
+Distant members act on their knowledge. Traits set competition or unity.
+Members weigh nudges until sapient (Directing 3). Following a newborn
+recruits it alongside the parent; otherwise it remains local. The last expedition member
 dying ends that run, even with relatives elsewhere (Mesocosm 3). Remember
 individuals who distinguish themselves and how responses passed on.
 Players may share a lineage or each play their own. Regard grants play
@@ -2291,32 +2322,34 @@ events and watch spread between them. The player splits and names a line
 to speciate it. The critter develops the chosen candidate. A seat reviews
 current state and advances world time through table consent (VTT 2).
 
-Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268, 1469, 1470, 1473, 1475 · summary Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage.
+Links: draws on 155, 175, 183, 202, 671, 682, 1056, 1198, 1204, 1216, 1217, 1221, 1223, 1224, 1225, 1226, 1244, 1248, 1268, 1469, 1470, 1473, 1475, 1497, 1498, 1499, 1500, 1501, 1502, 1504 · summary Manage a lineage, guide local groups and remember exceptional members. An expedition can end without ending the epoch or the lineage.
 
-*Refined 2026-12-28 from case 1475. Mark: "Keep managing the lineage and watching it. Launch another expedition from surviving residents in the same epoch; spawning stays at round start. (Recommended)"*
+*Refined 2026-12-28 from cases 1497–1502 and 1504. Mark: "Admit the living lineage. Require a valid stand for deployment, not food."*
 
 ### Mesocosm 2. Nudges and standing priorities
 
-Click to point out a place (a place-graph handle) or a thing to one member
-or a local group. Right-click shows possible acts toward it. No gesture
-warns: avoidance comes from experience and stance. Set optional survival
-priorities for a lineage, subclade or member. Each critter weighs advice
-independently. Ranges, homes and stances can develop from repeated choices.
-A bond starts from its lineage's regard for the player's persona, earned
-by synergy (pollinating, dispersing, cleaning, feeding) and heritable
-within a bound. It grows from how well nudges served the critter.
-Trust per direction (range, approach, act, keyed also by target lineage)
-tracks how following it turned out against expectation. Trusted kinds
-are taken faster, distrusted ones hesitated over and then refused. Trust
-fades as memory does. Carry bond and trust forward by world setting:
-fresh, seeded or whole; seeded by default.
+Click to point out a place or thing to one member or a local group.
+Right-click shows possible acts toward it. Avoidance comes from experience
+and stance, not a warning gesture. Set priorities for a lineage, subclade
+or member. Each weighs advice, including requests to rotate, practise
+together or apprentice. Members learn related priorities. Players can save,
+combine and delegate bundles on one sheet. Retain selected rows or bundles;
+learners can suggest edits but revise only their own. Delegate from an
+existing or cleared basis. Clearing shows personal priorities without
+erasing learning. The camera does not change delegation. Abilities must
+be present. Overlapping roles describe contributions (1201, 1421).
+Ranges, homes and stances can develop through choices. Bonds start from
+lineage regard for the player's persona, earned by synergy and heritable
+within a bound. They grow by how well nudges served the critter. Trust per
+direction (range, approach, act, also by target lineage) tracks results
+against expectation. Trusted kinds are taken faster, distrusted ones
+hesitated over then refused. Trust fades as memory does. Carry bond and
+trust forward by world setting: fresh, seeded or whole; seeded by default.
+Keep travel advice through a decision. Show consideration apart from action.
 
-*Status:* Regard is visible. Group requests, shared priorities and
-direction-specific trust remain to connect.
+Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473, 1503, 1513, 1519, 1520, 1521 · summary Combine and delegate bundles or rows, including from a blank sheet. A creature can suggest edits to retained priorities and decline a request to practise.
 
-Links: draws on 176, 177, 178, 205, 214, 215, 216, 228, 1054, 1214, 1400, 1473 · summary Lineage, subclade and member priorities are advice. Local requests are weighed by each recipient under bond and trust.
-
-*Refined 2026-12-28 from case 1473. Mark: "Replace the one-critter limit. Set priorities for the whole lineage, and point things out to individuals or groups where you’re playing. Distant groups act on their own knowledge. (Recommended)"*
+*Refined 2026-12-28 from case 1521. Mark: "I can keep selected rows or bundles under my control and delegate the others. A creature can suggest changes to mine, but not write them."*
 
 ### Mesocosm 3. Starting, losing and going on
 
@@ -2338,7 +2371,7 @@ the nearest living fork; else lose them. Regional collapse can cause
 migration along routes. After extinction pick another line here or a
 new world. A total collapse remains watchable.
 
-*Open:* Expedition membership, paid starts and relaunch within a round.
+*Open:* Separate deployments within a party and paid starts.
 
 Links: draws on 179, 181, 229, 230, 751, 753, 1199, 1210, 1211, 1212, 1213, 1217, 1469, 1470, 1474, 1475, 1478, 1483 · summary An expedition is distinct from the epoch. Only round start allows spawning. Spend local stocks in accepted order, never silently reduce a party. Recruit residents after a wipe.
 
@@ -2366,14 +2399,17 @@ Pass faster while nothing needs attention, aiming at a measured round of
 an hour or two. For expeditions test the played deployment and explicitly
 pinned members for needs, not every member of the expedition or lineage.
 An attacker must be detected and targeting the member. Recent input holds
-play speed. Both the quiet interval and maximum pass are settings.
+play speed. Publish completed stretches and continue to the pass limit.
+Input acts on the last published tick. Set the quiet interval, maximum
+pass and worker budget separately. By default finish the current minute
+after one second of work and publish.
 
-*Status:* Daily settlement and automatic passage exist. Expedition stops,
-played day and round timings remain open.
+*Status:* Daily settlement, automatic passage and deployment stops exist.
+Played days missed the timing target before drawing. Round timings remain open.
 
-Links: draws on 961, 978, 1249, 1477, sim-execution D2, sim-execution D21, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
+Links: draws on 961, 978, 1249, 1477, 1527, 1528, sim-execution D2, sim-execution D21, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
 
-*Refined 2026-12-28 from case 1477. Mark: "Follow the deployment you’re playing and any explicitly pinned members. Distant groups stay autonomous. (Recommended)"*
+*Refined 2026-12-28 from cases 1527 and 1528. Mark: "Publish shorter stretches as they finish, then continue automatically. Input acts at the latest visible tick." "One second, about 30 or 13 minutes of simulation at those rates. Keep the duration adjustable. (Recommended)"*
 
 ### Mesocosm 6. The edit and its sheet
 

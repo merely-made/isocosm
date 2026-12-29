@@ -147,6 +147,8 @@ pub struct Continuation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub founding_site: Option<Id>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub managed: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ended_lineage: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub world_end: Option<WorldEndSource>,

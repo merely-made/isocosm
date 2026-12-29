@@ -115,7 +115,7 @@ fn measure_v1_shared_source_map_trace_parity() {
     assert!(expected_atlas_bytes <= source_limits.max_atlas_bytes as usize);
     assert!(pointer_bytes + expected_atlas_bytes + expected_bytes <= cpu_source_ceiling);
     let build_started = Instant::now();
-    let mut source = BrickMap::with_limits(
+    let mut source = modulus::BrickMap::with_limits(
         BrickProjectionRevision(0),
         keys.len(),
         pointer_extent,

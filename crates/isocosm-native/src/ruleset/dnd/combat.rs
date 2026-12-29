@@ -191,7 +191,7 @@ pub(crate) fn reaches(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn strike(
     state: &mut State,
-    map: &mut MapDocument,
+    map: &mut RuleRecords,
     session: &mut Session,
     sections: &BTreeMap<String, Vec<u8>>,
     access: OrdinaryAccess,

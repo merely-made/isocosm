@@ -87,6 +87,7 @@ impl Section {
     }
 
     pub fn set_body_focus(&mut self, subject: Option<u64>, selected: Option<BodySelection>) {
+        self.host_bodies.inspecting=selected.map(|part|part.organism);
         self.scene.set_body_focus(
             subject.map(SubjectKey),
             selected.map(BodySelection::address),

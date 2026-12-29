@@ -213,7 +213,7 @@ fn structurally_edible_food_in_another_site_is_not_a_playable_meal() {
     b.founding = Some("SpacedRoster".into());
     let founded = a1_setup(founded, None).unwrap().founded;
     let runtime = Runtime::bench_placed(founded, 2).unwrap();
-    assert!(!placed_food_near_starter(&runtime));
+    assert!(runtime.local_food().is_empty());
 }
 #[test]
 fn the_resized_grid_fixture_now_places_the_original_candidate() {

@@ -17,6 +17,8 @@ pub enum NetMode {
 }
 
 pub struct UiState {
+    pub(crate) founding: Option<Box<crate::world_editor::founding::Panel>>,
+    pub world_request: Option<crate::world_editor::WorldRequest>,
     pub viewport: (f32, f32),
     pub status: String,
     pub net_mode: NetMode,
@@ -24,8 +26,8 @@ pub struct UiState {
     pub(crate) appearance_bakes: crate::appearance::Bakes,
     pub invited_table: bool,
     pub vtt_projections: Vec<VttProjectionView>,
-    pub(crate) encounters: crate::encounter::Encounters,
-    pub(crate) pages: crate::vtt_page::Pages,
+    pub(crate) encounters: crate::table_map::fight::Encounters,
+    pub(crate) pages: crate::table_map::page::panels::Pages,
     pub(crate) table_map: crate::table_map::TableMapUi,
     pub start: Option<crate::StartScreen>,
     pub fields: crate::Fields,
@@ -35,13 +37,15 @@ pub struct UiState {
     pub leave_requested: bool,
     pub drafts: DraftsWindow,
     pub vtt_selected_projection: String,
-    pub vtt_action_payload: TextInput,
+    pub inactive_start_name: TextInput,
     pub vtt_action_request: Option<VttActionRequest>,
 }
 
 impl Default for UiState {
     fn default() -> Self {
         Self {
+            founding: None,
+            world_request: None,
             viewport: (0.0, 0.0),
             status: String::new(),
             net_mode: NetMode::Local,
@@ -60,7 +64,7 @@ impl Default for UiState {
             leave_requested: false,
             drafts: DraftsWindow::default(),
             vtt_selected_projection: String::new(),
-            vtt_action_payload: TextInput::default(),
+            inactive_start_name: TextInput::default(),
             vtt_action_request: None,
         }
     }

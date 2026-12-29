@@ -72,7 +72,15 @@ a group. Each weighs the suggestion independently. A priority to seek
 cover does not tell a distant party which tree hides a vine. Co-location
 does not establish coordination.
 
-At round start choose somewhere the lineage lives. Recruit five of twenty
+At round start choose somewhere the lineage lives. Living-world D14–D22
+(cases 1497–1504 and 1516) distinguish the home census, a selected roster and
+one camera. A member needs a physical stand to deploy, not a meal.
+A known unplaced resident still counts. Quick Play chooses one member;
+an explicitly chosen home without a stand opens for watching. Travel
+advice lasts through a decision and can be declined. Following a newborn
+adds it without replacing the parent.
+
+Recruit five of twenty
 residents and fifteen remain outside the party. Growing five instead
 requires local support and a single debit to the starting site's real
 lineage stocks. Distant supplies must arrive first. Credits for an edit
@@ -287,6 +295,37 @@ three memories and all three locked, a creature can improvise a fourth
 maneuver but cannot retain it until there is room. The event can still
 be remembered in the world's history.
 
+**Access and loss.** A cut connection can isolate a stored response;
+repairing that path can restore access. Destruction of its support can
+erase even a locked memory. Practice can create and retire processing
+units at bodily cost. Whether it induces more supporting tissue, when
+and how much depends on the lineage. New capacity does not recreate the
+contents lost in an injury.
+
+**Who sets readiness?** [The priority sheet](2026-12-28_composition_and_behavior_plan.md#l3-priorities-delegation-and-choice)
+shows abilities, environmental cues and recall priorities. Open a row as
+nodes to edit compound conditions. Both views edit the same rule. Keep
+some rows or bundles explicit while delegating others. Save and combine
+bundles; inspect and edit the combined order. The highest applicable
+priority for a shared response counts once. Start from blank to see this
+individual's own priorities or let it revise a copy of existing ones.
+Clearing priorities preserves learning. Moving the camera does not
+change who controls a priority.
+
+A grazer can also defend; a breeder can brood and another animal can
+bring food. Show actual contributions alongside changes of preference.
+Show an offered delivery, a blocked one and food received separately.
+[Specialization](2026-12-28_composition_and_behavior_plan.md#l5-learning-a-role)
+depends on what the member cares about, what it can do and how much
+it expects others to cover. That can include caring for another species.
+A reliable arrival can release a carrier to defend. More hungry young
+can make both carriers necessary again. The player may ask for rotation,
+shared practice or apprenticeship. Check that someone actually took over.
+
+A compatible teacher from another lineage can pass on a
+pattern for a learner to grow at its own expense, not the teacher's
+weights. Otherwise the learner can imitate an act.
+
 The [body plan](../mesocosm/design_docs/2026-10-28_bodies_plan.md#response-capacity)
 owns the cost and limits. The [chooser](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
 owns recall and use. Compare a return to the jungle after two seasons
@@ -295,8 +334,9 @@ with the same journey by an animal that never learned the response.
 For a learned scorer, compare a small feedforward function of current cues
 with the same inputs plus recurrent state. Hold the menu, history and
 action costs fixed. Test short-term recall by clearing only the recurrent
-state, lifelong change by clearing only personal weights. Neither reset
-may erase a named witness or a bodily injury. That makes the cost of
+state, learned preferences by masking personal adjustments and structural
+learning by separately masking personal units and connections on a test
+copy. None of these controls may erase a witness or repair an injury. That makes the cost of
 forgetting testable without requiring the player to read weights.
 
 A useful test of the terrarium is to withdraw direction, then compare the
@@ -597,13 +637,13 @@ a silent expansion of a W acceptance test.
 | Work | What it supplies or still owes | What this game additionally needs |
 | --- | --- | --- |
 | W1 | Bodied starters and a played lineage with members; a census is not proof of renewal | Ecology packs, established native ranges and introductions that can displace residents |
-| W8 | One founding path, play and watch, bounded geometry and compressed labels; entry can still fail on food | Releasing and resuming the same party, with valid starts for different modes of life |
+| W8 | One founding path, play and watch, bounded geometry and compressed labels; shared lineage entry and separate deployment roster | Releasing and resuming the same party, with valid starts for different modes of life |
 | W2 | Placed starters admitted by daily settlement; random wounds only in explicit fixtures and existing declarations | Daily forms for new interactions, or an explicit refusal. Preserve eligibility and costs when resolving a vine encounter coarsely. |
-| W5 | Daily populations and real lifespans on; ten-day played crossing still owed | Split, reunion, rooted spread and several independent attention areas |
-| W9 | First-need and interrupted-save checks; played day and year timing open. D8 and D9 fix the threat and input rules. | Extend the same stops to the played deployment and pinned members (1477). Preserve table consent and handle a slow-growing life in a fast encounter. |
+| W5 | Daily populations and real lifespans on; travel advice reaches a decision; the ten-day crossing reopened and replayed | Split, reunion, rooted spread and several independent attention areas |
+| W9 | Deployment and pin checks; publish completed stretches, then continue to the day cap (D8–D9, D23–D24). Days above target before drawing, year open. | Keep deployment and pins separate from a split expedition (1477). Preserve table consent and handle a slow-growing life in a fast encounter. |
 | W3 | Material return from microbial death, measurable with the same seed and stocks | Comparable transfers for fruit, poison, decay and other site resources |
 | W4 | D7 removed random wounds. D10 keeps survival as a measurement. Matter must still balance. | Test a web under disturbance and substitution; let losses be real. Do not tune to a predetermined story. |
-| W6 | Address disclosure, bands and wake placement; a played crossing with a visible match is still owed | Track a known group through travel without revealing unknown members |
+| W6 | Address disclosure, bands and wake placement; a crossing distinguishes known, placed and unplaced residents (1516) | Track a known group through travel without revealing unknown members |
 | W10 | Opt-in campaign with its own joint check (D11) and biological pause (D12). Exact admission, local guest replay and desktop pause and resume passed. See W10 for slow votes. | Edition-specific abilities, GM-less authority, cooperation and custody are separate work. Ordinary play remains independent. |
 | W7 | Paid movement demonstrations and scoring on both clocks. D13 enables new played starters and Mordial. Keep [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) as the test specification. | Learning when advice pays, wider strategies, credible transmission and recognizable independent parties. Human identification and pricing remain separate. |
 
@@ -626,9 +666,11 @@ part of the check, not an admitted table.
 
 Cases 1481–1487 separate editing a trigger, keeping a memory, having it
 ready, acting on it and passing it on. The examples illustrate limits,
-not fixed slot counts or biome lists. The conversion from grown functions
-to capacity and the ranking of competing responses remain to be specified
-and tested. The existing movement scorer does not supply either.
+not fixed slot counts or biome lists. [Composition and behavior](2026-12-28_composition_and_behavior_plan.md)
+settles the ownership of ranking and teaching, with distinct checks for
+the motor, chooser and unattended decisions. Conversion from functions
+to capacity and the numerical learning rules remain open. The existing
+movement scorer is not a response bank.
 
 **Completion test for the whole design.** Found a world from the chosen
 rules; trace a changed habitat into a changed opportunity; account for

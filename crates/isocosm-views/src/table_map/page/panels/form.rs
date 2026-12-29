@@ -10,14 +10,14 @@ const SEARCHED_FROM: usize = 9;
 const LISTED: usize = 40;
 
 pub(crate) const CSS: &str = r#"
-.vtt-form { margin: 6px 0 8px; padding: 8px; border: 1px solid #3c8a5f; border-radius: 3px; background-color: #181d27; }
-.vtt-choices { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
-.vtt-choice { font-size: 12px; color: #cfd3dd; background-color: #232734; border: 1px solid #343c52; border-radius: 3px; padding: 4px 8px; cursor: pointer; }
-.vtt-choice-on { color: #fff; background-color: #31527a; border-color: #4d79ab; }
-.vtt-long { align-items: flex-start; min-height: 84px; white-space: pre-wrap; }
-.vtt-send { display: inline-block; background-color: #2c6e49; color: #eaffea; padding: 5px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin-right: 6px; }
-.vtt-fold { display: inline-block; font-size: 12px; color: #aeb8cf; padding: 4px 8px; border: 1px solid #343c52; border-radius: 3px; cursor: pointer; margin-top: 8px; }
-.vtt-problem { color: #e8a46a; font-size: 12px; margin: 4px 0; }
+.campaign-form { margin: 6px 0 8px; padding: 8px; border: 1px solid #3c8a5f; border-radius: 3px; background-color: #181d27; }
+.campaign-choices { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
+.campaign-choice { font-size: 12px; color: #cfd3dd; background-color: #232734; border: 1px solid #343c52; border-radius: 3px; padding: 4px 8px; cursor: pointer; }
+.campaign-choice-on { color: #fff; background-color: #31527a; border-color: #4d79ab; }
+.campaign-long { align-items: flex-start; min-height: 84px; white-space: pre-wrap; }
+.campaign-send { display: inline-block; background-color: #2c6e49; color: #eaffea; padding: 5px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin-right: 6px; }
+.campaign-fold { display: inline-block; font-size: 12px; color: #aeb8cf; padding: 4px 8px; border: 1px solid #343c52; border-radius: 3px; cursor: pointer; margin-top: 8px; }
+.campaign-problem { color: #e8a46a; font-size: 12px; margin: 4px 0; }
 "#;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -254,7 +254,7 @@ impl UiState {
 }
 
 fn chip(label: String, on: bool, press: impl Fn(&mut UiState) + 'static) -> UiChild {
-    let class = if on { "vtt-choice vtt-choice-on" } else { "vtt-choice" };
+    let class = if on { "campaign-choice campaign-choice-on" } else { "campaign-choice" };
     Box::new(clickable(
         el("button", text(label.clone()))
             .attr("type", "button")
@@ -278,7 +278,7 @@ fn long_field(slot: String, label: String) -> UiChild {
             move |ui: &mut UiState| ui.fields.input_mut(&held),
         ),
     )
-    .attr("class", "field-box vtt-long")
+    .attr("class", "field-box campaign-long")
     .attr("data-field", slot)
     .attr("aria-label", label.clone());
     Box::new(el("div", (title_of(label), area)).attr("class", "field"))
@@ -317,13 +317,13 @@ fn choices(ui: &UiState, key: &FormKey, input: &Input, offered: &[(Value, String
             })
         })
         .collect();
-    out.push(Box::new(el("div", chips).attr("class", "vtt-choices")));
+    out.push(Box::new(el("div", chips).attr("class", "campaign-choices")));
     if matching.is_empty() {
-        out.push(Box::new(el("div", text("Nothing matches.")).attr("class", "vtt-action-help")));
+        out.push(Box::new(el("div", text("Nothing matches.")).attr("class", "campaign-action-help")));
     }
     if hidden > 0 {
         let words = format!("{hidden} more. Search to narrow the list.");
-        out.push(Box::new(el("div", text(words)).attr("class", "vtt-action-help")));
+        out.push(Box::new(el("div", text(words)).attr("class", "campaign-action-help")));
     }
     out
 }
@@ -362,7 +362,7 @@ pub(super) fn draw(ui: &UiState, key: &FormKey, form: &Form, send: &str) -> UiCh
                     })
                 };
                 let both = vec![pick("Yes", true), pick("No", false)];
-                out.push(Box::new(el("div", both).attr("class", "vtt-choices")));
+                out.push(Box::new(el("div", both).attr("class", "campaign-choices")));
             },
             Kind::Choice(offered) => out.extend(choices(ui, key, input, offered)),
         }
@@ -371,7 +371,7 @@ pub(super) fn draw(ui: &UiState, key: &FormKey, form: &Form, send: &str) -> UiCh
     if !ui.pages.problem.is_empty() {
         out.push(Box::new(
             el("div", text(ui.pages.problem.clone()))
-                .attr("class", "vtt-problem")
+                .attr("class", "campaign-problem")
                 .attr("role", "alert"),
         ));
     }
@@ -379,15 +379,15 @@ pub(super) fn draw(ui: &UiState, key: &FormKey, form: &Form, send: &str) -> UiCh
     out.push(Box::new(clickable(
         el("button", text(send.to_owned()))
             .attr("type", "button")
-            .attr("class", "vtt-send"),
+            .attr("class", "campaign-send"),
         move |ui: &mut UiState, _| ui.send_form(&sent),
     )));
     let closed = key.clone();
     out.push(Box::new(clickable(
         el("button", text("Close"))
             .attr("type", "button")
-            .attr("class", "vtt-choice"),
+            .attr("class", "campaign-choice"),
         move |ui: &mut UiState, _| ui.toggle_form(closed.clone()),
     )));
-    Box::new(el("div", out).attr("class", "vtt-form"))
+    Box::new(el("div", out).attr("class", "campaign-form"))
 }

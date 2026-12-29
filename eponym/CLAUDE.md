@@ -3,7 +3,7 @@
 Derived, not authoritative (doctrine, Method 7): where the records are and
 how to work here. Read `../CLAUDE.md` first; it loads with this file.
 
-Eponym lives in `eponym/` with its own Cargo workspace; the native package is
+Eponym lives in `eponym/` in the root Cargo workspace; the native package is
 `eponym-client`. Git operations from here affect the whole repository:
 preserve other products' work and stage only the intended paths.
 
