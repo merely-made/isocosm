@@ -6,6 +6,12 @@ use mesocosm_genet::section::{BodyMode, CameraMode, TerrainStyle};
 use mesocosm_genet::{Host, HostConfig, WorldRules, played};
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--history") {
+        if let Err(why) = played::history::manage(&std::env::args().skip(2).collect::<Vec<_>>()) {
+            fail(&why);
+        }
+        return;
+    }
     let mut config = HostConfig::default();
     let mut args = std::env::args().skip(1);
     let mut curve: Option<u64> = None;
@@ -237,6 +243,12 @@ fn main() {
                     .unwrap_or_else(|| fail("--ecology-rates wants stock or a1")));
             },
             "--capture" => capture = args.next().map(PathBuf::from),
+            "--bookmark" => {
+                let path = args.next().unwrap_or_else(|| fail("--bookmark requires a path and stretch name"));
+                let name = args.next().unwrap_or_else(|| fail("--bookmark requires a stretch name"));
+                if name.trim().is_empty() || config.bookmark.is_some() { fail("choose one named bookmark"); }
+                config.bookmark = Some((PathBuf::from(path), name));
+            }
             "--trace" => {
                 let Some(path) = args.next().filter(|path| !path.starts_with("--")) else {
                     fail("--trace wants a path");
@@ -346,6 +358,22 @@ fn main() {
     {
         config.play = true;
     }
+    if let Some((out, name)) = &config.bookmark {
+        if name.trim().is_empty() || out.exists() || trace.as_ref() == Some(out) || receipt.as_ref() == Some(out)
+            || capture.as_ref() == Some(out) || bench || replay.is_some() {
+            fail("save played history to a new bookmark path distinct from its trace");
+        }
+        if !config.enter_founding {
+            config.parent_bookmark = config.watch.as_deref().map(played::history::input)
+                .transpose().unwrap_or_else(|why| fail(&why)).flatten();
+        }
+    }
+    if let Some(source) = &config.watch
+        && [trace.as_ref(), receipt.as_ref(), capture.as_ref()].contains(&Some(source))
+        && played::history::input(source).unwrap_or_else(|why| fail(&why)).is_some()
+    {
+        fail("choose a separate output file to preserve the original bookmark");
+    }
     if config.watch_site.is_some() && !config.enter_founding { fail("--watch-site requires --enter-world"); }
     if seed_explicit && unchosen_explicit { fail("choose --seed or --unchosen-seed"); }
     if config.component_scene && !config.dev {
@@ -442,7 +470,7 @@ fn main() {
         Some(capture.unwrap_or_else(|| stem(played::default_capture_path(), "scratch_bench.png")));
     config.receipt =
         Some(receipt.unwrap_or_else(|| stem(played::default_receipt_path(), "scratch_bench.json")));
-    if !bench && !no_trace {
+    if !bench && !no_trace && (config.bookmark.is_none() || trace.is_some()) {
         config.trace = Some(trace.unwrap_or_else(played::default_trace_path));
     }
     if bench && !size_explicit {

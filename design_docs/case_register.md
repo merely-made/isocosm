@@ -96,6 +96,8 @@ three design docs that cite it. The record holds the words.
 | 1526 | A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
 | 1530 | An office can recur by consent in a faction. Polity recognition preserves that history and confers only the powers recognized from then on. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1531 | Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1533 | Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version. | [biological continuity](2026-12-13_biological_continuity_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
+| 1534 | Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Processes and rules
 
@@ -614,6 +616,12 @@ three design docs that cite it. The record holds the words.
 | 1410 | Learn each route from evidence. Keep provenance and age independently of current conditions and other routes between the same places. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1411 | Both independent successors of one shared mind retain its remembered experience at separation, then learn and forget independently. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1458 | Only what is of note, the populations and the asserted facts keep identity and are compared at a reunion; the ambient is regenerated. | [keeping and entity storage](2026-12-25_keeping_and_entity_storage_brief.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1535 | A session identifies an ordered path through world history. Playing differently at an earlier point forks the path. | [session network](2026-10-28_session_network_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
+| 1536 | Give each stretch a name. Only verified save points can divide it. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1537 | Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1538 | A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1539 | Bound the working tail independently of immutable history referenced by other paths. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1540 | Store shared history beside session bookmarks. Standalone traces and campaign files stay portable. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## World generation
 

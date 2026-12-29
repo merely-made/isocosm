@@ -308,14 +308,6 @@ impl Simulation {
     pub fn state_hash(&self) -> u64 {
         self.witness().digest()
     }
-    pub(crate) fn state_hash_v2(&self) -> u64 {
-        use isometer_core::snapshot::{encode, hash_bytes};
-        let (seed, revision, world, state) = self.witnessed();
-        hash_bytes(&encode(&(seed, revision, world, preimage::State::from(&state))).expect("sim schema encodes"))
-    }
-    pub(crate) fn state_hash_v1(&self) -> Key {
-        crate::digest(&self.witnessed())
-    }
     fn witnessed(&self) -> (u64, &Key, &WorldTraits, State) {
         let mut state = self.state.clone();
         state.population = state.population.normalized();

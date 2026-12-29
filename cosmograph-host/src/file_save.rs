@@ -4,6 +4,11 @@ use std::{
     path::Path,
 };
 
+pub fn create(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let pending = stage(parent(path), bytes, |_, file, bytes| file.write_all(bytes))?;
+    pending.persist_noclobber(path).map_err(|error| error.error)
+}
+
 pub fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
     replace_with(
         path,

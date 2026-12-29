@@ -1,10 +1,14 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use cosmograph::{Command, Execution, Session, history::Entry};
+#[cfg(test)]
+use cosmograph::Command;
+#[cfg(test)]
+use cosmograph_host::world::Cut;
+use cosmograph::{Execution, Session, history::Entry};
 use cosmograph_host::{
     save::WorldSave,
-    world::{Cut, ReplicationSnapshot, World},
+    world::{ReplicationSnapshot, World},
 };
 use serde::{Deserialize, Serialize};
 
@@ -162,12 +166,7 @@ fn decode_bounded<T: for<'de> Deserialize<'de>>(
     serde_json::from_slice(bytes).map_err(|why| why.to_string())
 }
 
-pub struct HostAdmission<T> {
-    pub value: T,
-    pub commands: Vec<Command>,
-    pub final_tick: Option<u64>,
-    pub section_updates: BTreeMap<String, Option<Vec<u8>>>,
-}
+pub use cosmograph_host::world::CommandBatch as HostAdmission;
 
 pub struct FamilyHost {
     session: SessionId,
@@ -291,40 +290,10 @@ impl FamilyHost {
         admit: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> Result<HostAdmission<T>, String>,
     ) -> Result<(T, Vec<String>, Option<AcceptedRecord>), String> {
         self.ensure_confirmed()?;
-        let before = self.world.replication_snapshot()?;
-        let before_cut = cut(&before.save);
+        let previous_revision = self.world.revision()?;
         let previous_sequence = self.journal.sequence();
-        let (value, outcomes) = self
-            .world
-            .product_sections(before_cut, |session, sections| {
-                let plan = admit(session, sections)?;
-                let mut outcomes = Vec::with_capacity(plan.commands.len());
-                for command in plan.commands {
-                    outcomes.push(session.command(command)?);
-                }
-                if let Some(tick) = plan.final_tick {
-                    let ticks = tick
-                        .checked_sub(session.sim.state().tick)
-                        .ok_or("host admission moves time backwards")?;
-                    if ticks > 0 {
-                        session.replay_interval(ticks)?;
-                    }
-                }
-                let mut updated = sections.clone();
-                for (key, bytes) in plan.section_updates {
-                    match bytes {
-                        Some(bytes) => {
-                            updated.insert(key, bytes);
-                        },
-                        None => {
-                            updated.remove(&key);
-                        },
-                    }
-                }
-                Ok(((plan.value, outcomes), updated))
-            })?;
-        let after = self.world.replication_snapshot()?;
-        if after.save.native == before.save.native && after.save.sections == before.save.sections {
+        let (value, outcomes) = self.world.command_batch(admit)?;
+        if self.world.revision()? == previous_revision {
             return Ok((value, outcomes, None));
         }
         let sequence = self.journal.sequence();
@@ -517,6 +486,7 @@ fn verify_checkpoint(checkpoint: &Checkpoint) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(test)]
 fn cut(save: &WorldSave) -> Cut {
     Cut {
         tick: save.native.tick,

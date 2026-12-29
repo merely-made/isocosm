@@ -91,6 +91,7 @@ pub fn run(config: &HostConfig, ticks: u64, every: u64) -> Result<(), String> {
             persist(config, &runtime, &observations)?;
         }
     }
+    crate::played::history::save(config, &runtime)?;
     if profile {
         eprintln!("[curve-profile] ticks={} step_micros={}", runtime.tick() - start_tick, elapsed.as_micros());
         for (label, [ns, calls, count]) in profile_totals() {

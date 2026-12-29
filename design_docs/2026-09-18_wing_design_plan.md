@@ -16543,6 +16543,54 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 65, 134, 135, 136, 138, 990, 992, 1530, 1531, everyday-life D16 · plans everyday-life, sim, composition-and-behavior · summary Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled.
 
+1533. **One snapshot format for both kinds of world.**
+      2026-12-28. Ordinary saves use v6. Biological continuity already writes v7. Loading a v7 without continuity is valid in the full reader, but the incremental reader disagreed. Mark: "Use v8 for all snapshots. Upgrade v6 and v7 by replaying once, preserving the saved rules, including v7 with continuity off. (Recommended)"
+      Outcome: refines schema.9. Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version.
+
+      Links: area The sim's schema and saves · draws on 1372, 1491, 1493 · plans final-shape · summary Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version.
+
+1534. **Retiring pre-v6 saves.**
+      2026-12-28. All five checked-in native JSON saves predate v6. Refuge opens a v5 world in the product. Mark: "Convert the shipped opening and replace old replay tests with explicit rejection tests. Drop the old decoders entirely."
+      Outcome: refines schema.9. Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats.
+
+      Links: area The sim's schema and saves · draws on 1493, 1533 · plans final-shape · summary Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats.
+
+1535. **A session reads an ordered world history.**
+      2026-12-28. Asked about the boundary of the working tail. Mark: "Hm. What if world saves were a serial chain; such that you could selectively remove, replace, or reorganize the links? And a session save would be a reading of that chain, such that to continue a save, you need the correct world link order for that save, and you accept that changes to prefigured future from where you choose to play will fork it (like a mod order conflict in rimworld or mount and blade, but for historical continuity?)."
+      Outcome: refines record.4 and schema.9. A session identifies an ordered path through world history. Playing differently at an earlier point forks the path.
+
+      Links: area Record and history · draws on 104, 1269, 1493 · plans final-shape · summary A session identifies an ordered path through world history. Playing differently at an earlier point forks the path.
+
+1536. **The unit of historical editing.**
+      2026-12-28. One accepted month advances 43,830 ticks. Which unit should a player rearrange? Mark: "A named stretch between save points, with shorter checkpoints and commands inside. Split only at a verified point. (Recommended)"
+      Outcome: refines record.4 and schema.9. Give each stretch a name. Only verified save points can divide it.
+
+      Links: area Record and history · draws on 1535 · plans final-shape · summary Give each stretch a name. Only verified save points can divide it.
+
+1537. **Which links a bookmark needs.**
+      2026-12-28. A snapshot can resume without simulating the past. Which parts still have to be there? Mark: "Require the exact ordered links through the bookmark. Check the chain and restore the nearest snapshot. Later links are optional until you follow that future. (Recommended)"
+      Outcome: refines record.4 and schema.9. Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future.
+
+      Links: area Record and history · draws on 1535, 1536 · plans final-shape · summary Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future.
+
+1538. **Replacing the past.**
+      2026-12-28. A later action may name a life removed by a change to earlier events. Mark: "Treat a replacement as a new starting state. Discard the affected future on that path rather than trying to replay it."
+      Outcome: refines record.4 and schema.9. A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source.
+
+      Links: area Record and history · draws on 1535, 1537 · plans final-shape · summary A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source.
+
+1539. **Keeping prior paths.**
+      2026-12-28. How should a short working history coexist with links another session needs? Mark: "Keep immutable shared links for saved paths and a bounded working tail. Removing a link from one path leaves it available to the others. (Recommended)"
+      Outcome: refines record.4 and schema.9. Bound the working tail independently of immutable history referenced by other paths.
+
+      Links: area Record and history · draws on 1493, 1538 · plans final-shape · summary Bound the working tail independently of immutable history referenced by other paths.
+
+1540. **Where links live.**
+      2026-12-28. Option 1 was “Use a shared history directory beside local bookmarks. Keep existing standalone traces and campaign files portable, with import/export between them and the linked history.” Mark: "1; but has relevance to eidetic, hagiography, i bet..."
+      Outcome: refines record.4 and schema.9. Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
+
+      Links: area Record and history · draws on 1539 · plans final-shape · summary Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

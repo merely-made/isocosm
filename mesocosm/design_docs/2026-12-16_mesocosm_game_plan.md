@@ -260,6 +260,13 @@ record. Check actual population renewal under
 
 ## What a lineage keeps
 
+A session bookmark reads a named path through the world. Going back to a
+save point and directing the lineage differently produces another path.
+The changed path retains the memories, deeds, stocks, expedition and
+obligations present at that cut. It cannot learn from the abandoned future.
+The original path remains playable. See [Final Shape, W5](../../design_docs/2026-12-28_final_shape_plan.md#saved-paths)
+for the local library, editing commands and standalone export (1535–1540).
+
 **One template is a starting point, not a population average.** One lineage
 can express many individuals through variation, mutation, development and
 experience. Most differences need no permanent subdivision. Branch when

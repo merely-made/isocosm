@@ -58,7 +58,7 @@ impl World {
                 None => { sections.remove(key); }
             }
         }
-        let native_changed = !same_authority(&candidate, &world.session);
+        let native_changed = !candidate.same_authority(&world.session);
         if !native_changed && sections == world.sections {
             return Err("empty replica record".into());
         }

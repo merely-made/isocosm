@@ -175,14 +175,11 @@ fn independent_branch_attachments_keep_their_native_identities_on_merge() {
 }
 
 #[test]
-fn authentic_v1_v2_archives_load_without_attention_preimage_changes() {
-    let archives = [include_str!("data/v1-checkpointed-world.json"), include_str!("data/v2-checkpointed-world.json")];
-    for archive in archives {
+fn attention_is_not_inferred_from_retired_archives() {
+    for archive in [include_bytes!("data/v1-checkpointed-world.json").as_slice(),
+        include_bytes!("data/v2-checkpointed-world.json").as_slice()] {
         for mode in [Execution::Individuals, Execution::Grouped] {
-            let session = Session::load_json(archive.as_bytes(), mode).unwrap();
-            assert!(session.sim.state().attention.is_empty());
-            let saved = session.save();
-            assert_eq!(Session::load(saved.clone(), mode).unwrap().save(), saved);
+            assert!(Session::load_json(archive, mode).unwrap_err().contains("retired"));
         }
     }
 }

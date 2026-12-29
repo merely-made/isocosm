@@ -3,10 +3,10 @@ use serde::{Deserialize, Serialize};
 use state_witness::{Witness, first_divergence};
 use std::collections::BTreeMap;
 
-mod read;
+mod snapshot;
+pub use snapshot::Snapshot;
 mod movement;
 mod time; pub use time::LifeHistory;
-pub use read::{CheckpointV1, CheckpointV2, SavedV1, SavedV2, LegacyCohort, LegacyEntity, LegacyGenesis, LegacyPart, LegacyPopulation};
 
 mod command;
 mod dispatch;
@@ -21,7 +21,7 @@ pub struct Entry {
     pub outcome: String,
 }
 
-pub const SAVE_VERSION: u32 = 6;
+pub const SAVE_VERSION: u32 = 8;
 pub const CONTINUITY_SAVE_VERSION: u32 = 7;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +32,8 @@ pub struct Checkpoint {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Saved {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshot: Option<Box<Snapshot>>,
     pub version: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub movement: Option<Movement>,
@@ -269,74 +271,12 @@ impl Session {
         };
         self.entries.iter().any(placed)
     }
-    pub fn save(&self) -> Saved {
-        let witness = self.sim.witness();
-        Saved {
-            version: if self.sim.genesis().rules.continuity.is_some() {
-                CONTINUITY_SAVE_VERSION
-            } else { SAVE_VERSION },
-            movement: Some(self.sim.state.movement),
-            life_history: Some(self.life_history),
-            genesis: self.sim.genesis.as_ref().clone(),
-            genesis_digest: crate::digest(&self.sim.genesis),
-            branch: self.branch.clone(),
-            entries: self.entries.clone(),
-            tick: self.sim.state.tick,
-            state_hash: witness.digest(),
-            witness,
-            checkpoints: self.checkpoints.clone(),
-        }
-    }
-    pub fn load_json(json: &[u8], mode: Execution) -> Result<Self> {
-        #[derive(Deserialize)]
-        struct Version {
-            version: u32,
-        }
-        let parse = |e: serde_json::Error| e.to_string();
-        match serde_json::from_slice::<Version>(json)
-            .map_err(parse)?
-            .version
-        {
-            1 => Self::load_v1(serde_json::from_slice(json).map_err(parse)?, mode),
-            2 => Self::load_v2(serde_json::from_slice(json).map_err(parse)?, mode),
-            _ => Self::load(serde_json::from_slice(json).map_err(parse)?, mode),
-        }
-    }
-    pub fn load(saved: Saved, mode: Execution) -> Result<Self> {
-        if saved.version < CONTINUITY_SAVE_VERSION && saved.genesis.rules.continuity.is_some() {
-            return Err("legacy saves cannot opt into biological continuity".into());
-        }
-        let (movement, life_history) = match (saved.version, saved.movement, saved.life_history) {
-            (3, None, None) => (Movement::ImmediateV3, LifeHistory::Ticks),
-            (4, Some(movement), None) => (movement, LifeHistory::Ticks),
-            (5 | SAVE_VERSION | CONTINUITY_SAVE_VERSION, Some(movement), Some(life)) => (movement, life),
-            _ => return Err("save version, movement or life-history semantics mismatch".into()),
-        };
-        if crate::digest(&saved.genesis) != saved.genesis_digest {
-            return Err("save version or genesis digest mismatch".into());
-        }
-        let session = Self::replay(
-            saved.genesis.clone(),
-            saved.branch.clone(),
-            saved.entries.clone(),
-            saved.tick,
-            mode,
-            movement,
-            None,
-            &[],
-            |_, _| Ok(()),
-        )?;
-        session.verify(&saved)?;
-        Ok(Self { life_history, ..session })
-    }
-
     pub fn load_after(mut self, saved: &Saved) -> Result<Self> {
         let held = self.entries.len();
-        if !matches!(saved.version, SAVE_VERSION | CONTINUITY_SAVE_VERSION)
-            || (saved.version == CONTINUITY_SAVE_VERSION) != saved.genesis.rules.continuity.is_some()
-            || saved.movement != Some(self.sim.state.movement) || saved.life_history != Some(self.life_history)
+        saved.check_header()?;
+        saved.check_image()?;
+        if saved.movement != Some(self.sim.state.movement) || saved.life_history != Some(self.life_history)
             || saved.branch != self.branch || saved.genesis != *self.sim.genesis
-            || crate::digest(&saved.genesis) != saved.genesis_digest
             || saved.tick < self.sim.state.tick || !saved.entries.starts_with(&self.entries)
         {
             return Err("save does not follow the world already loaded".into());
@@ -363,14 +303,8 @@ impl Session {
         if ticks(&self.checkpoints) != ticks(&saved.checkpoints) {
             return Err("checkpoint history mismatch".into());
         }
-        let read = |w: &Witness| match saved.version < 6 {
-            true => ["stores", "hunks", "books"]
-                .iter()
-                .fold(w.clone(), |w, label| crate::simulation::witness::without(&w, label)),
-            false => w.clone(),
-        };
         for (ours, theirs) in self.checkpoints.iter().zip(&saved.checkpoints) {
-            if let Some(d) = first_divergence(&theirs.witness, &read(&ours.witness)) {
+            if let Some(d) = first_divergence(&theirs.witness, &ours.witness) {
                 return Err(format!(
                     "checkpoint at tick {} diverges first at {}",
                     ours.tick, d.label
@@ -380,7 +314,7 @@ impl Session {
         if saved.state_hash != saved.witness.digest() {
             return Err("save state hash mismatch".into());
         }
-        if let Some(d) = first_divergence(&saved.witness, &read(&self.sim.witness())) {
+        if let Some(d) = first_divergence(&saved.witness, &self.sim.witness()) {
             return Err(format!("save state diverges first at {}", d.label));
         }
         Ok(())

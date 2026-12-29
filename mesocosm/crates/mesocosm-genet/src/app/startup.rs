@@ -288,7 +288,12 @@ pub(super) fn configured(config: &HostConfig, authored: &mesocosm_runtime::Autho
                 .map_err(|why| format!("{}: {why}", path.display()))
                 .and_then(|bytes| Runtime::enter_founding_at(&bytes, config.ticks_per_second, config.mode, config.watch_site)),
             (Some(path), None) => {
-                crate::played::resume_with_mode(path, config.ticks_per_second, config.mode)
+                if let Some(book) = &config.parent_bookmark {
+                    let save = cosmograph_host::history::History::beside(path)?.export(book)?;
+                    Runtime::resume_world(save, config.ticks_per_second, config.mode)
+                } else {
+                    crate::played::resume_with_mode(path, config.ticks_per_second, config.mode)
+                }
             },
             (None, None) => generated(config, authored.affinity().cloned()),
         }?;

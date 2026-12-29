@@ -3,7 +3,6 @@ use cosmograph::{
     map::{Grid, Layout},
 };
 use isometer_space::{Atlas, Edit, Op, Shape, draw, volume::Volume};
-use state_witness::Witness;
 
 fn mapped(seed: u64) -> cosmograph::simulation::Genesis {
     let grid = Grid::drawn(seed);
@@ -155,37 +154,11 @@ fn a_save_round_trip_keeps_the_stores_and_the_volume() {
     }
 }
 
-fn older(w: &Witness) -> Witness {
-    let kept: Vec<_> = w
-        .entries()
-        .iter()
-        .filter(|e| e.label != "stores")
-        .cloned()
-        .collect();
-    serde_json::from_value(serde_json::to_value(kept).unwrap()).unwrap()
-}
-
 #[test]
-fn an_older_save_builds_its_stores_from_its_edits() {
+fn a_v5_save_without_store_witnesses_is_retired() {
     let session = edited(5104, 20);
     let mut saved = session.save();
     saved.version = 5;
-    saved.witness = older(&saved.witness);
-    saved.state_hash = saved.witness.digest();
-    for checkpoint in &mut saved.checkpoints {
-        checkpoint.witness = older(&checkpoint.witness);
-    }
-    let json = serde_json::to_vec(&saved).unwrap();
-    let loaded = Session::load_json(&json, Execution::Individuals).unwrap();
-    assert_eq!(loaded.sim.state().stores, session.sim.state().stores);
-    let windows = windows(&session);
-    for (a, b) in cells(&loaded, &windows)
-        .iter()
-        .zip(cells(&session, &windows).iter())
-    {
-        assert!(a.same_cells(b));
-    }
-    saved.version = cosmograph::history::SAVE_VERSION;
-    let json = serde_json::to_vec(&saved).unwrap();
-    assert!(Session::load_json(&json, Execution::Individuals).is_err());
+    saved.snapshot = None;
+    assert!(Session::load(saved, Execution::Individuals).unwrap_err().contains("retired"));
 }

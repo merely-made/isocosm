@@ -8881,6 +8881,70 @@ summary = "Record rival claims, their recognition and disputed acts. A polity ca
 draws_on = ["65", "134", "135", "136", "138", "990", "992", "1530", "1531", "everyday-life D16"]
 plans = ["composition-and-behavior", "everyday-life", "sim"]
 
+[cases."1533"]
+title = "One snapshot format for both kinds of world"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version."
+draws_on = ["1372", "1491", "1493"]
+plans = ["final-shape"]
+
+[cases."1534"]
+title = "Retiring pre-v6 saves"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats."
+draws_on = ["1493", "1533"]
+plans = ["final-shape"]
+
+[cases."1535"]
+title = "A session reads an ordered world history"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A session identifies an ordered path through world history. Playing differently at an earlier point forks the path."
+draws_on = ["104", "1269", "1493"]
+plans = ["final-shape"]
+
+[cases."1536"]
+title = "The unit of historical editing"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Give each stretch a name. Only verified save points can divide it."
+draws_on = ["1535"]
+plans = ["final-shape"]
+
+[cases."1537"]
+title = "Which links a bookmark needs"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future."
+draws_on = ["1535", "1536"]
+plans = ["final-shape"]
+
+[cases."1538"]
+title = "Replacing the past"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source."
+draws_on = ["1535", "1537"]
+plans = ["final-shape"]
+
+[cases."1539"]
+title = "Keeping prior paths"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Bound the working tail independently of immutable history referenced by other paths."
+draws_on = ["1493", "1538"]
+plans = ["final-shape"]
+
+[cases."1540"]
+title = "Where links live"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Store shared history beside session bookmarks. Standalone traces and campaign files stay portable."
+draws_on = ["1539"]
+plans = ["final-shape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9684,6 +9748,62 @@ area = "Stack and engine"
 summary = "Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness."
 draws_on = ["442", "1253", "1268", "1285", "1492", "1496"]
 stack = true
+
+[decisions."final-shape D9"]
+title = "one snapshot format for both kinds of world (2026-12-28), refines schema.9; promoted to case 1533"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The sim's schema and saves"
+summary = "Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version."
+draws_on = ["1533"]
+
+[decisions."final-shape D10"]
+title = "retiring pre-v6 saves (2026-12-28), refines schema.9; promoted to case 1534"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The sim's schema and saves"
+summary = "Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats."
+draws_on = ["1534"]
+
+[decisions."final-shape D11"]
+title = "a session reads an ordered world history (2026-12-28), refines record.4 and schema.9; promoted to case 1535"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "A session identifies an ordered path through world history. Playing differently at an earlier point forks the path."
+draws_on = ["1535"]
+
+[decisions."final-shape D12"]
+title = "the unit of historical editing (2026-12-28), refines record.4 and schema.9; promoted to case 1536"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Give each stretch a name. Only verified save points can divide it."
+draws_on = ["1536"]
+
+[decisions."final-shape D13"]
+title = "which links a bookmark needs (2026-12-28), refines record.4 and schema.9; promoted to case 1537"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Bind a bookmark to the exact ordered prefix. Do not demand or traverse its future."
+draws_on = ["1537"]
+
+[decisions."final-shape D14"]
+title = "replacing the past (2026-12-28), refines record.4 and schema.9; promoted to case 1538"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source."
+draws_on = ["1538"]
+
+[decisions."final-shape D15"]
+title = "keeping prior paths (2026-12-28), refines record.4 and schema.9; promoted to case 1539"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Bound the working tail independently of immutable history referenced by other paths."
+draws_on = ["1539"]
+
+[decisions."final-shape D16"]
+title = "where links live (2026-12-28), refines record.4 and schema.9; promoted to case 1540"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Record and history"
+summary = "Store shared history beside session bookmarks. Standalone traces and campaign files stay portable."
+draws_on = ["1540"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -12826,8 +12946,8 @@ draws_on = ["5", "55", "127", "129", "130", "131", "1265", "1286", "1410", "1411
 title = "Worlds fork and campaign sessions can branch"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Forks found worlds; satellites reserve dependencies and return proposals. Saves record rule changes. A guest copy brings only selected history."
-draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279", "1344"]
+summary = "Forks preserve prior paths. Campaign satellites reserve dependencies and return proposals. Changes of rules require verified cuts. Guest copies carry selected history."
+draws_on = ["7", "104", "105", "126", "274", "444", "1269", "1278", "1279", "1344", "1535", "1536", "1537", "1538", "1539", "1540", "final-shape D11", "final-shape D12", "final-shape D13", "final-shape D14"]
 
 [statements."record.5"]
 title = "The witness"
@@ -12910,8 +13030,8 @@ draws_on = ["41", "114", "218", "538", "1014", "1259", "1505"]
 title = "Saves stay readable"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Saves load directly from resumable state snapshots plus a configurable bounded log tail; pre-release v1..v5 readers retire behind a one-time v6/.cosm v1 migration reader."
-draws_on = ["270", "320", "345", "359", "371", "608", "634", "641", "651", "975", "1438", "1491", "1493", "final-shape D3", "final-shape D5", "sim-execution D5", "record.5"]
+summary = "Restore v8 directly. Upgrade v6 and v7 once. Bound the working tail separately from shared history."
+draws_on = ["270", "320", "345", "359", "371", "608", "634", "641", "651", "975", "1438", "1491", "1493", "1533", "1534", "1535", "1536", "1537", "1538", "1539", "1540", "final-shape D3", "final-shape D5", "final-shape D9", "final-shape D10", "final-shape D15", "final-shape D16", "sim-execution D5", "record.5"]
 
 [statements."schema.10"]
 title = "New rules are optional"

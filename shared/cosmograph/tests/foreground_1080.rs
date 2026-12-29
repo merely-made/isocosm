@@ -127,17 +127,9 @@ fn a_refused_handback_leaves_the_source_unchanged_and_is_recorded() {
 }
 
 #[test]
-fn an_older_spatial_save_keeps_its_bytes_and_hash() {
+fn a_pre_handback_save_is_retired() {
     let bytes = include_bytes!("fixtures/spatial_minutes_before_1080.json");
-    let mut saved: cosmograph::history::Saved = serde_json::from_slice(bytes).unwrap();
-    assert!(saved.entries.iter().all(|e| matches!(&e.command,
-        Command::AdvanceBirthSpatial { handbacks, .. } if handbacks.is_empty())));
-    let s = Session::load_json(bytes, Execution::Grouped).unwrap();
-    assert_eq!(s.sim.state_hash(), saved.state_hash);
-    assert_eq!(serde_json::to_vec(&saved).unwrap(), bytes.to_vec(), "the save reads back whole");
-    saved.version = cosmograph::history::SAVE_VERSION;
-    assert_eq!(serde_json::to_vec(&s.save()).unwrap(), serde_json::to_vec(&saved).unwrap(),
-        "saving again changes the version and nothing else");
+    assert!(Session::load_json(bytes, Execution::Grouped).unwrap_err().contains("retired"));
 }
 
 #[test]

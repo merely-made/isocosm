@@ -186,9 +186,3 @@ impl Simulation {
         w
     }
 }
-
-pub(crate) fn without(w: &Witness, label: &str) -> Witness {
-    let kept: Vec<_> = w.entries().iter().filter(|e| e.label != label).cloned().collect();
-    serde_json::from_value(serde_json::to_value(kept).expect("entries encode"))
-        .expect("a witness's own entries, in order, read back")
-}

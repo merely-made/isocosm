@@ -94,7 +94,7 @@ pub fn witness(session: &Session, sections: &Sections, host: Id) -> Result<Witne
     }
     settled(&mut trial, host)?;
     let advanced = trial.save();
-    let mut replay = Session::load(advanced.clone(), execution)?;
+    let mut replay = Session::replay_save(advanced.clone(), execution)?;
     settled(&mut replay, host)?;
     if replay.save() != advanced {
         return Err("living campaign replay diverged".into());

@@ -343,6 +343,13 @@ root and cut; it cannot allocate a sibling's future ID. Keep published,
 private working and satellite records distinct. A satellite's provisional
 actions are not independent commitments on the parent.
 
+The [local history library](2026-12-28_final_shape_plan.md#saved-paths)
+(cases 1535–1540) is distinct from the accepted ledger. A replacement
+starts another history, never a rewrite of a signed turn or a satellite
+proposal. A .cosm v1 checkpoint carries its own native save. Verify the
+original envelope before migrating v6 or v7; write v8 at the next
+checkpoint. Retain the accepted sequence and parent digest for the suffix.
+
 **Data boundaries, proposed.**
 
 | Owner | Write | Rebuild or derive |

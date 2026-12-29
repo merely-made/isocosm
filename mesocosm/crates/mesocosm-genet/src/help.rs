@@ -1,6 +1,12 @@
 pub const HELP: &str = "\
 mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
 
+  --bookmark PATH NAME   save a named stretch; --watch reads the resulting bookmark
+  --history list BOOK | export BOOK TRACE | import OUT NAME TRACE...
+  --history append BOOK OUT NAME TRACE... | at BOOK OUT LINK POINT
+  --history split BOOK OUT LINK POINT NAME | remove BOOK OUT LINK
+  --history replace BOOK OUT LINK OTHER_BOOK | arrange BOOK OUT LINK...
+  Link and point numbers start at 1. Keep bookmarks beside their world-history directory.
   --frames N      run N frames and exit
   --render-scale N  draw the viewport at 1/N resolution, nearest scaled (1..8, default 1)
   --size WxH      initial window size in logical pixels (default 960x540)

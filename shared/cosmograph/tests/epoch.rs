@@ -220,7 +220,7 @@ fn the_rules_identity_is_their_content_not_their_version() {
 }
 
 #[test]
-fn a_v4_save_replays_as_ticks_and_saves_again_with_its_meaning() {
+fn the_clock_is_saved_explicitly_and_v4_is_retired() {
     use cosmograph::history::{LifeHistory, SAVE_VERSION};
     let mut s = Session::new(genesis(2), Execution::Grouped).unwrap();
     s.advance(30).unwrap();
@@ -229,10 +229,6 @@ fn a_v4_save_replays_as_ticks_and_saves_again_with_its_meaning() {
     assert_eq!(Session::load(saved.clone(), Execution::Grouped).unwrap().life_history, LifeHistory::WorldTime);
     saved.version = 4;
     saved.life_history = None;
-    let old = Session::load(saved.clone(), Execution::Grouped).unwrap();
-    assert_eq!(old.life_history, LifeHistory::Ticks);
-    assert_eq!(old.sim.state_hash(), s.sim.state_hash(), "the bump moves no hash");
-    assert_eq!(old.save().life_history, Some(LifeHistory::Ticks));
-    saved.life_history = Some(LifeHistory::WorldTime);
-    assert!(Session::load(saved, Execution::Grouped).is_err(), "a v4 save cannot claim v5's meaning");
+    saved.snapshot = None;
+    assert!(Session::load(saved, Execution::Grouped).unwrap_err().contains("retired"));
 }

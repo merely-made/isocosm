@@ -2,8 +2,6 @@ use crate::{asserted, population, schema::*};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 pub(crate) mod event;
-mod state;
-pub(super) use state::State;
 
 mod groups;
 pub(super) use groups::{Applied, Records};

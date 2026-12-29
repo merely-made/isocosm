@@ -439,11 +439,14 @@ versioned world rule, including separate opt-ins for natural isolation and
 local work. Three is the authored default when isolation is selected;
 omission in an old world cannot switch it on.
 
-**Replay contract (1372).** Proposed wire: save v7, optional
-`Rules.continuity` v1 with separately selected development, isolation depth
-and work rules. Preserve versions 1–6 and their exact `Revise` and `Policy`
-decoders, including absorption recomputation. Reject a new-rule command on
-a legacy source. A v7 envelope alone cannot enable new behavior.
+**Replay contract (1372, 1533–1534).** `Rules.continuity` v1 selects
+development, isolation depth and work rules separately. The original
+continuity writer used save v7, but a v7 envelope alone cannot enable
+new behavior. [Final Shape D9–D10](2026-12-28_final_shape_plan.md#decisions)
+supersede the older reader requirement: reject v1–v5, replay v6 and v7
+with their recorded rules once and write v8 snapshots for both. Preserve
+the historical reducer on migration and reject a continuity command on a
+legacy source.
 
 One `Command::LineageTurn { lineage, since, source, shared, locals, foundings }`
 per changed lineage, in existing lineage order. The accepted tick is the
@@ -1040,8 +1043,9 @@ rule, member evidence, scoped registry and claims. In a new world set
 `Genesis.rules.continuity` before opening the session. `Continuity::natural()`
 selects inherited development and a depth of three; work is separate.
 This is the integration interface, not an assertion that either process is
-complete. Old rules still write v6. Only opted-in sessions write v7. Neither
-the envelope nor a genesis can supply earned work or birth histories.
+complete. At I0 the writer used v6 for old rules and v7 for opt-in.
+Case 1533 supersedes that split: both write v8. Neither the envelope
+nor a genesis can supply earned work or birth histories.
 `lineage/continuity.rs` builds the founder registry and an immutable
 `BoundaryInput` for one scope. Both Parties adapters resolve the acting
 member. Until A2 handles parameters, an unresolved override refuses.

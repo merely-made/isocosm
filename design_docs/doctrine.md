@@ -199,19 +199,19 @@ Links: draws on 41, 114, 218, 538, 1014, 1259, 1505 · summary One composition l
 
 ### Schema 9. Saves stay readable
 
-Saves write a resumable world-state snapshot alongside a configurable bounded
-command-log tail (default 1,440 ticks or 4,096 records) for causes, undo and
-peer sync. Loading restores directly from the verified snapshot and replays
-only any uncheckpointed tail, keeping full Genesis replay as an opt-in test
-oracle. Pre-release `v1..v5` replay-only readers are retired; a one-time
-`v6` and `.cosm` v1 migration reader upgrades repo fixtures on open. The flow
-record sits outside state, and copy-on-write sharing never changes digests.
+Native v8 saves resume from verified state. Replay only changes beyond
+the checkpoint; keep full replay as an independent check. Migrate v6 and
+v7 by replay once, including inside .cosm v1. Saved rules determine
+biological continuity. Refuse v1 through v5. A local bookmark names an
+ordered path in a shared directory beside it (Record 4). Keep the working
+tail within both configured bounds (default 1,440 ticks and 4,096 records).
+Earlier commands remain in shared immutable pages. Standalone traces and
+campaigns travel independently of the directory. The flow record stays
+outside state. Copy-on-write sharing must preserve digests.
 
-*Owed:* snapshot serialization in `Saved` v7 and `.cosm` checkpoints (`final-shape`).
+Links: draws on 270, 320, 345, 359, 371, 608, 634, 641, 651, 975, 1438, 1491, 1493, 1533, 1534, 1535, 1536, 1537, 1538, 1539, 1540, record.5, sim-execution D5, final-shape D3, final-shape D5, final-shape D9, final-shape D10, final-shape D15, final-shape D16 · summary Restore v8 directly. Upgrade v6 and v7 once. Bound the working tail separately from shared history.
 
-Links: draws on 270, 320, 345, 359, 371, 608, 634, 641, 651, 975, 1438, 1491, 1493, record.5, sim-execution D5, final-shape D3, final-shape D5 · summary Saves load directly from resumable state snapshots plus a configurable bounded log tail; pre-release v1..v5 readers retire behind a one-time v6/.cosm v1 migration reader.
-
-*Refined 2026-12-28 from cases 1491 and 1493. Mark: "(Recommended) Rewrite Schema 9 to resumable state snapshots plus a configurable log tail (default 1,440 ticks / 4,096 records), dropping pre-snapshot v1..v5 readers while keeping a one-time v6 / .cosm v1 migration reader for repo fixtures"*
+*Refined 2026-12-28, cases 1533–1540. Mark: "Keep immutable shared links for saved paths and a bounded working tail. Removing a link from one path leaves it available to the others."*
 
 ### Schema 10. New rules are optional
 
@@ -1246,29 +1246,25 @@ Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411 · summary Mem
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
-Any state can found a world. A fork founds a new world with its own history,
-related by descent and never merging back; a branch is the same world played
-apart that returns as a proposal against the trunk, whose clock runs when
-played (Record 1). A satellite session has one parent campaign session and a
-prescribed scope of sites, subsites, entities and allowed actions. At the split
-the tables reserve what the satellite relies on. A conflicting act waits for
-handoff unless both tables agreed in advance to provisional play there. Unrelated
-parties may share a campaign. The parent keeps ambient history outside the grant.
-Reunion surfaces contradictions affecting played outcomes. Related worlds share
-a context without merging (branched worldlines, celestial neighbours). Where a merge would change lived outcomes
-the player chooses: keep the fork, let the replay adjust around them, or let
-it win and they become tales. One save holds the sim's history plus an opaque
-section per mode, carried unread by builds without that mode. At a verified
-checkpoint the same world may change persistent module rules. Conversion
-accounts for affected state and open obligations, records the effective cut,
-and preserves replay before it. An unsupported conversion leaves the save intact.
-Isocosm and Soothsayer keep separate worlds. A deliberate one-way guest
-copy brings selected history, not a branch to merge or a traveller in transit.
+Any state can found a world. Forks share ancestry, never merge back.
+A bookmark requires its exact ordered prefix of named stretches, not
+the future. Split only at a verified point. Play from there on a new path.
+Replacement or reordering starts from the selected state and drops the
+affected future from that path alone. Preserve opaque mode sections.
+At verified cuts, rule changes account for state and obligations, retain
+prior replay and leave the original intact on failure. A campaign branch
+instead returns a proposal to its trunk, whose clock runs when played.
+A satellite reserves sites, entities and acts with one parent. Conflicts
+wait for handoff unless both allow provisional play. Unrelated parties
+may share a campaign. The parent keeps ambient history outside the grant.
+Reunion exposes contradictions: keep the fork, adjust replay around lived
+outcomes or accept replay and keep those outcomes as tales. Related worlds
+can share context. Isocosm and Soothsayer exchange only deliberate one-way
+guest copies of selected history, never travellers or branches.
 
-Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344 · summary Forks found worlds; satellites reserve dependencies and return proposals. Saves record rule changes. A guest copy brings only selected history.
+Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344, 1535, 1536, 1537, 1538, 1539, 1540, final-shape D11, final-shape D12, final-shape D13, final-shape D14 · summary Forks preserve prior paths. Campaign satellites reserve dependencies and return proposals. Changes of rules require verified cuts. Guest copies carry selected history.
 
-*Refined 2026-12-13, case 1344. Mark: "Keep separate worlds by default.
-Allow a deliberate, one-way guest copy with selected history."*
+*Refined 2026-12-28, cases 1535–1540. Mark: "Treat a replacement as a new starting state. Discard the affected future on that path rather than trying to replay it."*
 
 ### Record 5. The witness
 

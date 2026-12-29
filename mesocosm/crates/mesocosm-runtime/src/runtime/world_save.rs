@@ -81,18 +81,18 @@ impl Runtime {
     }
 
     pub fn decode_world_save(bytes: &[u8]) -> Result<WorldSave, String> {
-        let value: serde_json::Value =
+        let value: std::collections::BTreeMap<String, serde::de::IgnoredAny> =
             serde_json::from_slice(bytes).map_err(|why| why.to_string())?;
         if value.get("format").is_some() || value.get("sections").is_some() {
             let saved = WorldSave::decode(bytes)?;
             GameSave::from_world(&saved)?;
             Ok(saved)
         } else if value.get("spatial").is_some() || value.get("native").is_some() {
-            serde_json::from_value::<GameSave>(value)
+            serde_json::from_slice::<GameSave>(bytes)
                 .map_err(|why| why.to_string())?
                 .into_world_save()
         } else {
-            GameSave::from_native(serde_json::from_value(value).map_err(|why| why.to_string())?)
+            GameSave::from_native(serde_json::from_slice(bytes).map_err(|why| why.to_string())?)
                 .into_world_save()
         }
     }

@@ -1,3 +1,6 @@
+#[path = "portable/month.rs"]
+mod month;
+
 use chirograph::{
     IntentInvocation, IntentResult, PortableCardV1, ProjectionSnapshot, ResourceRequest,
 };
@@ -549,11 +552,12 @@ fn a_living_world_follows_seats_not_camera_motion_and_obeys_the_time_vote() {
     report("snapshot");
     let start = Instant::now();
     let restored = World::resume(cosmograph_host::save::WorldSave::decode(&copy).unwrap(), Execution::Grouped).unwrap();
-    eprintln!("guest reopen and replay {:?}", start.elapsed());
-    report("replay");
+    eprintln!("guest snapshot restore {:?}", start.elapsed());
+    report("restore");
     assert_eq!(restored.cut().unwrap(), table.world.cut().unwrap());
     let mut seat = VttEndpoint::for_table(&restored, ParticipantHandle(player), Seat::Player).unwrap();
     assert_eq!(shown(&mut seat, MAP).map, shown(&mut guest, MAP).map);
+    month::reopen(&table.world, &hosted);
 }
 
 #[test]
