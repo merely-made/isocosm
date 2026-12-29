@@ -1,0 +1,45 @@
+log the four founding pages in the table window
+settle 30
+assert snap screen == start
+click .start-name
+settle 4
+type Reed Valley
+click role:button New world
+settle 10
+click .sim-world-seed
+key Ctrl+a
+type 1793177320550931600
+settle 4
+capture 01-world
+click role:button Lineage body maps
+settle 10
+capture 02-body
+click role:button Project founding
+settle 20
+capture 03-projection
+click role:button Play this world
+settle 10
+capture 04-deploy
+click role:button Quick Play
+settle 50
+wait 1200
+assert snap screen == map
+assert snap gm == yes
+capture 05-table
+click role:button Lineage
+settle 10
+capture 06-lineage
+click .campaign-tab @aria-label=Character
+settle 10
+capture 07-character
+click role:button Table
+settle 10
+click role:button World tools
+settle 10
+click role:button Edit world
+settle 10
+capture 08-world-tools
+click role:button Back
+settle 10
+assert snap screen == map
+assert snap gm == yes

@@ -40,7 +40,8 @@ impl UiState {
     fn follow_from(&self) -> Option<([f32; 3], f32)> {
         let target = self.follow_target()?;
         let shown = self.table_map.shown.as_ref()?;
-        Some((target, self.table_map.camera.distance(shown, target)))
+        let eyes=self.table_map.first_person && self.vtt_selected_projection=="eponym:next-life";
+        Some((target, if eyes {0.0} else {self.table_map.camera.distance(shown, target)}))
     }
 
     pub(crate) fn map_haze(&self) -> Option<f32> {

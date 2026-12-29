@@ -293,7 +293,9 @@ pub(super) fn seated(
     let access = OrdinaryAccess {
         participant: ParticipantHandle(host),
         seat: Seat::Dm,
-        subject: None,
+        // A played projection already has a subject. Use the same
+        // observer the endpoint will resolve after the table opens.
+        subject: session.sim.plays(host).map(cosmograph_overlay::EntityHandle),
     };
     let seats = serde_json::to_vec(&SeatInput::new(0, SeatAction::Configure));
     let roster = serde_json::to_vec(&SharedRosterInput {

@@ -1,6 +1,6 @@
 # Final shape: unifying workspaces, hosts, simulation, locomotion, bodies and rendering
 
-**Status · 2026-12-28:** plan in progress across the root workspace, `shared/cosmograph`, `shared/isometer`, `shared/isomere`, `cosmograph-host`, `crates/*`, `mesocosm/*` and `eponym/*`. Cases 1541–1544 (D17–D20) govern time votes and full replicas. Cases 1533–1540 (D9–D16) settle snapshot migration and editable world histories. Cases 1489 to 1496 (`D1` to `D8`) settle the architectural cuts and unifications across all four pillars: one root Cargo workspace and one `isocosm-genet` player host over `.cosm` state-snapshot saves (retaining a slim single-process `mesocosm-genet` scenario CLI), awake-site Shipyard indexing and revision-counted runtime steps, readable subdivided `FORM_GRAMMAR_V2` micro-voxel creatures with 3D VTT wildlife and inspection-only organ stripes, one shared 60 Hz foreground motor circuit with 2-bone terrain-foothold IK handing back balanced stands to Cosmograph, and direct `modulus::pages::Pages` charted horizon rendering without dense `BrickMap` wrappers, per-frame texture churn or 5-step Bayer terrain quantization.
+**Status · 2026-12-28:** plan in progress across the root workspace, `shared/cosmograph`, `shared/isometer`, `shared/isomere`, `cosmograph-host`, `crates/*`, `mesocosm/*` and `eponym/*`. Cases 1545–1551 (D21–D27) govern editor entry, saved rules, authority, exterior disclosure, gaps in terrain and packaging. Cases 1541–1544 (D17–D20) govern time votes and full replicas. Cases 1533–1540 (D9–D16) settle snapshot migration and editable world histories. Cases 1489 to 1496 (`D1` to `D8`) settle the architectural cuts and unifications across all four pillars: one root Cargo workspace and one `isocosm-genet` player host over `.cosm` state-snapshot saves (retaining a slim single-process `mesocosm-genet` scenario CLI), awake-site Shipyard indexing and revision-counted runtime steps, readable subdivided `FORM_GRAMMAR_V2` micro-voxel creatures with 3D VTT wildlife and inspection-only organ stripes, one shared 60 Hz foreground motor circuit with 2-bone terrain-foothold IK handing back balanced stands to Cosmograph, and direct `modulus::pages::Pages` charted horizon rendering without dense `BrickMap` wrappers, per-frame texture churn or 5-step Bayer terrain quantization.
 
 **For:** executing the consolidation ruled on 2026-12-28 so parallel migration wrappers, duplicate UIs, redundant walkers and per-step serialization taxes are deleted rather than carried beside the principal spine. Coordinates and supersedes overlapping open items in [one-product](2026-11-28_one_product_plan.md) (`P1`, `P2`), [isometer-landscape](2026-12-20_isometer_landscape_plan.md) (§A, §C, §D, §G), [tabletop-application](2026-12-24_tabletop_application_plan.md), [sim-execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) (`E9`, `E10`, `D86`), and [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md).
 
@@ -317,7 +317,73 @@ access to the world-authoring tools.
 
 - **Done when:** `isocosm-genet` opens, founds, saves, and switches cleanly in-window between Table, Lineage, and Character seat modes on one `.cosm` file without spawning subprocesses or showing raw IDs, hashes, or JSON boxes; `a-settled-place.scenario` and `m4-7.scenario` pass; live screenshots confirm cohesive `isomere` UI and crisp 3D landscape/creature presentation across modes; all files stay `< 600` lines; and `prek run --all-files` and `responsa check` pass.
 
+## Handoff, 2026-12-28
+
+The [decisions above](#decisions) carry the rulings verbatim. In particular:
+“Seat the exact verified projection, preserving its tick and residents.”
+“Hosting alone grants nothing; other seats retain their permitted character
+and lineage tools.” “Skip known air. Mark unknown terrain missing, fall back
+to charted terrain for display, and refuse exact picks through unknown ground.”
+Do not change the saved rules to turn a feature on. Keep the encounter utility
+and the shared editor. The [phase gates](#phases) still apply in full.
+
+**Reading, not ruled.** These decisions are outstanding:
+
+- **Fight scale.** A five-foot square is 1,524 one-millimetre cells, bigger
+  than many authored sites. Separate an adjustable tactical scale from
+  physical units, require a GM calibration, or change new-world units?
+  Projection entry currently passes the table constant, not a calibration.
+- **Changed founding.** A regenerated population invalidates individual
+  references. Keep a named fork with fresh seats, sheets and discoveries
+  or require explicit reassignment? The original table must survive either
+  way. A changed projection cannot yet replace the open table.
+- **Table capabilities.** Add materials and notes before projection to both
+  starter paths, or only to editor starts? Do not retrofit existing saves.
+- **Clock.** Share the table vote from all modes, or allow a separately
+  consented live clock? The module Step intents are excluded at the table
+  while this is open. Check the loop continuation after a table time vote,
+  not just after switching views.
+
+**Open integration.** Reconcile the committed motor circuit with the table
+scene, hybrid bodies and Mesocosm section before judging foot placement.
+Check the composition work against the shared priority condition. Finish
+the awake-site index and measure W5 against its unchanged budgets. The local
+seat panels still need the full priorities, conditions, pinned expeditions,
+paper doll, techniques and guest transport. Test a projected campaign through
+editing, play, voting, save, reload and guest disclosure. Verify the visuals
+and texture counters against W2, W3 and W6. Recheck case numbers against main
+before integration; keep pins and the local evidence boundary.
+
 ## Findings
+
+- **2026-12-28 · Pending rounds.** Reading an unrelated section can
+  materialize a deferred loop seal. In [Runtime::refresh](../mesocosm/crates/mesocosm-runtime/src/runtime.rs)
+  compare the local candidate in the same representation before deciding to
+  retry. Comparing the empty digest to the saved one consumed a queued
+  future input. Validate the incoming bytes independently and keep the
+  native revision check: a real same-tick fork still invalidates the worker.
+
+- **2026-12-28 · Native window checks.** The default table build needs
+  both module endpoint features explicitly. An all-features build masked
+  their absence. A played projection already has a subject; using an empty
+  subject for table setup fails the ordinary access check. Resolve the same
+  subject used on restore. The seeded [editor scenario](../testing/table/a-projected-world.scenario)
+  exercises entry and returning from World tools. The [settled-place
+  scenario](../testing/table/a-settled-place.scenario) now checks who walked,
+  because the existing Ada Wren can satisfy a partial label match.
+- **2026-12-28 · Visual acceptance still open.** The fixed-light capture
+  shows a sharp change at the edge of the terrain window. Stair bands
+  remain visible and the hillside hides too much of the followed body
+  to read its head and gait. The allocation result does not close those
+  gates. See the [run notes](archive_docs/receipts/2026-12-28_final_shape_plan_receipts.md).
+
+- **2026-12-28 · Seat and terrain boundaries.** [Seat modes](../crates/isocosm-genet/src/seat_modes.rs)
+  use passive windows: reading a panel must not itself append attention or
+  advance time. The [chart](../crates/isocosm-native/src/map/chart.rs) samples
+  the baseline of disclosed regions. It carries neither neighbouring stores
+  nor the precise surfaces used by picking. GPU page limits do not bound
+  CPU-only queries.
+
 
 - **2026-12-28 · W5, time votes.** The old mutable admission path in
   [family/journal.rs](../crates/isonetry/src/family/journal.rs) advanced the
@@ -354,3 +420,14 @@ access to the world-authoring tools.
   month agrees with the pre-change world. The awake-site index, geometry
   revisions and Mesocosm handoff targets remain open. See the
   [timing breakdown](archive_docs/receipts/2026-12-28_final_shape_plan_receipts.md).
+
+- **2026-12-28 · Integration branch, W1–W3.** Repaired the workspace source
+  audit, paired packaging and four-page editor. Seated projections retain
+  their saved tick. Added shared sparse terrain queries, reusable draw targets,
+  chart previews, grown body forms and exterior-only 3D wildlife.
+- **2026-12-28 · Integration branch, W4–W5.** Added minute routes at Places
+  grain and site-local geometry revisions. Private loop candidates defer
+  seals to observed boundaries. The full motor and performance gates remain open.
+- **2026-12-28 · Integration branch, W6.** Moved campaign pages, sheet forms
+  and fight targeting onto the map. Local Lineage and Character panels
+  read the seated world. See [handoff](#handoff-2026-12-28) for outstanding work.

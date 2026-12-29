@@ -12,6 +12,7 @@ mod build;
 mod fight;
 mod files;
 mod living;
+mod modes;
 mod look;
 mod muster;
 mod people;
@@ -39,7 +40,7 @@ pub(crate) const CSS: &str = r#"
 .map-sizes { flex-wrap: nowrap; margin: 4px 0; }
 .map-sizes .map-button { padding: 4px 6px; }
 .map-size-name { flex: 1; font-size: 12px; color: #aeb8cf; }
-.map-sides { flex-wrap: nowrap; gap: 3px; margin-top: 0; }
+.map-sides { flex-wrap: wrap; gap: 3px; margin-top: 0; }
 .map-sides .map-button { flex: 1 1 auto; padding: 5px 4px; text-align: center; }
 .map-head { font-size: 11px; color: #8a90a0; margin-top: 14px; text-transform: uppercase; letter-spacing: 1px; }
 .map-help { font-size: 12px; color: #aeb8cf; margin: 4px 0; }
@@ -214,7 +215,6 @@ fn tools(ui: &UiState, shown: &Shown) -> UiChild {
         offered.push(button("Show less", false, |ui| ui.move_cutaway(-2)));
         offered.push(button("Show more", false, |ui| ui.move_cutaway(2)));
     }
-    offered.extend(panels::sections(ui));
     Box::new(el("div", offered).attr("class", "map-tools"))
 }
 
@@ -302,7 +302,6 @@ fn sides(ui: &UiState, build: bool, gm:bool) -> UiChild {
     let offered = [
         (Side::People, "People"),
         (Side::Build, "Build"),
-        (Side::Story, "Story"),
         (Side::World,"World tools"),
         (Side::Share, "Friends"),
         (Side::Files, "Files"),
@@ -360,9 +359,9 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
                 Side::Build => side.extend(build::panel(ui, shown)),
                 Side::People => {
                     side.extend(living::time(view));
-                    side.extend(regions(shown));
-                    side.extend(living::nearby(shown));
                     side.extend(people(ui, shown));
+                    side.extend(living::nearby(shown));
+                    side.extend(regions(shown));
                 },
             }}
             screen.push(Box::new(el("div", side).attr("class", "map-side")));

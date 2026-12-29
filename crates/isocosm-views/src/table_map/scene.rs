@@ -303,6 +303,9 @@ impl Pass {
         if self.drawn != Some(self.shown.serial) {
             scene.bodies_mut().set_geometry(BodyGeometry::March);
             self.horizon.update_ground(Arc::new((*self.shown.ground).clone()));
+            let map=&self.shown.map;
+            self.horizon.update_chart(self.shown.origin,[map.min,map.max],map.side,
+                isocosm_core::table_map::CHART_SAMPLES,map.chart.iter().map(|tile|(tile.offset,tile.heights.clone())));
             self.near_residency.borrow_mut().rebuild();
             self.outer_residency.borrow_mut().rebuild();
             scene.set_terrain_palette(Some(palette::drawn(&self.shown.map.materials, self.shown.origin,self.shown.map.cells_per_square)));

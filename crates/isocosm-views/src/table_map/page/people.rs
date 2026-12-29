@@ -2,9 +2,14 @@ use super::*;
 
 pub(super) fn people(ui: &UiState, shown: &Shown) -> Vec<UiChild> {
     let mut out = asked(shown);
+    // The creation fields must stay reachable even when the roster or
+    // list of regions is long enough to scroll the side panel.
+    if shown.offers("vtt.map-add") {
+        out.extend(newcomer(ui, Some(shown)));
+    }
     out.push(line("map-head", "On this map"));
     if shown.map.people.is_empty() {
-        out.push(line("map-help", "Nobody yet. Add someone below."));
+        out.push(line("map-help", "Nobody yet."));
     }
     let (apart, here): (Vec<_>, Vec<_>) =
         shown.map.people.iter().partition(|person| person.elsewhere.is_some());
@@ -20,9 +25,6 @@ pub(super) fn people(ui: &UiState, shown: &Shown) -> Vec<UiChild> {
     if !apart.is_empty() {
         out.push(line("map-head", "In other regions"));
         listed(&mut out, apart);
-    }
-    if shown.offers("vtt.map-add") {
-        out.extend(newcomer(ui, Some(shown)));
     }
     out.extend(muster::panel(ui, shown));
     out

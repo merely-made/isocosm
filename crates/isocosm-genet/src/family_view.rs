@@ -31,7 +31,10 @@ pub(crate) fn invocation(
         target,
         observed_epoch: SceneEpoch(request.epoch),
         observed_revision: Revision(request.revision),
-        payload: isocosm_native::vtt_payload(&request.action, &request.payload)?,
+        payload: if super::modes::module(&request.projection) {
+            if !request.payload.is_empty(){return Err("Choose an offered action.".into())}
+            Vec::new()
+        } else { isocosm_native::vtt_payload(&request.action, &request.payload)? },
         intent: request.action,
     })
 }

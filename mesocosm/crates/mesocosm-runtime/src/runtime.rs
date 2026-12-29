@@ -353,6 +353,12 @@ impl Runtime {
         let product = self.driver.product_mut();
         if product.pending.is_some() {
             let mut current = product.spatial.clone();
+            // Reading the other writer's section materialized our deferred
+            // seals. Compare the same representation on both sides. Leave
+            // the incoming bytes alone for restore_loop to validate.
+            if current.continuation.as_ref().is_some_and(|c| c.native.is_empty()) {
+                crate::continuation::rebind(&session(&world), &mut current);
+            }
             if let (Some(local), Some(published)) = (&mut current.continuation, &game.continuation) {
                 local.queued.clone_from(&published.queued);
             }

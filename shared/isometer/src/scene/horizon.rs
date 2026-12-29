@@ -67,6 +67,8 @@ pub struct HorizonStats {
 
 pub trait HorizonBacking {
     fn bounds_world(&self) -> Option<[[i64; 3]; 2]>;
+    fn preview_only(&self, _x:i64, _z:i64)->bool { false }
+    fn has_preview(&self)->bool { false }
     fn datum(&self) -> i64;
     fn side(&self) -> i64;
     fn site_at(&self, x: i64, z: i64) -> Option<u64>;
@@ -134,6 +136,11 @@ impl HorizonResidency<GroundBacking> {
 
     pub fn update_ground(&mut self, ground: std::sync::Arc<isometer_core::ground::Ground>) {
         self.backing.replace(ground);
+    }
+
+    pub fn update_chart(&mut self,origin:[i64;3],window:[[i64;2];2],side:i64,samples:i64,
+        tiles:impl Iterator<Item=([i64;2],Vec<(i64,u8)>)>) {
+        self.backing.set_chart(origin,window,side,samples,tiles);
     }
 }
 
@@ -385,7 +392,7 @@ impl<B: HorizonBacking> BrickSource for HorizonBand<'_, B> {
         let inside = (0..2).all(|i| {
             base[i] >= self.inner[0][i] && base[i] + 8 * self.cell <= self.inner[1][i]
         });
-        if inside != self.fine {
+        if inside != self.fine && (self.fine || !self.backing.has_preview()) {
             return 0..0;
         }
         let range = self.backing.column_layers(self.cell, native);
@@ -418,7 +425,7 @@ impl<B: HorizonBacking> BrickSource for HorizonBand<'_, B> {
         for z in 0..8i64 {
             for x in 0..8i64 {
                 let p = [bx + x * self.cell, bz + z * self.cell];
-                if (0..2).all(|i| (self.inner[0][i]..self.inner[1][i]).contains(&p[i])) {
+                if !self.backing.preview_only(p[0]+self.cell/2,p[1]+self.cell/2) && (0..2).all(|i| (self.inner[0][i]..self.inner[1][i]).contains(&p[i])) {
                     continue;
                 }
                 for y in 0..8usize {

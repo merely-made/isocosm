@@ -61,11 +61,14 @@ mod peers;
 pub(crate) mod redirect;
 #[path = "family_view.rs"]
 pub(crate) mod view;
+#[path="seat_modes.rs"]
+mod modes;
 
 pub(crate) struct FamilyTable {
     ledger: Option<std::path::PathBuf>,
     host: FamilyHost,
     endpoint: VttEndpoint,
+    modes: modes::Modes,
     local_invited_peer: Option<[u8; 32]>,
     access: TableAccess,
     durable: bool,
@@ -273,6 +276,7 @@ impl FamilyTable {
             ledger: None,
             host,
             endpoint,
+            modes: modes::Modes::default(),
             local_invited_peer: successor,
             access,
             durable,
@@ -308,6 +312,8 @@ impl FamilyTable {
             )?);
             snapshots.insert(id, snapshot);
         }
+        let participant=ParticipantHandle(self.local_seat.0);
+        self.modes.project(self.host.world(),participant,&mut views,&mut snapshots)?;
         self.snapshots = snapshots;
         Ok(views)
     }
@@ -318,7 +324,9 @@ impl FamilyTable {
             return Err("the successor's local seat invitation expired".into());
         }
         let invocation = view::invocation(&self.snapshots, request)?;
-        let result = self.endpoint.invoke(invocation)?;
+        let result=if modes::module(&invocation.session.0) {
+            self.modes.invoke(ParticipantHandle(self.local_seat.0),invocation)?
+        } else {self.endpoint.invoke(invocation)?};
         if result == IntentResult::Accepted {
             if let Some(wake) = &self.publication_wake {
                 wake();

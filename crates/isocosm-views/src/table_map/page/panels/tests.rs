@@ -30,6 +30,27 @@ fn all_disclosed_sections_are_one_click_away() {
     assert!(panel(&ui).is_some());
 }
 
+#[test]
+fn mode_tabs_stay_on_the_map_and_close_when_access_changes() {
+    let mut ui = UiState::default();
+    let living = || pages().into_iter().chain([LINEAGE, CHARACTER]).map(view).collect();
+    ui.set_vtt_projections(living());
+    assert_eq!(tabs(&ui).len(), 5);
+    assert_eq!(sections(&ui).len(), 6);
+    for mode in [LINEAGE, CHARACTER] {
+        ui.select_vtt_projection(mode);
+        assert!(panel(&ui).is_some());
+        ui.set_vtt_projections(living());
+        assert_eq!(ui.vtt_selected_projection, mode);
+        ui.open_map(false);
+        assert!(panel(&ui).is_none());
+    }
+    ui.select_vtt_projection(CHARACTER);
+    ui.set_vtt_projections(pages().into_iter().map(view).collect());
+    assert_eq!(ui.vtt_selected_projection, crate::table_map::MAP);
+    assert_eq!(tabs(&ui).len(), 3);
+}
+
 fn pages() -> [&'static str; 8] {
     [
         "vtt:map",

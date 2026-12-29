@@ -55,7 +55,7 @@ fn page_tab(ui: &UiState, projection: &VttProjectionView) -> UiChild {
         "vtt:journeys" => "Journeys",
         "vtt:overmap" => "Overmap",
         "vtt:knowledge" => "Knowledge",
-        "vtt:sheets" => "Characters",
+        "vtt:sheets" => "Sheets",
         "vtt:authoring" => "World tools",
         "vtt:adventure" => "Adventure",
         _ => &projection.label,
@@ -205,8 +205,10 @@ pub(crate) fn character(ui: &UiState, view: &VttProjectionView, item: &VttCardVi
     }
 }
 
-const PRIMARY: [&str; 3] =
-    [crate::table_map::MAP, words::SHEETS, crate::table_map::STORY];
+const LINEAGE:&str="mesocosm:played-turn";
+const CHARACTER:&str="eponym:next-life";
+const PRIMARY: [&str; 5] =
+    [crate::table_map::MAP, words::SHEETS, crate::table_map::STORY,LINEAGE,CHARACTER];
 
 pub(crate) fn tabs(ui: &UiState) -> Vec<UiChild> {
     let find = |id: &str| ui.vtt_projections.iter().find(|view| view.id == id);
@@ -214,9 +216,12 @@ pub(crate) fn tabs(ui: &UiState) -> Vec<UiChild> {
     let story = ui.table_map.side == crate::table_map::Side::Story;
     let mut tabs = Vec::new();
     if find(crate::table_map::MAP).is_some() {
-        tabs.push(tab("Map", chosen == crate::table_map::MAP && !story && !ui.drafts.open, |ui| {
+        tabs.push(tab("Table", chosen == crate::table_map::MAP && !story && !ui.drafts.open, |ui| {
             ui.open_map(false);
         }));
+    }
+    for id in [LINEAGE,CHARACTER] {
+        if let Some(view)=find(id){tabs.push(page_tab(ui,view));}
     }
     if let Some(sheets) = find(words::SHEETS) {
         tabs.push(page_tab(ui, sheets));
@@ -260,6 +265,9 @@ fn page(ui:&UiState, mut body:Vec<UiChild>) -> Option<UiChild> {
         .or_else(|| ui.vtt_projections.first()) {
         if selected.id == "vtt:authoring" && ui.table_map.shown.as_ref().is_some_and(|s| s.map.gm) {
             body.push(super::go("Edit world", |ui| ui.world_request = Some(crate::world_editor::WorldRequest::Open)));
+        }
+        if matches!(selected.id.as_str(),LINEAGE|CHARACTER) {
+            body.extend(super::modes::controls(ui,selected.id==CHARACTER));
         }
         body.extend(selected.cards.iter().map(|item| card(ui, selected, item)));
     } else if !ui.invited_table {

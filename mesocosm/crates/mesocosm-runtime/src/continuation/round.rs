@@ -42,8 +42,15 @@ pub(crate) fn advance_local(session: &mut Session, game: &mut Game, participant:
         return Ok(("new world requested; save and use the explicit founding caller".into(), Vec::new(), None));
     }
     // The caller already owns an unpublished session candidate.
-    if saved.native_tick != session.sim.state().tick || saved.native_entries != session.entries.len() as u64 {
-        return Err(Refusal::Sim("stale local loop revision".into()))
+    // A table may have attached an observer since the last accepted
+    // turn. Match validate_session: a window suffix changes attention
+    // only. A missing prefix or any domain command is still stale.
+    let suffix = usize::try_from(saved.native_entries).ok()
+        .and_then(|count| session.entries.get(count..));
+    if saved.native_tick != session.sim.state().tick || suffix.is_none_or(|tail| {
+        tail.iter().any(|entry| !matches!(&entry.command, cosmograph::Command::Window(_)))
+    }) {
+        return Err(Refusal::Sim("stale local loop revision".into()));
     }
     advance_span(session,game,geometry,first_minute,|_,_,_|true)
 }

@@ -26,7 +26,8 @@ isocosm-native = { workspace = true, default-features = false, features = ["endp
 cosmograph = { workspace = true }
 cosmograph-host = { path = "../../cosmograph-host" }
 mesocosm-views = { workspace = true }
-mesocosm-runtime = { workspace = true }
+mesocosm-runtime = { workspace = true, features = ["endpoint"] }
+eponym-play = { workspace = true, features = ["endpoint"] }
 cosmograph-overlay = { workspace = true }
 isocosm-views = { workspace = true }
 campaign-sharing = { path = "../campaign-sharing" }

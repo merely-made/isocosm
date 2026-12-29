@@ -75,9 +75,20 @@ pub struct EponymEndpoint {
 
 impl EponymEndpoint {
     pub fn open(world: &World, participant: ParticipantHandle) -> Result<Self, String> {
+        Self::bind(world, participant, true)
+    }
+
+    /// Reuse the seated participant's existing attention. Reading the panel
+    /// must not issue another Window command or create a new native observer.
+    pub fn seated(world:&World,participant:ParticipantHandle)->Result<Self,String>{
+        Self::bind(world,participant,false)
+    }
+
+    fn bind(world: &World, participant: ParticipantHandle, attach: bool) -> Result<Self, String> {
         let binding = Binding { mode: MODE.into(), controls: vec!["Next life".into()],
             view_defaults: Vec::new(), attention: AttentionSet::default() };
-        let window = Window::attach(world, participant, Seat::Player, binding)?;
+        let window = if attach { Window::attach(world, participant, Seat::Player, binding)? }
+            else { Window::new(world, participant, Seat::Player, binding)? };
         Ok(Self { world: world.share(), window, disclosure: Disclosure::new(SESSION, world), lives: BTreeMap::new() })
     }
 
@@ -101,9 +112,9 @@ impl EponymEndpoint {
             card: card("Eponym", vec![value("Life", state), value("Visible bodies", bodies.len())], &["eponym"]),
             actions: vec![action(STEP, "Step", "Advance the world, keeping a configured Eponym clock.",
                 NULL, IntentEffect::DomainTruth)] }];
-        for (id, name, parts) in bodies {
+        for (id, name, parts) in &bodies {
             items.push(Item { id: format!("body:{id}"),
-                card: card(name, vec![value("Body", id), value("Parts", parts)], &["body"]), actions: if resting == Some(id) {
+                card: card(name.clone(), vec![value("Body", id), value("Parts", parts)], &["body"]), actions: if resting == Some(*id) {
                     vec![action(REST, "Rest", "Rest this life and recover energy.", NULL, IntentEffect::DomainTruth)]
                 } else { Vec::new() } });
         }
@@ -115,9 +126,11 @@ impl EponymEndpoint {
             Some(Ok(choices)) if choices.is_empty() => items.push(Item { id: "next-life".into(),
                 card: card("Next life", vec![value("Choices", "No eligible next life is visible in this window.")],
                     &["next-life"]), actions: Vec::new() }),
-            Some(Ok(choices)) => for input in choices {
+            Some(Ok(choices)) => for (index,input) in choices.into_iter().enumerate() {
                 let id = format!("life:{}", input.subject.0);
-                let label = format!("Take subject {}", input.subject.0);
+                let name = bodies.iter().find(|(id, ..)| *id == input.subject.0)
+                    .map_or("resident", |(_, name, _)| name.as_str());
+                let label = format!("Choose {name} ({})", index + 1);
                 items.push(Item { id: id.clone(), card: card(label.clone(), Vec::new(), &["next-life"]),
                     actions: vec![action(TAKE, &label, "Take this subject as your next life.", NULL,
                         IntentEffect::DomainTruth)] });

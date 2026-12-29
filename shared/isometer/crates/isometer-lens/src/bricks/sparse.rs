@@ -65,7 +65,12 @@ impl Selection {
     ) -> Result<Self, Error> {
         let keys: BTreeSet<_> = keys.into_iter().collect();
         let (_, extent) = bounds(&keys);
-        let mut grid = Self::with_limits(revision, keys.len(), extent, AtlasLimits::DEFAULT)?;
+        // A CPU page directory is not a 3D pointer texture. Synthetic and
+        // host-only queries can span the complete signed brick coordinate
+        // range. GPU residency uses the explicit device limits instead.
+        let mut limits = AtlasLimits::DEFAULT;
+        limits.max_texture_dimension_3d = limits.max_texture_dimension_3d.max(*extent.iter().max().unwrap());
+        let mut grid = Self::with_limits(revision, keys.len(), extent, limits)?;
         grid.replace(revision, keys, brick)?;
         Ok(grid)
     }

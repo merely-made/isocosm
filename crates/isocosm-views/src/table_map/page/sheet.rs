@@ -1,7 +1,7 @@
 use super::*;
 use crate::{VttCardView, VttProjectionView};
 
-fn of<'a>(ui: &'a UiState, body: u64) -> Option<(&'a VttProjectionView, &'a VttCardView)> {
+pub(super) fn of<'a>(ui: &'a UiState, body: u64) -> Option<(&'a VttProjectionView, &'a VttCardView)> {
     let view = ui.vtt_projections.iter().find(|view| view.id == crate::table_map::page::panels::SHEETS)?;
     let named = format!("sheet:{body}");
     let card = view.cards.iter().find(|card| {

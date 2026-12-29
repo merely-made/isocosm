@@ -30,6 +30,9 @@ pub struct TableMap {
     pub ceiling: i64,
     pub focus: [i64; 2],
     pub regions: Vec<MapRegion>,
+    /// Display-only heights from the regions disclosed to this seat.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chart: Vec<ChartTile>,
     pub cells_per_square: u32,
     pub materials: Vec<String>,
     pub people: Vec<MapPerson>,
@@ -67,6 +70,13 @@ pub struct Exterior {
     pub pattern:u32,
 
 }
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct ChartTile {
+    pub offset: [i64;2],
+    pub heights: Vec<(i64,u8)>,
+}
+pub const CHART_SAMPLES: i64 = 16;
 
 impl TableMap {
     pub fn cells_per_foot(&self) -> i64 {

@@ -93,6 +93,7 @@ isonetry = { path = "crates/isonetry", version = "0.1.0" }
 isocosm-system = { path = "crates/isocosm-system", version = "0.1.0" }
 mesocosm-phenotype = { path = "mesocosm/crates/mesocosm-phenotype", version = "0.0.1" }
 mesocosm-runtime = { path = "mesocosm/crates/mesocosm-runtime", version = "0.0.1" }
+eponym-play = { path = "eponym/crates/eponym-play", version = "0.0.1" }
 mesocosm-views = { path = "mesocosm/crates/mesocosm-views", version = "0.0.1" }
 conatus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }
 modulus = { git = "https://github.com/merely-made/seiche.git", branch = "main" }

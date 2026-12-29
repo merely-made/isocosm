@@ -114,3 +114,28 @@ batch, an inflated image exceeding its decode limit, null attachment,
 wrong parent, changed prefix or section delta, damaged accounts and
 recovery via the original accepted result. This is local transport
 coverage, not a network timing of the seed 3 month.
+
+## 2026-12-28 · Native integration checkout
+
+Windows evidence: `Code/testing/isocosm/2026-12-28-final-shape/`.
+The three-product source audit and 15 controls passed. The macOS packaging
+check exercised configuration and the two supplied paths with a stand-in
+packager. The M4 host lacks cargo-packager; this was not an app bundle run.
+
+- `m4-222901`: stock m4-7, 261 frames, 22 successful draws, two target
+  textures. `extended-223207`: fixed sun and 24 extra single steps, 47
+  successful draws, still two target textures. Compare the far and close
+  images for the terrain seam and obscured body.
+- `table-223457` failed to focus a scrolled field and followed Ada Wren.
+  `table-224034` added a seventh person but still followed Ada.
+  `table-224326` passed at 2,881 frames, with the distinct newcomer and
+  both position checks. The reruns used the scenario receipt without PNGs.
+- `table-224139` refused a stale subject before campaign creation.
+  `table-224618` passed at 1,461 frames with eight captures. The Lineage
+  image is a playing phase, not a review. The later tab naming, duplicate
+  Story removal, hover and singular tick wording are not in that capture.
+  The host can exit zero when a script fails; check RESULT in the receipt.
+- Host, rendering, lens and space libraries: 353 passed and 14 ignored.
+  The projected-seat test reopens the same ledger and refuses both module
+  Step requests without changing sequence or tick. This does not check
+  guest mode transport, subsequent votes, walk animation or the month budget.

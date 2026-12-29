@@ -55,17 +55,19 @@ click role:button People
 settle 6
 click .map-name-field
 settle 4
-type Wren
+type Wren Reed
 click role:button Choose a spot
 settle 4
 tap -16 0
 settle 30
 wait 300
-click role:button Wren
+assert snap people == 7
+click .map-person Wren Reed
 settle 10
 click role:button Follow
 settle 30
 assert snap following == yes
+assert snap chosen == Wren Reed
 assert snap chosen-at == [199, 49, 247]
 capture 06-following-wren
 press w

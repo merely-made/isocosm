@@ -50,6 +50,7 @@ fn view(revision: u64, blocks: &[(Cell, u16)]) -> VttProjectionView {
         datum: 30,
         ceiling: 80,
         focus: [192, 192],
+        chart: Vec::new(),
         regions: vec![MapRegion { site: 2, name: "Mill".into(), address: Some("salt ash lake".into()) }],
         cells_per_square: 5,
         materials: ["air", "world:water", "world:soil", "world:rock", "build:brick"]

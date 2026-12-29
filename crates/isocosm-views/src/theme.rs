@@ -32,7 +32,7 @@ pub fn app_css() -> String {
 .app { background-color: var(--isomere-background); color: var(--isomere-ink); }
 .map-side, .campaign-panel { background-color: var(--isomere-panel); color: var(--isomere-ink); }
 .campaign-card { background-color: var(--isomere-card); border-color: var(--isomere-card-border); }
-.campaign-tab-selected, .campaign-action { background-color: var(--isomere-accent); color: var(--isomere-accent-ink); }
+.campaign-tab-selected, .campaign-tab-selected:hover, .campaign-action, .campaign-action:hover { background-color: var(--isomere-accent); color: var(--isomere-accent-ink); }
 .campaign-action-help { color: var(--isomere-help); }
 "#);
     isomere::sheet(&seeds,&css)

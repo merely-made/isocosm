@@ -127,7 +127,9 @@ fn camera_only_retarget_and_removal_leave_prior_terrain_queries_frozen() {
         matches!(at(&empty).refresh(&mut map, &[]).unwrap(), TerrainRefresh::Slots(slots) if slots.is_empty())
     );
     let removed = capture(&cache, &map, true);
-    assert_eq!(sample(&removed, 20.0), None);
+    // This column is inside the strip, but has been evicted. The old
+    // query still knows its surface; a new exact pick must refuse.
+    assert_eq!(removed.trace_ray([20.,4.,12.],[0.,0.,-1.],20.), Err(isometer_lens::BrickRayError::Missing));
     assert_eq!(sample(&moved, 20.0), Some(3));
     assert_eq!(sample(&frozen, 4.0), Some(3));
 }

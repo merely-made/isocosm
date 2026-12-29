@@ -23,6 +23,8 @@ use std::collections::BTreeMap;
 
 #[path = "map/files.rs"]
 mod files;
+#[path = "map/chart.rs"]
+mod chart;
 #[path = "map/ground.rs"]
 mod ground;
 #[path = "map/living.rs"]
@@ -446,11 +448,11 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
             eye,
             revisions: ground::revisions(session, site),
         };
+        let depth = site_window(template, [focus[0], 0, focus[1]]).depth;
         let held = endpoint.ground_cache.borrow().clone().filter(|held| held.key == key);
         let held = match held {
             Some(held) => held,
             None => {
-                let depth = site_window(template, [focus[0], 0, focus[1]]).depth;
                 let made = Rc::new(lifted(&viewer, key, depth)?);
                 *endpoint.ground_cache.borrow_mut() = Some(made.clone());
                 made
@@ -465,6 +467,7 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
         let cells = state.as_ref().and_then(|state| state.cells_per_square);
         let me = access.participant.0;
         let may_build = view::builds(session, &game, me, gm, Some(site));
+        let regions=view::regions(session,cx);
         let map = TableMap {
             site,
             side,
@@ -473,7 +476,8 @@ pub(crate) fn build(endpoint: &VttEndpoint, cx: &super::Cx) -> Result<Built, Str
             datum: volume.datum,
             ceiling: volume.ceiling(),
             focus,
-            regions: view::regions(session, cx),
+            chart: chart::preview(session,site,&regions,depth)?,
+            regions,
             cells_per_square: cells.unwrap_or(1),
             materials: session.sim.genesis().world.materials.iter().map(|m| m.key.clone()).collect(),
             wildlife: living::wildlife(&viewer, volume, cx)?,

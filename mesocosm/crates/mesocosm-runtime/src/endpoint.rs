@@ -58,14 +58,34 @@ fn phase(phase: LoopPhase) -> &'static str {
 }
 
 fn happening(happening: &Happening) -> String {
+    use cosmograph::{directing::readings::Raised, spread::Surfaced};
     match happening {
-        Happening::Born { parent, child } => format!("Birth: member {parent} had member {child}"),
-        Happening::Died { critter, next } => format!("Member {critter} died; next life: {next:?}"),
+        Happening::Born { .. } => "An offspring was born.".into(),
+        Happening::Died { next, .. } => if next.is_some() {
+            "A member died. A successor has taken over."
+        } else { "A member died without a successor." }.into(),
         Happening::Boundary { tick, .. } => format!("Epoch boundary at tick {tick}"),
-        Happening::Collapsed { moved_to, .. } => format!("A region collapsed; next life: {moved_to:?}"),
-        Happening::LineageEnded { lineage } => format!("Lineage {lineage} ended"),
+        Happening::Collapsed { moved_to, .. } => if moved_to.is_some() {
+            "A region collapsed. The lineage continues elsewhere."
+        } else { "A region collapsed." }.into(),
+        Happening::LineageEnded { .. } => "A lineage ended.".into(),
         Happening::WorldEnded { tick } => format!("This world ended at tick {tick}"),
-        other => format!("{other:?}"),
+        Happening::SpanPassed { tick } => format!("Time passed to tick {tick}"),
+        Happening::ConditionMet { held, par, .. } => format!("Target reached: {held} of {par}"),
+        Happening::Surfaced(event) => match event {
+            Surfaced::Reached { .. } => "Reached a new habitat.",
+            Surfaced::Left { .. } => "Left a habitat.",
+            Surfaced::Brimmed { .. } => "Filled a habitat.",
+            Surfaced::HostDied { .. } => "A host died.",
+            Surfaced::Met { .. } => "Two populations met.",
+        }.into(),
+        Happening::Raised(event) => match event {
+            Raised::Extinct { .. } => "A lineage became extinct.".into(),
+            Raised::Fell { sites } => format!("A decline affected {} sites.", sites.len()),
+            Raised::Barren { .. } => "A site became barren.".into(),
+            Raised::Bloomed { .. } => "A lineage flourished.".into(),
+            Raised::Turned { rising } => if *rising { "Growth resumed." } else { "Decline began." }.into(),
+        },
     }
 }
 
@@ -82,8 +102,8 @@ fn answers(reading: &LoopReading, subject: Option<EntityHandle>) -> (Vec<(String
                     [("Keep parent", BirthAnswer::KeepParent), ("Recruit and follow offspring", BirthAnswer::TakeOffspring)] {
                     offered.push((label.into(), checkpoint(birth.parent, CheckpointAnswerKind::Birth(kind))));
                 },
-                Occasion::Loss(loss) => for &heir in &held.heirs {
-                    offered.push((format!("Take member {heir}"), checkpoint(loss.critter,
+                Occasion::Loss(loss) => for (index, &heir) in held.heirs.iter().enumerate() {
+                    offered.push((format!("Choose heir {}", index + 1), checkpoint(loss.critter,
                         CheckpointAnswerKind::Death(DeathAnswer { next: EntityHandle(heir) }))));
                 },
                 Occasion::Epoch(_) => for offer in &reading.offers {
@@ -100,8 +120,8 @@ fn answers(reading: &LoopReading, subject: Option<EntityHandle>) -> (Vec<(String
         }
     }
     if matches!(reading.phase, LoopPhase::LineageEnded | LoopPhase::Watching | LoopPhase::WorldEnded) {
-        for &member in &reading.lineages {
-            offered.push((format!("Play member {}", member.0), LoopAnswer::OtherLineage(member)));
+        for (index, &member) in reading.lineages.iter().enumerate() {
+            offered.push((format!("Play resident {}", index + 1), LoopAnswer::OtherLineage(member)));
         }
         if matches!(reading.phase, LoopPhase::LineageEnded | LoopPhase::WorldEnded) {
             offered.push(("Keep watching".into(), LoopAnswer::Watch));
@@ -124,9 +144,20 @@ pub struct MesocosmEndpoint {
 
 impl MesocosmEndpoint {
     pub fn open(world: &World, participant: ParticipantHandle) -> Result<Self, String> {
+        Self::bind(world, participant, true)
+    }
+
+    /// Reuse the seated participant's existing attention. Reading the panel
+    /// must not issue another Window command or create a new native observer.
+    pub fn seated(world:&World,participant:ParticipantHandle)->Result<Self,String>{
+        Self::bind(world,participant,false)
+    }
+
+    fn bind(world: &World, participant: ParticipantHandle, attach: bool) -> Result<Self, String> {
         let binding = Binding { mode: MODE.into(), controls: vec!["Played turn".into()],
             view_defaults: Vec::new(), attention: AttentionSet::default() };
-        let window = Window::attach(world, participant, Seat::Player, binding)?;
+        let window = if attach { Window::attach(world, participant, Seat::Player, binding)? }
+            else { Window::new(world, participant, Seat::Player, binding)? };
         Ok(Self { world: world.share(), window, disclosure: Disclosure::new(SESSION, world),
             answers: BTreeMap::new(), cut: None })
     }
@@ -147,13 +178,33 @@ impl MesocosmEndpoint {
     fn items(&mut self, reading: &LoopReading) -> Result<Vec<Item>, String> {
         let mut values = vec![value("Phase", phase(reading.phase))];
         values.push(match &reading.settings {
-            Some(s) => value("Settings", format!("{:?} · {} ticks per round · {:?}", s.mode, s.pace.round, s.on_collapse)),
+            Some(s) => {
+                let unit = if s.pace.round == 1 { "tick" } else { "ticks" };
+                value("Settings", format!("{:?} · {} {unit} per round · {:?}", s.mode, s.pace.round, s.on_collapse))
+            }
             None => value("Settings", "Choose a loop setup: mode, pace and collapse choice"),
         });
         if let Some(tick) = reading.world_ended_at {
             values.push(value("World ended", format!("at tick {tick}; its history remains watchable")));
         }
         values.extend(reading.happenings.iter().enumerate().map(|(n, h)| value(format!("Happening {}", n + 1), happening(h))));
+        if let Some(sheet)=&reading.sheet {
+            values.push(value("Body mass",format!("{} mg",sheet.mass)));
+            values.push(value("Reach",format!("{} cells",sheet.reach)));
+            if let Some(speed)=sheet.speed {
+                values.push(value("Speed",format!("{:.2} cells per second",speed as f64/1000.)));
+            }
+            values.push(value("Clutch",sheet.clutch));
+            for (key,count) in &sheet.functions {
+                let label=key.split(':').next_back().unwrap_or(key).replace('-', " ");
+                values.push(value(format!("Body · {label}"),*count));
+            }
+        }
+        if !reading.held.is_empty() { values.push(value("Held lineages", reading.held.len())); }
+        if !reading.starts.is_empty() {
+            values.push(value("Available residents",reading.starts.len()));
+            values.push(value("Travelling",reading.starts.iter().filter(|o|o.journey).count()));
+        }
         let mut actions = Vec::new();
         if reading.settings.is_none() {
             actions.push(action(CONFIGURE, "Configure", "Set the loop's mode, pace and collapse choice.",
