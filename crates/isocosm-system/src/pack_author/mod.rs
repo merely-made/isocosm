@@ -1,3 +1,4 @@
+mod authoring;
 mod cli;
 mod history;
 mod lease;
@@ -214,13 +215,9 @@ impl Session {
         edits: Vec<Edit>,
         operation: &'static str,
     ) -> Result<Receipt, String> {
-        let stamp = self.source_stamp();
         let proposal =
-            Proposal::prepare(stamp.clone(), &self.current.text, edits).map_err(edit_error)?;
-        let application = proposal
-            .application(&stamp, &self.current.text)
-            .map_err(edit_error)?;
-        self.publish(application, operation)
+            Proposal::prepare(self.source_stamp(), &self.current.text, edits).map_err(edit_error)?;
+        self.apply_reviewed(proposal, operation)
     }
     fn undo(&mut self, base: u64, target: u64) -> Result<Receipt, String> {
         self.check_base(base)?;

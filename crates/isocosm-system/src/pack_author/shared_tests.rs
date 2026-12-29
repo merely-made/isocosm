@@ -1,6 +1,23 @@
 use super::*;
 
 #[test]
+fn reviewed_pack_edits_reject_reopened_sessions_and_replay() {
+    let fixture = Fixture::new();
+    let mut first = fixture.session();
+    let mut reopened = fixture.session();
+    let plan = Proposal::prepare(
+        first.source_stamp(), &first.current.text,
+        vec![Edit { start: 0, end: 0, text: "# a\n".into() }],
+    ).unwrap();
+    assert!(reopened.apply_reviewed(plan.clone(), "edit").is_err());
+    assert_eq!(reopened.current.revision, 1);
+    first.apply_reviewed(plan.clone(), "edit").unwrap();
+    assert!(first.apply_reviewed(plan, "edit").is_err());
+    assert_eq!(first.current.revision, 2);
+    assert_eq!(first.saved_revision, 1);
+}
+
+#[test]
 fn shared_plan_uses_host_identity_and_reopen_instance() {
     let f = Fixture::new();
     let s = f.session();

@@ -342,9 +342,8 @@ pub(super) fn publish(
     operation: &'static str,
 ) -> Result<serde_json::Value, String> {
     session.check_base(base)?;
-    let stamp = session.source_stamp();
     let plan =
-        Proposal::prepare(stamp.clone(), &session.current.text, edits).map_err(edit_error)?;
+        Proposal::prepare(session.source_stamp(), &session.current.text, edits).map_err(edit_error)?;
     let proposed = Snapshot::build(base, plan.preview().to_string(), session.format, None)?;
     if proposed.index_note.is_some() || decode(session.format, plan.preview())? != expected {
         return Err(
@@ -352,9 +351,6 @@ pub(super) fn publish(
         );
     }
     let edits = plan.edits().to_vec();
-    let application = plan
-        .application(&stamp, &session.current.text)
-        .map_err(edit_error)?;
-    let receipt = session.publish(application, operation)?;
+    let receipt = session.apply_reviewed(plan, operation)?;
     Ok(serde_json::json!({"receipt":receipt,"edits":edits}))
 }
