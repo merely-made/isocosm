@@ -82,17 +82,21 @@ impl BodyLayer {
     }
 
     pub(crate) fn hybrid_bodies(&self) -> impl Iterator<Item = HybridBody<'_>> {
-        self.placed.iter().map(|body| HybridBody {
-            subject: body.subject,
-            live: body.live(),
-            bounds: body.bounds,
-            display: self.style(body.subject),
-            examined: body.always_visible
-                || self.focus_subject == Some(body.subject)
-                || self
-                    .selected
-                    .is_some_and(|part| part.subject == body.subject),
-            body,
+        self.placed.iter().map(|body| {
+            let mut live = body.live();
+            live.skin = self.skin_cache.skin_pose(body.subject);
+            HybridBody {
+                subject: body.subject,
+                live,
+                bounds: body.bounds,
+                display: self.style(body.subject),
+                examined: body.always_visible
+                    || self.focus_subject == Some(body.subject)
+                    || self
+                        .selected
+                        .is_some_and(|part| part.subject == body.subject),
+                body,
+            }
         })
     }
 }

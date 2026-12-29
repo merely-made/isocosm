@@ -13,8 +13,10 @@ use crate::volumes::DeclaredExtentVolumes;
 
 mod eye;
 mod hybrid;
+pub mod motor;
 mod skin;
 pub(crate) use hybrid::HybridBody;
+pub use motor::{FootContact, GaitRow, MotorCircuit, MotorInput, MotorState, sample_terrain_height};
 pub use skin::BodyMotion;
 pub use eye::{below_the_eye, eye_of};
 pub(crate) mod placement;
@@ -451,6 +453,48 @@ impl BodyLayer {
         }
     }
 
+    pub fn motor_state(&self, subject: SubjectKey) -> Option<&MotorState> {
+        self.skin_cache.motors.get(&subject)
+    }
+
+    pub(crate) fn prepare_motors(&mut self, terrain: Option<(&isometer_lens::BrickMap, f32)>) {
+        self.skin_cache.clear_frame();
+        self.stats.posed_joints = 0;
+        self.stats.foot_contacts = 0;
+        self.stats.planted_contacts = 0;
+        self.stats.swinging_contacts = 0;
+        for body in &self.placed {
+            let mut motion = self
+                .motion_states
+                .get(&body.subject)
+                .copied()
+                .unwrap_or(BodyMotion {
+                    motion_seed: body.motion_seed,
+                    time_seconds: 0.0,
+                    walk_phase: None,
+                    walk_amplitude: 0.0,
+                });
+            if motion.motion_seed == 0 {
+                motion.motion_seed = body.motion_seed;
+            }
+            let counts = self.skin_cache.step_body(
+                body.subject,
+                body.revision,
+                &body.document,
+                &body.mesh,
+                body.origin,
+                body.scale,
+                body.yaw_radians,
+                motion,
+                terrain,
+            );
+            self.stats.posed_joints += counts.posed_joints;
+            self.stats.foot_contacts += counts.foot_contacts;
+            self.stats.planted_contacts += counts.planted_contacts;
+            self.stats.swinging_contacts += counts.swinging_contacts;
+        }
+    }
+
     pub fn draw(
         &mut self,
         device: &wgpu::Device,
@@ -459,6 +503,7 @@ impl BodyLayer {
         colour: &wgpu::TextureView,
         camera: SlabCamera,
     ) -> Result<[[f32; 4]; 4], String> {
+        self.prepare_motors(None);
         self.draw_hybrid(device, queue, encoder, colour, camera, &BTreeMap::new())
     }
 
@@ -473,41 +518,8 @@ impl BodyLayer {
     ) -> Result<[[f32; 4]; 4], String> {
         let matrix = camera.clip_from_world();
         let hybrid = !coverage.is_empty();
-        // Prepare cached 4-joint skinned rigs and live gait/idle bone arrays.
-        let mut prepared_bones: BTreeMap<SubjectKey, Vec<isometer_render::skinned::Bone>> =
-            BTreeMap::new();
-        for body in &self.placed {
-            if coverage.get(&body.subject).copied().unwrap_or(0) == 16 {
-                continue;
-            }
-            let motion = self
-                .motion_states
-                .get(&body.subject)
-                .copied()
-                .unwrap_or(BodyMotion {
-                    motion_seed: body.motion_seed,
-                    time_seconds: 0.0,
-                    walk_phase: None,
-                    walk_amplitude: 0.0,
-                });
-            let active_motion =
-                body.motion_seed != 0 || motion.motion_seed != 0 || motion.walk_phase.is_some();
-            if active_motion
-                && let Some(rig) = self.skin_cache.prepare(
-                    body.subject,
-                    body.revision,
-                    &body.document,
-                    &body.mesh,
-                    None,
-                )
-                && let Some(bones) = skin::SkinCache::pose_bones(rig, motion)
-            {
-                prepared_bones.insert(body.subject, bones);
-            }
-        }
         let mut sprite_coverage = Vec::new();
         let mut styles = Vec::new();
-        let rigs = &self.skin_cache.rigs;
         let bodies: Vec<_> = self
             .placed
             .iter()
@@ -526,11 +538,7 @@ impl BodyLayer {
                     (address.subject == body.subject && address.revision == body.revision)
                         .then_some(address.part)
                 });
-                if let (Some(rig), Some(bones)) =
-                    (rigs.get(&body.subject), prepared_bones.get(&body.subject))
-                {
-                    live.skin = Some(skin::SkinCache::pose_ref(rig, bones));
-                }
+                live.skin = self.skin_cache.skin_pose(body.subject);
                 Some(live)
             })
             .collect();

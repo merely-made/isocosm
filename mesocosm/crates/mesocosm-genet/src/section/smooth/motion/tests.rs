@@ -182,6 +182,8 @@ fn displayed_pivot_uses_the_accepted_orientation_and_supported_stride() {
     body.walks = vec![Walk {
         poses: [from.clone(), to.clone()],
         stride: Some(stride.clone()),
+        fraction_milli: None,
+        step_seconds: None,
     }];
     scene.bodies = vec![body.clone()];
     let mut pivoted = false;
@@ -215,6 +217,8 @@ fn displayed_root_follows_the_exact_native_weight_transfer() {
     body.walks = vec![Walk {
         poses: [from.clone(), to.clone()],
         stride: Some(stride.clone()),
+        fraction_milli: None,
+        step_seconds: None,
     }];
     scene.bodies = vec![body.clone()];
     let mut shifted = false;

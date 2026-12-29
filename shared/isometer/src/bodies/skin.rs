@@ -1,11 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use isometer_core::{BodyDocument, PartId};
+use isometer_lens::BrickMap;
 use isometer_mesh::{BodyDependencyRevision, BodyMesh};
 use isometer_render::live_body::SkinnedPose;
-use isometer_render::skinned::{Bone, JointPose, Pose, Skeleton, SkinSettings, SkinnedMesh, is_rigid_shape};
+use isometer_render::skinned::{Bone, Skeleton, SkinSettings, SkinnedMesh, is_rigid_shape};
 
 use super::SubjectKey;
+use super::motor::{MotorCircuit, MotorInput, MotorState};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct BodyMotion {
@@ -20,24 +22,43 @@ pub(super) struct CachedRig {
     pub(super) rigid_mask: u64,
     pub(super) skeleton: Skeleton,
     pub(super) mesh: SkinnedMesh,
+    pub(super) circuit: MotorCircuit,
 }
 
 #[derive(Default)]
 pub(super) struct SkinCache {
     pub(super) rigs: BTreeMap<SubjectKey, CachedRig>,
+    pub(super) motors: BTreeMap<SubjectKey, MotorState>,
+    pub(super) frame_bones: BTreeMap<SubjectKey, Vec<Bone>>,
     pub(super) enabled: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct MotorFrameCounts {
+    pub posed_joints: usize,
+    pub foot_contacts: usize,
+    pub planted_contacts: usize,
+    pub swinging_contacts: usize,
 }
 
 impl SkinCache {
     pub(super) fn new() -> Self {
         Self {
             rigs: BTreeMap::new(),
+            motors: BTreeMap::new(),
+            frame_bones: BTreeMap::new(),
             enabled: true,
         }
     }
 
     pub(super) fn clear(&mut self) {
         self.rigs.clear();
+        self.motors.clear();
+        self.frame_bones.clear();
+    }
+
+    pub(super) fn clear_frame(&mut self) {
+        self.frame_bones.clear();
     }
 
     pub(super) fn prepare(
@@ -78,6 +99,7 @@ impl SkinCache {
                 &rigid,
             )
             .ok()?;
+            let circuit = MotorCircuit::of(doc, &skeleton);
             self.rigs.insert(
                 subject,
                 CachedRig {
@@ -85,77 +107,77 @@ impl SkinCache {
                     rigid_mask,
                     skeleton,
                     mesh,
+                    circuit,
                 },
             );
         }
         self.rigs.get(&subject)
     }
 
-    pub(super) fn pose_bones(rig: &CachedRig, motion: BodyMotion) -> Option<Vec<Bone>> {
-        let mut pose = Pose::rest(&rig.skeleton);
-        let seed_phase = ((motion.motion_seed >> 8) & 0xffff) as f32 / 65536.0 * std::f32::consts::TAU;
-        let cadence = 0.85 + (((motion.motion_seed >> 24) & 0xff) as f32 / 255.0) * 0.45;
-        let idle_t = motion.time_seconds * cadence + seed_phase;
-        let breath = idle_t.sin() * 0.025;
-        let head_sway = (idle_t * 0.47).sin() * 0.04;
-        let walk_amp = motion.walk_amplitude.clamp(0.0, 1.0);
-        let walk_t = motion.walk_phase.map(|p| p * std::f32::consts::TAU);
-
-        for idx in 0..rig.skeleton.joints.len() {
-            if idx == 0 {
-                // Root breathing subtly expands torso pitch without moving planted soles or root (case 1300).
-                pose.joints[idx] = JointPose {
-                    translation: [0.0; 3],
-                    rotation: quat_yxz(0.0, breath * 0.6, 0.0),
-                    scale: [1.0, 1.0 + breath * 0.4, 1.0],
-                };
-                continue;
-            }
-            let pitch = match walk_t {
-                Some(t) if walk_amp > 0.0 => {
-                    let sign = if idx % 2 == 1 { 1.0 } else { -1.0 };
-                    let swing = (t + if idx >= 4 { std::f32::consts::PI } else { 0.0 }).sin();
-                    swing * 0.28 * walk_amp * sign
-                }
-                _ => 0.0,
-            };
-            let yaw = if idx == 1 {
-                head_sway
-            } else {
-                walk_t.map_or(0.0, |t| (t * 0.5).cos() * 0.04 * walk_amp)
-            };
-            let roll = if idx == 1 {
-                0.0
-            } else {
-                breath * 0.4 * if idx % 2 == 1 { 1.0 } else { -1.0 }
-            };
-            pose.joints[idx] = JointPose {
-                translation: [0.0; 3],
-                rotation: quat_yxz(yaw, pitch, roll),
-                scale: [1.0; 3],
-            };
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn step_body(
+        &mut self,
+        subject: SubjectKey,
+        revision: BodyDependencyRevision,
+        doc: &BodyDocument,
+        body_mesh: &BodyMesh,
+        origin: [f32; 3],
+        scale: f32,
+        yaw_radians: f32,
+        motion: BodyMotion,
+        terrain: Option<(&BrickMap, f32)>,
+    ) -> MotorFrameCounts {
+        let active_motion =
+            motion.motion_seed != 0 || motion.time_seconds != 0.0 || motion.walk_phase.is_some() || motion.walk_amplitude > 0.0;
+        if !active_motion {
+            return MotorFrameCounts::default();
         }
-        pose.bones(&rig.skeleton).ok()
+        if self.prepare(subject, revision, doc, body_mesh, None).is_none() {
+            return MotorFrameCounts::default();
+        }
+        let Some(rig) = self.rigs.get(&subject) else {
+            return MotorFrameCounts::default();
+        };
+        let motor = self.motors.entry(subject).or_default();
+        let Some(bones) = motor.evaluate(
+            &rig.circuit,
+            &rig.skeleton,
+            revision.0,
+            MotorInput {
+                origin,
+                scale,
+                yaw_radians,
+                motion_seed: motion.motion_seed,
+                time_seconds: motion.time_seconds,
+                walk_phase: motion.walk_phase,
+                walk_amplitude: motion.walk_amplitude,
+            },
+            terrain,
+        ) else {
+            return MotorFrameCounts::default();
+        };
+        let mut counts = MotorFrameCounts {
+            posed_joints: bones.len(),
+            ..Default::default()
+        };
+        for c in motor.contacts() {
+            counts.foot_contacts += 1;
+            if c.planted {
+                counts.planted_contacts += 1;
+            } else {
+                counts.swinging_contacts += 1;
+            }
+        }
+        self.frame_bones.insert(subject, bones);
+        counts
     }
 
-    pub(super) fn pose_ref<'a>(rig: &'a CachedRig, bones: &'a [Bone]) -> SkinnedPose<'a> {
-        SkinnedPose {
+    pub(super) fn skin_pose(&self, subject: SubjectKey) -> Option<SkinnedPose<'_>> {
+        let rig = self.rigs.get(&subject)?;
+        let bones = self.frame_bones.get(&subject)?;
+        Some(SkinnedPose {
             mesh: &rig.mesh,
             bones,
-        }
+        })
     }
-}
-
-fn quat_yxz(yaw: f32, pitch: f32, roll: f32) -> [f32; 4] {
-    let (sy, cy) = (yaw * 0.5).sin_cos();
-    let (sp, cp) = (pitch * 0.5).sin_cos();
-    let (sr, cr) = (roll * 0.5).sin_cos();
-    let q = [
-        cy * sp * cr + sy * cp * sr,
-        sy * cp * cr - cy * sp * sr,
-        cy * cp * sr - sy * sp * cr,
-        cy * cp * cr + sy * sp * sr,
-    ];
-    let len = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt().max(1e-6);
-    q.map(|c| c / len)
 }

@@ -6,4 +6,4 @@ pub use contact::{
     ContactError, ContactSave, ContactWorld, FIXED_DT_SECONDS, HeldInput, Impairment, Input,
     InputFrame, MAX_RECORDED_FRAMES, MovableBoard, Position, TriggeredInput,
 };
-pub use solver::{SOLVER, advance};
+pub use solver::{NeighborhoodSolver, SOLVER, advance, solve_pose_feet};

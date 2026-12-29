@@ -79,16 +79,37 @@ impl HostBodies {
         }
     }
 
-    pub fn scene_body<'a>(&self, body: &'a PlacedBody, played: Option<u64>) -> SceneBody<'a> {
+    pub fn scene_body<'a>(
+        &self,
+        body: &'a PlacedBody,
+        window: &isometer::space::volume::Volume,
+        played: Option<u64>,
+    ) -> SceneBody<'a> {
+        let (position, yaw_radians) = match body.walks.last() {
+            Some(walk) if walk.fraction_milli.is_some_and(|f| f > 0) => {
+                let t = (walk.fraction_milli.unwrap_or(0) as f32 / 1000.0).clamp(0.0, 1.0);
+                let from = window.to_ground(walk.poses[0].at).map(|v| v as f32);
+                let to = window.to_ground(walk.poses[1].at).map(|v| v as f32);
+                let pos = [0, 1, 2].map(|k| from[k] + (to[k] - from[k]) * t);
+                let y0 = super::capsules::yaw_radians(walk.poses[0].yaw);
+                let y1 = super::capsules::yaw_radians(walk.poses[1].yaw);
+                let dy = (y1 - y0 + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+                    - std::f32::consts::PI;
+                (pos, y0 + dy * t)
+            }
+            _ => (
+                body.at.map(|v| v as f32),
+                body.physical
+                    .as_ref()
+                    .map_or(0.0, |p| super::capsules::yaw_radians(p.yaw)),
+            ),
+        };
         SceneBody {
             subject: SubjectKey(body.id),
             document: &body.document,
             pose: Pose {
-                position: body.at.map(|v| v as f32),
-                yaw_radians: body
-                    .physical
-                    .as_ref()
-                    .map_or(0.0, |p| super::capsules::yaw_radians(p.yaw)),
+                position,
+                yaw_radians,
             },
             scale: self.scale,
             grounded: body.physical.is_none(),
@@ -175,20 +196,27 @@ impl super::Section {
             if layer.motion_seed(subject) != (motion_seed != 0).then_some(motion_seed) {
                 layer.set_motion_seed(subject, (motion_seed != 0).then_some(motion_seed));
             }
-            let (walk_phase, walk_amplitude) = match body.walks.last() {
+            let (time_seconds, walk_phase, walk_amplitude) = match body.walks.last() {
                 Some(walk) => {
-                    let phase = walk.stride.as_ref().map_or(0.25, |s| {
-                        (s.stages.len() as f32 * 0.25).fract()
-                    });
-                    (Some(phase), 1.0)
+                    let t_sec = walk.step_seconds.unwrap_or(0.0);
+                    let phase = match walk.fraction_milli {
+                        Some(frac) => {
+                            let edge_idx = body.walks.len().saturating_sub(1) as f32;
+                            ((edge_idx + frac as f32 / 1000.0) * 0.5).fract()
+                        }
+                        None => walk.stride.as_ref().map_or(0.25, |s| {
+                            (s.stages.len() as f32 * 0.25).fract()
+                        }),
+                    };
+                    (t_sec, Some(phase), 1.0)
                 }
-                None => (None, 0.0),
+                None => (0.0, None, 0.0),
             };
             layer.set_body_motion(
                 subject,
                 Some(isometer::BodyMotion {
                     motion_seed,
-                    time_seconds: 0.0,
+                    time_seconds,
                     walk_phase,
                     walk_amplitude,
                 }),
@@ -201,7 +229,7 @@ impl super::Section {
             .bodies
             .iter()
             .map(|body| {
-                let mut body = self.host_bodies.scene_body(body, scene.played);
+                let mut body = self.host_bodies.scene_body(body, &scene.window, scene.played);
                 if self.body_mode == BodyMode::Hybrid {
                     body.tint = body.tint.map(|channel| channel * self.body_tenant.light());
                 }

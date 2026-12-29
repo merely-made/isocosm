@@ -71,11 +71,20 @@ pub struct SiteScene {
 
 #[derive(Clone, Debug)]
 pub struct Walk {
-    pub poses: [cosmograph::spatial::Pose;2],
+    pub poses: [cosmograph::spatial::Pose; 2],
     pub stride: Option<isometer::core::legs::Stride>,
+    pub fraction_milli: Option<u32>,
+    pub step_seconds: Option<f32>,
 }
-impl From<[cosmograph::spatial::Pose;2]> for Walk {
-    fn from(poses:[cosmograph::spatial::Pose;2])->Self {Self {poses,stride:None}}
+impl From<[cosmograph::spatial::Pose; 2]> for Walk {
+    fn from(poses: [cosmograph::spatial::Pose; 2]) -> Self {
+        Self {
+            poses,
+            stride: None,
+            fraction_milli: None,
+            step_seconds: None,
+        }
+    }
 }
 
 pub(crate) use bodies::body_volumes;

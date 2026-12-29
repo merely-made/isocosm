@@ -28,10 +28,19 @@ const GHOST_SWELL: f32 = 1.004;
 const GHOST_BRICK: i32 = 32;
 const SKY: [f32; 3] = [0.60, 0.74, 0.88];
 const TABLE_LIGHT_STEP: f32 = 1.0 / 32.0;
+const TOKEN_WALK_SECS: f32 = 0.36;
 
 struct Ghost {
     document: BodyDocument,
     at: [f32; 3],
+}
+
+#[derive(Clone, Copy)]
+struct TokenWalk {
+    site: u64,
+    from_world: [f32; 3],
+    from_yaw: f32,
+    started: std::time::Instant,
 }
 
 pub(crate) struct Pass {
@@ -39,6 +48,7 @@ pub(crate) struct Pass {
     camera: SlabCamera,
     tokens: LookBodies,
     people: Vec<(SubjectKey, TokenId, Pose, f32, [f32; 3], bool)>,
+    walks: BTreeMap<SubjectKey, TokenWalk>,
     examined: BTreeSet<u64>,
     ghosts: Vec<Ghost>,
     ghost_cells: Option<(Vec<Cell>, Tool, u16)>,
@@ -124,6 +134,7 @@ impl Pass {
             camera: ui.map_view()?,
             tokens: LookBodies::new(),
             people: Vec::new(),
+            walks: BTreeMap::new(),
             examined: BTreeSet::new(),
             ghosts: Vec::new(),
             ghost_cells: None,
@@ -140,6 +151,12 @@ impl Pass {
 
     pub fn hybrid_stats(&self) -> HybridStats {
         self.hybrid_stats
+    }
+
+    pub(crate) fn animating(&self) -> bool {
+        self.walks
+            .values()
+            .any(|w| w.started.elapsed().as_secs_f32() < TOKEN_WALK_SECS)
     }
 
     pub fn sync(&mut self, ui: &UiState) {
@@ -180,7 +197,25 @@ impl Pass {
     }
 
     fn stand(&mut self, ui: &UiState) {
+        let prev_origin = self.shown.origin.map(|v| v as f32);
+        let site = self.shown.map.site;
+        let previous: BTreeMap<SubjectKey, ([f32; 3], f32)> = self
+            .people
+            .iter()
+            .map(|(subj, _, p, ..)| {
+                (
+                    *subj,
+                    (
+                        [0, 1, 2].map(|k| p.position[k] + prev_origin[k]),
+                        p.yaw_radians,
+                    ),
+                )
+            })
+            .collect();
+
         self.tokens.set_library(&ui.appearance);
+        let now = std::time::Instant::now();
+        let cur_origin = self.shown.origin.map(|v| v as f32);
         let mut people = Vec::new();
         for person in &self.shown.map.people {
             if !person.players.is_empty() {
@@ -200,12 +235,36 @@ impl Pass {
                 position: [centred(0), feet[1], centred(2)],
                 yaw_radians: yaw(person.quarter),
             };
+            let subject = SubjectKey(person.body);
+            let cur_world = [0, 1, 2].map(|k| pose.position[k] + cur_origin[k]);
+            if let Some(&(prev_world, prev_yaw)) = previous.get(&subject) {
+                let dist = ((cur_world[0] - prev_world[0]).powi(2)
+                    + (cur_world[2] - prev_world[2]).powi(2))
+                .sqrt();
+                let max_walk = 24.0 * self.shown.feet().max(1) as f32;
+                if dist > 0.05 && dist <= max_walk {
+                    self.walks.insert(
+                        subject,
+                        TokenWalk {
+                            site,
+                            from_world: prev_world,
+                            from_yaw: prev_yaw,
+                            started: now,
+                        },
+                    );
+                }
+            }
             let tint = crate::scene::owner_tint(
                 person.players.first().map(u64::to_string).as_deref(),
             );
             let always_visible = self.examined.contains(&person.body);
-            people.push((SubjectKey(person.body), id, pose, scale, tint, always_visible));
+            people.push((subject, id, pose, scale, tint, always_visible));
         }
+        self.walks.retain(|subj, w| {
+            w.site == site
+                && people.iter().any(|(s, ..)| s == subj)
+                && now.duration_since(w.started).as_secs_f32() < TOKEN_WALK_SECS
+        });
         self.people = people;
     }
 
@@ -253,11 +312,19 @@ impl Pass {
     fn revision(&self) -> u64 {
         let mut hash = DefaultHasher::new();
         (self.shown.serial, self.revision, self.ghosts.len(), self.eyes).hash(&mut hash);
+        let now = std::time::Instant::now();
         for (subject, id, pose, scale, _, always) in &self.people {
             (subject.0, self.tokens.key(*id), *always).hash(&mut hash);
             let [x, y, z] = pose.position;
             for value in [x, y, z, pose.yaw_radians, *scale] {
                 value.to_bits().hash(&mut hash);
+            }
+            if let Some(walk) = self.walks.get(subject) {
+                let elapsed = now.duration_since(walk.started).as_secs_f32();
+                if elapsed < TOKEN_WALK_SECS {
+                    let tick_60hz = (elapsed * 60.0) as u32;
+                    (1u8, tick_60hz).hash(&mut hash);
+                }
             }
         }
         hash.finish()
@@ -316,27 +383,72 @@ impl Pass {
             .then(|| PagedTerrain::new(&self.outer_residency, &bands[1], &frames[1], self.shown.serial));
         let camera = bands[0].rebased_camera(self.camera);
 
+        let now = std::time::Instant::now();
+        let cur_origin = self.shown.origin.map(|v| v as f32);
+        self.walks.retain(|_, w| {
+            w.site == self.shown.map.site
+                && now.duration_since(w.started).as_secs_f32() < TOKEN_WALK_SECS
+        });
         for (subject, id, ..) in &self.people {
             scene.bodies_mut().set_palette(*subject, Some(self.tokens.colours(*id)));
             let seed = isometer::derive_pattern_seed(subject.0, 0);
             scene.bodies_mut().set_pattern_seed(*subject, (seed != 0).then_some(seed));
-            scene.bodies_mut().set_motion_seed(*subject, Some(subject.0.wrapping_mul(0x9e37_79b9_7f4a_7c15)));
+            let motion_seed = subject.0.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+            scene.bodies_mut().set_motion_seed(*subject, Some(motion_seed));
+            let motion = match self.walks.get(subject) {
+                Some(w) => {
+                    let elapsed = now.duration_since(w.started).as_secs_f32();
+                    let u = (elapsed / TOKEN_WALK_SECS).clamp(0.0, 1.0);
+                    isometer::BodyMotion {
+                        motion_seed,
+                        time_seconds: elapsed,
+                        walk_phase: Some(u.fract()),
+                        walk_amplitude: (1.0 - (u - 0.85).max(0.0) / 0.15).clamp(0.0, 1.0),
+                    }
+                }
+                None => isometer::BodyMotion {
+                    motion_seed,
+                    time_seconds: 0.0,
+                    walk_phase: None,
+                    walk_amplitude: 0.0,
+                },
+            };
+            scene.bodies_mut().set_body_motion(*subject, Some(motion));
         }
         for index in 0..self.ghosts.len() {
             let subject = SubjectKey(GHOST + index as u64);
             scene.bodies_mut().set_palette(subject, Some(vec![[0; 3], self.ghost_colour]));
         }
         let drawn = self.people.iter().filter(|(subject, ..)| Some(subject.0) != self.eyes);
-        let people = drawn.map(|(subject, id, pose, scale, tint, always_visible)| SceneBody {
-            subject: *subject,
-            document: &self.tokens.body(*id).0.document,
-            pose: *pose,
-            scale: *scale,
-            grounded: true,
-            tint: *tint,
-            materials: &[],
-            always_visible: *always_visible,
-            damage: &[],
+        let people = drawn.map(|(subject, id, pose, scale, tint, always_visible)| {
+            let interp_pose = match self.walks.get(subject) {
+                Some(w) => {
+                    let u = (now.duration_since(w.started).as_secs_f32() / TOKEN_WALK_SECS)
+                        .clamp(0.0, 1.0);
+                    let smooth = u * u * (3.0 - 2.0 * u);
+                    let from_local = [0, 1, 2].map(|k| w.from_world[k] - cur_origin[k]);
+                    let dy = (pose.yaw_radians - w.from_yaw + std::f32::consts::PI)
+                        .rem_euclid(std::f32::consts::TAU)
+                        - std::f32::consts::PI;
+                    Pose {
+                        position: [0, 1, 2]
+                            .map(|k| from_local[k] + (pose.position[k] - from_local[k]) * smooth),
+                        yaw_radians: w.from_yaw + dy * smooth,
+                    }
+                }
+                None => *pose,
+            };
+            SceneBody {
+                subject: *subject,
+                document: &self.tokens.body(*id).0.document,
+                pose: interp_pose,
+                scale: *scale,
+                grounded: true,
+                tint: *tint,
+                materials: &[],
+                always_visible: *always_visible,
+                damage: &[],
+            }
         });
         let ghosts = self.ghosts.iter().enumerate().map(|(index, ghost)| SceneBody {
             subject: SubjectKey(GHOST + index as u64),

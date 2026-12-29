@@ -221,8 +221,12 @@ fn native_walks(game: &mesocosm_runtime::spatial::Game)
             if let mesocosm_runtime::spatial::Admission::Step {geometry:Some(geometry),..}=&c.admission {
                 for (index,pair) in geometry.path.windows(2).enumerate().rev() {
                     if steps.len()>=16 {break;}
-                    steps.push(crate::section::Walk {poses:[pair[0].clone(),pair[1].clone()],
-                        stride:geometry.strides.get(index).cloned().flatten()});
+                    steps.push(crate::section::Walk {
+                        poses: [pair[0].clone(), pair[1].clone()],
+                        stride: geometry.strides.get(index).cloned().flatten(),
+                        fraction_milli: None,
+                        step_seconds: None,
+                    });
                 }
             } else {
                 steps.push([from.pose.clone(),to.pose.clone()].into());

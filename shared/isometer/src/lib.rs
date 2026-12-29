@@ -16,8 +16,10 @@ mod volumes;
 
 pub use anchors::{GlyphAnchor, MAX_GLYPH_ANCHORS};
 pub use bodies::{
-    BodyDisplay, BodyFrameStats, BodyGeometry, BodyLayer, BodyMotion, LightBlock, LightError, PointLight, Sun, Ambient, MarchSettings, MaterialPalette, PaletteColour, PartAddress, PartDamage, Pose, SceneBody, below_the_eye, eye_of,
-    SceneVolumes, SubjectKey,
+    Ambient, BodyDisplay, BodyFrameStats, BodyGeometry, BodyLayer, BodyMotion, FootContact,
+    GaitRow, LightBlock, LightError, MarchSettings, MaterialPalette, MotorCircuit, MotorInput,
+    MotorState, PaletteColour, PartAddress, PartDamage, PointLight, Pose, SceneBody, SceneVolumes,
+    SubjectKey, Sun, below_the_eye, eye_of, motor, sample_terrain_height,
 };
 pub use camera::{Cutaway, Frustum, PerspectivePolicy, Projection, REFERENCE_BODY_HEIGHT, SightlineCut, SlabCamera, SlabWindow, View};
 pub use glyphs::{GlyphOrientation, MAX_SPATIAL_GLYPHS, SpatialGlyph, Stroke};

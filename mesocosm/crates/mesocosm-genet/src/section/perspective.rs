@@ -20,7 +20,7 @@ impl Looking {
 
 pub fn eye(scene: &SiteScene, sensing: Option<PartId>) -> Option<[f32; 3]> {
     let body = scene.body(scene.played?)?;
-    let drawn = HostBodies::new().scene_body(body, scene.played);
+    let drawn = HostBodies::new().scene_body(body, &scene.window, scene.played);
     isometer::eye_of(&drawn, SceneVolumes::DeclaredSolid(&scene.volumes), sensing).ok().flatten()
 }
 

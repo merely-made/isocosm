@@ -210,6 +210,8 @@ fn physical_walk_and_appearance_fields_are_transported_without_reinterpretation(
             clearance: true,
             turn: 1,
         }),
+        fraction_milli: None,
+        step_seconds: None,
     }];
     body.tint = [-0.0, 0.5, 1.0];
     let reconstructed = ComponentScene::capture(&scene).bodies().unwrap();

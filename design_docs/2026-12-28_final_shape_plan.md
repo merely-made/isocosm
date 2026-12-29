@@ -264,6 +264,18 @@ access to the world-authoring tools.
 
 ## Findings
 
+- **2026-12-29 · W4, hybrid skinning and articulated pivots.** `BodyLayer::draw_hybrid`
+  in [body_pass.rs](../shared/isometer/src/scene/body_pass.rs) previously posed
+  skinned bones after `HybridFrame::draw` had already captured `body.live()`
+  with `skin: None`. Running `BodyLayer::prepare_motors` against scene terrain
+  before `HybridFrame::draw` and attaching `SkinnedPose` inside
+  `BodyLayer::hybrid_bodies` feeds live IK poses into both hybrid sprites and
+  close-up voxel draws. VTT articulated tokens in
+  `isometer-mesh::figure::articulated` place `pivot_at` at each limb box's
+  midpoint rather than the hip or shoulder socket; rotating 1-segment pendulum
+  limbs around `[0.0, half_extent[1], 0.0]` keeps limbs socketed while 3-link
+  `Role::Limb` chains solve through `isometer_core::legs::Leg::solve`.
+
 - **2026-12-28 · W5, time votes.** The old mutable admission path in
   [family/journal.rs](../crates/isonetry/src/family/journal.rs) advanced the
   world twice. Checkpoint restore was separate. In [schedule](../shared/cosmograph/src/schedule/mod.rs),
@@ -290,3 +302,16 @@ access to the world-authoring tools.
   month agrees with the pre-change world. The awake-site index, geometry
   revisions and Mesocosm handoff targets remain open. See the
   [timing breakdown](archive_docs/receipts/2026-12-28_final_shape_plan_receipts.md).
+
+- **2026-12-29 · W4, Layer 2 motor circuit and foothold IK.** Landed the shared
+  60 Hz coupled-oscillator motor circuit and 2-bone terrain-foothold IK in
+  [motor.rs](../shared/isometer/src/bodies/motor.rs), replacing the joint-parity
+  sine loop in [skin.rs](../shared/isometer/src/bodies/skin.rs) and feeding
+  posed bones into both hybrid and voxel body passes. Preserved sub-cell walk
+  fractions in [foreground.rs](../mesocosm/crates/mesocosm-genet/src/app/foreground.rs)
+  and [bodies.rs](../mesocosm/crates/mesocosm-genet/src/section/bodies.rs),
+  added smooth token walk animation in
+  [table_map/scene.rs](../crates/isocosm-views/src/table_map/scene.rs), and
+  upgraded [solver.rs](../eponym/crates/eponym-motion/src/solver.rs) to cache
+  local Conatus terrain colliders and emit IK-solved `Pose.feet`. Layer 1
+  `Places`-grain minute foraging routing in `cosmograph` remains open.

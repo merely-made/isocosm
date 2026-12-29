@@ -30,6 +30,13 @@ impl Leaf {
         }
     }
 
+    fn animating(&self) -> bool {
+        match self {
+            Leaf::Encounter(_) => false,
+            Leaf::Map(pass) => pass.animating(),
+        }
+    }
+
     fn draw(
         &mut self,
         request: &FrameRequest<'_>,
@@ -213,6 +220,7 @@ impl SceneSource for MapSource {
 
     fn needs_animation_frame(&self) -> bool {
         self.scene.as_ref().is_some_and(Scene::hybrid_needs_frame)
+            || self.family.as_ref().is_some_and(Leaf::animating)
     }
 
     fn frame(&mut self, request: &FrameRequest<'_>) -> Result<Option<wgpu::TextureView>, String> {

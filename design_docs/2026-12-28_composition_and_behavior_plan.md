@@ -1331,6 +1331,16 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   lower and upper segments with specific proportions and offsets. That
   recognizer can serve its special case but cannot enumerate every
   actuator on an arbitrary form.
+- **2026-12-29 · Foreground motor circuit.** [MotorCircuit::of](../shared/isometer/src/bodies/motor/circuit.rs)
+  discovers 3-link `Role::Limb` IK chains alongside 1-segment ground-reaching
+  pendulum legs, counter-swinging upper arms/wings/fins, heads, tails, rigid
+  shells and legless axial spine chains from `BodyDocument` and `Skeleton`,
+  keying effectors by `(origin, PartId)` rather than bone index parity.
+  [MotorState::step](../shared/isometer/src/bodies/motor.rs) updates coupled
+  oscillators simultaneously from prior state with Cruse neighbor
+  simultaneous-swing inhibition, world-space planted-sole anchoring over scene
+  terrain, slip-triggered liftoff, online `learned_offset` adaptation and
+  surviving-effector phase preservation across `body_revision` changes.
 - **2026-12-28 · Learning.** [The founding scorer](../shared/cosmograph/src/directing/policy.rs)
   starts with eight hidden units over eight inputs. It is feed-forward.
   [Choice](../shared/cosmograph/src/directing/choice.rs) calls `aim` before
@@ -1381,3 +1391,9 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   through turnover from reconstruction and shared ancestry.
 - **2026-12-28.** Linked L6 to collective founding and recognition of
   faction offices. A practice can pass on without conferring authority.
+- **2026-12-29.** Landed the M2 foreground coupled-oscillator motor circuit,
+  2-bone terrain-foothold IK solver and surviving-effector rebind across
+  [motor.rs](../shared/isometer/src/bodies/motor.rs), `mesocosm-genet`,
+  `isocosm-views` and `eponym-motion` (D2, case 1506; Final shape W4).
+  Cosmograph developmental correspondence emission (M1) and native cost/injury
+  settlement on `Handback` (M3) remain open.

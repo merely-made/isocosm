@@ -65,6 +65,8 @@ impl Scene {
         let Self {
             device,
             queue,
+            map,
+            terrain_cell,
             bodies,
             traced_view,
             hybrid,
@@ -72,6 +74,7 @@ impl Scene {
             height,
             ..
         } = &mut *self;
+        bodies.prepare_motors(map.as_ref().map(|m| (m, *terrain_cell)));
         let settings = host.hybrid_settings();
         let light = host.body_light();
         let live = light.as_ref().map(|light| {

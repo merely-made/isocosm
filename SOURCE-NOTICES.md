@@ -1504,6 +1504,11 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/isometer/crates/isometer-tactile/src/tactile/tests.rs`
 - `shared/isometer/src/bodies/eye.rs`
 - `shared/isometer/src/bodies/hybrid.rs`
+- `shared/isometer/src/bodies/motor.rs`
+- `shared/isometer/src/bodies/motor/circuit.rs`
+- `shared/isometer/src/bodies/motor/ik.rs`
+- `shared/isometer/src/bodies/motor/tests.rs`
+- `shared/isometer/src/bodies/skin.rs`
 - `shared/isometer/src/bodies/snapshot.rs`
 - `shared/isometer/src/bodies/surfaces.rs`
 - `shared/isometer/src/camera/perspective_tests.rs`

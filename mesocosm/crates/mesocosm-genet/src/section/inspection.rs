@@ -74,7 +74,7 @@ impl Section {
         let Some(body) = scene.body(selection.organism) else {
             return false;
         };
-        let body = self.host_bodies.scene_body(body, None);
+        let body = self.host_bodies.scene_body(body, &scene.window, None);
         self.scene.bodies_mut().validate_address(
             selection.address(),
             &body,

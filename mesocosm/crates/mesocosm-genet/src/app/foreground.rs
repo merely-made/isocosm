@@ -32,22 +32,43 @@ impl Foreground {
 pub(super) fn at_step(scene: &SiteScene, walks: &[Walk], step: u32) -> Option<SiteScene> {
     let mut out = scene.clone();
     let mut moved = false;
+    let step_seconds = step as f32 / STEPS_PER_MINUTE as f32;
     for walk in walks {
-        let edge = walk.at(step).edge;
+        let progress = walk.at(step);
+        let edge = progress.edge;
+        let fraction = progress.fraction;
         let route = walk.route();
         let Some(body) = out.bodies.iter_mut().find(|b| b.id == walk.actor()) else { continue };
+        if edge == 0 && fraction == 0 {
+            continue;
+        }
+        let next_edge = (edge + 1).min(route.path.len().saturating_sub(1));
         let pose = &route.path[edge];
-        if edge == 0 || !out.window.holds(pose.at[0], pose.at[2]) {
+        let next_pose = &route.path[next_edge];
+        if !out.window.holds(pose.at[0], pose.at[2])
+            || !out.window.holds(next_pose.at[0], next_pose.at[2])
+        {
             continue;
         }
         body.at = out.window.to_ground(pose.at);
         body.physical = Some(pose.clone());
-        body.walks = (0..edge)
+        let mut trails: Vec<Trail> = (0..edge)
             .map(|i| Trail {
                 poses: [route.path[i].clone(), route.path[i + 1].clone()],
                 stride: route.strides.get(i).cloned().flatten(),
+                fraction_milli: None,
+                step_seconds: Some(step_seconds),
             })
             .collect();
+        if edge < next_edge && fraction > 0 {
+            trails.push(Trail {
+                poses: [pose.clone(), next_pose.clone()],
+                stride: route.strides.get(edge).cloned().flatten(),
+                fraction_milli: Some(fraction),
+                step_seconds: Some(step_seconds),
+            });
+        }
+        body.walks = trails;
         moved = true;
     }
     moved.then_some(out)
