@@ -522,3 +522,56 @@ fn native_migration_preserves_the_sealed_campaign_and_applies_its_suffix() {
     bad.world.native.snapshot = None;
     assert!(FamilyReplica::install(bad.seal(), &[], Execution::Grouped).is_err());
 }
+
+#[test]
+fn advance_checkpoint_binds_the_exact_predecessor_and_preserves_the_replay_path() {
+    let mut host = host();
+    let initial = host.checkpoint().unwrap();
+    let mut replica = FamilyReplica::install(initial.clone(), &[], Execution::Grouped).unwrap();
+    let mut audit = FamilyReplica::install(initial, &[], Execution::Individuals).unwrap();
+    let short = join(&mut host);
+    assert!(replica.apply_checkpoint(short.clone(), host.checkpoint().unwrap()).unwrap_err().contains("short"));
+    replica.apply(short.clone()).unwrap();
+    audit.apply(short).unwrap();
+    let before = replica.snapshot().unwrap();
+    let (_, _, next) = host.accept(|session, _| Ok(HostAdmission {
+        value: (),
+        commands: vec![Command::Join],
+        final_tick: Some(session.sim.state().tick + 1_440),
+        section_updates: BTreeMap::from([
+            ("remove-me".to_string(), None), ("visible".to_string(), Some(vec![3, 8])),
+        ]),
+    })).unwrap();
+    let vote = next.unwrap();
+    let result = host.checkpoint().unwrap();
+
+    let mut altered = vote.clone();
+    altered.parent_digest.push('!');
+    assert!(replica.apply_checkpoint(altered.seal(), result.clone()).unwrap_err().contains("parent"));
+    let mut wrong = result.clone();
+    wrong.parent_digest = vote.parent_digest.clone();
+    assert!(replica.apply_checkpoint(vote.clone(), wrong.seal()).unwrap_err().contains("accepted result"));
+
+    let mut wrong = result.clone();
+    wrong.world.native.entries[0].tick += 1;
+    assert!(replica.apply_checkpoint(vote.clone(), wrong.seal()).unwrap_err().contains("history"));
+    let mut wrong = result.clone();
+    wrong.world.native.snapshot.as_mut().unwrap().issued += 1;
+    assert!(replica.apply_checkpoint(vote.clone(), wrong.seal()).is_err());
+    let mut altered = vote.clone();
+    altered.section_updates.remove("remove-me");
+    let altered = altered.seal();
+    let mut wrong = result.clone();
+    wrong.parent_digest = altered.digest.clone();
+    assert!(replica.apply_checkpoint(altered, wrong.seal()).unwrap_err().contains("section changes"));
+    assert_eq!(replica.snapshot().unwrap(), before);
+    assert_eq!(replica.sequence(), 1);
+
+    replica.apply_checkpoint(vote.clone(), result.clone()).unwrap();
+    assert!(replica.apply_checkpoint(vote.clone(), result).unwrap_err().contains("duplicate"));
+    audit.apply(vote).unwrap();
+    assert_eq!(replica.snapshot().unwrap(), audit.snapshot().unwrap());
+    let suffix = join(&mut host);
+    replica.apply(suffix).unwrap();
+    assert_converged(&host, &replica);
+}

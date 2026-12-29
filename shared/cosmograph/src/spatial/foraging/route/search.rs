@@ -62,7 +62,11 @@ pub(super) fn find_watched(input: &Input) -> Result<(RouteSearch, embodiment::Fo
             embodiment::StrideChecks::new(&input.terrain.volume, &input.document, &input.blocked)
                 .watching(&log, &input.blocked)
                 .with_balance(input.balance.clone());
-        find_using(input, &mut strides)?
+        if input.minute {
+            super::places::find(input, &mut strides)?
+        } else {
+            find_using(input, &mut strides)?
+        }
     };
     let mut asked = log.into_inner();
     asked.seal(&input.blocked);

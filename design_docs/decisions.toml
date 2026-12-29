@@ -8945,6 +8945,94 @@ summary = "Store shared history beside session bookmarks. Standalone traces and 
 draws_on = ["1539"]
 plans = ["final-shape"]
 
+[cases."1541"]
+title = "Replica advances"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "A full replica checks the host result against its exact predecessor. Replay remains an independent audit."
+draws_on = ["1491", "1533"]
+plans = ["final-shape"]
+
+[cases."1542"]
+title = "Seats during downtime"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Keep seated regions on minute turns throughout active downtime."
+draws_on = ["1480", "1491"]
+plans = ["final-shape"]
+
+[cases."1543"]
+title = "Checkpoint threshold"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Measure the actual advance against a day on that world clock, including custom waits."
+draws_on = ["1541", "1542"]
+plans = ["final-shape"]
+
+[cases."1544"]
+title = "Delivery to late replicas"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Include the result only on the signed full-replica stream within its byte limits. Replay a bare record."
+draws_on = ["1541", "1543"]
+plans = ["final-shape"]
+
+[cases."1545"]
+title = "One founding editor"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "New world and World tools open one full-window editor for World, Body, Watch and Play. Return preserves the table. Editing the past creates a separate path."
+draws_on = ["1495", "1496", "1498", "1500", "1501", "1538"]
+plans = ["final-shape"]
+
+[cases."1546"]
+title = "The Pathfinder encounter utility ships"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Bundle pf2e_table beside isocosm-genet on macOS as a campaign utility."
+draws_on = ["1496"]
+plans = ["final-shape"]
+
+[cases."1547"]
+title = "Air is known, missing terrain is not"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Skip known air. Unknown terrain stops exact picks. A chart can fill a display gap without authorizing a pick."
+draws_on = ["1492"]
+plans = ["final-shape"]
+
+[cases."1548"]
+title = "Seat the verified projection"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Seat the verified projection at its saved tick with its residents. The opening check belongs to founding."
+draws_on = ["1496", "1533", "1545"]
+plans = ["final-shape"]
+
+[cases."1549"]
+title = "Keep the saved world rules"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Honor the saved rules when switching modes. Explain unavailable actions rather than changing the world."
+draws_on = ["1496", "1533", "1548"]
+plans = ["final-shape"]
+
+[cases."1550"]
+title = "Show only the exterior"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Wildlife sightings carry only visible exterior geometry and appearance. Inspection separately authorizes internal parts."
+draws_on = ["1490", "1499"]
+plans = ["final-shape"]
+
+[cases."1551"]
+title = "Authority to edit the world"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Opening World tools checks table authoring authority. Hosting alone grants nothing. Character and lineage permissions stay separate."
+draws_on = ["1495", "1545", "1549"]
+plans = ["final-shape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9804,6 +9892,83 @@ source = "design_docs/2026-12-28_final_shape_plan.md"
 area = "Record and history"
 summary = "Store shared history beside session bookmarks. Standalone traces and campaign files stay portable."
 draws_on = ["1540"]
+
+[decisions."final-shape D17"]
+title = "replica advances (2026-12-28), refines host.5; promoted to case 1541"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Host and network"
+summary = "A full replica checks the host result against its exact predecessor. Replay remains an independent audit."
+draws_on = ["1541"]
+
+[decisions."final-shape D18"]
+title = "seats during downtime (2026-12-28), refines vtt.2; promoted to case 1542"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "Keep seated regions on minute turns throughout active downtime."
+draws_on = ["1542"]
+
+[decisions."final-shape D19"]
+title = "checkpoint threshold (2026-12-28), refines host.5; promoted to case 1543"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Host and network"
+summary = "Measure the actual advance against a day on that world clock, including custom waits."
+draws_on = ["1543"]
+
+[decisions."final-shape D20"]
+title = "delivery to late replicas (2026-12-28), refines host.5; promoted to case 1544"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Host and network"
+summary = "Include the result only on the signed full-replica stream within its byte limits. Replay a bare record."
+draws_on = ["1544"]
+
+[decisions."final-shape D21"]
+title = "one founding editor (2026-12-28), refines host.1; promoted to case 1545"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "New world and World tools open one full-window editor for World, Body, Watch and Play. Return preserves the table. Editing the past creates a separate path."
+draws_on = ["1545"]
+
+[decisions."final-shape D22"]
+title = "the pathfinder encounter utility ships (2026-12-28), refines stack.10; promoted to case 1546"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Stack and engine"
+summary = "Bundle pf2e_table beside isocosm-genet on macOS as a campaign utility."
+draws_on = ["1546"]
+
+[decisions."final-shape D23"]
+title = "air is known, missing terrain is not (2026-12-28), refines stack.8; promoted to case 1547"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Stack and engine"
+summary = "Skip known air. Unknown terrain stops exact picks. A chart can fill a display gap without authorizing a pick."
+draws_on = ["1547"]
+
+[decisions."final-shape D24"]
+title = "seat the verified projection (2026-12-28), refines host.1; promoted to case 1548"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "Seat the verified projection at its saved tick with its residents. The opening check belongs to founding."
+draws_on = ["1548"]
+
+[decisions."final-shape D25"]
+title = "keep the saved world rules (2026-12-28), refines vtt.2; promoted to case 1549"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "Honor the saved rules when switching modes. Explain unavailable actions rather than changing the world."
+draws_on = ["1549"]
+
+[decisions."final-shape D26"]
+title = "show only the exterior (2026-12-28), refines stack.8; promoted to case 1550"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Stack and engine"
+summary = "Wildlife sightings carry only visible exterior geometry and appearance. Inspection separately authorizes internal parts."
+draws_on = ["1550"]
+
+[decisions."final-shape D27"]
+title = "authority to edit the world (2026-12-28), refines vtt.2; promoted to case 1551"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "Opening World tools checks table authoring authority. Hosting alone grants nothing. Character and lineage permissions stay separate."
+draws_on = ["1551"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -12386,7 +12551,7 @@ title = "Attention"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
 summary = "A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant."
-draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
+draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D25", "sim-execution D26", "sim-execution D27"]
 
 [statements."directing.6"]
 title = "Death and new lives"
@@ -12505,7 +12670,7 @@ title = "One Isocosm host over the sim library"
 source = "design_docs/doctrine.md"
 area = "Host and network"
 summary = "isocosm-genet embeds all game modes over cosmograph-host and .cosm saves, alongside a slim single-process mesocosm-genet scenario CLI."
-draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1267", "1285", "1492", "1496", "final-shape D4", "final-shape D8"]
+draws_on = ["381", "884", "892", "896", "898", "901", "925", "926", "927", "1081", "1253", "1267", "1285", "1492", "1496", "1545", "1548", "final-shape D4", "final-shape D8", "final-shape D21", "final-shape D24"]
 
 [statements."host.2"]
 title = "Inspection is endpoints"
@@ -12532,8 +12697,8 @@ draws_on = ["443", "815"]
 title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "One host sequences single-pass local commits and Stickleback replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts."
-draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "1491", "final-shape D3", "record.1"]
+summary = "One host sequences single-pass commits and signed checkpoint replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts."
+draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "1491", "1541", "1543", "1544", "final-shape D3", "final-shape D17", "final-shape D19", "final-shape D20", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
@@ -12589,7 +12754,7 @@ title = "Defaults"
 source = "design_docs/doctrine.md"
 area = "Mesocosm"
 summary = "Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two."
-draws_on = ["961", "978", "1249", "1477", "1527", "1528", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D21"]
+draws_on = ["961", "978", "1249", "1477", "1527", "1528", "living-world D8", "living-world D9", "sim-execution D2", "sim-execution D25"]
 
 [statements."mesocosm.6"]
 title = "The edit and its sheet"
@@ -12624,7 +12789,7 @@ title = "Receipts"
 source = "design_docs/doctrine.md"
 area = "Method and documents"
 summary = "Raw receipts live out of tree; briefs cap the receipts they need; certify against invariants, never the previous build; check in isolation until wired."
-draws_on = ["255", "791", "953", "sim-execution D18"]
+draws_on = ["255", "791", "953", "sim-execution D22"]
 
 [statements."method.5"]
 title = "One home per fact"
@@ -12744,7 +12909,7 @@ title = "One default view"
 source = "design_docs/doctrine.md"
 area = "Presentation"
 summary = "One principal micro-voxel 3D look across cameras and products for terrain, creatures, VTT wildlife and dressed figures, with a 2:1 overview sightline cut."
-draws_on = ["18", "382", "387", "1131", "1408", "1466", "1468", "1490", "1492", "final-shape D2", "final-shape D4", "isometer-landscape D4", "isometer-landscape D16", "isometer-landscape D18", "isometer-landscape D20"]
+draws_on = ["18", "382", "387", "1131", "1408", "1466", "1468", "1490", "1492", "final-shape D2", "final-shape D4", "isometer-landscape D4", "isometer-landscape D16", "isometer-landscape D22", "isometer-landscape D24"]
 
 [statements."presentation.2"]
 title = "The detail ladder"
@@ -12779,7 +12944,7 @@ title = "Lighting"
 source = "design_docs/doctrine.md"
 area = "Presentation"
 summary = "The sun is the sim's light field; physical sky, optical water, voxel-silhouette shadows and unified ground/body voxel AO light the shared scene."
-draws_on = ["22", "749", "970", "1468", "isometer-landscape D18", "ecology.5"]
+draws_on = ["22", "749", "970", "1468", "isometer-landscape D22", "ecology.5"]
 
 [statements."presentation.7"]
 title = "Maps and remains"
@@ -13103,7 +13268,7 @@ title = "Marched bodies and hunks over traced terrain"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
 summary = "Merged far faces bound a direct classed-page terrain trace; marched and skinned bodies share patterns, countershading, AO, lighting and zero-copy page picks."
-draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314", "1467", "1468", "1490", "1492", "final-shape D2", "final-shape D4", "isometer-landscape D17", "isometer-landscape D18"]
+draws_on = ["361", "362", "471", "472", "473", "476", "606", "622", "735", "736", "749", "1179", "1305", "1313", "1314", "1467", "1468", "1490", "1492", "1547", "1550", "final-shape D2", "final-shape D4", "final-shape D23", "final-shape D26", "isometer-landscape D21", "isometer-landscape D22"]
 stack = true
 
 [statements."stack.9"]
@@ -13111,7 +13276,7 @@ title = "The atlas and residency"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
 summary = "Terrain stages sparse bricks directly into classed modulus pages across charted horizons with zero-copy CPU picks; parts and hunks keep a ContentMap pool."
-draws_on = ["289", "290", "291", "295", "302", "1492", "final-shape D4", "isometer-landscape D19"]
+draws_on = ["289", "290", "291", "295", "302", "1492", "final-shape D4", "isometer-landscape D23"]
 stack = true
 
 [statements."stack.10"]
@@ -13119,7 +13284,7 @@ title = "Workspaces and builds"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
 summary = "All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets."
-draws_on = ["442", "643", "644", "648", "969", "1253", "1496", "final-shape D8"]
+draws_on = ["442", "643", "644", "648", "969", "1253", "1496", "1546", "final-shape D8", "final-shape D22"]
 plans = ["final-shape", "one-product"]
 stack = true
 
@@ -13165,7 +13330,7 @@ title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
 summary = "Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control."
-draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "1434", "record.1"]
+draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "1434", "1542", "1549", "1551", "final-shape D18", "final-shape D25", "final-shape D27", "record.1"]
 
 [statements."vtt.4"]
 title = "The sim offers; the DM decides"

@@ -60,6 +60,7 @@ pub(in crate::spatial::foraging::route) fn control_input(sim: &Simulation) -> In
         })
         .unwrap();
     Input {
+        minute: false,
         balance: None,
         actor: 1,
         site: 0,

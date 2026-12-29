@@ -1,5 +1,9 @@
-use crate::{UiState, scene::{MapProducer, MapSource, Leaf}, table_map};
-use std::{cell::RefCell,collections::BTreeMap,rc::Rc};
+use crate::{
+    UiState,
+    scene::{Leaf, MapProducer, MapSource},
+    table_map,
+};
+use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 type Producer = Rc<RefCell<MapProducer>>;
 
 #[derive(Default)]

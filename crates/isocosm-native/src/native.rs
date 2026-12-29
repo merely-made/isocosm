@@ -24,7 +24,7 @@ pub mod eye;
 mod game;
 pub use game::{AdmissionBatch, Passage, GameBindings, submit_game, submit_game_as, submit_game_access};
 #[cfg(feature = "endpoint")]
-pub(crate) use game::{Input, submit_game_input};
+pub(crate) use game::{Input, submit_game_input, submit_table_time};
 mod shared_roster;
 pub use shared_roster::{SharedRosterInput, bind_shared_player};
 pub(crate) use shared_roster::at_the_table;

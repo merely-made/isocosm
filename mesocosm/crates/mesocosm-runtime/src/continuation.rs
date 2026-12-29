@@ -39,6 +39,13 @@ pub fn cut(session: &Session, game: &Game) -> LoopCut {
 impl Continuation {
     pub(crate) fn seal(&mut self, session: &Session, game: &Game) {
         let _span = crate::profile::Span::new("continuation.seal");
+        if let Some(source) = &mut self.round
+            && source.native.is_empty()
+            && let Some(start) = session.entries.iter().rposition(|e|e.id == source.first_entry)
+        {
+            source.native = cosmograph::digest(&(&session.branch, session.sim.genesis(),
+                &session.entries[..start], source.from));
+        }
         self.native = crate::profile::measure("seal.native", || prefix(session));
         self.native_entries = session.entries.len() as u64;
         self.native_tick = session.sim.state().tick;

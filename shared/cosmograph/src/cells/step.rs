@@ -326,7 +326,7 @@ impl Simulation {
             .cells
             .sites
             .get(&site)
-            .map(super::SiteCells::totals)
+            .map(|s| s.totals())
             .unwrap_or_default();
         let mut by_account: BTreeMap<&Key, u64> = BTreeMap::new();
         for (f, n) in &totals {

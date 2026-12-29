@@ -225,6 +225,11 @@ impl ControlBinding {
 
 pub(crate) fn place_character(session: &mut Session, input: &CharacterPlacement,
     recipe: &RecipeBinding) -> Result<PositionBinding, String> {
+    record_placement(&mut cosmograph_host::world::Recorded::new(session), input, recipe)
+}
+
+pub(super) fn record_placement(session: &mut cosmograph_host::world::Recorded<'_>,
+    input: &CharacterPlacement, recipe: &RecipeBinding) -> Result<PositionBinding, String> {
     input.check(session, recipe.entity, false)?;
     session.command(Command::Patch { entity: recipe.entity, patch: Some(input.patch) })?;
     let binding = PositionBinding { entity: recipe.entity, placement: input.clone(),

@@ -424,3 +424,23 @@ fn replica_verification_gates_native_identity_and_section_only_records_keep_the_
     assert_eq!(replica.replication_snapshot().unwrap(), timed);
     replay_bytes(&replica);
 }
+
+#[test]
+fn a_local_section_stays_at_its_cut_until_an_observer_needs_bytes() {
+    let world = crate::fixtures::fixture().world;
+    let calls = Rc::new(Cell::new(0));
+    let tick = world.session().unwrap().sim.state().tick;
+    let before = world.revision().unwrap();
+    let log=calls.clone();
+    world.publish_local("test-local",move|s| {
+        log.set(log.get()+1);
+        Ok(s.sim.state().tick.to_le_bytes().to_vec())
+    }).unwrap();
+    assert_eq!(world.revision().unwrap(),before+1);
+    world.advance(1).unwrap();
+    assert_eq!(calls.get(),0);
+    assert_eq!(world.share().section("test-local").unwrap().unwrap(),tick.to_le_bytes());
+    assert_eq!(world.replication_snapshot().unwrap().save.sections["test-local"],tick.to_le_bytes());
+    world.put_section("test-local",vec![1]).unwrap();
+    assert_eq!(world.save().unwrap().sections["test-local"],vec![1]);
+}

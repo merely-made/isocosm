@@ -13,7 +13,7 @@ impl World {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
         Ok(ReplicationSnapshot {
             save: WorldSave { format: FORMAT_VERSION, native: world.session.save(),
-                sections: world.sections.clone() },
+                sections: world.encoded()? },
             revision: world.revision,
         })
     }
@@ -39,6 +39,7 @@ impl World {
         }
         let revision = world.revision.checked_add(1).ok_or("world revision overflow")?;
         let mut candidate = world.session.as_ref().clone();
+        world.materialize()?;
         let mut sections = world.sections.clone();
         for entry in native_suffix {
             let ticks = entry.tick.checked_sub(candidate.sim.state().tick)

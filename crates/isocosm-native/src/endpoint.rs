@@ -132,9 +132,14 @@ pub struct VttEndpoint {
 fn game(sections: &BTreeMap<String, Vec<u8>>) -> Vec<u8> { sections.get(MODE).cloned().unwrap_or_default() }
 
 fn stand_again(session: &mut cosmograph::Session, sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
+    stand_recorded(&mut cosmograph_host::world::Recorded::new(session), sections)
+}
+
+fn stand_recorded(session: &mut cosmograph_host::world::Recorded<'_>,
+    sections: &mut BTreeMap<String, Vec<u8>>) -> Result<(), String> {
     let Some(game) = sections.get(MODE) else { return Ok(()) };
     let calibrated = crate::ruleset::State::read(sections)?.and_then(|state| state.cells_per_square);
-    let next = crate::native::standing::restand(session, game.clone(), calibrated)?;
+    let next = crate::native::standing::restand_recorded(session, game.clone(), calibrated)?;
     if next != *game { sections.insert(MODE.into(), next); }
     Ok(())
 }
@@ -235,6 +240,18 @@ impl VttEndpoint {
     fn submit_input(&mut self, input: crate::native::Input) -> Result<(), String> {
         let access = self.window.projection()?.access;
         let before = self.window.cut()?;
+        if let crate::native::Input::Play(envelope) = &input
+            && matches!(&envelope.intent, Intent::Game(VttIntent::Time(_)))
+        {
+            return self.world.recorded_sections(before, |session, sections| {
+                let next = crate::native::submit_table_time(session, sections, access, envelope)?;
+                let mut updated = sections.clone();
+                updated.insert(MODE.into(), next);
+                crate::ruleset::settle(session, &mut updated)?;
+                stand_recorded(session, &mut updated)?;
+                Ok(((), updated))
+            });
+        }
         self.world.product_sections(before, |session, sections| {
             let (_, next) = crate::native::submit_game_input(session, sections, input, access)?;
             let mut sections = sections.clone();

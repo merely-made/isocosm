@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 
-pub use nisus::{SiteStore, VoxelChunkError, VoxelPatch};
+pub use nisus::{VoxelChunkError, VoxelPatch};
+mod page;
+pub use page::SitePage;
+pub type SiteStore<T> = SitePage<nisus::SiteStore<T>>;
 pub use read::{chunk, tally};
 
 mod read;
@@ -16,7 +19,7 @@ pub const EXTENT: [u32; 3] = [BRICK as u32; 3];
 pub type Patches = Vec<([i64; 3], VoxelPatch<u8>)>;
 
 pub fn empty(retain: usize) -> SiteStore<u8> {
-    SiteStore::new(EXTENT, retain).expect("Ground's brick is a store extent")
+    SitePage::from(nisus::SiteStore::new(EXTENT, retain).expect("Ground's brick is a store extent"))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -173,8 +176,9 @@ pub fn put<A: Atlas + ?Sized>(
     for (site, cells) in resolved {
         let baseline = &baselines[&site];
         let store = stores.entry(site).or_insert_with(|| empty(retain));
+        let revision = store.revision();
         let patches = store
-            .apply_edits(store.revision(), usize::MAX, cells, |chunk| {
+            .apply_edits(revision, usize::MAX, cells, |chunk| {
                 Some(baseline.brick(chunk))
             })
             .map_err(|e| format!("the site store refused a write: {e}"))?;

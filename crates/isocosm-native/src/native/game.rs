@@ -348,15 +348,41 @@ pub(crate) fn submit_game_input(session: &mut Session, sections: &BTreeMap<Strin
         let initiative = crate::ruleset::State::read(sections)?.is_some_and(|state| state.encounter.is_some());
         return super::submit_edit(session, game, access, edit, initiative);
     }
-    if let Input::Play(envelope) = &input
-        && super::time::needs_downtime_clock(envelope)
+    if let Input::Play(envelope) = &input { check_clock(envelope, sections)?; }
+    let accepted = super::unforged(session, |session| dispatch(session, game, input, access, None, true))?;
+    super::hunks::settle(session)?;
+    Ok(accepted)
+}
+
+#[cfg(feature = "endpoint")]
+fn check_clock(envelope: &VttIntentEnvelope, sections: &BTreeMap<String, Vec<u8>>) -> Result<(), String> {
+    if super::time::needs_downtime_clock(envelope)
         && crate::ruleset::State::read(sections)?.is_some_and(|state| state.encounter.is_some())
     {
         return Err("encounter rounds own the clock until the encounter ends".into());
     }
-    let accepted = super::unforged(session, |session| dispatch(session, game, input, access, None, true))?;
-    super::hunks::settle(session)?;
-    Ok(accepted)
+    Ok(())
+}
+
+#[cfg(feature = "endpoint")]
+pub(crate) fn submit_table_time(session: &mut cosmograph_host::world::Recorded<'_>,
+    sections: &BTreeMap<String, Vec<u8>>, access: OrdinaryAccess, envelope: &VttIntentEnvelope)
+    -> Result<Vec<u8>, String> {
+    let game = sections.get(crate::MODE).cloned().unwrap_or_default();
+    super::movement::current_access(session, access)?;
+    super::seats::require_held(&game, access)?;
+    check_clock(envelope, sections)?;
+    let before = super::borrowed::own_notes(session);
+    let roster = shared_time_roster(&game)?;
+    let (_, next) = super::time::record_time(session, game, access, &roster, envelope)?;
+    super::borrowed::check_notes(session, before)?;
+    session.settle_hunks()?;
+    Ok(next)
+}
+
+fn shared_time_roster(game: &[u8]) -> Result<super::time::Roster, String> {
+    GameBindings::decode(game)?.shared_roster()
+        .ok_or_else(|| "GM must explicitly configure the saved shared table player roster".into())
 }
 
 fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: OrdinaryAccess,
@@ -392,8 +418,7 @@ fn dispatch(session: &mut Session, game: Vec<u8>, input: Input, access: Ordinary
                 let local;
                 let roster = if let Some(roster) = roster { roster }
                     else if shared {
-                        local = GameBindings::decode(&game)?.shared_roster()
-                            .ok_or("GM must explicitly configure the saved shared table player roster")?;
+                        local = shared_time_roster(&game)?;
                         &local
                     } else { return Err("standalone time requires its actual external table roster".into()); };
                 super::submit_time(session, game, access, roster, &envelope)

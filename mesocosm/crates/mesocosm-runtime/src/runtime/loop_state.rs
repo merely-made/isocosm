@@ -13,6 +13,12 @@ impl Mesocosm {
     }
 
     pub(crate) fn loop_game(&self, world: &World, queued: Vec<Envelope>) -> Game {
+        let mut game=self.local_game(world,queued);
+        crate::continuation::rebind(&session(world),&mut game);
+        game
+    }
+
+    pub(crate) fn local_game(&self,world:&World,queued:Vec<Envelope>)->Game {
         let _span = crate::profile::Span::new("loop_game.total");
         let mut game = self.spatial.clone();
         let prior = game.continuation.as_ref();
@@ -50,7 +56,8 @@ impl Mesocosm {
             round: prior.and_then(|p| p.round.clone()),
             origin: prior.and_then(|p| p.origin.clone()), fault: self.fault.clone(),
             ending: self.lp.ending };
-        saved.seal(&session, &game);
+        saved.native_entries=session.entries.len() as u64;
+        saved.native_tick=session.sim.state().tick;
         game.continuation = Some(saved);
         game.version = game.current_version();
         game
@@ -70,6 +77,12 @@ impl Mesocosm {
         let _span = crate::profile::Span::new("restore_loop.total");
         let Some(saved) = &self.spatial.continuation else { return Ok(()); };
         saved.validate_session(&session(world), &self.spatial)?;
+        self.install_current()
+    }
+
+    // Only for an accepted transaction or a completed, revision-checked worker.
+    pub(super) fn install_current(&mut self)->Result<(),String>{
+        let Some(saved)=&self.spatial.continuation else {return Ok(())};
         self.lp.participant = saved.participant;
         self.lp.mode = saved.settings.mode;
         self.lp.pace = saved.settings.pace;
@@ -153,6 +166,27 @@ impl Mesocosm {
 }
 
 impl Runtime {
+    pub(super) fn publish(&mut self) {
+        let _span = crate::profile::Span::new("publish.total");
+        self.seen = None;
+        self.published_phase = None;
+        let world = self.driver.world().share();
+        let queued = self.driver.queued().cloned().collect();
+        let game = self.driver.product().local_game(&world,queued);
+        let phase=game.continuation.as_ref().map(|c|c.phase);
+        let result=world.publish_local(super::MODE,move |session| {
+            let mut sealed=game.clone();
+            crate::continuation::rebind(session,&mut sealed);
+            sealed.validate(session)?;
+            serde_json::to_vec(&sealed).map_err(|e| e.to_string())
+        });
+        match result {
+            Ok(())=>{self.seen=world.revision().ok(); self.published_phase=phase;},
+            Err(why)=>self.driver.restore_fault(Some(why)),
+        }
+    }
+
+
     pub fn current_loop_phase(&self) -> Option<LoopPhase> {
         (self.seen == Some(self.revision().ok()?)).then_some(self.published_phase).flatten()
     }

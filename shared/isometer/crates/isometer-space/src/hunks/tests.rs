@@ -233,10 +233,10 @@ fn a_derived_hunk_keeps_no_bytes_until_disturbed_and_none_once_returned() {
         grid.derived.insert(0, derived.clone());
         let mut table = HunkTable::default();
         let bare = |t: &HunkTable| {
-            postcard::to_allocvec(&HunkTable {
+            postcard::to_allocvec(&super::SiteHunks {
                 revision: t.revision,
                 next: t.next,
-                ..HunkTable::default()
+                ..super::SiteHunks::default()
             })
             .unwrap()
         };

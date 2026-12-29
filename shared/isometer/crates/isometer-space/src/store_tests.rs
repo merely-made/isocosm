@@ -106,8 +106,9 @@ fn window_has_exact_half_open_edges_and_includes_edits_at_any_depth() {
             }
         }
     }
+    let revision = store.revision();
     store
-        .apply_edits(store.revision(), usize::MAX, edits, |chunk| {
+        .apply_edits(revision, usize::MAX, edits, |chunk| {
             Some(baseline.brick(chunk))
         })
         .unwrap();

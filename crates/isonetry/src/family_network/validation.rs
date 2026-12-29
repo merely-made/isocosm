@@ -241,7 +241,7 @@ async fn wrong_family_parent_is_refused_before_store_queue_and_recovery_return()
             SESSION,
             &author,
             WireLimits::default(),
-            received_tx,
+            super::super::acceptance::Listener::Records(received_tx),
             Arc::clone(&rejected),
         )
         .await
@@ -269,6 +269,7 @@ async fn wrong_family_parent_is_refused_before_store_queue_and_recovery_return()
             &author,
             SESSION,
             WireLimits::default(),
+            None,
         )
         .await
         .is_err(),
@@ -309,6 +310,7 @@ async fn a_signed_log_may_begin_after_a_checkpoint_and_stays_contiguous() {
         &author,
         SESSION,
         WireLimits::default(),
+        None,
     )
     .await
     .unwrap();
@@ -327,7 +329,7 @@ async fn a_signed_log_may_begin_after_a_checkpoint_and_stays_contiguous() {
             SESSION,
             &author,
             WireLimits::default(),
-            received_tx,
+            super::super::acceptance::Listener::Records(received_tx),
             Arc::clone(&rejected),
         )
         .await
@@ -341,6 +343,7 @@ async fn a_signed_log_may_begin_after_a_checkpoint_and_stays_contiguous() {
             &author,
             SESSION,
             WireLimits::default(),
+            None,
         )
         .await
         .is_err()

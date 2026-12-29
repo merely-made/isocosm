@@ -3,6 +3,7 @@ use isometer_core::BodyDocument;
 use std::sync::Arc;
 mod cache;
 mod search;
+mod places;
 pub(crate) use cache::Cache;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -25,6 +26,7 @@ pub struct RouteSearch {
 
 #[derive(Clone, Debug)]
 struct Input {
+    minute: bool,
     actor: Id,
     site: Id,
     terrain: Arc<super::super::SiteGeometry>,
@@ -116,7 +118,15 @@ impl Simulation {
             _ => member.body.clone().ok_or("walking body absent")?,
         };
         embodiment::check_member(self, &terrain.volume, member, &at.pose)?;
+        let minute = self.genesis.rules.speed.is_some();
+        if let Some(speed) = self.genesis.rules.speed {
+            // Only the first neighbouring root becomes a committed step.
+            if crate::speed::Speed::ticks(1, speed.of(&document), self.genesis.rules.tick_microseconds()) != Some(1) {
+                return Ok(RouteSearch::default());
+            }
+        }
         let input = Input {
+            minute,
             actor,
             site: at.site,
             terrain,

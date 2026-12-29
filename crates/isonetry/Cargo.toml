@@ -67,6 +67,7 @@ cosmograph-overlay = { workspace = true, optional = true }
 muniment = { workspace = true, optional = true }
 serde = { workspace = true }
 base64 = ">=0.22.1"
+flate2 = "1"
 serde_json = { workspace = true }
 uuid = { version = "1", optional = true }
 personae = { workspace = true, optional = true }

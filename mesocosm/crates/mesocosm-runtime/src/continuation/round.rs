@@ -15,14 +15,22 @@ pub fn advance_loop(session: &mut Session, game: &mut Game, participant: Id)
 pub(crate) fn advance_with_flows(session: &mut Session, game: &mut Game, participant: Id)
     -> Result<(String, Vec<cosmograph::flows::Flow>, Option<VerifiedQuestion>), Refusal> {
     let mut geometry = crate::spatial::GeometryCache::default();
-    advance_with_flows_cached(session, game, participant, &mut geometry, None)
+    game.validate(session).map_err(Refusal::Sim)?;
+    let mut candidate=session.clone();
+    let mut next=game.clone();
+    let (message,flows,_)=advance_local(&mut candidate,&mut next,participant,&mut geometry,None)?;
+    rebind(&candidate,&mut next);
+    next.validate(&candidate).map_err(Refusal::Sim)?;
+    let verified=VerifiedQuestion::after_validation(&next);
+    *session=candidate;
+    *game=next;
+    Ok((message,flows,verified))
 }
 
-pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, participant: Id,
+pub(crate) fn advance_local(session: &mut Session, game: &mut Game, participant: Id,
     geometry: &mut crate::spatial::GeometryCache, first_minute: Option<(&MinuteWalks, cosmograph_host::world::Cut)>)
     -> Result<(String, Vec<cosmograph::flows::Flow>, Option<VerifiedQuestion>), Refusal> {
     let _span = crate::profile::Span::new("round.borrowed");
-    game.validate(session).map_err(Refusal::Sim)?;
     let saved = game.continuation.as_ref()
         .ok_or_else(|| Refusal::Unbuilt("configure the explicit played loop before stepping".into()))?;
     if saved.participant != participant { return Err(Refusal::NotPlayed); }
@@ -33,12 +41,11 @@ pub(crate) fn advance_with_flows_cached(session: &mut Session, game: &mut Game, 
     if saved.phase == LoopPhase::NewWorldRequested {
         return Ok(("new world requested; save and use the explicit founding caller".into(), Vec::new(), None));
     }
-    let mut candidate = crate::profile::measure("round.clone_session", || session.clone());
-    let mut next = game.clone();
-    let (message, flows, verified) = advance_span(&mut candidate, &mut next, geometry, first_minute, |_, _, _| true)?;
-    *session = candidate;
-    *game = next;
-    Ok((message, flows, verified))
+    // The caller already owns an unpublished session candidate.
+    if saved.native_tick != session.sim.state().tick || saved.native_entries != session.entries.len() as u64 {
+        return Err(Refusal::Sim("stale local loop revision".into()))
+    }
+    advance_span(session,game,geometry,first_minute,|_,_,_|true)
 }
 
 pub(crate) fn advance_span(session: &mut Session, game: &mut Game,
@@ -47,7 +54,7 @@ pub(crate) fn advance_span(session: &mut Session, game: &mut Game,
     -> Result<(String, Vec<cosmograph::flows::Flow>, Option<VerifiedQuestion>), Refusal> {
     let from = session.sim.state().tick;
     let mut all = Vec::new();
-    let start = loop {
+    let _start = loop {
         let start = session.entries.len();
         let mut flows = advance_one(session, game, geometry, first_minute.take())?;
         let saved = game.continuation.as_ref().expect("round continuation");
@@ -60,12 +67,18 @@ pub(crate) fn advance_span(session: &mut Session, game: &mut Game,
         crate::runtime::frame::between_rounds(session, game, saved.participant);
     };
     let mut saved = game.continuation.take().expect("the last round");
-    let source = saved.round.as_mut().expect("an advanced round");
-    source.native = cosmograph::digest(&(&session.branch, session.sim.genesis(), &session.entries[..start], source.from));
-    saved.seal(session, game);
-    game.continuation = Some(saved);
-    game.validate(session).map_err(Refusal::Sim)?;
-    let verified = VerifiedQuestion::after_validation(game);
+    saved.native.clear();
+    saved.native_entries=session.entries.len() as u64;
+    saved.native_tick=session.sim.state().tick;
+    saved.physical.clear();
+    game.continuation=Some(saved);
+    // A question is a durable boundary. Ordinary ticks have no serialized
+    // witness until export; imported games always go through validation.
+    let verified=if game.continuation.as_ref().is_some_and(|s|s.checkpoint.is_some() || s.world_end.is_some()) {
+        rebind(session,game);
+        game.validate(session).map_err(Refusal::Sim)?;
+        VerifiedQuestion::after_validation(game)
+    } else {None};
     Ok((format!("advanced {} loop ticks", session.sim.state().tick - from), all, verified))
 }
 

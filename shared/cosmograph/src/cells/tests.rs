@@ -221,7 +221,7 @@ impl World {
                 .cells
                 .sites
                 .get(site)
-                .map(SiteCells::totals)
+                .map(|s| s.totals())
                 .unwrap_or_default();
             for (fluid, account) in [(self.water, WATER), (self.smoke(), SMOKE)] {
                 assert_eq!(

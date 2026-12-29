@@ -158,6 +158,16 @@ pub fn check_step(sim: &Simulation, request: &Request, geometry: &Geometry) -> R
     {
         return Err("step begins outside its admitted native patch".into());
     }
+    // A foraging minute supplies a stand, not an animation witness. Verify
+    // the canonical first edge and target against this exact observation.
+    let minute = sim.genesis().rules.speed.is_some()
+        && sim.foraging_policy(&request.profile).is_some() && geometry.strides.is_empty();
+    if minute {
+        let expected = super::foraging::geometry(sim, request, &source_window)?;
+        if expected != *geometry { return Err("step differs from the available foraging route".into()); }
+        let end=geometry.path.last().ok_or("missing foraging stand")?;
+        embodiment::check_member(sim, volume, actor, end)?;
+    }
     let blocked: Vec<_> = sim
         .state()
         .spatial_poses
@@ -183,6 +193,7 @@ pub fn check_step(sim: &Simulation, request: &Request, geometry: &Geometry) -> R
         {
             return Err("step destination intersects a current native resident".into());
         }
+        if minute { continue; }
         let available = if whole {
             let local = embodiment::boxes(
                 document,

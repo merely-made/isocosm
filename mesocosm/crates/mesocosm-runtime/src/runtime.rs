@@ -192,6 +192,7 @@ pub(crate) struct Mesocosm {
     passage: passing::Passage,
     background: bool,
     pending: Option<background::Pending>,
+    ticker: Option<background::Worker>,
 }
 
 pub(crate) fn session(world: &World) -> Ref<'_, Session> {
@@ -219,7 +220,7 @@ impl Mesocosm {
         if frame::FRAME_TIER { self.frame_attention(world); }
         if self.background { return self.begin_round(world); }
         let _span = crate::profile::Span::new("round.total");
-        self.sync_loop(world);
+        self.spatial=self.local_game(world,Vec::new());
         let participant = self.lp.participant;
         let mut game = self.spatial.clone();
         let minute = self.foreground.cached(&world.native_revision()?, participant);
@@ -229,7 +230,7 @@ impl Mesocosm {
         };
         let round =
             crate::profile::measure("round.transaction", || world.product_current(|session|
-                crate::continuation::round::advance_with_flows_cached(
+                crate::continuation::round::advance_local(
                     session, &mut game, participant, &mut self.geometry, first)
                     .map_err(|why| format!("{why:?}"))));
         match round {
@@ -242,11 +243,11 @@ impl Mesocosm {
         flows: Vec<cosmograph::flows::Flow>, verified: Option<crate::continuation::VerifiedQuestion>) -> Result<(), String> {
         self.spatial = game;
         self.verified_question = verified;
-        if let Err(why) = self.restore_loop(world) { self.fault = Some(why.clone()); return Err(why); }
+        if let Err(why) = self.install_current() { self.fault = Some(why.clone()); return Err(why); }
         if let Some(glyphs) = &mut self.glyphs { glyphs.absorb(&session(world), &flows); }
         if self.spatial.driver.is_none() && self.spatial.members.is_empty()
             && self.spatial.sight.is_none() { self.place_members(world); }
-        self.sync_loop(world);
+        self.spatial=self.local_game(world,Vec::new());
         Ok(())
     }
 
@@ -318,6 +319,7 @@ impl Runtime {
             passage: Default::default(),
             background: false,
             pending: None,
+            ticker: None,
         };
         let driver = Driver::new(&world, product, Pacing::Clock { ticks_per_second });
         let mut runtime = Self { driver, seen: None, published_phase: None, banked_us: 0 };
@@ -337,21 +339,6 @@ impl Runtime {
         let out = change(product, &world);
         self.publish();
         out
-    }
-
-    fn publish(&mut self) {
-        let _span = crate::profile::Span::new("publish.total");
-        self.seen = None;
-        self.published_phase = None;
-        let world = self.driver.world().share();
-        let queued = self.driver.queued().cloned().collect();
-        let game = crate::profile::measure("publish.loop_game", || self.driver.product().loop_game(&world, queued));
-        if let Ok(bytes) = crate::profile::measure("publish.json", || serde_json::to_vec(&game)) {
-            if crate::profile::measure("publish.section", || world.put_section(MODE, bytes)).is_ok() {
-                self.seen = world.revision().ok();
-                self.published_phase = game.continuation.as_ref().map(|saved| saved.phase);
-            }
-        }
     }
 
     fn refresh(&mut self) {

@@ -16591,6 +16591,72 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1539 · plans final-shape · summary Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
 
+1541. **Replica advances.**
+      2026-12-28. What should a full replica do after a long time vote? Mark: "Accept a verified host checkpoint for long advances, bound to the accepted record and parent. Retain independent replay as an audit. (Recommended)"
+      Outcome: refines host.5. A full replica checks the host result against its exact predecessor. Replay remains an independent audit.
+
+      Links: area Host and network · draws on 1491, 1533 · plans final-shape · summary A full replica checks the host result against its exact predecessor. Replay remains an independent audit.
+
+1542. **Seats during downtime.**
+      2026-12-28. Does a long vote put occupied regions on daily rules? Mark: "Keep the existing seat rule through downtime. Make that simulation cheaper without changing its outcomes. (Recommended)"
+      Outcome: refines vtt.2. Keep seated regions on minute turns throughout active downtime.
+
+      Links: area The VTT · draws on 1480, 1491 · plans final-shape · summary Keep seated regions on minute turns throughout active downtime.
+
+1543. **Checkpoint threshold.**
+      2026-12-28. Which advances warrant sending the result? Mark: "Use one world day or longer, including custom waits. Shorter advances replay. (Recommended)"
+      Outcome: refines host.5. Measure the actual advance against a day on that world clock, including custom waits.
+
+      Links: area Host and network · draws on 1541, 1542 · plans final-shape · summary Measure the actual advance against a day on that world clock, including custom waits.
+
+1544. **Delivery to late replicas.**
+      2026-12-28. How does a late full replica get the result without growing the campaign ledger? Mark: "Include the checkpoint with the signed record on the full-replica stream when it fits. Late replicas benefit too. Replay if it was omitted for size. (Recommended)"
+      Outcome: refines host.5. Include the result only on the signed full-replica stream within its byte limits. Replay a bare record.
+
+      Links: area Host and network · draws on 1541, 1543 · plans final-shape · summary Include the result only on the signed full-replica stream within its byte limits. Replay a bare record.
+
+1545. **One founding editor.**
+      2026-12-28. Alternatives were a separate new-world flow or table panels. Mark: "(Recommended) One full-window editor reached from New world and World tools. Return to the same table; editing an existing past forks its history."
+      Outcome: refines host.1. New world and World tools open one full-window editor for World, Body, Watch and Play. Return preserves the table. Editing the past creates a separate path.
+
+      Links: area The VTT · draws on 1495, 1496, 1498, 1500, 1501, 1538 · plans final-shape · summary New world and World tools open one full-window editor for World, Body, Watch and Play. Return preserves the table. Editing the past creates a separate path.
+
+1546. **The Pathfinder encounter utility ships.**
+      2026-12-28. Making the encounter utility developer-only would remove it from the documented peer workflow. Mark: "(Recommended) Restore it as the second bundled executable for the documented campaign and peer workflow."
+      Outcome: refines stack.10. Bundle pf2e_table beside isocosm-genet on macOS as a campaign utility.
+
+      Links: area Stack and engine · draws on 1496 · plans final-shape · summary Bundle pf2e_table beside isocosm-genet on macOS as a campaign utility.
+
+1547. **Air is known, missing terrain is not.**
+      2026-12-28. Treating every hole as air permits clicks through unknown ground; stopping both passes hides charted land. Mark: "(Recommended) Skip known air. Mark unknown terrain missing, fall back to charted terrain for display, and refuse exact picks through unknown ground."
+      Outcome: refines stack.8. Skip known air. Unknown terrain stops exact picks. A chart can fill a display gap without authorizing a pick.
+
+      Links: area Stack and engine · draws on 1492 · plans final-shape · summary Skip known air. Unknown terrain stops exact picks. A chart can fill a display gap without authorizing a pick.
+
+1548. **Seat the verified projection.**
+      2026-12-28. Replaying from a seed would replace the selected projection. Mark: "(Recommended) Seat the exact verified projection, preserving its tick and residents. Check new campaigns at founding and validate later entries against their own saved state."
+      Outcome: refines host.1. Seat the verified projection at its saved tick with its residents. The opening check belongs to founding.
+
+      Links: area The VTT · draws on 1496, 1533, 1545 · plans final-shape · summary Seat the verified projection at its saved tick with its residents. The opening check belongs to founding.
+
+1549. **Keep the saved world rules.**
+      2026-12-28. Requiring daily populations and real-time lifespans for every table would exclude authored worlds. Mark: "(Recommended) Honor the world’s saved rules. Offer the modes those rules support, with reasons for unavailable actions."
+      Outcome: refines vtt.2. Honor the saved rules when switching modes. Explain unavailable actions rather than changing the world.
+
+      Links: area The VTT · draws on 1496, 1533, 1548 · plans final-shape · summary Honor the saved rules when switching modes. Explain unavailable actions rather than changing the world.
+
+1550. **Show only the exterior.**
+      2026-12-28. A whole body document would leak hidden parts. A lineage recipe would conceal individual variation. Mark: "(Recommended) Send visible exterior geometry and appearance only. Disclose internal parts through authorized inspection."
+      Outcome: refines stack.8. Wildlife sightings carry only visible exterior geometry and appearance. Inspection separately authorizes internal parts.
+
+      Links: area Stack and engine · draws on 1490, 1499 · plans final-shape · summary Wildlife sightings carry only visible exterior geometry and appearance. Inspection separately authorizes internal parts.
+
+1551. **Authority to edit the world.**
+      2026-12-28. An additional host requirement or separate editor grants would change table authority. Mark: "(Recommended) Use the table’s authoring authority, normally a seated GM. Hosting alone grants nothing; other seats retain their permitted character and lineage tools."
+      Outcome: refines vtt.2. Opening World tools checks table authoring authority. Hosting alone grants nothing. Character and lineage permissions stay separate.
+
+      Links: area The VTT · draws on 1495, 1545, 1549 · plans final-shape · summary Opening World tools checks table authoring authority. Hosting alone grants nothing. Character and lineage permissions stay separate.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

@@ -2,14 +2,17 @@ use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
 use std::time::{Duration, Instant};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use cosmograph::Session;
-use cosmograph_host::world::{Cut, NativeRevision, World};
+use cosmograph_host::world::{NativeRevision, World};
+use cosmograph_host::drive::{Ticker,TickMode};
+type Job=Box<dyn FnOnce()+Send>;
+pub(super) type Worker=Ticker<Job,()>;
 use super::{Mesocosm, Runtime, Need, foreground::MinuteWalks};
 use crate::{continuation::VerifiedQuestion, spatial::{Game, GeometryCache}};
 
 type Out = Result<(String, Vec<cosmograph::flows::Flow>, Option<VerifiedQuestion>), String>;
 
 pub(crate) struct Pending {
-    native: NativeRevision, physical: u64, pub(super) staged: u64, cut: Cut, minute: Option<Arc<MinuteWalks>>,
+    native: NativeRevision, physical: u64, pub(super) staged: u64, minute: Option<Arc<MinuteWalks>>,
     cancel: Option<Arc<AtomicBool>>, done: Receiver<Done>,
 }
 
@@ -44,22 +47,26 @@ impl Mesocosm {
         let settings = self.passage.settings.unwrap_or_default();
         let cancel = limit.is_some().then(|| Arc::new(AtomicBool::new(false)));
         let signal = cancel.clone();
-        self.sync_loop(world);
+        self.spatial=self.local_game(world,Vec::new());
         let native = world.native_revision()?;
-        let cut = world.cut()?;
         let minute = self.foreground_minute(world)?;
         let worker_minute = minute.clone();
+        let cut=minute.as_ref().map(|_|world.cut()).transpose()?;
         let snapshot = world.session_snapshot()?;
         let mut game = self.spatial.clone();
         let mut geometry = std::mem::take(&mut self.geometry);
         let participant = self.lp.participant;
         let (send, done) = mpsc::channel();
-        std::thread::Builder::new().name("mesocosm-round".into()).spawn(move || {
+        // A discarded job owns its reply channel; a late result cannot
+        // be confused with the next observation submitted to this worker.
+        let worker=self.ticker.get_or_insert_with(||Ticker::new(TickMode::Worker,|job:Job|job()));
+        worker.poll()?;
+        worker.submit(Box::new(move || {
             let clock = Instant::now();
             let budget = Duration::from_millis(settings.stretch_ms);
             let mut remaining = 0;
             let mut session = snapshot.as_ref().clone();
-            let first = worker_minute.as_deref().map(|minute| (minute, cut));
+            let first = worker_minute.as_deref().zip(cut);
             let started = session.sim.state().tick;
             let mut stop = None;
             let out = if let (Some(signal), Some(limit)) = (signal, limit) {
@@ -77,7 +84,7 @@ impl Mesocosm {
                         false
                     })
             } else {
-                let result = crate::continuation::round::advance_with_flows_cached(
+                let result = crate::continuation::round::advance_local(
                     &mut session, &mut game, participant, &mut geometry, first);
                 if let Ok((_, flows, _)) = &result {
                     stop = settings.stop.read(&session, &game, flows);
@@ -85,15 +92,15 @@ impl Mesocosm {
                 result
             }.map_err(|why| format!("{why:?}"));
             let _ = send.send(Done { remaining, session, game, geometry, stop, out });
-        }).map_err(|why| why.to_string())?;
+        }))?;
         self.pending = Some(Pending { native, physical: self.physical_revision, staged: world.revision()?,
-            cut, minute, cancel, done });
+            minute, cancel, done });
         Ok(())
     }
 
-    fn finish_computation(&mut self, world: &World, cut: Cut, done: Done) -> Result<(), String> {
+    fn finish_computation(&mut self, world: &World, done: Done) -> Result<(), String> {
         let (_, flows, verified) = done.out?;
-        world.product(cut, |session| {
+        world.product_current(|session| {
             *session = done.session;
             Ok(())
         })?;
@@ -148,7 +155,7 @@ impl Runtime {
         let before = self.tick();
         let remaining = result.as_ref().map_or(0, |done| done.remaining);
         let product = self.driver.product_mut();
-        let outcome = result.and_then(|done| product.finish_computation(&world, pending.cut, done));
+        let outcome = result.and_then(|done| product.finish_computation(&world, done));
         if let Err(why) = outcome {
             let _ = product.refused(&world, why.clone());
             self.driver.restore_fault(Some(why));

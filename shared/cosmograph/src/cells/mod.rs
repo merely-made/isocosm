@@ -64,14 +64,16 @@ impl CellBrick {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SiteCells {
+pub struct SiteFluids {
     #[serde(with = "pairs")]
     pub bricks: BTreeMap<[i64; 3], CellBrick>,
     #[serde(default)]
     pub revision: u64,
 }
 
-impl SiteCells {
+pub type SiteCells = isometer_space::store::SitePage<SiteFluids>;
+
+impl SiteFluids {
     pub fn totals(&self) -> BTreeMap<u8, u64> {
         let mut out = BTreeMap::new();
         for b in self.bricks.values() {

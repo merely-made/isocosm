@@ -9,6 +9,8 @@ use crate::{binding::Binding, native_attention, save::{WorldSave, FORMAT_VERSION
 
 mod replication;
 pub use replication::ReplicationSnapshot;
+mod recorded;
+pub use recorded::Recorded;
 mod commit_gate;
 pub use commit_gate::{BatchCommit, CommandBatch, CommitGate};
 #[cfg(test)]
@@ -18,12 +20,30 @@ mod revision_tests;
 
 #[derive(Clone)]
 struct OpenWorld {
+    pending_sections: BTreeMap<String, Encoder>,
     session: Arc<Session>,
     sections: BTreeMap<String, Vec<u8>>,
     revision: u64,
     native_revision: NativeRevision,
     commit_gate: Option<Rc<dyn CommitGate>>,
     native_cut: Cell<Option<Cut>>,
+}
+
+type Encoder = Rc<dyn Fn() -> Result<Vec<u8>,String>>;
+
+impl OpenWorld {
+    fn encoded(&self) -> Result<BTreeMap<String,Vec<u8>>,String> {
+        let mut out=self.sections.clone();
+        for (mode,encode) in &self.pending_sections { out.insert(mode.clone(),encode()?); }
+        Ok(out)
+    }
+    fn materialize(&mut self) -> Result<(),String> {
+        if !self.pending_sections.is_empty() {
+            self.sections=self.encoded()?;
+            self.pending_sections.clear();
+        }
+        Ok(())
+    }
 }
 
 pub struct World(Rc<RefCell<OpenWorld>>);
@@ -70,6 +90,7 @@ impl OpenWorld {
 
 enum SectionEdit {
     CommandBatch,
+    Recorded(Cut),
     Product(Cut),
 }
 
@@ -81,6 +102,7 @@ impl World {
         Self(Rc::new(RefCell::new(OpenWorld {
             session: Arc::new(session),
             sections,
+            pending_sections: BTreeMap::new(),
             revision: 0,
             native_revision: NativeRevision { owner: Rc::new(()), sequence: 0 },
             commit_gate: None,
@@ -97,11 +119,13 @@ impl World {
         if world.commit_gate.is_some() {
             return Err("world already has a commit gate".into());
         }
+        world.materialize()?;
         world.commit_gate = Some(gate);
         Ok(())
     }
     pub fn into_parts(self) -> Result<(Session, BTreeMap<String, Vec<u8>>), String> {
-        let world = Rc::try_unwrap(self.0).map_err(|_|"world has shared owners")?.into_inner();
+        let mut world = Rc::try_unwrap(self.0).map_err(|_|"world has shared owners")?.into_inner();
+        world.materialize()?;
         Ok((Arc::unwrap_or_clone(world.session), world.sections))
     }
     pub fn resume(saved: WorldSave, execution: Execution) -> Result<Self, String> {
@@ -117,7 +141,7 @@ impl World {
     }
     pub fn save(&self) -> Result<WorldSave, String> {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
-        Ok(WorldSave { format: FORMAT_VERSION, native: world.session.save(), sections: world.sections.clone() })
+        Ok(WorldSave { format: FORMAT_VERSION, native: world.session.save(), sections: world.encoded()? })
     }
     pub fn read<T>(&self, read: impl FnOnce(&Session) -> T) -> Result<T, String> {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
@@ -126,7 +150,11 @@ impl World {
     pub fn read_sections<T>(&self, read: impl FnOnce(&Session, &BTreeMap<String, Vec<u8>>) -> T)
         -> Result<T, String> {
         let world = self.0.try_borrow().map_err(|_| "world is being advanced")?;
-        Ok(read(&world.session, &world.sections))
+        if world.pending_sections.is_empty() {
+            Ok(read(&world.session, &world.sections))
+        } else {
+            Ok(read(&world.session, &world.encoded()?))
+        }
     }
     pub fn command(&self, command: Command) -> Result<String, String> {
         self.transaction(None, |session| session.command(command))
@@ -146,10 +174,32 @@ impl World {
         Ok(Arc::clone(&world.session))
     }
     pub fn section(&self, mode: &str) -> Result<Option<Vec<u8>>, String> {
-        Ok(self.0.try_borrow().map_err(|_| "world is being advanced")?.sections.get(mode).cloned())
+        let world=self.0.try_borrow().map_err(|_| "world is being advanced")?;
+        match world.pending_sections.get(mode) {
+            Some(encode)=>encode().map(Some),
+            None=>Ok(world.sections.get(mode).cloned()),
+        }
+    }
+
+    /// Publish a new local product revision. Capture its native observation
+    /// now, even if another command arrives before someone requests bytes.
+    /// Replicated hosts always pass complete bytes through the commit gate.
+    pub fn publish_local(&self, mode:&str, encode:impl Fn(&Session)->Result<Vec<u8>,String>+'static)
+        -> Result<(),String> {
+        let mut world=self.0.try_borrow_mut().map_err(|_|"world is being read")?;
+        let session=world.session.clone();
+        if world.commit_gate.is_some() {
+            drop(world);
+            return self.put_section(mode,encode(&session)?);
+        }
+        let next=world.revision.checked_add(1).ok_or("world revision overflow")?;
+        world.pending_sections.insert(mode.into(),Rc::new(move||encode(&session)));
+        world.revision=next;
+        Ok(())
     }
     pub fn put_section(&self, mode: &str, bytes: Vec<u8>) -> Result<(), String> {
         let mut world = self.0.try_borrow_mut().map_err(|_| "world is being read")?;
+        world.materialize()?;
         if world.sections.get(mode) != Some(&bytes) {
             let revision = world.revision.checked_add(1).ok_or("world revision overflow")?;
             let mut sections = world.sections.clone();
@@ -255,7 +305,12 @@ impl World {
             -> Result<(T, BTreeMap<String, Vec<u8>>), String>,
     ) -> Result<T, String> {
         let mut world = self.0.try_borrow_mut().map_err(|_| "world is being read")?;
-        if let SectionEdit::Product(cut) = edit && cut != world.cut() { return Err("prepared binding is stale".into()); }
+        world.materialize()?;
+        if let SectionEdit::Product(cut) | SectionEdit::Recorded(cut) = edit
+            && cut != world.cut()
+        {
+            return Err("prepared binding is stale".into());
+        }
         let mut candidate = world.session.as_ref().clone();
         let (value, sections) = admit(&mut candidate, &world.sections)?;
         let native_changed = !candidate.same_authority(&world.session);

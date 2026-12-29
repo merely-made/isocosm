@@ -28,18 +28,56 @@ pub(super) fn retain_geometry<T>(entries: &mut Vec<T>, units: impl Fn(&T) -> u64
     entries.drain(..entries.len() - keep);
 }
 
+// Lattice heights include adjoining corner classes. A neighbour's edits
+// are independent, but changing a shared elevation must invalidate both.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Key { site: Id, window: Window, terrain: String }
+struct Relief {
+    site: Id,
+    seed: u64,
+    heights: [i64;3],
+    borders: Vec<Option<(Id,isometer_space::Border)>>,
+}
+
+#[derive(Clone,Debug)]
+struct Source(std::sync::Weak<crate::simulation::Genesis>);
+impl PartialEq for Source {
+    fn eq(&self,other:&Self)->bool { self.0.ptr_eq(&other.0) }
+}
+impl Eq for Source {}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Key {
+    site: Id,
+    window: Window,
+    source: Source,
+    relief: Vec<Relief>,
+    revisions: [u64;3],
+}
 impl Key {
-    fn of(sim: &Simulation, site: Id, window: &Window) -> Self {
-        let g = sim.genesis();
-        let sites: Vec<_> = sim.state().sites.iter().map(|(id, site)|
-            (id, site.terrain_seed, g.rules.skeleton.as_ref().map(|s| [
-                site.conditions.get(&s.elevation), site.conditions.get(&s.relief),
-                site.conditions.get(&s.water)]), &site.routes)).collect();
-        let terrain = crate::digest(&(g.seed, &g.world, &g.rules.skeleton, sites, &sim.state().edits,
-            &sim.state().hunks));
-        Self { site, window: window.clone(), terrain }
+    fn of(sim: &Simulation, site: Id, window: &Window) -> Result<Self> {
+        use isometer_space::Atlas;
+        let view = sim.atlas()?;
+        let sides=view.footprint().sides;
+        let mut ids=std::collections::BTreeSet::from([site]);
+        for side in 0..sides {
+            ids.extend(isometer_space::lift::corner_class(&view,site,side).into_iter().map(|k|k.site));
+        }
+        let mut relief=Vec::with_capacity(ids.len());
+        for id in ids {
+            relief.push(Relief {
+                site:id,
+                seed:view.terrain_seed(id)?,
+                heights:[view.elevation(id)?,view.relief(id)?,view.water(id)?],
+                borders:(0..sides).map(|side|view.border(id,side)).collect(),
+            });
+        }
+        let state=sim.state();
+        let revisions=[
+            state.stores.get(&site).map_or(0,|v|v.cache_revision()),
+            state.hunks.get(&site).map_or(0,|v|v.cache_revision()),
+            state.cells.sites.get(&site).map_or(0,|v|v.cache_revision()),
+        ];
+        Ok(Self{site,window:window.clone(),source:Source(Arc::downgrade(&sim.genesis)),relief,revisions})
     }
 }
 
@@ -54,7 +92,7 @@ impl SiteGeometry {
         self.rules == other.rules && self.key == other.key
     }
     pub fn matches(&self, sim: &Simulation, site: Id, window: &Window, rules: Rules) -> bool {
-        self.rules == rules && self.key == Key::of(sim, site, window)
+        self.rules == rules && Key::of(sim, site, window).is_ok_and(|key| self.key == key)
     }
 }
 
@@ -71,7 +109,7 @@ impl Entry {
 pub(crate) struct Cache(Arc<Mutex<Vec<Entry>>>);
 impl Simulation {
     pub fn site_volume(&self, site: Id, window: &Window) -> Result<Arc<Volume>> {
-        let key = Key::of(self, site, window);
+        let key = Key::of(self, site, window)?;
         {
             let mut entries = self.spatial_geometry.0.lock().map_err(|_| "spatial geometry cache poisoned")?;
             if let Some(index) = entries.iter().position(|entry| entry.key == key) {
@@ -101,7 +139,7 @@ impl Simulation {
     }
 
     pub fn site_geometry(&self, site: Id, window: &Window, rules: Rules) -> Result<Arc<SiteGeometry>> {
-        let key = Key::of(self, site, window);
+        let key = Key::of(self, site, window)?;
         {
             let mut entries = self.spatial_geometry.0.lock().map_err(|_| "spatial geometry cache poisoned")?;
             if let Some(index) = entries.iter().position(|entry| entry.key == key) {

@@ -9,7 +9,7 @@ pub struct CornerKey {
     pub corner: u8,
 }
 
-pub(crate) fn corner_class<A: Atlas + ?Sized>(a: &A, site: SiteId, corner: u8) -> Vec<CornerKey> {
+pub fn corner_class<A: Atlas + ?Sized>(a: &A, site: SiteId, corner: u8) -> Vec<CornerKey> {
     let n = a.footprint().sides;
     let start = CornerKey { site, corner };
     let mut class = BTreeSet::from([start]);

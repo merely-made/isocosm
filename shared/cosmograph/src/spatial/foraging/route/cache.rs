@@ -22,7 +22,7 @@ pub(crate) struct Cache(Arc<Mutex<Vec<Entry>>>);
 
 impl Input {
     fn matches(&self, other: &Self) -> bool {
-        self.actor == other.actor
+        self.minute == other.minute && self.actor == other.actor
             && self.site == other.site
             && (Arc::ptr_eq(&self.terrain, &other.terrain)
                 || self.terrain.same_source(&other.terrain))

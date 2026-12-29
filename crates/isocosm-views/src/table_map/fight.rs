@@ -1,6 +1,6 @@
 //! A fight uses the same map, camera and disclosed cells as every other action.
 use crate::{UiState, VttProjectionView};
-use isocosm_core::encounter_board::{EncounterBoard, HunkLayer, HUNK_VALUE, VALUE};
+use isocosm_core::encounter_board::{EncounterBoard, HUNK_VALUE, HunkLayer, VALUE};
 
 #[cfg(test)]
 mod tests;
@@ -25,55 +25,89 @@ pub(crate) fn targeted(action: &str) -> bool {
     action.starts_with("vtt.fire-bolt-object-") || action.starts_with("vtt.shatter-")
 }
 
-fn aim(view:&VttProjectionView, site:u64, hit: Cell, open: Cell) -> Option<Target> {
+fn aim(view: &VttProjectionView, site: u64, hit: Cell, open: Cell) -> Option<Target> {
     view.cards.iter().find_map(|card| {
-        let read = |label:&str| card.values.iter().find(|v|v.label == label).map(|v|v.value.as_str());
+        let read = |label: &str| {
+            card.values
+                .iter()
+                .find(|v| v.label == label)
+                .map(|v| v.value.as_str())
+        };
         let board: EncounterBoard = serde_json::from_str(read(VALUE)?).ok()?;
         let layer: HunkLayer = serde_json::from_str(read(HUNK_VALUE)?).ok()?;
-        if layer.site != site || board.site != site { return None; }
-        let solid = layer.hunks.iter().any(|h|h.at==hit && h.material!=0)
-            || layer.terrain.iter().any(|c| c.at==hit && c.material!=0);
-        let at = if solid {hit} else if board.cells.iter().any(|c| c.at == open) {open} else {return None};
-        Some(Target{card:card.id.clone(),at,solid,site,cut:(view.epoch,view.revision)})
+        if layer.site != site || board.site != site {
+            return None;
+        }
+        let solid = layer.hunks.iter().any(|h| h.at == hit && h.material != 0)
+            || layer.terrain.iter().any(|c| c.at == hit && c.material != 0);
+        let at = if solid {
+            hit
+        } else if board.cells.iter().any(|c| c.at == open) {
+            open
+        } else {
+            return None;
+        };
+        Some(Target {
+            card: card.id.clone(),
+            at,
+            solid,
+            site,
+            cut: (view.epoch, view.revision),
+        })
     })
 }
 
 impl UiState {
     pub(crate) fn refresh_encounters(&mut self, projections: &[VttProjectionView]) {
-        let same = |id:&str| self.vtt_projections.iter().find(|p|p.id==id)
-            == projections.iter().find(|p|p.id==id);
-        if !same(TABLE) || !same(super::MAP) { self.encounters.selected=None; }
+        let same = |id: &str| {
+            self.vtt_projections.iter().find(|p| p.id == id)
+                == projections.iter().find(|p| p.id == id)
+        };
+        if !same(TABLE) || !same(super::MAP) {
+            self.encounters.selected = None;
+        }
     }
 
-    pub(super) fn aim_on_map(&mut self, at:Option<(Cell,Cell)>) -> bool {
-        if self.vtt_selected_projection != TABLE || self.drafts.open {return false;}
-        let view=self.vtt_projections.iter().find(|p|p.id == TABLE);
-        if !view.is_some_and(|v|v.cards.iter().flat_map(|c|&c.actions).any(|a|targeted(&a.id))) {
+    pub(super) fn aim_on_map(&mut self, at: Option<(Cell, Cell)>) -> bool {
+        if self.vtt_selected_projection != TABLE || self.drafts.open {
             return false;
         }
-        self.encounters.selected=at.and_then(|(hit,open)| {
-            aim(view?,self.table_map.shown.as_ref()?.map.site,hit,open)
-        });
-        self.status=match &self.encounters.selected {
+        let view = self.vtt_projections.iter().find(|p| p.id == TABLE);
+        if !view.is_some_and(|v| {
+            v.cards
+                .iter()
+                .flat_map(|c| &c.actions)
+                .any(|a| targeted(&a.id))
+        }) {
+            return false;
+        }
+        self.encounters.selected = at
+            .and_then(|(hit, open)| aim(view?, self.table_map.shown.as_ref()?.map.site, hit, open));
+        self.status = match &self.encounters.selected {
             Some(target) if target.solid => "Solid target selected.",
             Some(_) => "Area selected.",
             None => "Choose a visible target in this fight.",
-        }.into();
+        }
+        .into();
         true
     }
 
-    pub(crate) fn aim_payload(&self, card:&str, action:&str, cut:(u64,u64))->Option<Vec<u8>> {
-        let target=self.encounters.selected.as_ref()?;
-        if self.vtt_selected_projection!=TABLE || !targeted(action)
-            || card != target.card || cut != target.cut || self.drafts.open
+    pub(crate) fn aim_payload(&self, card: &str, action: &str, cut: (u64, u64)) -> Option<Vec<u8>> {
+        let target = self.encounters.selected.as_ref()?;
+        if self.vtt_selected_projection != TABLE
+            || !targeted(action)
+            || card != target.card
+            || cut != target.cut
+            || self.drafts.open
             || target.site != self.table_map.shown.as_ref()?.map.site
-            || (!target.solid && action.starts_with("vtt.fire-bolt-object-")) {
-            return None
+            || (!target.solid && action.starts_with("vtt.fire-bolt-object-"))
+        {
+            return None;
         }
         serde_json::to_vec(&serde_json::json!({"to":target.at})).ok()
     }
 
-    pub fn encounter_keys(&self, keys:&mut Vec<u64>) {
+    pub fn encounter_keys(&self, keys: &mut Vec<u64>) {
         keys.extend(self.table_map_leaf());
     }
 

@@ -25,8 +25,11 @@ fn same_projection_lives_away_from_view_and_reopens_at_selected_site() {
             .expect("a founded body outside the watched site");
         let original = at_site(&reference, away);
         projection.site = 1;
-        projection.seek(12).unwrap();
-        reference.advance(12).unwrap();
+        let start = reference.sim.genesis().started;
+        let day = draft.daily.as_ref().unwrap().day;
+        let end = start + day;
+        projection.seek(end).unwrap();
+        reference.advance(day).unwrap();
         assert_ne!(at_site(&reference, away), original);
         assert_eq!(at_site(&projection.session, away), at_site(&reference, away));
         assert_eq!(
@@ -34,8 +37,8 @@ fn same_projection_lives_away_from_view_and_reopens_at_selected_site() {
             reference.sim.state_hash()
         );
         let transfers = projection.transfers.clone();
-        projection.seek(4).unwrap();
-        projection.seek(12).unwrap();
+        projection.seek(start + day / 3).unwrap();
+        projection.seek(end).unwrap();
         assert_eq!(projection.transfers, transfers);
         assert_eq!(
             projection.session.sim.state_hash(),
@@ -48,7 +51,7 @@ fn same_projection_lives_away_from_view_and_reopens_at_selected_site() {
         let runtime = Runtime::enter_founding_at(&saved, 4, None, Some(1)).unwrap();
         assert_eq!(runtime.current_loop_phase(), Some(LoopPhase::Watching));
         assert_eq!(runtime.view().sites, BTreeSet::from([1]));
-        assert_eq!(runtime.tick(), 12);
+        assert_eq!(runtime.tick(), end);
         assert_eq!(runtime.save().entries.len(), reference.entries.len() + 1);
         let reopened = Runtime::resume_game_with_mode(runtime.save_game(), 4, None).unwrap();
         assert_eq!(reopened.view(), runtime.view());
@@ -124,7 +127,8 @@ fn independent_body_maps_are_authored_imported_and_expressed() {
 fn comparing_edits_keeps_the_original_at_the_displayed_tick() {
     let base = tempfile::tempdir().unwrap();
     let mut panel = Panel::new(Panel::starter(104)).unwrap();
-    panel.seek(12).unwrap();
+    let start = panel.session.sim.genesis().started;
+    panel.seek(start + 12).unwrap();
     panel.site = 1;
     let unchanged = panel.session.clone();
     panel.repeat(true);
@@ -136,8 +140,8 @@ fn comparing_edits_keeps_the_original_at_the_displayed_tick() {
         unchanged.sim.state_hash()
     );
     assert_eq!(panel.site, 1);
-    panel.seek(0).unwrap();
-    panel.seek(12).unwrap();
+    panel.seek(start).unwrap();
+    panel.seek(start + 12).unwrap();
     assert_eq!(
         panel.original.as_ref().unwrap().sim.state_hash(),
         unchanged.sim.state_hash()
@@ -149,7 +153,7 @@ fn comparing_edits_keeps_the_original_at_the_displayed_tick() {
     assert_ne!(panel.session.sim.state_hash(), edited_hash);
     let mut reference = unchanged.clone();
     reference.advance(6).unwrap();
-    panel.seek(18).unwrap();
+    panel.seek(start + 18).unwrap();
     assert_eq!(
         panel.original.as_ref().unwrap().sim.state_hash(),
         reference.sim.state_hash()
@@ -163,7 +167,7 @@ fn comparing_edits_keeps_the_original_at_the_displayed_tick() {
         let saved = Session::load_json(&bytes, Execution::Grouped).unwrap();
         assert_eq!(saved.sim.state_hash(), world.sim.state_hash());
         let entered = Runtime::enter_founding_at(&bytes, 4, None, Some(panel.site)).unwrap();
-        assert_eq!(entered.tick(), 18);
+        assert_eq!(entered.tick(), start + 18);
         assert_eq!(entered.view().sites, BTreeSet::from([1]));
     }
     panel.cohort = field(0);
@@ -181,7 +185,7 @@ fn watched_site_pages_the_whole_ground_and_keeps_representatives_on_it() {
     let Some(cosmograph::map::Layout::Grid(ref mut grid)) = draft.map else { unreachable!() };
     grid.side = 512;
     let mut panel = Panel::new(draft).unwrap();
-    panel.seek(12).unwrap();
+    panel.seek(panel.session.sim.genesis().started + 12).unwrap();
     let mut representatives = BTreeMap::new();
     for group in panel.session.sim.state().population.groups.values() {
         let body = &group.entity;

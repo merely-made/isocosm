@@ -90,7 +90,7 @@ three design docs that cite it. The record holds the words.
 | 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1491 | Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
 | 1493 | Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers. | [final shape](2026-12-28_final_shape_plan.md) |
-| 1505 | Use the same reusable definitions for authored and generated content. Each domain compiles its own operations. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1505 | Use the same reusable definitions for authored and generated content. Each domain compiles its own operations. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
 | 1523 | Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole. | [biological continuity](2026-12-13_biological_continuity_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1524 | Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 | 1526 | A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
@@ -987,6 +987,9 @@ three design docs that cite it. The record holds the words.
 | 1467 | Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 | 1492 | Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1496 | Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1546 | Bundle pf2e_table beside isocosm-genet on macOS as a campaign utility. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1547 | Skip known air. Unknown terrain stops exact picks. A chart can fill a display gap without authorizing a pick. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1550 | Wildlife sightings carry only visible exterior geometry and appearance. Inspection separately authorizes internal parts. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Host and network
 
@@ -1033,6 +1036,9 @@ three design docs that cite it. The record holds the words.
 | 1435 | The current host may invite players, including one who took the table over. | none |
 | 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md), [own devices](2026-12-25_own_devices_plan.md) |
 | 1514 | The priority table and the node view edit the same condition, in both directions. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1541 | A full replica checks the host result against its exact predecessor. Replay remains an independent audit. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
+| 1543 | Measure the actual advance against a day on that world clock, including custom waits. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1544 | Include the result only on the signed full-replica stream within its byte limits. Replay a bare record. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Mesocosm
 
@@ -1266,6 +1272,11 @@ three design docs that cite it. The record holds the words.
 | 1464 | Preserve player choices over appearance suggestions. The picture does not change reach or stats. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1480 | Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
 | 1495 | Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1542 | Keep seated regions on minute turns throughout active downtime. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
+| 1545 | New world and World tools open one full-window editor for World, Body, Watch and Play. Return preserves the table. Editing the past creates a separate path. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1548 | Seat the verified projection at its saved tick with its residents. The opening check belongs to founding. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1549 | Honor the saved rules when switching modes. Explain unavailable actions rather than changing the world. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1551 | Opening World tools checks table authoring authority. Hosting alone grants nothing. Character and lineage permissions stay separate. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Naming
 

@@ -1,5 +1,6 @@
+use cosmograph_host::world::Recorded;
 use super::{CharacterPlacement, GameBindings, PlacementWindow, PositionBinding, RecipeBinding,
-    characters::founded_recipes, placement::{PlacementGeometry, geometry, matter, place_character}};
+    characters::founded_recipes, placement::{PlacementGeometry, geometry, matter, record_placement}};
 use cosmograph::{Session, hunks::SectionGrid, schema::{Id, Key}};
 use isometer_space::{places::{PlaceId, Places, Rules}, volume::Volume};
 use std::{collections::{BTreeMap, BTreeSet}, rc::Rc};
@@ -194,10 +195,10 @@ fn standing(session: &Session, entity: Id) -> Option<Id> {
     (held.alive && held.body.is_some()).then(|| held.resident_site())?
 }
 
-fn place(session: &mut Session, board: &SiteBoard, character: &Key, recipe: &RecipeBinding, at: [i64; 3])
+fn place(session: &mut Recorded<'_>, board: &SiteBoard, character: &Key, recipe: &RecipeBinding, at: [i64; 3])
     -> Result<PositionBinding, String> {
     let body_revision = session.sim.state().population.get(recipe.entity).ok_or("standing character is absent")?.body_revision;
-    place_character(session, &CharacterPlacement { character: character.clone(), site: board.site,
+    record_placement(session, &CharacterPlacement { character: character.clone(), site: board.site,
         patch: board.patch(at).ok_or("standing square has no patch")?, body_revision,
         terrain_revision: board.terrain.clone(), at, window: board.window.clone(), places: board.rules }, recipe)
 }
@@ -206,7 +207,7 @@ pub fn found(session: &mut Session) -> Result<Vec<u8>, String> {
     let mut game = GameBindings::decode(&[])?;
     for (key, recipe) in founded_recipes(session)? { game.record_character(key, recipe); }
     let waiting: Vec<_> = game.characters().iter().map(|(k, r)| (k.clone(), r.clone())).collect();
-    stand(session, &mut game, waiting, None)?;
+    stand(&mut Recorded::new(session), &mut game, waiting, None)?;
     game.validate(session)?;
     game.encode()
 }
@@ -219,6 +220,11 @@ fn refreshed(session: &Session, position: &PositionBinding) -> Option<PositionBi
 }
 
 pub fn restand(session: &mut Session, game: Vec<u8>, calibrated: Option<u32>) -> Result<Vec<u8>, String> {
+    restand_recorded(&mut Recorded::new(session), game, calibrated)
+}
+
+pub(crate) fn restand_recorded(session: &mut Recorded<'_>, game: Vec<u8>, calibrated: Option<u32>)
+    -> Result<Vec<u8>, String> {
     let mut held = GameBindings::decode(&game)?;
     let mut waiting = Vec::new();
     let mut changed = false;
@@ -237,7 +243,7 @@ pub fn restand(session: &mut Session, game: Vec<u8>, calibrated: Option<u32>) ->
     if changed { held.encode() } else { Ok(game) }
 }
 
-fn stand(session: &mut Session, game: &mut GameBindings, waiting: Vec<(Key, RecipeBinding)>, calibrated: Option<u32>)
+fn stand(session: &mut Recorded<'_>, game: &mut GameBindings, waiting: Vec<(Key, RecipeBinding)>, calibrated: Option<u32>)
     -> Result<bool, String> {
     let mut placed = false;
     let mut boards = BTreeMap::new();

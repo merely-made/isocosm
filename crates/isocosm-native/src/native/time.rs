@@ -1,4 +1,5 @@
 use super::GameBindings;
+use cosmograph_host::world::Recorded;
 use cosmograph::{Command, Session, asserted::{Assertion, HistoryLine}, schema::{Id, Key, Tick}};
 use cosmograph_overlay::{EventHandle, Intent, OrdinaryAccess, Seat,
     key_for_handle, key_handle, vtt::{TimeIntent, VttIntent, VttIntentEnvelope}};
@@ -109,7 +110,7 @@ impl Witness {
     }
 }
 
-fn append(session: &mut Session, record: &Record) -> Result<Witness, String> {
+fn append(session: &mut Recorded<'_>, record: &Record) -> Result<Witness, String> {
     let tick = session.sim.state().tick;
     let line = HistoryLine { key:format!("vtt:time:{}:{tick}", session.entries.len()),
         time:i64::try_from(tick).map_err(|_| "tick exceeds authored history timestamp representation")?,
@@ -128,6 +129,14 @@ fn append(session: &mut Session, record: &Record) -> Result<Witness, String> {
 
 pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess, roster: &Roster,
     envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
+    let mut candidate = session.clone();
+    let result = record_time(&mut Recorded::new(&mut candidate), game, access, roster, envelope)?;
+    *session = candidate;
+    Ok(result)
+}
+
+pub(super) fn record_time(session: &mut Recorded<'_>, game: Vec<u8>, access: OrdinaryAccess,
+    roster: &Roster, envelope: &VttIntentEnvelope) -> Result<(String, Vec<u8>), String> {
     super::movement::current_access(session, access)?;
     if envelope.participant != access.participant || envelope.tick.0 != session.sim.state().tick {
         return Err("time input names another participant or tick".into());
@@ -141,7 +150,6 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
     if roster.revision != bindings.roster_revision() || roster.preimage != cosmograph::digest(&roster.players) {
         return Err("time roster differs from its accepted revision or player-ID preimage".into());
     }
-    let mut candidate = session.clone();
     let accepted = match intent {
         TimeIntent::Downtime { ticks } => {
             if access.seat != Seat::Dm {
@@ -149,7 +157,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             }
             let declaration = Declaration { proposer:access.participant.0, tick:envelope.tick.0,
                 ticks:*ticks, roster:roster.clone() };
-            let witness = append(&mut candidate, &Record::Proposed(declaration.clone()))?;
+            let witness = append(session, &Record::Proposed(declaration.clone()))?;
             let key = witness.event_key.clone();
             let handle = witness.event.0;
             bindings.record_downtime(key.clone(), Proposal { declaration, witness, consents:Vec::new(), completed:None });
@@ -159,7 +167,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             if access.seat != Seat::Player || !roster.players.contains(&access.participant.0) {
                 return Err("only that authenticated player may give its yes".into());
             }
-            let key = key_for_handle(candidate.sim.state().events.keys().map(String::as_str), downtime.0)
+            let key = key_for_handle(session.sim.state().events.keys().map(String::as_str), downtime.0)
                 .ok_or("downtime handle has no unique actual event")?.to_owned();
             let mut proposal = bindings.downtime().get(&key).ok_or("event is not a recorded downtime proposal")?.clone();
             if proposal.completed.is_some() { return Err("downtime already completed".into()); }
@@ -167,7 +175,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             let record = Record::Consented { participant:access.participant.0, proposal:key.clone(),
                 event:*downtime, roster:roster.clone() };
             proposal.consents.push(Consent { participant:access.participant.0, roster:roster.clone(),
-                witness:append(&mut candidate, &record)? });
+                witness:append(session, &record)? });
             bindings.record_downtime(key, proposal);
             "individual consent recorded".into()
         },
@@ -178,7 +186,7 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             let released = matches!(intent, TimeIntent::ReleaseHold);
             let record = Record::Held { participant:access.participant.0, released, roster:roster.clone() };
             bindings.record_hold(Hold { participant:access.participant.0, released, roster:roster.clone(),
-                witness:append(&mut candidate, &record)? });
+                witness:append(session, &record)? });
             (if released { "your hold is released for current and future proposals" }
                 else { "your hold is taken back; accepted yeses remain" }).into()
         },
@@ -186,32 +194,31 @@ pub fn submit_time(session: &mut Session, game: Vec<u8>, access: OrdinaryAccess,
             if access.seat != Seat::Dm {
                 return Err("only a GM window may choose a ready downtime".into());
             }
-            let key = key_for_handle(candidate.sim.state().events.keys().map(String::as_str), downtime.0)
+            let key = key_for_handle(session.sim.state().events.keys().map(String::as_str), downtime.0)
                 .ok_or("downtime handle has no unique actual event")?.to_owned();
             let mut proposal = bindings.downtime().get(&key).ok_or("event is not a recorded downtime proposal")?.clone();
-            let from = candidate.sim.state().tick;
+            let from = session.sim.state().tick;
             proposal.require_current(from, roster)?;
-            let allowances = ready(&candidate, &proposal, roster, bindings.time_holds())?
+            let allowances = ready(session, &proposal, roster, bindings.time_holds())?
                 .ok_or("each bound player must give their own yes or release their hold")?;
             let to = from.checked_add(proposal.declaration.ticks).ok_or("clock overflow")?;
             let record = Record::Completed { participant:access.participant.0, proposal:key.clone(),
                 event:*downtime, from, to, roster:roster.clone(), allowances:allowances.clone() };
-            let witness = append(&mut candidate, &record)?;
-            super::hunks::advance(&mut candidate, proposal.declaration.ticks)?;
+            let witness = append(session, &record)?;
+            session.advance_hunks(proposal.declaration.ticks)?;
             proposal.completed = Some(Completion { from, to, roster:roster.clone(), witness, allowances });
             bindings.record_downtime(key, proposal);
             format!("downtime advanced from {from} to {to}")
         },
         TimeIntent::SimOff | TimeIntent::SimOn => {
-            if access.seat != Seat::Dm || candidate.sim.daily_running().is_none() {
+            if access.seat != Seat::Dm || session.sim.daily_running().is_none() {
                 return Err("only the GM of a living campaign can stop or resume it".into());
             }
-            candidate.command(Command::DailyRunning(matches!(intent, TimeIntent::SimOn)))?
+            session.command(Command::DailyRunning(matches!(intent, TimeIntent::SimOn)))?
         }
     };
-    bindings.validate(&candidate)?;
+    bindings.validate(session)?;
     let game = bindings.encode()?;
-    *session = candidate;
     Ok((accepted, game))
 }
 

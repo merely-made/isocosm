@@ -421,7 +421,7 @@ shard and N yield the same hash.
 
 Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3 · summary Periods, due events and awake-site indexes govern world time; minute ticks skip sleeping sites and verify digests at save and sync boundaries.
 
-*Refined 2026-12-28 from case 1491. Mark: "Yes, yes, yes, and yes."*
+*Refined 2026-12-28 from cases 1541, 1543 and 1544. Mark: "Include the checkpoint with the signed record on the full-replica stream when it fits. Late replicas benefit too. Replay if it was omitted for size. (Recommended)"*
 
 ### Processes 8. Competition
 
@@ -1799,7 +1799,7 @@ setting.
 *Not yet built:* the tier line (the execution plan's E5); the window is
 unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2 · summary A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D27, sim-execution D25, sim-execution D26, cosmograph-simplification D2 · summary A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant.
 
 *Refined 2026-12-14 (Mark: "you just pick, for cosmograph").*
 
@@ -1895,7 +1895,7 @@ draw as subdivided `FORM_GRAMMAR_V2` micro-voxel bodies in the 3D scene
 In the 2:1 overview a crisp voxel-aligned cut along the sightline follows the
 disclosed subject without changing cover or knowledge.
 
-Links: draws on 18, 382, 387, 1131, 1408, 1466, 1468, 1490, 1492, isometer-landscape D4, isometer-landscape D16, isometer-landscape D18, isometer-landscape D20, final-shape D2, final-shape D4 · summary One principal micro-voxel 3D look across cameras and products for terrain, creatures, VTT wildlife and dressed figures, with a 2:1 overview sightline cut.
+Links: draws on 18, 382, 387, 1131, 1408, 1466, 1468, 1490, 1492, isometer-landscape D4, isometer-landscape D16, isometer-landscape D22, isometer-landscape D24, final-shape D2, final-shape D4 · summary One principal micro-voxel 3D look across cameras and products for terrain, creatures, VTT wildlife and dressed figures, with a 2:1 overview sightline cut.
 
 *Refined 2026-12-28 from cases 1490 and 1492. Mark: "Yes, yes, yes, and yes."*
 
@@ -1971,7 +1971,7 @@ perspective in linear space before tone mapping. A light carried at the eye
 casts none, since everything it would shadow is already hidden from it. Case
 22 records the lighting the wing aims for.
 
-Links: draws on 970, 22, 749, 1468, ecology.5, isometer-landscape D18 · summary The sun is the sim's light field; physical sky, optical water, voxel-silhouette shadows and unified ground/body voxel AO light the shared scene.
+Links: draws on 970, 22, 749, 1468, ecology.5, isometer-landscape D22 · summary The sun is the sim's light field; physical sky, optical water, voxel-silhouette shadows and unified ground/body voxel AO light the shared scene.
 
 *Refined 2026-12-27 from case 1468. Mark: "Unified micro-voxel engine: hierarchical landscape ray-tracing, optical water (refraction + depth absorption + riverbed) and physical sky/voxel AO".*
 
@@ -2111,9 +2111,12 @@ Boxes}` are retired. The host recycles persistent render targets; one
 `tenant::LightBlock` and one voxel-silhouette occlusion volume light ground
 and bodies, and CPU picks trace `Arc<Pages>` zero-copy.
 
-Links: draws on 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314, 1467, 1468, 1490, 1492, isometer-landscape D17, isometer-landscape D18, final-shape D2, final-shape D4 · stack · summary Merged far faces bound a direct classed-page terrain trace; marched and skinned bodies share patterns, countershading, AO, lighting and zero-copy page picks.
+Skip known air. Unknown terrain stops exact picks. A chart can fill a display gap without authorizing a pick.
 
-*Refined 2026-12-28 from cases 1490 and 1492. Mark: "Yes, yes, yes, and yes."*
+Wildlife sightings carry only visible exterior geometry and appearance. Inspection separately authorizes internal parts.
+
+Links: draws on 1550, final-shape D26, 1547, final-shape D23, 361, 362, 471, 472, 473, 476, 606, 622, 735, 736, 749, 1179, 1305, 1313, 1314, 1467, 1468, 1490, 1492, isometer-landscape D21, isometer-landscape D22, final-shape D2, final-shape D4 · stack · summary Merged far faces bound a direct classed-page terrain trace; marched and skinned bodies share patterns, countershading, AO, lighting and zero-copy page picks.
+*Refined 2026-12-28 from case 1550. Mark: "(Recommended) Send visible exterior geometry and appearance only. Disclose internal parts through authorized inspection."*
 
 ### Stack 9. The atlas and residency
 
@@ -2126,7 +2129,7 @@ byte budget. Spare vertical pointer headroom avoids unnecessary directory
 rebuilds, and `Pages::trace_skip` serves exact CPU picks without copying voxel
 payloads.
 
-Links: draws on 289, 290, 291, 295, 302, 1492, isometer-landscape D19, final-shape D4 · stack · summary Terrain stages sparse bricks directly into classed modulus pages across charted horizons with zero-copy CPU picks; parts and hunks keep a ContentMap pool.
+Links: draws on 289, 290, 291, 295, 302, 1492, isometer-landscape D23, final-shape D4 · stack · summary Terrain stages sparse bricks directly into classed modulus pages across charted horizons with zero-copy CPU picks; parts and hunks keep a ContentMap pool.
 
 *Refined 2026-12-28 from case 1492. Mark: "Yes, yes, yes, and yes."*
 
@@ -2139,11 +2142,11 @@ build target under `C:\t\cargo-targets\`, sets Cosmograph and spatial dev
 optimization to level 1, keeps `Cargo.lock` untracked with resolved versions
 recorded as git notes, and pins line endings narrowly where tests require them.
 
-*Owed:* merging the nested workspace manifests into root `Cargo.toml` (`final-shape`).
+Bundle pf2e_table beside isocosm-genet on macOS as a campaign utility.
 
-Links: draws on 442, 643, 644, 648, 969, 1253, 1496, final-shape D8 · plans final-shape, one-product · stack · summary All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets.
+Links: draws on 1546, final-shape D22, 442, 643, 644, 648, 969, 1253, 1496, final-shape D8 · plans final-shape, one-product · stack · summary All product, host and shared crates share the single root Cargo workspace while preserving per-crate licenses and stable build targets.
 
-*Refined 2026-12-28 from case 1496. Mark: "(Recommended) Merge isocosm, mesocosm, eponym, cosmograph-host, and shared/* into the root Cargo workspace"*
+*Refined 2026-12-28 from case 1546. Mark: "(Recommended) Restore it as the second bundled executable for the documented campaign and peer workflow."*
 
 ### Stack 12. Three tiers, and what the sim never does
 
@@ -2227,9 +2230,12 @@ available for deterministic captures.
 
 *Owed:* embedding Mesocosm and Eponym seat modes in `isocosm-genet` (`final-shape`).
 
-Links: draws on 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1267, 1285, 1492, 1496, final-shape D4, final-shape D8 · summary isocosm-genet embeds all game modes over cosmograph-host and .cosm saves, alongside a slim single-process mesocosm-genet scenario CLI.
+New world and World tools open one full-window editor for World, Body, Watch and Play. Return preserves the table. Editing the past creates a separate path.
 
-*Refined 2026-12-28 from cases 1492 and 1496. Mark: "(Recommended) embed Mesocosm and Eponym as seat modes in isocosm-genet over .cosm saves, and retain a slim single-process mesocosm-genet CLI harness"*
+Seat the verified projection at its saved tick with its residents. The opening check belongs to founding.
+
+Links: draws on 1548, final-shape D24, 1545, final-shape D21, 381, 884, 892, 896, 898, 901, 925, 926, 927, 1081, 1253, 1267, 1285, 1492, 1496, final-shape D4, final-shape D8 · summary isocosm-genet embeds all game modes over cosmograph-host and .cosm saves, alongside a slim single-process mesocosm-genet scenario CLI.
+*Refined 2026-12-28 from case 1548. Mark: "(Recommended) Seat the exact verified projection, preserving its tick and residents. Check new campaigns at founding and validate later entries against their own saved state."*
 
 ### Host 2. Inspection is endpoints
 
@@ -2280,8 +2286,11 @@ Links: draws on 443, 815 · summary A window plays one mode and switches in plac
 
 `isonetry` sequences each world on one host (Record 1): local host commits
 publish in a single simulation pass without re-simulating the advance (1491),
-while peers send admitted Graphshell requests and apply accepted records or
-resumable snapshots over Stickleback. Full replication, seat projections,
+while peers send admitted Graphshell requests and apply records or snapshots
+over Stickleback. Include a host checkpoint with a signed full-replica record advancing
+at least one world day, custom waits included, when it fits. Verify the
+predecessor and accepted result. Replay shorter or bare records and retain
+independent replay for audit (1541, 1543, 1544). Full replication, seat projections,
 private saves and ownership stay separate grants; the host resolves exact pack
 pins, discloses per seat, confirms `.cosm` publication (freezing on uncertain
 writes), and uses Djinn only for shared tables. A signed transfer names the
@@ -2291,9 +2300,9 @@ Pull) and recheck before disclosure; drafts disclose only to Read, Write and
 Manage, closing live sync and signing the accepted author cut on revocation
 while Gemot signs membership changes.
 
-Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, 1491, record.1, final-shape D3 · summary One host sequences single-pass local commits and Stickleback replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts.
+Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, 1491, 1541, 1543, 1544, record.1, final-shape D3, final-shape D17, final-shape D19, final-shape D20 · summary One host sequences single-pass commits and signed checkpoint replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts.
 
-*Refined 2026-12-28 from case 1491. Mark: "Yes, yes, yes, and yes."*
+*Refined 2026-12-28 from cases 1541, 1543 and 1544. Mark: "Include the checkpoint with the signed record on the full-replica stream when it fits. Late replicas benefit too. Replay if it was omitted for size. (Recommended)"*
 
 ## Mesocosm
 
@@ -2407,7 +2416,7 @@ after one second of work and publish.
 *Status:* Daily settlement, automatic passage and deployment stops exist.
 Played days missed the timing target before drawing. Round timings remain open.
 
-Links: draws on 961, 978, 1249, 1477, 1527, 1528, sim-execution D2, sim-execution D21, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
+Links: draws on 961, 978, 1249, 1477, 1527, 1528, sim-execution D2, sim-execution D25, living-world D8, living-world D9 · summary Play at 10 ticks a second while attended needs require it. Check the deployment and pinned members, aiming at a round of an hour or two.
 
 *Refined 2026-12-28 from cases 1527 and 1528. Mark: "Publish shorter stretches as they finish, then continue automatically. Input acts at the latest visible tick." "One second, about 30 or 13 minutes of simulation at those rates. Keep the duration adjustable. (Recommended)"*
 
@@ -2569,9 +2578,8 @@ Links: draws on 188, 243, 244, 248, 768, 807, 809, 814, 1308, 1433, 1437, 1439, 
 
 ### VTT 2. Roles are traded seats; time at the table is consent
 
-People share and trade GM, player and host authority. Any number may GM or
-none. A GM may play alongside unclaimed bodies. A seat can play several
-bodies and drafts those it controls. Founding fixes edition, configuration
+People trade GM, player and host roles. Any number may GM, including zero.
+GMs may play too. A seat can play several bodies and drafts those it controls. Founding fixes edition, configuration
 and persistent module rules. Eligible seats change views, not those rules.
 Seated GMs consent to another; absent GMs, the table consents. GM-free play
 uses a consented policy (default any bound player, hooks as proposals).
@@ -2581,16 +2589,16 @@ Downtime needs every bound player's consent, disconnected players included.
 Only that player releases a hold until retaken, across proposals. Each binds
 tick, roster, maximum span and observable stops. The GM chooses a ready one.
 The earliest match stops everyone; continuing or changing terms needs fresh
-consent (Record 1). Authored pace declares duration and stock costs.
-A party grants no control. Players opt in their current body, may leave or
-withdraw an old membership, and disclose only as the current body. Named
-map windows and snapshots keep their source revisions after departure;
-changes need new disclosure. Joint departures need each player's approval
-for their own body. The DM applies them together through native admission.
+consent (Record 1). During downtime the active living world keeps seated
+regions on minute turns (1542). Authored pace declares duration and stock costs.
+Parties grant no control. Join and disclose as the current body; leave or
+withdraw an old membership. Named map windows and snapshots retain their
+source revisions after departure; disclose changes anew. The DM applies joint
+departures together through native admission after each player approves their body.
+Explain unavailable modes under saved rules. World tools checks authoring rights, not hosting. Character and lineage permissions stay separate.
 
-Links: draws on 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, 1434, record.1 · summary Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control.
-
-*Consolidated 2026-12-20 with former VTT 3, applying the seat and party cases without changing them. Case 1293, Mark: "1a".*
+Links: draws on 1551, final-shape D27, 1549, final-shape D25, 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, 1434, 1542, record.1, final-shape D18 · summary Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control.
+*Refined 2026-12-28 from case 1551. Mark: "(Recommended) Use the table’s authoring authority, normally a seated GM. Hosting alone grants nothing; other seats retain their permitted character and lineage tools."*
 
 ### VTT 4. The sim offers; the DM decides
 
@@ -2837,9 +2845,9 @@ summaries only. A family certifies against its plan's invariants
 the previous build. While the sim is being wired, a change is checked by its
 own tests in isolation; validation of the whole is designed once it is wired.
 
-Links: draws on 255, 791, 953, sim-execution D18 · summary Raw receipts live out of tree; briefs cap the receipts they need; certify against invariants, never the previous build; check in isolation until wired.
+Links: draws on 255, 791, 953, sim-execution D22 · summary Raw receipts live out of tree; briefs cap the receipts they need; certify against invariants, never the previous build; check in isolation until wired.
 
-*Refined 2026-10-28 from the execution plan's D18 (Mark: "What I value is
+*Refined 2026-10-28 from the execution plan's D22 (Mark: "What I value is
 everything being wired up at the very least before I start making any type
 of validation scheme").*
 

@@ -39,7 +39,7 @@ pub enum MatterTo {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct HunkTable {
+pub struct SiteHunks {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub hunks: BTreeMap<HunkId, Hunk>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -87,7 +87,9 @@ fn same(a: &Hunk, b: &Hunk) -> bool {
     } == *b
 }
 
-impl HunkTable {
+pub type HunkTable = crate::store::SitePage<SiteHunks>;
+
+impl SiteHunks {
     pub fn all<A: Atlas + ?Sized>(&self, a: &A, site: SiteId) -> Result<BTreeMap<HunkId, Hunk>> {
         let mut out: BTreeMap<HunkId, Hunk> = a
             .hunks(site)?

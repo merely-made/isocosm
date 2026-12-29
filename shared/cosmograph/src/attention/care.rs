@@ -35,49 +35,65 @@ impl Simulation {
                     }
                 }
             },
-            "vtt" => {
-                for (first, group) in &self.state.population.groups {
-                    if group.entity.authored.is_some() {
-                        care.extend((*first..first + group.count).map(Target::Entity));
-                    }
-                }
-                care.extend(self.state.sites.iter().filter(|(_, s)| s.authored.is_some())
-                    .map(|(id, _)| Target::Site(*id)));
-                care.extend(self.state.polities.iter().filter(|(_, p)| p.authored.is_some())
-                    .map(|(id, _)| Target::Faction(*id)));
-                care.extend(self.state.events.iter().filter(|(_, e)| e.authored.is_some())
-                    .map(|(key, _)| Target::Event(key.clone())));
-                for map in self.state.asserted.maps.values() {
-                    let drawn = map.place.strip_prefix("site:").and_then(|s| s.parse().ok())
-                        .filter(|id| self.state.sites.contains_key(id));
-                    if let Some(site) = drawn.or_else(|| self.authored_site(&map.place).map(|(id, _)| id)) {
-                        care.insert(Target::Site(site));
-                    }
-                }
-                for note in self.state.notes.iter().filter(|n| n.core.cause.starts_with("assert:")) {
-                    if let Some(id) = note.core.subject.strip_prefix("entity:").and_then(|s| s.parse().ok()) {
-                        if self.state.population.get(id).is_some() { care.insert(Target::Entity(id)); }
-                    }
-                    if let Some(id) = self.authored_id(&note.core.subject) {
-                        if self.state.population.get(id).is_some() { care.insert(Target::Entity(id)); }
-                        else if self.state.sites.contains_key(&id) { care.insert(Target::Site(id)); }
-                        else if self.state.polities.contains_key(&id) { care.insert(Target::Faction(id)); }
-                    }
-                    if let Some(id) = note.core.subject.strip_prefix("site:").and_then(|s| s.parse().ok()) {
-                        if self.state.sites.contains_key(&id) { care.insert(Target::Site(id)); }
-                    }
-                }
-            },
+            "vtt" => self.table_care(false, |target| { care.insert(target); }),
             _ => return Err("unregistered native attention profile".into()),
         }
         Ok(care)
     }
 
+    fn table_care(&self, entities_only: bool, mut add: impl FnMut(Target)) {
+        for (first, group) in &self.state.population.groups {
+            if group.entity.authored.is_some() {
+                for id in *first..first + group.count { add(Target::Entity(id)); }
+            }
+        }
+        if !entities_only {
+            for (id, s) in &self.state.sites { if s.authored.is_some() { add(Target::Site(*id)); } }
+            for (id, p) in &self.state.polities { if p.authored.is_some() { add(Target::Faction(*id)); } }
+            for (key, e) in &self.state.events { if e.authored.is_some() { add(Target::Event(key.clone())); } }
+            for map in self.state.asserted.maps.values() {
+                let drawn = map.place.strip_prefix("site:").and_then(|s| s.parse().ok())
+                    .filter(|id| self.state.sites.contains_key(id));
+                if let Some(site) = drawn.or_else(|| self.authored_site(&map.place).map(|(id, _)| id)) {
+                    add(Target::Site(site));
+                }
+            }
+        }
+        for note in self.state.notes.iter().filter(|n| n.core.cause.starts_with("assert:")) {
+            if let Some(id) = note.core.subject.strip_prefix("entity:").and_then(|s| s.parse().ok()) {
+                if self.state.population.get(id).is_some() { add(Target::Entity(id)); }
+            }
+            if let Some(id) = self.authored_id(&note.core.subject) {
+                if self.state.population.get(id).is_some() { add(Target::Entity(id)); }
+                else if !entities_only && self.state.sites.contains_key(&id) { add(Target::Site(id)); }
+                else if !entities_only && self.state.polities.contains_key(&id) { add(Target::Faction(id)); }
+            }
+            if !entities_only && let Some(id) = note.core.subject.strip_prefix("site:").and_then(|s| s.parse().ok()) {
+                if self.state.sites.contains_key(&id) { add(Target::Site(id)); }
+            }
+        }
+    }
+
     pub(crate) fn attention_roots(&self) -> BTreeSet<Id> {
         let mut roots = BTreeSet::new();
-        for participant in self.state.attention.active.values().map(|c| c.participant)
+        let windows = &self.state.attention;
+        let table_only = windows.active.values().all(|c| c.profile == "vtt");
+        let mut table_read = false;
+        for participant in windows.active.values().map(|c| c.participant)
             .collect::<BTreeSet<_>>() {
-            let Ok(attention) = self.player_attention(participant) else { continue; };
+            let attention = if table_only {
+                if self.attention_participant(participant).is_err() { continue; }
+                if !table_read {
+                    self.table_care(true, |target| {
+                        if let Target::Entity(id) = target { roots.insert(id); }
+                    });
+                    table_read = true;
+                }
+                windows.for_player(participant, self.played(participant), |_| BTreeSet::new())
+            } else {
+                let Ok(attention) = self.player_attention(participant) else { continue; };
+                attention
+            };
             roots.extend(attention.played);
             for target in attention.pinned.into_iter().chain(attention.care) {
                 if let Target::Entity(id) = target { roots.insert(id); }
@@ -108,9 +124,13 @@ impl Simulation {
         windows.root_cache = roots;
     }
 
+    pub(crate) fn kept_after_refresh(&self) -> BTreeSet<Id> {
+        self.kept_with_attention(&self.state.attention.root_cache)
+    }
+
     pub(crate) fn protect_attention(&mut self) {
         if self.state.attention.is_empty() { return; }
-        let roots = self.kept();
+        let roots = self.kept_after_refresh();
         let population = &mut self.state.population;
         match &mut self.journal {
             Some(j) => population.restrict_logged(&roots, &mut |first, was| j.group(first, was)),

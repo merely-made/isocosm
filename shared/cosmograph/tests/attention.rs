@@ -183,3 +183,49 @@ fn attention_is_not_inferred_from_retired_archives() {
         }
     }
 }
+
+#[test]
+fn protecting_an_already_individual_body_does_not_fork_its_storage() {
+    use std::sync::Arc;
+    let (session, _, subjects) = fixture();
+    let mut population = session.sim.state().population.clone();
+    let id = subjects[0];
+    let body = population.groups[&id].entity.clone();
+    assert_eq!(population.groups[&id].count, 1);
+    population.restrict(&BTreeSet::from([id]));
+    assert!(Arc::ptr_eq(&body, &population.groups[&id].entity));
+    population.lift(id).unwrap().born += 1;
+    assert_ne!(body.born, population.groups[&id].entity.born);
+}
+
+#[test]
+fn shared_table_care_matches_mixed_windows_as_people_are_added_and_leave() {
+    let (mut session, players, subjects) = fixture();
+    for i in 0..2 {
+        session.attach_window(players[i], "vtt".into(), value(i as u64, subjects[i])).unwrap();
+    }
+    let admitted = session.command(Command::Assert(cosmograph::asserted::Assertion::Character(
+        cosmograph::asserted::Character { key: "table-guest".into(), name: "Guest".into(), ..Default::default() }
+    ))).unwrap();
+    let guest = admitted.strip_prefix("entity:").unwrap().parse().unwrap();
+    let check = |s: &Session| {
+        let kept = s.sim.kept();
+        assert!(kept.contains(&guest));
+        for participant in players {
+            let view = s.sim.player_attention(participant).unwrap();
+            assert!(view.care.contains(&Target::Entity(guest)));
+            for target in view.pinned.into_iter().chain(view.care) {
+                if let Target::Entity(id) = target { assert!(kept.contains(&id)); }
+            }
+        }
+    };
+    check(&session);
+    let mixed = session.attach_window(players[0], "mesocosm".into(), WindowAttention::default()).unwrap();
+    session.advance(2).unwrap();
+    check(&session);
+    session.close_attention(players[0], mixed).unwrap();
+    session.advance(4).unwrap();
+    check(&session);
+    let again = Session::replay_save(session.save(), Execution::Grouped).unwrap();
+    assert_eq!(again.sim.witness(), session.sim.witness());
+}
