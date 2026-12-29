@@ -2,7 +2,8 @@ use super::{
     FamilyCheckpointDescriptor, FamilyCheckpointResource, FamilyRecordAccess, FamilyRecordBatch, FamilyRecordExt,
     FamilyRecordLane, read_stored_suffix, verify_checkpoint_resource, verify_host_record,
 };
-use crate::family::{AcceptedRecord, Checkpoint, FamilyReplica, SessionId, WireLimits};
+use super::acceptance::{Delivery, Listener};
+use crate::family::{Checkpoint, FamilyReplica, SessionId, WireLimits};
 use chirograph::{ProjectionSession, ResourceResponse};
 use muniment::Backend;
 use murm_replication::{JoinError, MunimentStore};
@@ -168,7 +169,8 @@ where
             }
             if let Err(error) = self
                 .lane
-                .publish(record, &self.signing_key, self.limits)
+                .publish_delivery(record, &self.signing_key, self.limits,
+                    batch.delivery(record.sequence, self.limits))
                 .await
             {
                 let resync = self.lane.resync().await;
@@ -208,9 +210,12 @@ where
     B: Backend + Clone + Send + Sync + 'static,
 {
     lane: FamilyRecordLane<B>,
-    records: tokio::sync::mpsc::Receiver<AcceptedRecord>,
-    pending: VecDeque<AcceptedRecord>,
+    records: tokio::sync::mpsc::Receiver<Delivery>,
+    pending: VecDeque<Delivery>,
     pending_capacity: usize,
+    limits: WireLimits,
+    #[cfg(test)]
+    pub(super) applied_advances: usize,
 }
 
 impl<B> FamilyReplicaNetwork<B>
@@ -233,7 +238,7 @@ where
             ));
         }
         let (sender, records) = tokio::sync::mpsc::channel(record_capacity);
-        let lane = FamilyRecordLane::join(
+        let lane = FamilyRecordLane::listen(
             transport,
             store,
             descriptor.family_session,
@@ -241,7 +246,7 @@ where
             pinned_host,
             access,
             limits,
-            sender,
+            Listener::Replica(sender),
         )
         .await
         .map_err(|error| error.to_string())?;
@@ -250,6 +255,9 @@ where
             records,
             pending: VecDeque::new(),
             pending_capacity: record_capacity,
+            limits,
+            #[cfg(test)]
+            applied_advances: 0,
         })
     }
 
@@ -273,7 +281,7 @@ where
         }
         let mut applied = 0usize;
         loop {
-            let Some(record) = self.pending.front() else {
+            let Some(Delivery { record, signed_body }) = self.pending.front() else {
                 break;
             };
             if record.sequence <= replica.sequence() {
@@ -290,7 +298,13 @@ where
                     record.sequence
                 ));
             }
-            replica.apply(record.clone())?;
+            if let Some(checkpoint) = Checkpoint::decode_advance(signed_body, self.limits)? {
+                replica.apply_checkpoint(record.clone(), checkpoint)?;
+                #[cfg(test)]
+                { self.applied_advances += 1; }
+            } else {
+                replica.apply(record.clone())?;
+            }
             self.pending.pop_front();
             applied += 1;
         }

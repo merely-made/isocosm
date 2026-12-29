@@ -50,11 +50,19 @@ pub fn sign_record(
     backlink: Option<[u8; 32]>,
     limits: WireLimits,
 ) -> Result<Operation<FamilyRecordExt>, String> {
-    sign_record_after(record, key, 0, sequence, backlink, limits)
+    sign_record_after(record, key, 0, sequence, backlink, limits, None)
 }
 
 fn log_position_holds(record: u64, after: u64, position: u32) -> bool {
     after.checked_add(u64::from(position) + 1) == Some(record)
+}
+
+// The replica lane runs over Iroh. Both live and catch-up sync put a
+// RawOperation in one CBOR frame. Each byte of its Vec<u8> costs at most
+// two encoded bytes; reserve the fixed family header and sync envelope.
+fn fits_replica_frame(body: &[u8]) -> bool {
+    let frame = murm_sync::StreamSyncLimits::default().max_frame_bytes() as usize;
+    body.len() <= frame.saturating_sub(1024) / 2
 }
 
 fn sign_record_after(
@@ -64,15 +72,25 @@ fn sign_record_after(
     sequence: u32,
     backlink: Option<[u8; 32]>,
     limits: WireLimits,
+    delivery: Option<&[u8]>,
 ) -> Result<Operation<FamilyRecordExt>, String> {
     if record.format != FAMILY_FORMAT_VERSION || !log_position_holds(record.sequence, after, sequence)
     {
         return Err("family and host log sequences do not match".into());
     }
-    let bytes = record.encode_with_limits(limits)?;
-    let body = Body::from_bytes(&bytes);
+    let bare;
+    let bytes = if let Some(body) = delivery {
+        if &AcceptedRecord::decode_with_limits(body, limits)? != record {
+            return Err("checkpoint delivery names another accepted record".into());
+        }
+        body
+    } else {
+        bare = record.encode_with_limits(limits)?;
+        &bare
+    };
+    let body = Body::from_bytes(bytes);
     let builder = Header::builder()
-        .body(&bytes)
+        .body(bytes)
         .seq_num(sequence)
         .backlink(backlink.map(Hash::from));
     let extensions = FamilyRecordExt {
@@ -211,6 +229,20 @@ where
         limits: WireLimits,
         received: tokio::sync::mpsc::Sender<AcceptedRecord>,
     ) -> Result<Self, JoinError> {
+        Self::listen(transport, store, session, topic, host, access, limits,
+            acceptance::Listener::Records(received)).await
+    }
+
+    async fn listen(
+        transport: &IrohOverlay,
+        store: MunimentStore<B, FamilyRecordExt>,
+        session: SessionId,
+        topic: [u8; 32],
+        host: VerifyingKey,
+        access: FamilyRecordAccess,
+        limits: WireLimits,
+        received: acceptance::Listener,
+    ) -> Result<Self, JoinError> {
         let (space_host, space_peers) = transport
             .space_parts()
             .ok_or_else(|| JoinError::Spawn("transport gossip is disabled".into()))?;
@@ -263,6 +295,16 @@ where
         key: &dyn WriterKey,
         limits: WireLimits,
     ) -> Result<Operation<FamilyRecordExt>, String> {
+        self.publish_delivery(record, key, limits, None).await
+    }
+
+    async fn publish_delivery(
+        &self,
+        record: &AcceptedRecord,
+        key: &dyn WriterKey,
+        limits: WireLimits,
+        delivery: Option<&[u8]>,
+    ) -> Result<Operation<FamilyRecordExt>, String> {
         let author = writer_key(key)?;
         if author != self.host {
             return Err("record signing key differs from pinned family host".into());
@@ -278,6 +320,7 @@ where
             &self.host,
             self.session,
             limits,
+            delivery,
         )
         .await?;
         let topic = Topic::from(self.topic);

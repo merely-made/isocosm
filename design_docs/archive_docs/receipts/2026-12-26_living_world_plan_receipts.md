@@ -1009,3 +1009,8 @@ entry change, with the rules of `6b15a6fd`:
   runs above, including the daily-form check on 0–47. The all-feature,
   all-target root workspace check and whole-tree hooks passed
   (`rootcheck.log`, `gates.log`).
+
+## 2026-12-28 · W10 downtime after Final shape W5
+
+The before/after host and replica counts, times and replay comparison are
+in the [W5 receipt](2026-12-28_final_shape_plan_receipts.md).

@@ -1033,6 +1033,9 @@ three design docs that cite it. The record holds the words.
 | 1435 | The current host may invite players, including one who took the table over. | none |
 | 1436 | Hosting and joining use the Djinn identity. The app keeps no keys. Building, solo play and files need none. | [tabletop application](2026-12-24_tabletop_application_plan.md), [own devices](2026-12-25_own_devices_plan.md) |
 | 1514 | The priority table and the node view edit the same condition, in both directions. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1541 | A full replica checks the host result against its exact predecessor. Replay remains an independent audit. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
+| 1543 | Measure the actual advance against a day on that world clock, including custom waits. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1544 | Include the result only on the signed full-replica stream within its byte limits. Replay a bare record. | [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Mesocosm
 
@@ -1266,6 +1269,7 @@ three design docs that cite it. The record holds the words.
 | 1464 | Preserve player choices over appearance suggestions. The picture does not change reach or stats. | [isometer landscape](2026-12-20_isometer_landscape_plan.md) |
 | 1480 | Pausing wildlife freezes biological age and deadlines. Calendar dates of events remain historical facts. | [living world](2026-12-26_living_world_plan.md), [creature world](2026-12-28_creature_world_brief.md) |
 | 1495 | Host typed sheets, schema forms, and player-word campaign tabs inside table_map panels and delete the floating .vtt-* drawer and duplicate encounter boards. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1542 | Keep seated regions on minute turns throughout active downtime. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
 
 ## Naming
 

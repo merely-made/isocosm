@@ -22,6 +22,10 @@ pub(super) const SESSION: SessionId = SessionId([0x41; 16]);
 pub(super) const TOPIC: [u8; 32] = [0x42; 32];
 
 pub(super) fn host() -> FamilyHost {
+    host_with_section(vec![1, 2, 3])
+}
+
+fn host_with_section(document: Vec<u8>) -> FamilyHost {
     let genesis = Founding {
         seed: 17,
         sites: 2,
@@ -39,7 +43,7 @@ pub(super) fn host() -> FamilyHost {
             session,
             BTreeMap::from([
                 ("unknown-section".to_string(), vec![0, 0xff]),
-                ("source-document".to_string(), vec![1, 2, 3]),
+                ("source-document".to_string(), document),
             ]),
         ),
     )

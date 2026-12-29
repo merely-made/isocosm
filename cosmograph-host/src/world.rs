@@ -9,6 +9,8 @@ use crate::{binding::Binding, native_attention, save::{WorldSave, FORMAT_VERSION
 
 mod replication;
 pub use replication::ReplicationSnapshot;
+mod recorded;
+pub use recorded::Recorded;
 mod commit_gate;
 pub use commit_gate::{BatchCommit, CommandBatch, CommitGate};
 #[cfg(test)]
@@ -70,6 +72,7 @@ impl OpenWorld {
 
 enum SectionEdit {
     CommandBatch,
+    Recorded(Cut),
     Product(Cut),
 }
 
@@ -255,7 +258,11 @@ impl World {
             -> Result<(T, BTreeMap<String, Vec<u8>>), String>,
     ) -> Result<T, String> {
         let mut world = self.0.try_borrow_mut().map_err(|_| "world is being read")?;
-        if let SectionEdit::Product(cut) = edit && cut != world.cut() { return Err("prepared binding is stale".into()); }
+        if let SectionEdit::Product(cut) | SectionEdit::Recorded(cut) = edit
+            && cut != world.cut()
+        {
+            return Err("prepared binding is stale".into());
+        }
         let mut candidate = world.session.as_ref().clone();
         let (value, sections) = admit(&mut candidate, &world.sections)?;
         let native_changed = !candidate.same_authority(&world.session);

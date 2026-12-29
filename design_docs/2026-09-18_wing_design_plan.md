@@ -16591,6 +16591,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1539 · plans final-shape · summary Store shared history beside session bookmarks. Standalone traces and campaign files stay portable.
 
+1541. **Replica advances.**
+      2026-12-28. What should a full replica do after a long time vote? Mark: "Accept a verified host checkpoint for long advances, bound to the accepted record and parent. Retain independent replay as an audit. (Recommended)"
+      Outcome: refines host.5. A full replica checks the host result against its exact predecessor. Replay remains an independent audit.
+
+      Links: area Host and network · draws on 1491, 1533 · plans final-shape · summary A full replica checks the host result against its exact predecessor. Replay remains an independent audit.
+
+1542. **Seats during downtime.**
+      2026-12-28. Does a long vote put occupied regions on daily rules? Mark: "Keep the existing seat rule through downtime. Make that simulation cheaper without changing its outcomes. (Recommended)"
+      Outcome: refines vtt.2. Keep seated regions on minute turns throughout active downtime.
+
+      Links: area The VTT · draws on 1480, 1491 · plans final-shape · summary Keep seated regions on minute turns throughout active downtime.
+
+1543. **Checkpoint threshold.**
+      2026-12-28. Which advances warrant sending the result? Mark: "Use one world day or longer, including custom waits. Shorter advances replay. (Recommended)"
+      Outcome: refines host.5. Measure the actual advance against a day on that world clock, including custom waits.
+
+      Links: area Host and network · draws on 1541, 1542 · plans final-shape · summary Measure the actual advance against a day on that world clock, including custom waits.
+
+1544. **Delivery to late replicas.**
+      2026-12-28. How does a late full replica get the result without growing the campaign ledger? Mark: "Include the checkpoint with the signed record on the full-replica stream when it fits. Late replicas benefit too. Replay if it was omitted for size. (Recommended)"
+      Outcome: refines host.5. Include the result only on the signed full-replica stream within its byte limits. Replay a bare record.
+
+      Links: area Host and network · draws on 1541, 1543 · plans final-shape · summary Include the result only on the signed full-replica stream within its byte limits. Replay a bare record.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

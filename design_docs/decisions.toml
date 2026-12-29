@@ -8945,6 +8945,38 @@ summary = "Store shared history beside session bookmarks. Standalone traces and 
 draws_on = ["1539"]
 plans = ["final-shape"]
 
+[cases."1541"]
+title = "Replica advances"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "A full replica checks the host result against its exact predecessor. Replay remains an independent audit."
+draws_on = ["1491", "1533"]
+plans = ["final-shape"]
+
+[cases."1542"]
+title = "Seats during downtime"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The VTT"
+summary = "Keep seated regions on minute turns throughout active downtime."
+draws_on = ["1480", "1491"]
+plans = ["final-shape"]
+
+[cases."1543"]
+title = "Checkpoint threshold"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Measure the actual advance against a day on that world clock, including custom waits."
+draws_on = ["1541", "1542"]
+plans = ["final-shape"]
+
+[cases."1544"]
+title = "Delivery to late replicas"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Host and network"
+summary = "Include the result only on the signed full-replica stream within its byte limits. Replay a bare record."
+draws_on = ["1541", "1543"]
+plans = ["final-shape"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9804,6 +9836,34 @@ source = "design_docs/2026-12-28_final_shape_plan.md"
 area = "Record and history"
 summary = "Store shared history beside session bookmarks. Standalone traces and campaign files stay portable."
 draws_on = ["1540"]
+
+[decisions."final-shape D17"]
+title = "replica advances (2026-12-28), refines host.5; promoted to case 1541"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Host and network"
+summary = "A full replica checks the host result against its exact predecessor. Replay remains an independent audit."
+draws_on = ["1541"]
+
+[decisions."final-shape D18"]
+title = "seats during downtime (2026-12-28), refines vtt.2; promoted to case 1542"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "The VTT"
+summary = "Keep seated regions on minute turns throughout active downtime."
+draws_on = ["1542"]
+
+[decisions."final-shape D19"]
+title = "checkpoint threshold (2026-12-28), refines host.5; promoted to case 1543"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Host and network"
+summary = "Measure the actual advance against a day on that world clock, including custom waits."
+draws_on = ["1543"]
+
+[decisions."final-shape D20"]
+title = "delivery to late replicas (2026-12-28), refines host.5; promoted to case 1544"
+source = "design_docs/2026-12-28_final_shape_plan.md"
+area = "Host and network"
+summary = "Include the result only on the signed full-replica stream within its byte limits. Replay a bare record."
+draws_on = ["1544"]
 
 [decisions."functional-generation D1"]
 title = "effect catalogue (2026-10-28), applies Processes 3 and VTT 5"
@@ -12532,8 +12592,8 @@ draws_on = ["443", "815"]
 title = "The family session"
 source = "design_docs/doctrine.md"
 area = "Host and network"
-summary = "One host sequences single-pass local commits and Stickleback replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts."
-draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "1491", "final-shape D3", "record.1"]
+summary = "One host sequences single-pass commits and signed checkpoint replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts."
+draws_on = ["923", "924", "959", "960", "962", "1283", "1319", "1320", "1322", "1325", "1326", "1327", "1333", "1334", "1335", "1336", "1435", "1436", "1491", "1541", "1543", "1544", "final-shape D3", "final-shape D17", "final-shape D19", "final-shape D20", "record.1"]
 
 [statements."licensing.1"]
 title = "Rulesets"
@@ -13165,7 +13225,7 @@ title = "Roles are traded seats; time at the table is consent"
 source = "design_docs/doctrine.md"
 area = "The VTT"
 summary = "Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control."
-draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "1434", "record.1"]
+draws_on = ["156", "245", "246", "851", "852", "853", "854", "855", "856", "857", "858", "859", "860", "871", "1029", "1030", "1059", "1062", "1268", "1285", "1293", "1434", "1542", "final-shape D18", "record.1"]
 
 [statements."vtt.4"]
 title = "The sim offers; the DM decides"

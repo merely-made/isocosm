@@ -1,6 +1,6 @@
 use transport::Transport;
 use crate::family_network::FamilyRecordAccess;
-use super::{SESSION, TOPIC, host, transports};
+use super::{SESSION, TOPIC, transports};
 use crate::family::{HostAdmission, WireLimits};
 use crate::family_network::{FamilyHostNetwork, FamilyRecordOutbox, FamilyReplicaNetwork};
 use cosmograph::{Command, Execution};
@@ -12,13 +12,20 @@ use std::time::Duration;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
+    for (ticks, late) in [(1, false), (1_440, false), (1_441, true)] {
+        replicate(ticks, late).await;
+    }
+}
+
+async fn replicate(ticks: u64, late: bool) {
     tokio::task::LocalSet::new()
         .run_until(async {
             let (owner_transport, guest_transport) = transports().await;
             let key = TestKey::from_seed([0x51; 32]);
             let host_key = key.verifying_key();
             let limits = WireLimits::default();
-            let mut host = host();
+            // The full image exceeds a live sync frame before compression.
+            let mut host = super::host_with_section(vec![42; 1_200_000]);
             let initial_checkpoint = host.checkpoint().expect("host checkpoint");
             let projection_session = chirograph::ProjectionSession("family-projection".into());
 
@@ -33,19 +40,17 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
                 .await
                 .expect("host checkpoint matches empty signed lane");
 
-            let guest_store = MunimentStore::new(MemoryBackend::new());
-            let mut guest_network = FamilyReplicaNetwork::join(
+            let subscribe = || FamilyReplicaNetwork::join(
                 &guest_transport,
-                guest_store,
+                MunimentStore::new(MemoryBackend::new()),
                 bootstrap.descriptor(),
                 TOPIC,
                 host_key,
                 FamilyRecordAccess::until(owner_transport.local_peer_id().to_bytes(), u64::MAX),
                 limits,
                 8,
-            )
-            .await
-            .expect("guest lifecycle subscribes before bootstrap install");
+            );
+            let early = if late { None } else { Some(subscribe().await.unwrap()) };
             let mut replica = FamilyReplicaNetwork::<MemoryBackend>::install_checkpoint(
                 bootstrap.response(),
                 bootstrap.descriptor(),
@@ -57,12 +62,13 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
             assert_eq!(replica.sequence(), 0);
 
             let (outbox, mut batches) = FamilyRecordOutbox::channel(2, limits.max_bytes).unwrap();
+            outbox.include_advances(&host);
             let (_, _, accepted) = host
-                .accept(|_, _| {
+                .accept(|session, _| {
                     Ok(HostAdmission {
                         value: (),
                         commands: vec![Command::Join],
-                        final_tick: None,
+                        final_tick: Some(session.sim.state().tick + ticks),
                         section_updates: BTreeMap::from([(
                             "unknown-section".into(),
                             Some(vec![0xfa, 0xce]),
@@ -82,6 +88,7 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
                 .await
                 .expect("outbox delivers accepted batch")
                 .expect("batch channel remains open");
+            assert_eq!(batch.delivery(accepted.sequence, limits).is_some(), ticks >= 1_440);
             assert_eq!(host_network.publish_batch(&batch).await.unwrap(), 1);
             assert_eq!(
                 host_network.publish_batch(&batch).await.unwrap(),
@@ -89,6 +96,12 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
                 "retry of the exact persisted record is idempotent"
             );
 
+            // The late peer must receive the exact operation from the signed
+            // store, not a replay-only copy or a freshly captured world.
+            let mut guest_network = match early {
+                Some(network) => network,
+                None => subscribe().await.expect("late replica subscribes after publication"),
+            };
             let stale = host_network
                 .signed_checkpoint(
                     initial_checkpoint,
@@ -111,6 +124,7 @@ async fn lifecycle_wrappers_checkpoint_publish_retry_apply_and_leave() {
             .await
             .expect("guest applies the accepted family record");
             assert_eq!(replica.sequence(), 1);
+            assert_eq!(guest_network.applied_advances, usize::from(ticks >= 1_440));
             assert_eq!(
                 replica
                     .read(|session, sections| (session.save(), sections.clone()))

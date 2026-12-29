@@ -599,6 +599,12 @@ Neither mode gives the wildlife a player or a movement teacher (D13).
   are in `crates/isocosm-native/src/table.rs`). Put "Let time pass" on the
   map page over those proposals. Nothing else moves the clock, and the world
   does not run while people talk.
+- *Long votes ([Final shape D17–D20](2026-12-28_final_shape_plan.md),
+  cases 1541–1544).* While wildlife runs, seated regions stay awake through
+  downtime. A full replica may restore the host's signed result of a day or
+  more against its own predecessor. A shorter or bare record replays. Seat
+  projections stay local to their audience. Compare the result separately
+  with independent replay.
 - *Turning it off (D12).* A GM's accepted command stops the wild
   world without deleting it. The table can advance by consent while
   biological time stands still. On resume, preserve biological age,
@@ -701,7 +707,7 @@ are produced here and the price is not.
   With the ordinary starter only one of the 68 was away after a day on
   each clock. [Controls](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement).
 
-- **2026-12-28 · W10, replay work.** A table vote is one accepted
+- **2026-12-28 · W10, replay work before Final shape W5.** A table vote is one accepted
   change even when the host advances it in steps. Replaying that change
   as one operation exceeded the budget in the host journal. Use the
   same bounded replay as a load for an active living table through
@@ -1104,3 +1110,9 @@ are produced here and the price is not.
   seven earlier residents had stands on arrival. The short and ten-day
   checks both reopened and replayed. Need stops were disabled to isolate
   the crossing. The watch and deployment tests cover those stops separately.
+
+- **2026-12-28 · W10 and Final shape W5.** A month of consented downtime
+  now runs once with seated regions still awake (1542). A full replica
+  checks the supplied result or replays the bare record. The independent
+  audit reaches the same save. See the
+  [vote comparison](archive_docs/receipts/2026-12-28_final_shape_plan_receipts.md).

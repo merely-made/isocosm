@@ -1,5 +1,7 @@
 # The family session layer
 
+**Status · 2026-12-28:** [Final shape D17–D20](2026-12-28_final_shape_plan.md) governs full replicas of long advances. Projection grants and campaign ledger records are unchanged.
+
 **Status · 2026-12-24:** inviting, joining, presence and actions kept while the host is away are used from the interface in the [tabletop application plan](2026-12-24_tabletop_application_plan.md), A6.
 
 **Status · 2026-12-20:** H7e replaces repeated state histories as the persistent representation. H7d, AU1–AU2, membership, sealed delivery and satellite authority still apply.
@@ -532,6 +534,19 @@ it. The signed governance binding retains the selected rule.
 
 ## Findings
 
+- **2026-12-28 · Full-replica votes (1541–1544).** The host has a
+  different cut by the time it drains a batch if another change followed
+  the vote. Capture the result at commit. The optional *advance_checkpoint*
+  belongs to the signed operation body, outside the accepted-record digest
+  and file ledger. A bare record remains readable by the replay path. The
+  pinned signature covers the whole body, including the result. Check the
+  signed log link, then the accepted parent against the replica head and
+  the image anchor against the **new** accepted digest. Check the revision,
+  native prefix and suffix, tick, witness, sections after applying the
+  changes, and v8 image before replacing the live world. An invalid image
+  does not excuse missing, reordered or rejected operations. A guest with
+  only a seat never joins this channel.
+
 **2026-12-20 · Repeated edition prefixes.** On retained Pathfinder
 campaign copies the log within each successive edition section was the
 previous prefix plus new rows. Preserving the other fields and folding
@@ -791,3 +806,10 @@ is append-only; represent replacements and forks explicitly.
   the shared-authority plan and the campaign retirement plan's H7 follow-on.
 
 - **2026-12-20.** H7e specifies the change of authority storage, restore and compatibility tests. No save format changed.
+
+- **2026-12-28.** [Final shape W5](2026-12-28_final_shape_plan.md) carries
+  long-advance checkpoints on the full replica's existing authenticated log.
+  Compress the attachment before signing. Bound inflated data by the wire
+  limit and the signed body by batch, wire and sync frame sizes. Omit the
+  image if necessary; never omit the accepted record to make room for it.
+  *FamilyReplica::apply* remains the replay and audit path.

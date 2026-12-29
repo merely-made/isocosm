@@ -11,6 +11,19 @@ use p2panda_core::{Operation, Topic};
 use super::{FamilyRecordExt, sign_record_after, verify_host_record};
 use crate::family::{AcceptedRecord, SessionId, WireLimits};
 
+use tokio::sync::mpsc::Sender;
+
+pub(super) struct Delivery {
+    pub record: AcceptedRecord,
+    pub signed_body: Vec<u8>,
+}
+
+#[derive(Clone)]
+pub(super) enum Listener {
+    Records(Sender<AcceptedRecord>),
+    Replica(Sender<Delivery>),
+}
+
 pub(super) fn verify_parent_link(
     record: &AcceptedRecord,
     previous: Option<&AcceptedRecord>,
@@ -31,7 +44,7 @@ pub(super) async fn accept_incoming<B>(
     session: SessionId,
     host: &p2panda_core::VerifyingKey,
     limits: WireLimits,
-    received: tokio::sync::mpsc::Sender<AcceptedRecord>,
+    received: Listener,
     rejected: Arc<AtomicU64>,
 ) -> bool
 where
@@ -94,7 +107,15 @@ where
         .insert_indexed_operation(&Topic::from(topic), &operation, &session.0)
         .await
     {
-        Ok(true) => received.send(record).await.is_ok(),
+        Ok(true) => match received {
+            Listener::Records(tx) => tx.send(record).await.is_ok(),
+            Listener::Replica(tx) => {
+                // Keep queued images compressed until their turn. Only the
+                // verified operation may supply a checkpoint to apply_ready.
+                let Some(body) = &operation.body else { return false };
+                tx.send(Delivery { record, signed_body: body.to_bytes() }).await.is_ok()
+            }
+        },
         Ok(false) | Err(_) => false,
     }
 }
@@ -106,6 +127,7 @@ pub(super) async fn sign_next_record<B>(
     host: &p2panda_core::VerifyingKey,
     session: SessionId,
     limits: WireLimits,
+    delivery: Option<&[u8]>,
 ) -> Result<Operation<FamilyRecordExt>, String>
 where
     B: Backend + Clone + Send + Sync + 'static,
@@ -143,7 +165,7 @@ where
         None => (0, None, None),
     };
     verify_parent_link(record, previous_record.as_ref())?;
-    let operation = sign_record_after(record, key, after, sequence, backlink, limits)?;
+    let operation = sign_record_after(record, key, after, sequence, backlink, limits, delivery)?;
     verify_host_record(&operation, host, session, limits)?;
     Ok(operation)
 }

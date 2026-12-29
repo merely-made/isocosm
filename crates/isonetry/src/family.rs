@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 
 type Digest = String;
 
+mod advance;
 mod journal;
 use journal::FamilyJournal;
 pub use journal::FamilyLimits;
@@ -374,7 +375,7 @@ impl FamilyReplica {
         self.world.replication_snapshot()
     }
 
-    pub fn apply(&mut self, record: AcceptedRecord) -> Result<(), String> {
+    fn predecessor(&self, record: &AcceptedRecord) -> Result<ReplicationSnapshot, String> {
         if record.format != FAMILY_FORMAT_VERSION {
             return Err("unsupported family record format".into());
         }
@@ -412,6 +413,14 @@ impl FamilyReplica {
         {
             return Err("accepted record revision is not contiguous".into());
         }
+        Ok(before)
+    }
+
+    /// Independently replay the accepted operations. Also the audit path for
+    /// a checkpointed advance, starting from the same predecessor.
+    pub fn apply(&mut self, record: AcceptedRecord) -> Result<(), String> {
+        let before = self.predecessor(&record)?;
+        let expected_cut = before.save.native.entries.len();
         let verify = |native: &Session, sections: &BTreeMap<String, Vec<u8>>, revision| {
             if native.entries.len() != record.native_cut
                 || native.sim.state().tick != record.final_tick
@@ -436,13 +445,17 @@ impl FamilyReplica {
             &section_updates,
             verify,
         )?;
-        self.sequence = next_sequence;
+        self.accept_head(record);
+        Ok(())
+    }
+
+    fn accept_head(&mut self, record: AcceptedRecord) {
+        self.sequence = record.sequence;
         #[cfg(feature = "family-net")]
         {
             self.last_parent_digest = Some(record.parent_digest);
         }
         self.head_digest = record.digest;
-        Ok(())
     }
 }
 

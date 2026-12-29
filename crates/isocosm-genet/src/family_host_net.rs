@@ -230,6 +230,7 @@ impl FamilyTable {
                 },
             };
             write_json(&handoff.join(replica_file(&contact)), &offer)?;
+            outbox.include_advances(&self.host);
             self.checkpoint = Some((access, resource));
             record_topic = Some((topic, access));
             runtime.spawn(async move {

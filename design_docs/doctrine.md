@@ -2280,8 +2280,11 @@ Links: draws on 443, 815 · summary A window plays one mode and switches in plac
 
 `isonetry` sequences each world on one host (Record 1): local host commits
 publish in a single simulation pass without re-simulating the advance (1491),
-while peers send admitted Graphshell requests and apply accepted records or
-resumable snapshots over Stickleback. Full replication, seat projections,
+while peers send admitted Graphshell requests and apply records or snapshots
+over Stickleback. Include a host checkpoint with a signed full-replica record advancing
+at least one world day, custom waits included, when it fits. Verify the
+predecessor and accepted result. Replay shorter or bare records and retain
+independent replay for audit (1541, 1543, 1544). Full replication, seat projections,
 private saves and ownership stay separate grants; the host resolves exact pack
 pins, discloses per seat, confirms `.cosm` publication (freezing on uncertain
 writes), and uses Djinn only for shared tables. A signed transfer names the
@@ -2291,9 +2294,9 @@ Pull) and recheck before disclosure; drafts disclose only to Read, Write and
 Manage, closing live sync and signing the accepted author cut on revocation
 while Gemot signs membership changes.
 
-Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, 1491, record.1, final-shape D3 · summary One host sequences single-pass local commits and Stickleback replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts.
+Links: draws on 923, 924, 959, 960, 962, 1283, 1319, 1320, 1322, 1325, 1326, 1327, 1333, 1334, 1335, 1336, 1435, 1436, 1491, 1541, 1543, 1544, record.1, final-shape D3, final-shape D17, final-shape D19, final-shape D20 · summary One host sequences single-pass commits and signed checkpoint replication with Djinn signing, signed transfers, frozen Gemot secret readers and scoped draft cuts.
 
-*Refined 2026-12-28 from case 1491. Mark: "Yes, yes, yes, and yes."*
+*Refined 2026-12-28 from cases 1541, 1543 and 1544. Mark: "Include the checkpoint with the signed record on the full-replica stream when it fits. Late replicas benefit too. Replay if it was omitted for size. (Recommended)"*
 
 ## Mesocosm
 
@@ -2581,16 +2584,16 @@ Downtime needs every bound player's consent, disconnected players included.
 Only that player releases a hold until retaken, across proposals. Each binds
 tick, roster, maximum span and observable stops. The GM chooses a ready one.
 The earliest match stops everyone; continuing or changing terms needs fresh
-consent (Record 1). Authored pace declares duration and stock costs.
-A party grants no control. Players opt in their current body, may leave or
-withdraw an old membership, and disclose only as the current body. Named
-map windows and snapshots keep their source revisions after departure;
-changes need new disclosure. Joint departures need each player's approval
-for their own body. The DM applies them together through native admission.
+consent (Record 1). During downtime the active living world keeps seated
+regions on minute turns (1542). Authored pace declares duration and stock costs.
+Parties grant no control. Join and disclose as the current body; leave or
+withdraw an old membership. Named map windows and snapshots retain their
+source revisions after departure; disclose changes anew. The DM applies joint
+departures together through native admission after each player approves their body.
 
-Links: draws on 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, 1434, record.1 · summary Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control.
+Links: draws on 156, 245, 246, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 871, 1029, 1030, 1059, 1062, 1268, 1285, 1293, 1434, 1542, record.1, final-shape D18 · summary Seats share campaign rules and consent to downtime. A character changes hands with their player's yes. Party membership and disclosure are voluntary and never transfer control.
 
-*Consolidated 2026-12-20 with former VTT 3, applying the seat and party cases without changing them. Case 1293, Mark: "1a".*
+*Refined 2026-12-28 from case 1542. Mark: "Keep the existing seat rule through downtime. Make that simulation cheaper without changing its outcomes. (Recommended)"*
 
 ### VTT 4. The sim offers; the DM decides
 

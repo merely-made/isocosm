@@ -180,12 +180,13 @@ impl Population {
         log: &mut dyn FnMut(Id, Option<&Cohort>),
     ) {
         for &id in protected {
-            if let Some((&first, _)) = self.groups.range(..=id).next_back() {
+            if let Some((&first, group)) = self.groups.range(..=id).next_back() {
+                if group.count == 1 || id - first >= group.count { continue; }
                 for key in [first, id, id.saturating_add(1)] {
                     log(key, self.groups.get(&key));
                 }
             }
-            let _ = self.lift(id);
+            let _ = self.lift_shared(id);
         }
         let mut joins: Vec<(Id, Id)> = Vec::new();
         let mut last: Option<(Id, Id, &Cohort)> = None;
@@ -194,9 +195,9 @@ impl Population {
                 && *end == first
                 && head.pool.is_empty()
                 && group.pool.is_empty()
-                && head.entity == group.entity
                 && !protected.contains(previous)
                 && !protected.contains(&first)
+                && head.entity == group.entity
             {
                 joins.push((*previous, first));
                 *end += group.count;

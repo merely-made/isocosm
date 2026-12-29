@@ -379,10 +379,13 @@ impl Simulation {
         }
     }
     pub fn kept(&self) -> BTreeSet<Id> {
+        self.kept_with_attention(&self.attention_roots())
+    }
+    pub(crate) fn kept_with_attention(&self, attention: &BTreeSet<Id>) -> BTreeSet<Id> {
         let mut roots = self.state.roots.clone();
         roots.extend(self.project_identity_roots());
         roots.extend(self.institution_identity_roots());
-        roots.extend(self.attention_roots());
+        roots.extend(attention);
         roots.extend(self.state.attention.buffered(self.state.tick));
         roots.extend(
             self.state

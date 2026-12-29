@@ -4,7 +4,7 @@ use super::ContractError;
 
 const OWN: [&str; 2] = [super::handoff::PREFIX, "journal:"];
 
-fn own_notes(session: &Session) -> usize {
+pub(super) fn own_notes(session: &Session) -> usize {
     let notes = session.sim.state().notes.iter();
     notes.filter(|note| OWN.iter().any(|prefix| note.core.object.starts_with(prefix))).count()
 }
@@ -15,10 +15,15 @@ pub(crate) fn unforged<T>(
 ) -> Result<T, String> {
     let before = own_notes(session);
     let done = change(session)?;
+    check_notes(session, before)?;
+    Ok(done)
+}
+
+pub(super) fn check_notes(session: &Session, before: usize) -> Result<(), String> {
     if own_notes(session) != before {
         return Err("the table writes its journal and handoffs itself".into());
     }
-    Ok(done)
+    Ok(())
 }
 
 pub struct WindowReading<'a> { session: &'a Session, visible: &'a View }

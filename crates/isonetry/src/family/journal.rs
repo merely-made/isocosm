@@ -36,6 +36,8 @@ struct JournalState {
     outbox_bytes: usize,
     durable: Option<DurableState>,
     frozen: bool,
+    #[cfg(feature = "family-net")]
+    advances: super::advance::PendingAdvances,
 }
 
 pub(super) struct FamilyJournal {
@@ -63,6 +65,8 @@ impl FamilyJournal {
                 outbox_bytes: 0,
                 durable,
                 frozen: false,
+                #[cfg(feature = "family-net")]
+                advances: Default::default(),
             }),
             accepting_handoff: Cell::new(false),
         }
@@ -136,9 +140,16 @@ impl FamilyJournal {
 
     pub(super) fn drain_records(&self) -> Vec<AcceptedRecord> {
         let mut state = self.state.borrow_mut();
+        #[cfg(feature = "family-net")]
+        state.advances.clear();
         let drained = std::mem::take(&mut state.outbox);
         state.outbox_bytes = 0;
         drained.into_iter().map(|(record, _)| record).collect()
+    }
+
+    #[cfg(feature = "family-net")]
+    pub(super) fn advances(&self) -> std::cell::RefMut<'_, super::advance::PendingAdvances> {
+        std::cell::RefMut::map(self.state.borrow_mut(), |state| &mut state.advances)
     }
 
     pub(super) fn attach_durable(&self, durable: DurableState) -> Result<(), String> {
@@ -306,6 +317,8 @@ impl FamilyJournal {
             durable.append(&record)?;
         }
 
+        #[cfg(feature = "family-net")]
+        state.advances.capture(&record, before, candidate, candidate_sections, encoded_len);
         state.outbox.push_back((record.clone(), encoded_len));
         state.outbox_bytes = next_outbox_bytes;
         while state.outbox_bytes > self.limits.max_outbox_bytes && state.outbox.len() > 1 {

@@ -126,6 +126,7 @@ impl Simulation {
         self.release_watched()?;
         let occupied = self.occupied_stands();
         let prepare = crate::profile::Span::new("schedule.prepare");
+        let clocks = crate::profile::Span::new("prepare.clocks");
         let mut queue = BTreeSet::new();
         let mut body_clocks = BTreeMap::new();
         let now = self.state.tick;
@@ -150,6 +151,8 @@ impl Simulation {
                 queue.insert((due, p.priority, turns.rank(p, due), p.id.clone()));
             }
         }
+        drop(clocks);
+        let targets = crate::profile::Span::new("prepare.targets");
         let targeted = self
             .genesis
             .rules
@@ -163,10 +166,15 @@ impl Simulation {
                 self.targets = Some(crate::targets::Targets::awake(&self.state.population, &self.state.settled));
             }
             self.far_food = self.far_food_table();
+        }
+        drop(targets);
+        if !quiet {
+            let reconcile = crate::profile::Span::new("prepare.filings");
             match &mut self.filed {
                 Some(f) if f.answers(&self.genesis, &self.state) => f.reconcile(&self.state, &self.genesis.rules),
                 _ => self.filed = Filed::build(&self.genesis, &self.state),
             }
+            drop(reconcile);
             self.journeys = (!self.state.movement.immediate())
                 .then(|| crate::journey::Journeys::new(&self.state.population));
         }
@@ -189,7 +197,7 @@ impl Simulation {
         self.state.tick = end;
         self.refresh_attention();
         if (self.mode == Execution::Grouped || self.genesis.rules.cohort_births) && !quiet {
-            let roots = self.kept();
+            let roots = self.kept_after_refresh();
             let population = &mut self.state.population;
             match &mut self.journal {
                 Some(j) => {
@@ -222,7 +230,8 @@ impl Simulation {
         let mut arrived = None;
         loop {
             let next = queue.first().map_or(end, |(tick, ..)| *tick);
-            if arrived != Some(next.min(end)) {
+            let changed = arrived != Some(next.min(end));
+            if changed {
                 let _s = crate::profile::Span::new("pass.arrivals");
                 self.arrive_all_until(next.min(end), work)?;
                 arrived = Some(next.min(end));
@@ -235,12 +244,13 @@ impl Simulation {
                 self.cells_through(due - 1)?;
             }
             self.state.tick = due;
-            let ripen = crate::profile::Span::new("pass.ripen");
-            self.refresh_attention();
-            if let Some(filed) = &mut self.filed {
-                filed.ripen(&self.state.population, &World::of(&self.state, &self.genesis.rules));
+            if changed {
+                let _ripen = crate::profile::Span::new("pass.ripen");
+                self.refresh_attention();
+                if let Some(filed) = &mut self.filed {
+                    filed.ripen(&self.state.population, &World::of(&self.state, &self.genesis.rules));
+                }
             }
-            drop(ripen);
             let tallied = crate::profile::summing().then_some((work.evaluations, work.accepted));
             let genesis = std::sync::Arc::clone(&self.genesis);
             let process = &genesis.rules.processes[&id];
