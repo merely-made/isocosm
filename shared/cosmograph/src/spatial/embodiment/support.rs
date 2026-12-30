@@ -22,23 +22,6 @@ pub(super) fn centre_local(document: &BodyDocument) -> [i64; 3] {
     });
     p.map(|v| i64::from(v) * UNIT)
 }
-pub(super) fn bearing(
-    volume: &Volume,
-    document: &BodyDocument,
-    feet: &BTreeMap<PartId, [i64; 3]>,
-    origin: [i64; 3],
-    yaw: Yaw,
-    bearing: &BTreeSet<PartId>,
-) -> Result<Vec<[i64; 2]>> {
-    bearing_rotated(
-        volume,
-        document,
-        feet,
-        origin,
-        Rotation::at(yaw, 0),
-        bearing,
-    )
-}
 pub(super) fn bearing_rotated(
     volume: &Volume,
     document: &BodyDocument,

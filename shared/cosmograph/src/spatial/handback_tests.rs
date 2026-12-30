@@ -59,6 +59,7 @@ fn moved(s: &Session, critter: Id) -> Handback {
         geometry: ArrivalGeometry { window: embodiment::site_window(&t, pose.at),
             eye: std::array::from_fn(|k| pose.at[k] + t.eye[k]), pose, places: t.places },
         contacts: Vec::new(),
+        exertion: None,
     }
 }
 
@@ -141,4 +142,67 @@ fn under_the_rule_the_tick_asks_for_no_walk_of_a_body_in_view() {
     }
     assert!(off.0 > 0, "the world without the rule asks for walks of bodies in view: {off:?}");
     assert_eq!(on.0, 0, "the world with the rule asks for none: {on:?}");
+}
+
+#[test]
+fn handback_exertion_settles_stalled_attempts_within_single_tick_rate_and_refuses_stale() {
+    let (mut s, critter, _) = world(true);
+    let matter_before = s.sim.matter();
+    let held = s.sim.state().spatial_poses[&critter].clone();
+    let t = s.sim.genesis().rules.spatial_templates.clone().unwrap();
+    let e = s.sim.state().population.get(critter).unwrap();
+    let effector = e.living().next().unwrap().0;
+    let (_, _, _, per_tick_cap) =
+        crate::exertion::upkeep_plan(&s.sim.genesis().rules, e).unwrap();
+
+    let stalled = Handback {
+        actor: critter,
+        site: held.site,
+        body_revision: e.body_revision,
+        terrain_revision: s.sim.terrain_revision(),
+        geometry: ArrivalGeometry {
+            window: embodiment::site_window(&t, held.pose.at),
+            eye: std::array::from_fn(|k| held.pose.at[k] + t.eye[k]),
+            pose: held.pose.clone(),
+            places: t.places,
+        },
+        contacts: Vec::new(),
+        exertion: Some(HandbackExertion {
+            attempted_milli: 750,
+            slip_work: 900,
+            effectors: vec![effector],
+        }),
+    };
+
+    let mut stale = stalled.clone();
+    stale.body_revision += 1;
+    let mut s_stale = s.clone();
+    minute(&mut s_stale, std::slice::from_ref(&stale));
+    assert!(s_stale.sim.spatial_handbacks()[0].patch.is_err());
+    assert!(s_stale.sim.spatial_handbacks()[0].exertion.is_none());
+    assert!(s_stale.sim.state().population.get(critter).unwrap().spent.is_none());
+
+    let mut bad_slip = stalled.clone();
+    bad_slip.exertion.as_mut().unwrap().slip_work = 1025;
+    let mut s_bad = s.clone();
+    minute(&mut s_bad, std::slice::from_ref(&bad_slip));
+    assert!(
+        s_bad.sim.spatial_handbacks()[0]
+            .patch
+            .as_ref()
+            .unwrap_err()
+            .contains("slip work")
+    );
+    assert!(s_bad.sim.spatial_handbacks()[0].exertion.is_none());
+
+    minute(&mut s, std::slice::from_ref(&stalled));
+    let report = &s.sim.spatial_handbacks()[0];
+    assert!(report.patch.is_ok(), "{report:?}");
+    let settled = report.exertion.expect("exertion settled");
+    assert_eq!(settled.attempted_milli, 750);
+    assert_eq!(settled.slip_work, 900);
+    assert!(settled.spent_mg > 0 && settled.spent_mg <= per_tick_cap);
+    assert_eq!(s.sim.matter(), matter_before);
+    assert_eq!(pose_of(&s, critter), held.pose);
+    assert!(s.sim.state().population.get(critter).unwrap().spent.is_some());
 }

@@ -23,7 +23,9 @@ mod settle;
 mod handback;
 #[cfg(test)]
 mod handback_tests;
-pub use handback::{Handback, HandbackReport};
+pub use handback::{
+    ExertionSettlement, Handback, HandbackExertion, HandbackReport, MAX_SLIP_WORK,
+};
 pub mod embodiment;
 pub mod foraging;
 pub use templates::{Templates, Stand, Crossing, entering, STANDS as STANDS_PER_SITE};
@@ -128,6 +130,7 @@ pub(crate) struct Resolutions {
     command_outcome: Option<String>,
     work: Option<crate::simulation::Work>,
     handbacks: Vec<HandbackReport>,
+    pending_exertions: Vec<(usize, Id, Id, HandbackExertion)>,
 }
 
 pub fn validate(rules: &Rules) -> Result<()> {

@@ -133,7 +133,7 @@ pub(crate) fn seed(
                 overrides: Vec::new(),
                 behavior: ScopedPolicy {
                     policy: line.policy.clone(),
-                    specialized: BTreeSet::new(),
+                    ..ScopedPolicy::default()
                 },
                 isolation,
             })

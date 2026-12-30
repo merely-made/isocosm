@@ -20,6 +20,7 @@ fn handback(f: &Fixture) -> native::Handback {
         geometry: native::ArrivalGeometry { window: native::embodiment::site_window(&t, pose.at),
             eye: std::array::from_fn(|k| pose.at[k] + t.eye[k]), pose, places: t.places },
         contacts: Vec::new(),
+        exertion: None,
     }
 }
 

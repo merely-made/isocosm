@@ -37,7 +37,12 @@ mod telling;
 
 pub use amount::{Amount, Draw, Expr, MAX_DRAW, MAX_NODES, Measure, PartsOf, Read, Reading, Use};
 pub(crate) use body::expressing;
-pub use body::{BodyRules, Function, RootStore, SHAPES, Seeding, default_functions, default_shapes};
+pub use body::{
+    BodyRules, DEFAULT_CONDUCT_CELLS_PER_MEMORY, DEFAULT_CONDUCT_CELLS_PER_READY,
+    DEFAULT_LIMB_BEARING_VOXELS_PER_AREA, DEFAULT_PAD_BEARING_VOXELS_PER_CELL, Function,
+    ResponseCapacity, RootStore, SHAPES, Seeding, default_functions, default_shapes,
+    response_capacity,
+};
 pub use competition::{Competition, Competitor, Similitude};
 pub use directing::{Directing, Draft, Inheritance, MovementTies, PlaceMemory, PolicyVariation, Regard};
 pub use telling::{DEFAULT_HOPS, PLACE_NOTE, Telling};

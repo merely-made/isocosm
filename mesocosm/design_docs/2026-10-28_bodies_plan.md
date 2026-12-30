@@ -59,6 +59,14 @@ Each was put as a card with its evidence; the option Mark chose is quoted.
 
   Links: area Stack and engine · draws on 346, 348, 349, 350, 351, 352 · plans bodies · summary The body binding module is approved to build in Conatus, then adopted by the shared tactile adapter.
 
+- **D2, dimensionless bearing constants and root-localized inventory mass (2026-12-29), refines bodies.16 and applies bodies.2 and bodies.5; promoted to case 1545.** Mark: "(Recommended) 125 body-voxels per limb cross-section voxel^2 (100 mg/voxel^2 at 1 mm: 900 mg per 1x leg, 2,500 mg per 2x leg) and 180 body-voxels (144 mg) per dry foot-pad cell, weighted by living contract+support share when physiological cells exist, adding unplaced Entity.accounts mass at doc.root"
+
+  Links: area Bodies and anatomy · draws on 1545, 1088, 1489, 1494 · plans bodies, final-shape · summary Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root.
+
+- **D3, response retention and readiness from reachable conduct and gate cells (2026-12-29), refines bodies.10; promoted to case 1547.** Mark: "(Recommended) Use existing functions on BodyRules: remembered = reachable (conduct + gate) cells / 2 (requiring at least 1 connected sense cell), and ready = min(remembered, 1 + reachable gate cells + reachable conduct cells / 4), halved (min 1) on non-neural BO21 slow-signaling paths"
+
+  Links: area Bodies and anatomy · draws on 1547, 1079, 1484, 1485, 1509, 1510 · plans bodies, composition-and-behavior · summary Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths.
+
 ## Constraints
 - Any fork with more than one defensible answer returns to Mark; a phase that
   shows something is verified with a picture where visible; inheritance variance
@@ -66,8 +74,10 @@ Each was put as a card with its evidence; the option Mark chose is quoted.
   half-extents; multi-function authored templates retain declared allocation;
   omitted bounds and fixed presets retain historical dimensions. Source:
   `archive_docs/2026-10-28/2026-10-22_body_appearance_plan.md:79-83, 147-155`.
-- The strength constants are Mark's to number; nothing is built from them until
-  they come back numbered (Decisions above, Scaling).
+- The strength constants are Mark's to number; numbered on 2026-12-29 in D2
+  (case 1545: 125 body-voxels per limb cross-section voxel^2 and 180 per dry
+  foot-pad cell, weighted by living contract+support share, with unplaced
+  `Entity.accounts` mass added at `doc.root`).
 - No new shape name is coined (doctrine, Naming 3).
 - A change to bounded body search keeps every route, posture, work and paid-stride
   budget; stance states are not pruned. Source:
@@ -97,15 +107,17 @@ option "if bulges remain, as its own later phase".
 #### BO2. Strength by area, mass by volume (was B5)
 A limb's actuation scales with its cross-section and a body's mass with its
 volume, so a long slender link reaches but carries less and a stout one bears
-more. Built without constants: posed-mass balance (`Walking.balance`) and adult
-mass by voxel volume. Unbuilt: area-scaled actuation and weight-bearing stance
-admission. This phase proposes the constants with their measured range and builds
-nothing until Mark numbers them. Force and load dynamics stay out: muscle force,
-actuator capacity, force balance, friction, momentum, per-foot reaction forces.
-Root transfers are kinematic in BO2. BO17 owns those dynamics.
+more. Numbered in D2 (case 1545): 125 `BodyRules` reference body-voxels per
+limb bottleneck cross-section `voxel^2` (100 mg/voxel^2 at 1 mm: 900 mg per
+`1x` leg, 2,500 mg per `2x` leg) and 180 reference body-voxels (144 mg) per
+dry foot-pad cell, weighted by living `contract + support` cell share when
+physiological cells exist, with unplaced `Entity.accounts` mass added at
+`doc.root`. Force and load dynamics stay out: muscle force, actuator capacity,
+force balance, friction, momentum, per-foot reaction forces. Root transfers
+are kinematic in BO2. BO17 owns those dynamics.
 - Done when: "the gait refuses a stance whose feet cannot bear the body and chooses another; the same seeds still reproduce; a proposal of the constants with evidence has gone to Mark and come back numbered."
-- Needs: BO3 (calibration evidence); Mark numbering the constants
-- Rulings: Mark, 2026-10-22: "Adopt both: actuation by area, mass by volume." "The constants are Mark's to number."
+- Needs: BO3 (calibration evidence); D2 (case 1545)
+- Rulings: Mark, 2026-10-22: "Adopt both: actuation by area, mass by volume." D2 (case 1545).
 - From: `archive_docs/2026-10-28/2026-10-22_body_appearance_plan.md:46-48, 138-140, 288-296`; `archive_docs/2026-10-28/2026-10-22_foot_placement_plan.md:166-170, 384-386`
 
 #### BO3. Full-density calibration gate
@@ -317,11 +329,14 @@ payment. The [chooser](2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-f
 owns which responses are kept and ready. The [systems sheet](2026-11-09_lineage_rounds_plan.md#lr4-the-systems-sheet-with-previews)
 shows what the developed form can support.
 
-**Reading, not ruled.** Expose the two limits, contributing functions,
-connections and upkeep by body revision. Keep the conversion from
-functional measurements to limits in world rules. Do not count a shared
-part's mass twice because it supports two functions. Test reach separately
-from storage: loss of sight can make a visual condition unreadable
+**Ruled in D3 (case 1547).** Expose the two limits, contributing functions,
+connections and upkeep by body revision on `BodyRules`: `remembered` is half
+the living `conduct + gate` cells reachable from at least one living `sense`
+cell (`0` without a connected `sense` cell), and `ready` is
+`min(remembered, 1 + gate + conduct / 4)`, halved (`min 1` when nonzero) on
+non-neural BO21 slow-signaling paths where `conduct == 0`. Do not count a
+shared part's mass twice because it supports two functions. Test reach
+separately from storage: loss of sight can make a visual condition unreadable
 without establishing that the creature forgot the response.
 
 [Personal structure and support](../../design_docs/2026-12-28_composition_and_behavior_plan.md#l2-what-a-learner-can-change)
@@ -427,9 +442,11 @@ The shared foreground solver owns force balance, friction, momentum,
 slip and reaction loads. Check occupied motion between stands. Preserve
 the struck component through the result. Rebuild the affected joints
 after a physics body is replaced; a solver handle never identifies tissue.
-A handback proposes a pose and contacts. Apply exertion and harm through
-their native processes or the chosen edition resolver, once (Processes 1).
-Do not debit a pose change or animated swing as well.
+A handback proposes a pose, contacts and an optional bounded integer
+`Exertion` witness (case 1546). Keep pose admission matter-neutral; settle
+admitted exertion and harm through their native locomotion/upkeep processes or
+the chosen edition resolver, once, within the single-tick metabolic cap
+(Processes 1). Do not debit a pose change or animated swing as well.
 
 - Done when: a two-part use cannot spend its first part after its second
   failed to bind. Losing one support changes the available force and can
@@ -460,7 +477,6 @@ One merged list; each names the phase that owns it.
 - **Eponym motion tests**: eighteen of thirty-one fail at baseline (no standable fixture position, missing ledges, `InvalidStart`, archive decoding), before the binding query setup is reached, so query refresh does not certify those motion and save paths. Belongs to `eponym-overlay`. Ruling 804. From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:416-420, 481-487`.
 
 ## Questions for Mark
-- **Strength constants**: the constants for BO2 are Mark's to number once the proposal with evidence reaches him. From: `archive_docs/2026-10-28/2026-10-22_body_appearance_plan.md:138-140`.
 - **Binding key for the VTT**: `(map, TokenId)`, or the site `PlaceHandle` under ruling 243. From: `archive_docs/2026-10-28/2026-09-26_body_binding_plan.md:307-317`.
 - **Two bodies overlapping**: with embodiment enabled Cosmograph already rejects a handback intersecting a posed resident. The earlier question concerns motion between admitted poses and shared fixtures (case 941), not whether to accept an overlapping stand. From: `eponym/design_docs/archive_docs/2026-10-28/2026-09-25_eponym_overlay_plan.md:491`.
 
@@ -495,6 +511,7 @@ One merged list; each names the phase that owns it.
 
 ## Progress
 
+- **2026-12-29.** Recorded and implemented D2 (case 1545, BO2 dimensionless limb/pad bearing caps and root-localized `Entity.accounts` mass in `Balance::of_bearing` and `stride_load`), D3 (case 1547, `BodyRules` response-capacity derivation `rules::response_capacity` from sense-reachable `conduct` and `gate` cells, halving readiness on BO21 slow paths), and case 1546 (matter-neutral `Handback` with bounded native `HandbackExertion` settlement).
 - **2026-12-28.** D1 recorded. BO13 pointed at its Seiche plan, BO14 and BO16 restated against where the code and records now are, two answered questions removed. Nothing built.
 - **2026-12-28.** Recorded the body side of 1484–1485, separating
   retention, readiness and sensory access. Implementation remains open.

@@ -61,13 +61,26 @@ fn difference(a: u64, b: u64) -> i16 {
 }
 
 impl Simulation {
+    pub fn scoped_movement(
+        &self,
+        lineage: &str,
+        subclade: Option<&crate::schema::Subclade>,
+    ) -> Option<&MovementRule> {
+        let line = self.state.lineages.get(lineage)?;
+        line.registry
+            .as_deref()
+            .and_then(|r| r.local(subclade))
+            .and_then(|l| l.behavior.movement.as_ref())
+            .or(line.movement.as_ref())
+    }
+
     pub fn movement_rule(&self, actor: Id) -> Option<MovementRule> {
         let body = self.body_at_start(actor)?;
         let rule = body
             .movement
             .as_ref()
             .map(|m| &m.rule)
-            .or_else(|| self.state.lineages.get(&body.lineage)?.movement.as_ref())?;
+            .or_else(|| self.scoped_movement(&body.lineage, body.branch()))?;
         let size = self.genesis.rules.directing_ref().policy.expression;
         Some(match body.drawn {
             Some(seed) => rule.varied(seed, size),

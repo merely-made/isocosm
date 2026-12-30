@@ -368,3 +368,146 @@ fn exhausted_batch_count_is_a_refusal_not_a_stay() {
     assert!(preview(&s.sim, &input).unwrap_err().contains("overflow"));
     assert_eq!(s.sim.state_hash(), before);
 }
+
+#[test]
+fn movement_absorption_and_shared_edits_respect_subclade_specialization() {
+    use crate::directing::movement::{
+        Clause, Demonstration, Input, MovementRule, Settings, Step, To,
+    };
+
+    let settings = Settings::default();
+    let (mut s, [a, _, c, _]) = world(Execution::Individuals, [1, 1], 0);
+    std::sync::Arc::make_mut(&mut s.sim.genesis)
+        .rules
+        .directing
+        .as_mut()
+        .unwrap()
+        .movement = Some(settings.clone());
+    let founded = MovementRule::founded(&settings);
+    s.sim
+        .state
+        .lineages
+        .get_mut(LINE)
+        .unwrap()
+        .movement = Some(founded.clone());
+
+    let (left, right) = (scope(&s, a), scope(&s, c));
+    assert_ne!(left, right);
+
+    let stay = Step::new(To::Stay).read(Input::Food, 100);
+    let go = Step::new(To::Cell([1, 0, 0])).read(Input::Food, 900);
+    let demo = Demonstration {
+        member: a,
+        tick: 1,
+        chosen: To::Cell([1, 0, 0]),
+        choices: vec![stay, go],
+    };
+    let dummy_handback = crate::spatial::Handback {
+        actor: a,
+        site: 0,
+        body_revision: 0,
+        terrain_revision: String::new(),
+        geometry: crate::spatial::ArrivalGeometry {
+            window: crate::operations::Window {
+                min: [0, 0],
+                max: [16, 16],
+                depth: 16,
+            },
+            pose: crate::spatial::Pose::default(),
+            eye: [0, 0, 0],
+            places: isometer_space::places::Rules::default(),
+        },
+        contacts: vec![],
+        exertion: None,
+    };
+    s.entries.push(crate::history::Entry {
+        id: "demo:1".into(),
+        tick: 0,
+        order: s.entries.len() as u64,
+        command: crate::Command::AdvanceBirthSpatial {
+            ticks: 1,
+            terrain: vec![],
+            steps: vec![],
+            arrivals: vec![],
+            births: vec![],
+            handbacks: vec![dummy_handback],
+        },
+        outcome: format!(
+            "spatial advanced 1; driven steps {}",
+            serde_json::to_string(&vec![demo.clone()]).unwrap()
+        ),
+    });
+    let fitted = s.fit_movement(a).unwrap().unwrap();
+    assert_eq!(
+        s.sim.state.population.get(a).unwrap().movement.as_ref().unwrap().rule,
+        fitted
+    );
+
+    let left_rule = s
+        .sim
+        .scoped_movement(LINE, left.subclade.as_ref())
+        .unwrap()
+        .clone();
+    let right_rule = s
+        .sim
+        .scoped_movement(LINE, right.subclade.as_ref())
+        .unwrap()
+        .clone();
+    assert_ne!(left_rule, founded);
+    assert_eq!(right_rule, founded);
+    assert_eq!(s.sim.state.lineages[LINE].movement.as_ref(), Some(&founded));
+
+    let specialized_slots = local(&s.sim, &left)
+        .unwrap()
+        .movement_specialized
+        .clone();
+    assert!(!specialized_slots.is_empty());
+
+    let mut left_child = s.sim.state.population.get(a).unwrap().clone();
+    left_child.movement = None;
+    s.sim.inherit_movement(&mut left_child, 9001);
+    assert_eq!(left_child.movement.as_ref().unwrap().rule, left_rule);
+
+    let mut right_child = s.sim.state.population.get(c).unwrap().clone();
+    right_child.movement = None;
+    s.sim.inherit_movement(&mut right_child, 9002);
+    assert_eq!(right_child.movement.as_ref().unwrap().rule, founded);
+
+    let edited = MovementRule::written(
+        &settings,
+        &[
+            Clause {
+                when: None,
+                prefer: Input::Food,
+                weight: -90,
+            },
+            Clause {
+                when: None,
+                prefer: Input::Crowding,
+                weight: -64,
+            },
+        ],
+    )
+    .unwrap();
+    crate::directing::movement::admit(&mut s, LINE, None, &edited, None).unwrap();
+
+    let after_left = s
+        .sim
+        .scoped_movement(LINE, left.subclade.as_ref())
+        .unwrap()
+        .clone();
+    let after_right = s
+        .sim
+        .scoped_movement(LINE, right.subclade.as_ref())
+        .unwrap()
+        .clone();
+    assert_eq!(after_right, edited);
+    for slot in &specialized_slots {
+        if let crate::schema::MovementWeight::Direct(i) = *slot {
+            assert_eq!(after_left.direct[i], left_rule.direct[i]);
+        }
+    }
+    let crowding_idx = 2 * (Input::Crowding as usize);
+    assert!(!specialized_slots.contains(&crate::schema::MovementWeight::Direct(crowding_idx)));
+    assert_eq!(after_left.direct[crowding_idx], edited.direct[crowding_idx]);
+}

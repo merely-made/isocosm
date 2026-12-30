@@ -8977,6 +8977,38 @@ summary = "Include the result only on the signed full-replica stream within its 
 draws_on = ["1541", "1543"]
 plans = ["final-shape"]
 
+[cases."1545"]
+title = "Dimensionless bearing constants and root-localized inventory mass"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root."
+draws_on = ["1088", "1489", "1494", "bodies D2"]
+plans = ["bodies", "final-shape"]
+
+[cases."1546"]
+title = "Matter-neutral Handback with a bounded native Exertion witness"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Stack and engine"
+summary = "Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap."
+draws_on = ["232", "1234", "1489", "1506", "composition-and-behavior D22"]
+plans = ["bodies", "composition-and-behavior", "final-shape"]
+
+[cases."1547"]
+title = "Response retention and readiness from reachable conduct and gate cells"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths."
+draws_on = ["1079", "1484", "1485", "1509", "1510", "bodies D3"]
+plans = ["bodies", "composition-and-behavior", "mesocosm-overlay"]
+
+[cases."1548"]
+title = "Subclade-scoped MovementRule and strictly personal motor-circuit offsets"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth."
+draws_on = ["1058", "1354", "1365", "1488", "1506", "1507", "composition-and-behavior D23"]
+plans = ["biological-continuity", "composition-and-behavior", "living-world", "mordial"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9223,6 +9255,22 @@ summary = "The body binding module is approved to build in Conatus, then adopted
 draws_on = ["346", "348", "349", "350", "351", "352"]
 plans = ["bodies"]
 
+[decisions."bodies D2"]
+title = "dimensionless bearing constants and root-localized inventory mass (2026-12-29), refines bodies.16 and applies bodies.2 and bodies.5; promoted to case 1545"
+source = "mesocosm/design_docs/2026-10-28_bodies_plan.md"
+area = "Bodies and anatomy"
+summary = "Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root."
+draws_on = ["1088", "1489", "1494", "1545"]
+plans = ["bodies", "final-shape"]
+
+[decisions."bodies D3"]
+title = "response retention and readiness from reachable conduct and gate cells (2026-12-29), refines bodies.10; promoted to case 1547"
+source = "mesocosm/design_docs/2026-10-28_bodies_plan.md"
+area = "Bodies and anatomy"
+summary = "Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths."
+draws_on = ["1079", "1484", "1485", "1509", "1510", "1547"]
+plans = ["bodies", "composition-and-behavior"]
+
 [decisions."composition-and-behavior D1"]
 title = "a common composition language (2026-12-28), refines schema.8 and applies host.2; promoted to case 1505"
 source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
@@ -9369,6 +9417,20 @@ source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
 area = "The sim's schema and saves"
 summary = "A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories."
 draws_on = ["1526"]
+
+[decisions."composition-and-behavior D22"]
+title = "matter-neutral Handback with a bounded native Exertion witness (2026-12-29), refines stack.12 and applies processes.1 and bodies.3; promoted to case 1546"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Stack and engine"
+summary = "Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap."
+draws_on = ["232", "1234", "1489", "1506", "1546"]
+
+[decisions."composition-and-behavior D23"]
+title = "subclade-scoped MovementRule and strictly personal motor-circuit offsets (2026-12-29), refines processes.14 and applies bodies.16 and directing.8; promoted to case 1548"
+source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
+area = "Processes and rules"
+summary = "Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth."
+draws_on = ["1058", "1354", "1365", "1488", "1506", "1507", "1548"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -12361,8 +12423,8 @@ draws_on = ["526", "527", "566", "processes.6"]
 title = "Systems"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "The lineage regulates practice-induced growth. The body pays for storage and readiness. Memory loss follows physical damage, not priority."
-draws_on = ["465", "477", "489", "560", "561", "562", "564", "565", "569", "574", "575", "581", "582", "587", "588", "589", "657", "659", "660", "661", "663", "664", "1079", "1484", "1485", "1507", "1509", "1510"]
+summary = "Sense-reachable conduct and gate cells set remembered and ready response limits on BodyRules; lineages regulate induced growth and damage governs loss."
+draws_on = ["465", "477", "489", "560", "561", "562", "564", "565", "569", "574", "575", "581", "582", "587", "588", "589", "657", "659", "660", "661", "663", "664", "1079", "1484", "1485", "1507", "1509", "1510", "1547", "bodies D3"]
 
 [statements."bodies.11"]
 title = "Variation"
@@ -12403,8 +12465,8 @@ draws_on = ["1071", "bodies.1", "bodies.10", "world.4"]
 title = "Speed follows the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Growth produces local control. Feedback and practice modify coordination inside one shared motor's physical limits; coarse routes use Places."
-draws_on = ["1085", "1087", "1088", "1112", "1123", "1489", "1494", "1506", "final-shape D1", "final-shape D6", "bodies.1", "stack.12"]
+summary = "Square-cube limb and pad bearing caps, developed local control and personal motor adaptation bound one shared 60 Hz motor; coarse routes use Places."
+draws_on = ["1085", "1087", "1088", "1112", "1123", "1489", "1494", "1506", "1545", "1548", "bodies D2", "composition-and-behavior D2", "composition-and-behavior D23", "final-shape D1", "final-shape D6", "bodies.1", "stack.12"]
 
 [statements."bodies.17"]
 title = "Parasites and symbionts"
@@ -12943,8 +13005,8 @@ draws_on = ["94", "95", "132", "141", "142", "143", "173", "1005", "1006", "1012
 title = "How culture moves"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Participation can transmit a practice within or across branches. Keep it separate from paid teaching, the birth share and branch-local cultural credit."
-draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "1365", "1512", "1515", "1523", "schema.7"]
+summary = "Subclades scope policy and MovementRule baselines while motor-circuit offsets stay personal; participation, paid teaching and birth shares stay distinct."
+draws_on = ["167", "168", "169", "1053", "1058", "1262", "1340", "1354", "1365", "1512", "1515", "1523", "1548", "composition-and-behavior D23", "schema.7"]
 
 [statements."processes.15"]
 title = "Matter moves by declared processes"
@@ -13187,8 +13249,8 @@ stack = true
 title = "Three tiers, and what the sim never does"
 source = "design_docs/doctrine.md"
 area = "Stack and engine"
-summary = "Sim, stack and game stay distinct; minute travel routes over Places clearance and Froude speed while the 60 Hz foreground motor and 2-bone IK hand back balanced stands."
-draws_on = ["10", "114", "1084", "1489", "1494", "final-shape D1", "final-shape D6", "processes.1"]
+summary = "Sim, stack and game stay distinct; minute travel routes over Places and Froude speed while the 60 Hz motor hands back matter-neutral stands and bounded native Exertion."
+draws_on = ["10", "114", "1084", "1489", "1494", "1546", "composition-and-behavior D22", "final-shape D1", "final-shape D6", "bodies.3", "processes.1"]
 
 [statements."stack.13"]
 title = "The contract's discipline"

@@ -402,3 +402,118 @@ fn articulated_vtt_humanoid_wolf_and_legless_undulator_all_drive_distinct_gaits(
         .unwrap();
     assert_ne!(bones_a, bones_b, "gait cycle advances bone transforms");
 }
+
+#[test]
+fn personal_motor_offsets_adapt_and_survive_rebind_without_leaking_to_newborns() {
+    let (mut doc, skel) = build_ik_quadruped();
+    let circuit = MotorCircuit::of(&doc, &skel);
+    assert_eq!(circuit.oscillators.len(), 4);
+
+    let mut parent = MotorState::born();
+    let _ = parent
+        .evaluate(
+            &circuit,
+            &skel,
+            1,
+            MotorInput {
+                origin: [0.0, 6.0, 0.0],
+                scale: 1.0,
+                yaw_radians: 0.0,
+                motion_seed: 9,
+                time_seconds: 0.0,
+                walk_phase: None,
+                walk_amplitude: 1.0,
+            },
+            None,
+        )
+        .unwrap();
+
+    for step in 1..=20 {
+        let _ = parent
+            .evaluate(
+                &circuit,
+                &skel,
+                1,
+                MotorInput {
+                    origin: [0.0, 6.0, step as f32 * 4.5],
+                    scale: 1.0,
+                    yaw_radians: 0.0,
+                    motion_seed: 9,
+                    time_seconds: step as f32 / 60.0,
+                    walk_phase: None,
+                    walk_amplitude: 1.0,
+                },
+                None,
+            )
+            .unwrap();
+    }
+
+    let adapted: Vec<(EffectorKey, f32)> = circuit
+        .oscillators
+        .iter()
+        .filter_map(|osc| {
+            let v = parent.learned_offset(osc.key)?;
+            (v.abs() > 1e-5).then_some((osc.key, v))
+        })
+        .collect();
+    assert!(
+        !adapted.is_empty(),
+        "overstretch collision during simultaneous neighbor swing adapts personal learned_offset"
+    );
+
+    let _ = doc.sever(PartId(1));
+    let volumes = solid_volumes(&doc);
+    let mut proj = LiveBodyProjector::new();
+    let (severed_mesh, _) = proj.project_body(&doc, &volumes).unwrap();
+    let severed_skel = Skeleton::of(&doc, &severed_mesh).unwrap();
+    let severed_circuit = MotorCircuit::of(&doc, &severed_skel);
+    assert_eq!(severed_circuit.oscillators.len(), 3);
+    let _ = parent
+        .evaluate(
+            &severed_circuit,
+            &severed_skel,
+            2,
+            MotorInput {
+                origin: [0.0, 6.0, 90.0],
+                scale: 1.0,
+                yaw_radians: 0.0,
+                motion_seed: 9,
+                time_seconds: 20.0 / 60.0,
+                walk_phase: None,
+                walk_amplitude: 0.0,
+            },
+            None,
+        )
+        .unwrap();
+    let surviving_adapted = adapted
+        .iter()
+        .filter(|(k, _)| severed_circuit.oscillators.iter().any(|o| o.key == *k))
+        .all(|(k, prev)| (parent.learned_offset(*k).unwrap_or(0.0) - *prev).abs() < 1e-6);
+    assert!(surviving_adapted, "personal learned_offset survives body_revision rebind");
+
+    let mut newborn = MotorState::born();
+    let _ = newborn
+        .evaluate(
+            &circuit,
+            &skel,
+            1,
+            MotorInput {
+                origin: [0.0, 6.0, 0.0],
+                scale: 1.0,
+                yaw_radians: 0.0,
+                motion_seed: 9,
+                time_seconds: 0.0,
+                walk_phase: None,
+                walk_amplitude: 1.0,
+            },
+            None,
+        )
+        .unwrap();
+    for osc in &circuit.oscillators {
+        assert_eq!(newborn.learned_offset(osc.key), Some(0.0));
+    }
+    parent.reset_personal_offsets();
+    for osc in &severed_circuit.oscillators {
+        assert_eq!(parent.learned_offset(osc.key), Some(0.0));
+    }
+}

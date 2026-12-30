@@ -109,6 +109,14 @@ evidence that an action succeeded.
 
   Links: area The sim's schema and saves · draws on 1526 · summary A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories.
 
+- **D22, matter-neutral Handback with a bounded native Exertion witness (2026-12-29), refines stack.12 and applies processes.1 and bodies.3; promoted to case 1546.** Mark: "(Recommended) Keep Handback matter-neutral for pose admission, and attach a bounded integer Exertion witness (attempted distance, slip/stall work 0..1024, active effector PartIds) settled by the actor's native locomotion/upkeep process in the same tick and capped by single-tick metabolic rate" Keep pose admission matter-neutral and settle bounded foreground exertion once through native upkeep within the single-tick metabolic ceiling.
+
+  Links: area Stack and engine · draws on 1546, 232, 1234, 1489, 1506 · summary Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap.
+
+- **D23, subclade-scoped MovementRule and strictly personal motor-circuit offsets (2026-12-29), refines processes.14 and applies bodies.16 and directing.8; promoted to case 1548.** Mark: "(Recommended) Move MovementRule onto subclade ScopedPolicy (matching cases 1354 and 1365), while keeping M2 motor-circuit phase/recruitment offsets strictly personal and acquired during life (reset to the grown motif recipe at birth, heritable only via deliberate lineage-round motif edits)" Scope `MovementRule` to subclades alongside `LineagePolicy` while keeping `M2` motor-circuit timing offsets strictly personal during life.
+
+  Links: area Processes and rules · draws on 1548, 1058, 1354, 1365, 1488, 1506, 1507 · summary Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth.
+
 ## Phases
 
 These are four obligations on existing owners, not a build order.
@@ -310,15 +318,17 @@ reacquire or submit only a legal result. Collision handles in the
 They do not decide what its parts can do or where injury is recorded.
 
 **M3. One settlement.** At the simulation boundary submit the attained
-geometry and contacts with actor, site, body and terrain revisions.
-`Handback` checks reach, support, occupancy and contacts. Keep that path
-matter-neutral. Associate effort, actual transfers, injuries and learning
-evidence with the same attempt through the responsible native processes.
-A refused stale submission confers neither travel nor practice. A valid
-attempt that failed to move can still commit costs and teach. When an
-impact interrupts a move, count work already admitted once, invalidate
-the obsolete remainder and rebind. Record accepted outcomes in sim units
-so replay does not depend on the renderer or frame rate.
+geometry, contacts and optional bounded integer `Exertion` witness
+(`attempted_milli`, `slip_work` in `0..=1024`, active effector `PartId`s; D22,
+case 1546) with actor, site, body and terrain revisions. `Handback` checks
+reach, support, occupancy and contacts and stays strictly matter-neutral.
+Settle admitted exertion, actual transfers, injuries and learning evidence
+once through the actor's native locomotion/upkeep processes within the
+single-tick metabolic rate. A refused stale submission confers neither travel,
+cost nor practice. A valid attempt that failed to move can still commit costs
+and teach. When an impact interrupts a move, count work already admitted once,
+invalidate the obsolete remainder and rebind. Record accepted outcomes in sim
+units so replay does not depend on the renderer or frame rate.
 
 [Bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) BO2 supplies
 strength and static load limits, BO7 admissible geometry, BO13–15 binding,
@@ -598,13 +608,15 @@ offspring's actual basis.
 
 [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) owns
 paid demonstrations, deterministic refits, earned versus edited records
-and movement tests. Extend [B3 and P1](2026-12-13_biological_continuity_plan.md)
-to that evidence. Track scope, old basis, source interval, member, fresh
-delta and remainder through each acceptance. The direct lineage write
-in the present movement path is not the target for branched populations.
-Refitting a record for inspection, migration, restoring a snapshot and
-watching a replay contribute nothing. An autonomous subject can learn
-from real consequences without inventing a player.
+and movement tests. Move `MovementRule` onto subclade `ScopedPolicy` (D23,
+case 1548), extending [B3 and P1](2026-12-13_biological_continuity_plan.md)
+so each subclade inherits, absorbs and specializes its own movement baseline
+while deliberate shared edits touch only unspecialized weights. Keep `M2`
+motor-circuit phase and recruitment offsets strictly personal and acquired
+during life, resetting newborns to the grown motif recipe so injury
+compensations never pass at birth. Refitting a record for inspection,
+migration, restoring a snapshot and watching a replay contribute nothing. An
+autonomous subject can learn from real consequences without inventing a player.
 
 #### L5. Learning a role
 
@@ -1172,11 +1184,11 @@ together. Separately supply a readable instruction, a damaged one, a
 physical trace and only a player history. Verify origins, missing parts,
 costs, retention and later independent use through regrouping and replay.
 
-**Parameters still to specify in world rules:** how measured functions
-convert to supported work and memory, learning and retirement criteria,
-sensitivity to social feedback, ability to distinguish contexts,
-delay, cost, recency, tie handling and numerical bounds. The illustrative
-six remembered and three ready are test inputs, not default capacities.
+**Parameters still to specify in world rules:** learning and retirement
+criteria, sensitivity to social feedback, ability to distinguish contexts,
+delay, cost, recency, tie handling and numerical bounds. The `BodyRules`
+conversion from sense-reachable `conduct` and `gate` cells to `(remembered,
+ready)` response limits is settled in `bodies` D3 (case 1547).
 
 ### S. Behavior across scales
 
@@ -1397,3 +1409,4 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   `isocosm-views` and `eponym-motion` (D2, case 1506; Final shape W4).
   Cosmograph developmental correspondence emission (M1) and native cost/injury
   settlement on `Handback` (M3) remain open.
+- **2026-12-29.** Recorded and implemented D22 (case 1546, matter-neutral `Handback` pose admission with bounded native `HandbackExertion` single-tick upkeep settlement) and D23 (case 1548, subclade-scoped `MovementRule` on `ScopedPolicy` and strictly personal `M2` `MotorState` offsets reset at birth), alongside `bodies` D2–D3 (cases 1545 and 1547).

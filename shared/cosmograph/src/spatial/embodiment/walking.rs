@@ -18,6 +18,8 @@ pub struct Walking {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub balance: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub strength: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub turns: bool,
     #[serde(default, skip_serializing_if = "zero")]
     pub stances: u8,
@@ -32,6 +34,7 @@ impl Default for Walking {
     fn default() -> Self {
         Self {
             balance: false,
+            strength: false,
             turns: true,
             stances: 4,
             clearance: true,

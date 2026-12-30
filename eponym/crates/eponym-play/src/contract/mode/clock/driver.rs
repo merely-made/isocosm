@@ -89,7 +89,7 @@ fn handbacks(session: &Session, mode: &ModeState, state: &State) -> Result<Vec<n
         let volume = crate::contract::mode::memo::volume(&session.sim, b.site, &b.window)?;
         let at = crate::walking::to_site(&volume, b.pose.cell().map_err(|e| format!("Eponym handback pose: {e:?}"))?);
         out.push(native::Handback { actor: b.entity, site: b.site, body_revision: e.body_revision,
-            terrain_revision: session.sim.terrain_revision(), contacts: Vec::new(),
+            terrain_revision: session.sim.terrain_revision(), contacts: Vec::new(), exertion: None,
             geometry: native::ArrivalGeometry { window: t.window.clone(), places: t.places,
                 pose: native::Pose { at, yaw: physical.yaw, feet: Default::default() },
                 eye: std::array::from_fn(|k| at[k] + t.eye[k]) } });

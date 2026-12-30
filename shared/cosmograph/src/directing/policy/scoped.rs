@@ -187,7 +187,7 @@ pub(crate) fn shared_edit(
             || registry
                 .locals
                 .iter()
-                .any(|l| l.behavior != ScopedPolicy::default())
+                .any(|l| l.behavior.policy.is_some() || !l.behavior.specialized.is_empty())
         {
             return Err("a first policy cannot overwrite or import practice".into());
         }
@@ -255,7 +255,7 @@ pub fn scoped_readout(session: &mut Session) -> Vec<ScopedReading> {
     for (lineage, line) in &session.sim.state().lineages {
         if let Some(registry) = line.registry.as_deref() {
             for local in &registry.locals {
-                if local.behavior.policy.is_none() {
+                if local.behavior.policy.is_none() && local.behavior.movement.is_none() {
                     continue;
                 }
                 let scope = DescentScope {

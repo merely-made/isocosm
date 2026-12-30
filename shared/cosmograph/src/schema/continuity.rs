@@ -80,10 +80,20 @@ pub enum PolicyWeight {
     Out(usize),
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum MovementWeight {
+    Direct(usize),
+    Hidden,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScopedPolicy {
     pub policy: Option<LineagePolicy>,
     pub specialized: BTreeSet<PolicyWeight>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub movement: Option<crate::directing::movement::MovementRule>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub movement_specialized: BTreeSet<MovementWeight>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

@@ -72,6 +72,7 @@ impl World {
                 eye: std::array::from_fn(|k| at[k] + t.eye[k]),
             },
             contacts: Vec::new(),
+            exertion: None,
         })
     }
 }

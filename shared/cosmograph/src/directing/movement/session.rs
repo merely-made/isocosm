@@ -55,7 +55,7 @@ impl Simulation {
             .movement
             .as_ref()
             .map(|m| &m.rule)
-            .or_else(|| self.state.lineages.get(&child.lineage)?.movement.as_ref());
+            .or_else(|| self.scoped_movement(&child.lineage, child.branch()));
         if let Some(rule) = inherited {
             let seed = crate::draw(
                 self.genesis.dynamics_seed(),
@@ -120,14 +120,11 @@ impl Session {
             .population
             .get(actor)
             .ok_or("movement teacher absent")?;
-        let parent = body.movement.as_ref().map(|m| &m.rule).or_else(|| {
-            self.sim
-                .state
-                .lineages
-                .get(&body.lineage)?
-                .movement
-                .as_ref()
-        });
+        let parent = body
+            .movement
+            .as_ref()
+            .map(|m| &m.rule)
+            .or_else(|| self.sim.scoped_movement(&body.lineage, body.branch()));
         let initial = MovementRule::founded(settings);
         record.fit(parent.unwrap_or(&initial), settings).map(Some)
     }
@@ -182,6 +179,54 @@ fn absorb(line: &mut MovementRule, member: &MovementRule, [n, d]: [u32; 2]) {
     }
 }
 
+fn movement_changes(
+    before: &MovementRule,
+    after: &MovementRule,
+) -> BTreeSet<crate::schema::MovementWeight> {
+    let mut out = BTreeSet::new();
+    let width = before.direct.len().max(after.direct.len());
+    for i in 0..width {
+        let a = before.direct.get(i).copied().unwrap_or(0);
+        let b = after.direct.get(i).copied().unwrap_or(0);
+        if a != b {
+            out.insert(crate::schema::MovementWeight::Direct(i));
+        }
+    }
+    if before.hidden != after.hidden {
+        out.insert(crate::schema::MovementWeight::Hidden);
+    }
+    out
+}
+
+fn apply_shared_movement_edit(
+    registry: &mut crate::schema::SubcladeRegistry,
+    before: &MovementRule,
+    after: &MovementRule,
+    settings: &Settings,
+) -> Result<()> {
+    let edits = movement_changes(before, after);
+    for entry in &mut registry.locals {
+        let Some(local_rule) = entry.behavior.movement.as_mut() else {
+            continue;
+        };
+        if local_rule.direct.len() < after.direct.len() {
+            local_rule.direct.resize(after.direct.len(), 0);
+        }
+        for edit in edits.difference(&entry.behavior.movement_specialized) {
+            match *edit {
+                crate::schema::MovementWeight::Direct(i) => {
+                    local_rule.direct[i] = after.direct.get(i).copied().unwrap_or(0);
+                }
+                crate::schema::MovementWeight::Hidden => {
+                    local_rule.hidden.clone_from(&after.hidden);
+                }
+            }
+        }
+        local_rule.validate(settings)?;
+    }
+    Ok(())
+}
+
 pub(crate) fn admit(
     session: &mut Session,
     lineage: &str,
@@ -207,7 +252,10 @@ pub(crate) fn admit(
         .lineages
         .get(lineage)
         .ok_or("unknown lineage")?;
+    let has_registry = line.registry.is_some();
     let mut shared = line.movement.clone();
+    let mut scoped_absorb: Option<(Option<crate::schema::Subclade>, MovementRule, BTreeSet<crate::schema::MovementWeight>)> = None;
+    let mut shared_edit_before: Option<MovementRule> = None;
     match (member, &rule.source, record) {
         (Some(id), Source::Demonstrated { digest }, Some(proof)) => {
             let body = session
@@ -219,6 +267,7 @@ pub(crate) fn admit(
             if body.lineage != lineage || !body.alive || digest != proof {
                 return Err("movement teacher or source disagrees".into());
             }
+            let subclade = body.branch().cloned();
             let played = session.movement_record(id)?;
             if played.plays.is_empty() || played.digest() != proof {
                 return Err("movement demonstration record changed or already credited".into());
@@ -228,9 +277,23 @@ pub(crate) fn admit(
                 .learning
                 .filter(|l| l.absorb[0] != 0 && directing.drift)
             {
-                let collective = shared.get_or_insert_with(|| MovementRule::founded(settings));
-                absorb(collective, rule, learning.absorb);
-                collective.validate(settings)?;
+                if has_registry {
+                    let before = session
+                        .sim
+                        .scoped_movement(lineage, subclade.as_ref())
+                        .cloned()
+                        .unwrap_or_else(|| MovementRule::founded(settings));
+                    let mut next = before.clone();
+                    absorb(&mut next, rule, learning.absorb);
+                    next.validate(settings)?;
+                    let diff = movement_changes(&before, &next);
+                    scoped_absorb = Some((subclade, next, diff));
+                } else {
+                    let collective =
+                        shared.get_or_insert_with(|| MovementRule::founded(settings));
+                    absorb(collective, rule, learning.absorb);
+                    collective.validate(settings)?;
+                }
                 credited = Some(digest.clone());
             }
             let member = session.sim.state.population.lift(id)?;
@@ -240,17 +303,31 @@ pub(crate) fn admit(
             }));
         },
         (None, Source::Edited, None) if session.performance()?.is_none() => {
-            shared = Some(rule.clone())
+            shared_edit_before =
+                Some(shared.clone().unwrap_or_else(|| MovementRule::founded(settings)));
+            shared = Some(rule.clone());
         },
         _ => return Err("movement change is not a recorded lesson or a permitted edit".into()),
     }
-    session
+    let line_mut = session
         .sim
         .state
         .lineages
         .get_mut(lineage)
-        .unwrap()
-        .movement = shared;
+        .unwrap();
+    if let Some((subclade, next, diff)) = scoped_absorb
+        && let Some(registry) = line_mut.registry.as_mut()
+        && let Some(local) = registry.local_mut(subclade.as_ref())
+    {
+        local.behavior.movement_specialized.extend(diff);
+        local.behavior.movement = Some(next);
+    }
+    if let Some(before) = shared_edit_before
+        && let Some(registry) = line_mut.registry.as_mut()
+    {
+        apply_shared_movement_edit(registry, &before, rule, settings)?;
+    }
+    line_mut.movement = shared;
     session.sim.refresh_attention();
     session.sim.protect_attention();
     Ok("adopted".into())

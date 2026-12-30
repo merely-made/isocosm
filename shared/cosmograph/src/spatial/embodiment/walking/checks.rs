@@ -320,6 +320,9 @@ impl<'a> Checks<'a> {
             }
             .into());
         }
+        if let Some(balance) = &self.body.balance {
+            balance.check_strength(self.volume, pads, bearing)?;
+        }
         Ok(())
     }
     pub(super) fn intersects_residents(&mut self, occupied: &[Box3]) -> bool {
@@ -348,14 +351,11 @@ impl<'a> Checks<'a> {
         let found = (|| {
             let rotation = Rotation::at(yaw, frame.turn);
             let local = local_feet(frame, yaw)?;
-            let hull = support::bearing_rotated(
-                self.volume,
-                self.document,
-                &local,
-                frame.root,
-                rotation,
-                &frame.bearing,
-            )?;
+            let pads = narrow::pad_shapes(self.document, frame.root, rotation, &local)?;
+            if let Some(balance) = &self.body.balance {
+                balance.check_strength(self.volume, &pads, &frame.bearing)?;
+            }
+            let hull = support::bearing_pads(self.volume, &pads, &frame.bearing)?;
             let centre = self.centre(&local, rotation)?;
             let at = polygon::balance(
                 &hull,

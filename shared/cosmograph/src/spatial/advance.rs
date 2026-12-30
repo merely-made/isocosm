@@ -201,6 +201,7 @@ impl Session {
                 return Err(why);
             },
         };
+        candidate.sim.settle_handback_exertions()?;
         let geometry = &candidate.sim.geometry_resolutions;
         let spatial = &candidate.sim.spatial_resolutions;
         if geometry.used.len() != geometry.inputs.len() + geometry.refused.len() || spatial.used.len() != spatial.inputs.len()

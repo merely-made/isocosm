@@ -145,6 +145,7 @@ pub(super) fn walk(
             places: t.places,
         },
         contacts: Vec::new(),
+        exertion: None,
     };
     Ok(Some((handback, path)))
 }

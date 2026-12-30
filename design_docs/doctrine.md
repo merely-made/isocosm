@@ -555,25 +555,23 @@ Links: draws on 94, 95, 132, 141, 142, 143, 173, schema.6, 1005, 1006, 1012, 152
 Tongues and cultures descend like lineages; dialects split as speakers
 part. Names come from tongue, tales and namer. Culture moves through
 contact, prestige and imposition and drifts apart out of touch (Schema 7).
-Newcomers can learn their part from partners and in turn shape what
-later arrivals learn. This can happen with lineage absorption off.
-Young imitate nearby kin's changes weighted by success. Teaching costs
-time and matter among social or sapient lines, fastest from parent to
-young. A pattern can cross lineages when the learner can reproduce the
-functions and connections. The learner funds growth; it stays acquired.
-A lesson cannot carry weights across lines. Otherwise imitate observable
-acts, slower and lossier.
-A parent passes a third of its compatible learned change at birth, apart
-from culture. Each subclade learns its own baseline from its members.
-Shared edits reach only unspecialized inherited weights. Drift, preferences,
-credit and fractional remainders stay local. Count seeded draws at a
-boundary. Only fresh learning shifts the branch or unbranched line by the
-world's cultural share, zero by default. Credit once and keep history.
-Further practice can earn credit; birth and keeping a habit cannot.
+Newcomers can learn their part from partners and shape what later arrivals
+learn, even with lineage absorption off. Young imitate nearby kin weighted
+by success. Teaching costs time and matter among social or sapient lines.
+A pattern can cross lineages when the learner can reproduce its functions
+and connections; the learner funds growth and it stays acquired, never
+copying weights across lines. Otherwise imitate observable acts.
+A parent passes a third of compatible learned policy change at birth.
+Foreground motor-circuit phase and recruitment offsets stay personal during
+life and reset to the motif recipe at birth. Each subclade learns its own
+policy and `MovementRule` baselines; shared edits reach only unspecialized
+inherited weights, while drift, preferences, credit and remainders stay
+local. Only fresh learning shifts the branch by the cultural share,
+credited once.
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515, 1523 · summary Participation can transmit a practice within or across branches. Keep it separate from paid teaching, the birth share and branch-local cultural credit.
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515, 1523, 1548, composition-and-behavior D23 · summary Subclades scope policy and MovementRule baselines while motor-circuit offsets stay personal; participation, paid teaching and birth shares stay distinct.
 
-*Refined 2026-12-28 from case 1523. Mark: "(Recommended) Yes. Let each learn its part from the others’ responses. A custom can persist even if nobody knows the whole arrangement."*
+*Refined 2026-12-29 from case 1548. Mark: "(Recommended) Move MovementRule onto subclade ScopedPolicy (matching cases 1354 and 1365), while keeping M2 motor-circuit phase/recruitment offsets strictly personal and acquired during life"*
 
 ### Processes 15. Matter moves by declared processes
 
@@ -1013,19 +1011,17 @@ per process. A narrowed trunk shorts what lies beyond. Ten default
 systems pair with native processes. Read all systems carrying a function
 as one network. Development supplies the defaults the cells realize.
 Nerves carry signals, not matter. Where a sense reaches both systems it
-joins them by degree. Slower signals can too (1079); otherwise they
-work alone. Grown sensing, memory and coordination limit remembered and
-ready responses separately. A brain is one realization. Pay for tissue
-including dormant storage. Each lineage regulates whether, when and how
-much practice induces growth within physical and resource limits.
-Follow damage: a broken route may isolate a memory; destroying its
-support can erase it, even if locked. Regrowth alone does not restore it.
+joins them by degree; slower non-neural signals join with lag (1079).
+On `BodyRules`, `remembered` equals half the sense-reachable `conduct + gate`
+cells (`0` without a connected `sense` cell), and `ready` equals
+`min(remembered, 1 + gate + conduct / 4)`, halved (min 1) on slow paths.
+Pay for tissue once, including dormant storage. Each lineage regulates
+practice-induced growth within physical and resource limits. Follow damage:
+a broken route isolates a memory; destroying support erases even locked ones.
 
-*Open:* the conversion from functions to limits.
+Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510, 1547, bodies D3 · summary Sense-reachable conduct and gate cells set remembered and ready response limits on BodyRules; lineages regulate induced growth and damage governs loss.
 
-Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510 · summary The lineage regulates practice-induced growth. The body pays for storage and readiness. Memory loss follows physical damage, not priority.
-
-*Refined 2026-12-28 from case 1510. Mark: "(Recommended) Follow the damage. A broken signal path can leave a memory unreachable; destruction of its physical support can erase it, even if locked."*
+*Refined 2026-12-29 from case 1547. Mark: "(Recommended) Use existing functions on BodyRules: remembered = reachable (conduct + gate) cells / 2 (requiring at least 1 connected sense cell), and ready = min(remembered, 1 + reachable gate cells + reachable conduct cells / 4), halved (min 1) on non-neural BO21 slow-signaling paths"*
 
 ### Bodies 11. Variation
 
@@ -1120,20 +1116,21 @@ Links: draws on 1071, bodies.1, bodies.10, world.4 · summary Sensing separates 
 A legged body's speed is the world's baseline times the square root of its own
 leg over the reference leg (the Froude rule: walk near 0.25, gait change near
 0.5); legless bodies move at a world rate in body lengths per second. Grown
-anatomy, balance and joint ranges bound speed and possible movements.
-Development supplies local controllers and their connections. Gait rows
-give inherited starting patterns. Feedback and practice can change their
-coordination. Leg count alone does not prescribe a gait.
-Minute and unwatched travel use `Places` clearance and body-derived speed.
-One 60 Hz foreground motor enforces mechanical limits and footholds, with
-two-bone terrain placement for applicable legs. Cosmograph checks balanced
-`Pose { at, yaw, feet }` stands at `Handback` (Stack 12).
+anatomy, balance and joint ranges bound speed and possible movements. Per-leg
+bearing caps at 125 reference body-voxels per limb cross-section `voxel^2` and
+180 per dry foot-pad cell, weighted by living `contract + support` share when
+present, counting unplaced `Entity.accounts` mass at `doc.root` (1545).
+Development supplies local controllers and connections; gait rows give
+starting patterns, while personal motor offsets adapt during life and reset at
+birth (1548). Minute and unwatched travel use `Places` clearance and Froude
+speed; one 60 Hz foreground motor and two-bone terrain IK step limbs in view
+and hand back balanced `Pose { at, yaw, feet }` stands (Stack 12).
 
-*Owed:* joint swing caps (1088), developed control and W4 integration.
+*Owed:* joint swing caps (1088), developed correspondence and W4 Layer 1 routing.
 
-Links: draws on 1085, 1087, 1088, 1112, 1123, 1489, 1494, bodies.1, stack.12, final-shape D1, final-shape D6, 1506 · summary Growth produces local control. Feedback and practice modify coordination inside one shared motor's physical limits; coarse routes use Places.
+Links: draws on 1085, 1087, 1088, 1112, 1123, 1489, 1494, 1506, 1545, 1548, bodies.1, stack.12, final-shape D1, final-shape D6, bodies D2, composition-and-behavior D2, composition-and-behavior D23 · summary Square-cube limb and pad bearing caps, developed local control and personal motor adaptation bound one shared 60 Hz motor; coarse routes use Places.
 
-*Refined 2026-12-28 from case 1506. Mark: "(Recommended) Growth produces local controllers and their connections. Gaits are inherited starting patterns; feedback and practice can change coordination. Keep mechanical limits and foot placement in the shared motor."*
+*Refined 2026-12-29 from cases 1545 and 1548. Mark: "(Recommended) 125 body-voxels per limb cross-section voxel^2 ... and 180 body-voxels (144 mg) per dry foot-pad cell, weighted by living contract+support share when physiological cells exist, adding unplaced Entity.accounts mass at doc.root"*
 
 ### Bodies 17. Parasites and symbionts
 
@@ -2155,11 +2152,13 @@ fun; it records outcomes from the foreground or background outcome model
 routes over `Places` clearance, `MovementRule` choices and Froude speed
 without per-step limb sweeps; in view one shared 60 Hz foreground motor
 circuit and 2-bone terrain-foothold IK step the limbs and submit a balanced
-end-of-tick `Pose { at, yaw, feet }` through `Handback`.
+end-of-tick `Pose { at, yaw, feet }` through `Handback`. Pose admission stays
+matter-neutral while an optional bounded integer `Exertion` witness settles
+once through native locomotion/upkeep within the single-tick metabolic cap.
 
-Links: draws on 10, 114, 1084, 1489, 1494, processes.1, final-shape D1, final-shape D6 · summary Sim, stack and game stay distinct; minute travel routes over Places clearance and Froude speed while the 60 Hz foreground motor and 2-bone IK hand back balanced stands.
+Links: draws on 10, 114, 1084, 1489, 1494, 1546, processes.1, bodies.3, final-shape D1, final-shape D6, composition-and-behavior D22 · summary Sim, stack and game stay distinct; minute travel routes over Places and Froude speed while the 60 Hz motor hands back matter-neutral stands and bounded native Exertion.
 
-*Refined 2026-12-28 from cases 1489 and 1494. Mark: "(Recommended) route minute/unwatched foraging over Places clearance + Froude speed (Stack 12) and reserve limb solving for the 60 Hz motor + end-of-tick Handback stands"*
+*Refined 2026-12-29 from case 1546. Mark: "(Recommended) Keep Handback matter-neutral for pose admission, and attach a bounded integer Exertion witness (attempted distance, slip/stall work 0..1024, active effector PartIds) settled by the actor's native locomotion/upkeep process in the same tick and capped by single-tick metabolic rate"*
 
 ### Stack 13. The contract's discipline
 

@@ -16615,6 +16615,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Host and network · draws on 1541, 1543 · plans final-shape · summary Include the result only on the signed full-replica stream within its byte limits. Replay a bare record.
 
+1545. **Dimensionless bearing constants and root-localized inventory mass.**
+      2026-12-29. `BodyRules` prices full density at 100 mg per 125 voxels (0.8 mg/voxel), giving 1x limbs a 9 voxel^2 cross-section, 2x limbs 25 voxel^2, `[1,1,3]` foot pads up to 12 contact cells, and a full-density `[8,3,4]` quadruped ~1,519 mg (~506 mg/leg in 3-foot stance), while `Balance::of` omitted unplaced `Entity.accounts` mass. Mark: "(Recommended) 125 body-voxels per limb cross-section voxel^2 (100 mg/voxel^2 at 1 mm: 900 mg per 1x leg, 2,500 mg per 2x leg) and 180 body-voxels (144 mg) per dry foot-pad cell, weighted by living contract+support share when physiological cells exist, adding unplaced Entity.accounts mass at doc.root"
+      Outcome: refines bodies.16 and applies bodies.2 and bodies.5. Bound per-leg bearing capacity by 125 reference body-voxels per limb cross-section voxel^2 and 180 per dry foot-pad cell, weighted by living contract and support cell share when present, and include unplaced `Entity.accounts` mass at `doc.root`.
+
+      Links: area Bodies and anatomy · draws on 1088, 1489, 1494, bodies D2 · plans bodies, final-shape · summary Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root.
+
+1546. **Matter-neutral Handback with a bounded native Exertion witness.**
+      2026-12-29. `Simulation::hand_back` enforces zero matter change during pose admission, while M3 and BO17 specify that valid foreground attempts (including climbs or slopes where the body stalls) can commit effort and teach without charging per rendered frame. Mark: "(Recommended) Keep Handback matter-neutral for pose admission, and attach a bounded integer Exertion witness (attempted distance, slip/stall work 0..1024, active effector PartIds) settled by the actor's native locomotion/upkeep process in the same tick and capped by single-tick metabolic rate"
+      Outcome: refines stack.12 and applies processes.1 and bodies.3. Keep `Handback` pose admission matter-neutral while settling an optional bounded integer `Exertion` witness once through native locomotion/upkeep within the single-tick metabolic ceiling.
+
+      Links: area Stack and engine · draws on 232, 1234, 1489, 1506, composition-and-behavior D22 · plans composition-and-behavior, bodies, final-shape · summary Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap.
+
+1547. **Response retention and readiness from reachable conduct and gate cells.**
+      2026-12-29. `anatomy::capacity` gives 1..=64 cells per part across the 15 functions in `rules/body.rs` (`sense`, `conduct`, `gate`, without brain-only keys), while the world-rule conversion to `(remembered, ready)` response slots remained unruled. Mark: "(Recommended) Use existing functions on BodyRules: remembered = reachable (conduct + gate) cells / 2 (requiring at least 1 connected sense cell), and ready = min(remembered, 1 + reachable gate cells + reachable conduct cells / 4), halved (min 1) on non-neural BO21 slow-signaling paths"
+      Outcome: refines bodies.10. Derive `remembered` and `ready` response limits on `BodyRules` from reachable `conduct` and `gate` cells connected to at least one living `sense` cell, halving readiness (minimum 1 when nonzero) on non-neural slow-signaling paths.
+
+      Links: area Bodies and anatomy · draws on 1079, 1484, 1485, 1509, 1510, bodies D3 · plans bodies, composition-and-behavior, mesocosm-overlay · summary Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths.
+
+1548. **Subclade-scoped MovementRule and strictly personal motor-circuit offsets.**
+      2026-12-29. `policy/scoped.rs` scopes `LineagePolicy` to `DescentScope { lineage, subclade }` (cases 1354, 1365), whereas `movement/session.rs` wrote `MovementRule` to the whole `Lineage`, and `MotorState` adapts per-oscillator `learned_offset` (including 3-legged limp compensations after limb loss). Mark: "(Recommended) Move MovementRule onto subclade ScopedPolicy (matching cases 1354 and 1365), while keeping M2 motor-circuit phase/recruitment offsets strictly personal and acquired during life (reset to the grown motif recipe at birth, heritable only via deliberate lineage-round motif edits)"
+      Outcome: refines processes.14 and applies bodies.16 and directing.8. Scope `MovementRule` inheritance, absorption and specialization to subclade `ScopedPolicy`, while keeping foreground motor-circuit phase and recruitment offsets personal during life and reset to the motif recipe at birth.
+
+      Links: area Processes and rules · draws on 1058, 1354, 1365, 1488, 1506, 1507, composition-and-behavior D23 · plans composition-and-behavior, biological-continuity, mordial, living-world · summary Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

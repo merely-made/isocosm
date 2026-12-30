@@ -257,8 +257,8 @@ three design docs that cite it. The record holds the words.
 | 1311 | Stored conditions are a fourth field class: integer, stored, hashed and bit-equal; cell-grain heat and fluid amounts are sim state inside the witness, fluid in ledger units; the class's name is pending. | [destructible volumes](2026-12-06_destructible_volumes_brief.md), [DOC README](DOC_README.md), [field substrate](../mesocosm/design_docs/2026-12-03_field_substrate_brief.md) |
 | 1340 | Only fresh learning can move the lineage by culture. Passing a habit at birth does not earn it again. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [living world](2026-12-26_living_world_plan.md) |
 | 1352 | Inference offers evidenced alternatives for a person. Only checked effects establish what happened. | [everyday life](2026-12-13_everyday_life_plan.md) |
-| 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
-| 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md) |
+| 1354 | Branch members set their own policy and cultural baseline. A practice change counts once. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1365 | Only deliberate changes to unspecialized inherited weights cross branch boundaries. | [biological continuity](2026-12-13_biological_continuity_plan.md), [mordial](2026-12-20_mordial_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1366 | Spatial settlement and far-food competition follow native ticks, independent of advance cuts. | [hunks](2026-12-07_hunks_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1397 | A played lineage reflects the actual round. Unplayed lineages keep consequential variation and distinguished individuals. | [one product](2026-11-28_one_product_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
@@ -272,6 +272,7 @@ three design docs that cite it. The record holds the words.
 | 1525 | Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 | 1529 | Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1532 | Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1548 | Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 
 ## Ecology
 
@@ -556,6 +557,8 @@ three design docs that cite it. The record holds the words.
 | 1506 | Development supplies controllers and connections. Feedback can change coordination within shared mechanical limits. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1509 | Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1510 | Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1545 | Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
+| 1547 | Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 
 ## Record and history
 
@@ -987,6 +990,7 @@ three design docs that cite it. The record holds the words.
 | 1467 | Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 | 1492 | Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1496 | Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1546 | Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 
 ## Host and network
 

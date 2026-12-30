@@ -68,6 +68,7 @@ fn moved(s: &Session, critter: Id) -> Handback {
         geometry: ArrivalGeometry { window: embodiment::site_window(&t, pose.at),
             eye: std::array::from_fn(|k| pose.at[k] + t.eye[k]), pose, places: t.places },
         contacts: Vec::new(),
+        exertion: None,
     }
 }
 
@@ -201,7 +202,7 @@ fn a_first_handback_poses_a_patched_body_at_cell_grain() {
         Handback { actor, site, body_revision: e.body_revision, terrain_revision: s.sim.terrain_revision(),
             geometry: ArrivalGeometry { window: t.window.clone(), eye: std::array::from_fn(|k| stand.at[k] + t.eye[k]),
                 pose: cosmograph::spatial::Pose { at: stand.at, yaw: stand.yaw, feet: Default::default() }, places: t.places },
-            contacts: Vec::new() }
+            contacts: Vec::new(), exertion: None }
     };
     let mut bare = s.clone();
     let h = handback(&bare);

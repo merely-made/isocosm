@@ -109,6 +109,22 @@ struct StepEnv<'a> {
 }
 
 impl MotorState {
+    #[must_use]
+    pub fn born() -> Self {
+        Self::default()
+    }
+
+    pub fn reset_personal_offsets(&mut self) {
+        for osc in self.oscillators.values_mut() {
+            osc.learned_offset = 0.0;
+        }
+    }
+
+    #[must_use]
+    pub fn learned_offset(&self, key: EffectorKey) -> Option<f32> {
+        self.oscillators.get(&key).map(|osc| osc.learned_offset)
+    }
+
     pub fn contacts(&self) -> impl Iterator<Item = FootContact> + '_ {
         self.oscillators.values().filter_map(|osc| osc.contact)
     }

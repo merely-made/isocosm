@@ -115,6 +115,7 @@ impl Walk {
                 places: t.places,
             },
             contacts,
+            exertion: None,
         }))
     }
 }
