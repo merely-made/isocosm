@@ -4,9 +4,9 @@
 [Implementation and existing work](#implementation-and-existing-work)
 maps [D1 to D38](#decisions) (1549 to 1586) to running code,
 changes to existing plans and missing capabilities. [D37 and D38](#individual-composition-and-interacting-payloads)
-lift two restrictions. [Shared physiology](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
-and [recursive agency](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent)
-are proposals for connecting bodies to choices. [The vision](vision.md)
+lift two restrictions. [Composition and Behavior D24 to D33](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency)
+settle the common instructions, learning and recursive agency (1587 to 1596).
+[The vision](vision.md)
 sets the aim. The [rulings](doctrine.md) govern behavior. The proposed
 implementation and checks are distinct from [what runs today](#findings).
 
@@ -330,12 +330,12 @@ behavior; the proposed division of Rust work can change.
 | [Definitions](#make-a-definition-executable) · D33, D20 | Process rules, effect traversal, guards, physical operators | Composition G and S7: bind methods and local rule changes to the same definitions | Coverage of native and reduced execution, maintained rule overrides |
 | [Founding](#connect-founding-to-ongoing-ecology) · D13, D14 | Generated forms, joint runs, starter and campaign checks | S9 and Living world W1, W4, W5, W8, W10: separate trial from opening and resolve rates once | Whole-web seasonal admission on the playable rules |
 | [Living environments](#connect-founding-to-ongoing-ecology) · D16, D17 | Cells, climate needs, host turnover, uptake and return | S9, S10 and W3: conserve transfers between changing extents | Regional moisture feedback and microbial population continuity through hosts and ground |
-| [Physiology](#physiology-in-the-shared-simulator) · D37, D38 | Inherited forms and policies, part ledgers, active ports, needs and defensive load | Composition G/M/L, S8 and daily rows: compile reactions and signals for the same bodies and extents | Individual composition, interactions among payloads and learning tied to perceived contact across both methods |
+| [Physiology](#physiology-in-the-shared-simulator) · D37, D38; Composition D24 to D29 | Inherited forms and policies, part ledgers, active ports, needs and defensive load | Composition G/M/L, S8 and daily rows: compile reactions and signals for the same bodies and extents | Structural variation, new substances, interactions among payloads and learning from perceived contact across both methods |
 | [Movement](#carry-lives-and-work-through-changing-places) · D18, D19 | Learned roads, routes, journeys and arrival index | W7 and daily S5: separate physical eligibility from preference | Timed dispersal, itineraries and interruption across both methods |
 | [Populations](#carry-lives-and-work-through-changing-places) · D3, D6, D10, D15, D34 | Cohort intervals, growth rows, lift, restriction and capping | Composition M/S and daily structure: carry joint variation and retained exceptions | Conditional realization, calibrated estimates and source continuity across merges |
 | [Due work](#choose-work-without-changing-its-date) · D7, D9, D35 | Filed gates, timers, settlement windows and site protection | Simplification, daily compilation and E5: choose methods per affected process | Cross-domain wakes, partial intervals and deterministic retention |
 | [Contested work](#settle-across-methods) · D4, D8, D21, D22, D23, D24 | Pass frames, account and meal sharing, project inputs, day reductions | E6c: bring demands together before spending and return one result | Complete bids across methods, enforceable continuing claims and prepared alternatives |
-| [Minds and groups](#connect-minds-to-actual-work) · D11, D25, D26, D27, D28 | Choices, learned weights, explicit goals, knowledge and institutions | Composition L and Everyday life: carry intentions, faculty limits and authority into choice | Extended thought, contingent joint plans, delayed learning and recursive control |
+| [Minds and groups](#connect-minds-to-actual-work) · D11, D25, D26, D27, D28; Composition D30 to D33 | Choices, learned weights, explicit goals, knowledge and institutions | Composition L and Everyday life: carry intentions, faculty limits and authority into choice | Extended thought, contingent joint plans, delayed learning, emerging subjects and continuity through turnover or fusion |
 | [Reliance](#derive-reliance-and-history-from-the-same-result) · D1, D12, D29, D30 | Actual transfers, requirements and explicit obligations | Receiving processes and S4: maintain support and compare alternatives | Inferred dependence, joint substitute test and loss without an attempt |
 | [Historical evidence](#derive-reliance-and-history-from-the-same-result) · D2, D5, D31, D32 | Events, reports, forks, attention windows and streams | S4 and game readers: separate protected facts, belief, permissions and interest | Many-source histories, passive follows and protected solver-switch attribution |
 | [Execution and hosts](#what-acceptance-must-cover) · D36 | Journal, snapshots, host cuts, family replay | E2/E3, S6 and Final shape W5/W6: partition evaluation, preserve one accepted order | Reproducible parallel settlement and continuation across those boundaries |
@@ -432,9 +432,14 @@ a finer internal habitat must replace its portion of the coarse stock.
 
 ### Physiology in the shared simulator
 
-**Reading, not ruled.** [Composition](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
-owns the proposed [five instructions](2026-12-28_composition_and_behavior_plan.md#five-genetic-instructions).
-[Catalogue translation](2026-12-28_composition_and_behavior_plan.md#translating-the-catalogue)
+**Ruled, Composition D24 to D29.** [Five instructions](2026-12-28_composition_and_behavior_plan.md#five-genetic-instructions)
+express inherited biology. Linked instructions can change structure.
+New substances derive from founded laws; equivalent uses need not mean
+a common origin. Separate a property of tissue from a carried stock.
+A felt benefit can teach without real recovery. A physically identical
+signal can acquire different meanings.
+
+**Reading, not ruled.** [Catalogue translation](2026-12-28_composition_and_behavior_plan.md#translating-the-catalogue)
 separates a supported construction from any one use, including
 feeding. [What can go](2026-12-28_composition_and_behavior_plan.md#what-can-go)
 identifies special cases that could become compiled results.
@@ -679,8 +684,9 @@ serial execution, including continuations and the next decision.
   treatment of [inspection order](#findings) for previously unresolved
   shares, estimator limits and calibration methods, exact feedback and
   reconsideration timing within the ruled order, and retention costs
-  and settings. The physiology proposal also leaves the instruction set,
-state layout and number of active quantities open. Use the
+  and settings. The five instructions are settled. Their encoding, variation
+  operators in code, state layout, number of active quantities and controller
+  implementation remain open. Use the
   [feature checks](#feature-targets-and-done-conditions) for each change
   and [whole-world acceptance](#whole-world-acceptance) for the result.
 
@@ -921,8 +927,13 @@ watershed ordinarily has flows.
   assignment within actual control. Internal state can be shared only
   where the organization supports it. A law neither moves a limb nor
   gives its author a citizen's observations.
-* **Reading, not ruled.** A lower tier can [constitute the subject above it](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent).
-  Borrow [TAG's interface between levels](https://arxiv.org/pdf/2502.15425#page=4).
+* **Ruled (Composition D30 to D33).** Members can [constitute the subject above them](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent)
+  by sustaining a way to perceive, decide and commit shared resources.
+  Their interests may conflict or their reinforcement may align. Follow
+  organization and supported state across turnover. Distinguish independent
+  membership, fusion and asymmetric incorporation. Preserve the origins of
+  conflicting memories without promoting either account to world fact.
+* **Reading, not ruled.** Borrow [TAG's interface between levels](https://arxiv.org/pdf/2502.15425#page=4).
   The reports, available actions and results of that subject come
   from the members' real organization. A binding procedure among them
   can itself be the higher policy. Count the resulting commitment once,
@@ -1551,8 +1562,9 @@ the generator produces.
 
 **2027-01-01 · Physiology.** [Current data and limits](2026-12-28_composition_and_behavior_plan.md#findings)
 distinguish shared inheritance, port compatibility, an immediate defence
-reading and act-based credit from the proposed connected physiology.
-The two permissions do not establish runtime behavior or performance.
+reading and act-based credit from the common language and learning paths
+in cases 1587 to 1592. The rulings do not establish runtime behavior or
+performance.
 
 **2027-01-01 · Implementation audit.**
 
@@ -1709,6 +1721,9 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-01.** Applied Composition and Behavior D24 to D33 to
+  physiology, agency and remaining implementation choices. Design only.
 
 - **2027-01-01.** Linked physiology and recursive control to the
   instruction, catalogue and subject contracts in Composition and

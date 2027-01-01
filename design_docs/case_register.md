@@ -100,6 +100,9 @@ three design docs that cite it. The record holds the words.
 | 1534 | Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1559 | Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1573 | Ordinary thought fits a decision period. Extended reasoning occupies simulated time and attention; equipped minds can overlap it with routine action subject to interference. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
+| 1587 | Grow, Produce (including release), React, Respond and Wire are the common language. Traits combine them. Extend it only for an otherwise inexpressible operation. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1591 | Felt relief can teach even while a need persists. Pleasure, sensed recovery and later understanding can reinforce independently or disagree. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1594 | Agents can form another subject by sustaining a shared way to perceive, decide and commit resources. Inherited structure can predispose them. Their interaction can implement the whole method. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 
 ## Processes and rules
 
@@ -292,6 +295,7 @@ three design docs that cite it. The record holds the words.
 | 1581 | Declare inputs, effects, boundaries and available methods. Derive reductions where applicable, specialize as needed and run finer work selectively where a reduction is missing. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1582 | Refine for consequential uncertainty. Use configurable error limits by estimator family and periodic detailed samples to measure and correct estimates. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1584 | Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1593 | Autonomous constituents can pursue and learn from their own objectives. Organization determines alignment; shared reinforcement can evolve. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 
 ## Ecology
 
@@ -402,6 +406,8 @@ three design docs that cite it. The record holds the words.
 | 1564 | Microbes have descent, variation, competition and dispersal. Use concentrations, capacity and host effects at coarse resolution; realize internal habitats and individuals as needed. | [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1566 | Derive displacement from actual means, attachment, transport and cost. Distinguish individual locomotion from collective movement by growth, redistribution, propagules or cooperation. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [living world](2026-12-26_living_world_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1586 | Payloads may act on one another as well as on bodies. Effects follow from interacting properties. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1589 | Set fundamental properties and transformation laws at founding, leaving the products open. New combinations derive their properties. Independent sources can converge in function without losing provenance. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1590 | An inherent property follows the material. A carried substance can be made, moved, accumulated and exhausted separately. Account for the matter once. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## Bodies and anatomy
 
@@ -582,6 +588,9 @@ three design docs that cite it. The record holds the words.
 | 1545 | Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 | 1547 | Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [creature world](2026-12-28_creature_world_brief.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 | 1585 | An organism may have its own composition vector. Account for each quantity of matter once. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1588 | Linked instructions can travel together and diverge internally. Allow duplication, deletion, recombination and reconnection as well as parameter changes. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1592 | Signalling conventions can evolve or be learned. Inherited meanings can specialize, change or differ between receivers. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1595 | Identity follows continuing organization and supported state through even complete turnover, subject to what that form of life requires. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 
 ## Record and history
 
@@ -653,6 +662,7 @@ three design docs that cite it. The record holds the words.
 | 1575 | According to the mind, use bounded outstanding experiences, decaying traces of recent activity and retrospective reinterpretation from later evidence. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 | 1579 | Keep dated roles for contributions: supplied, enabled, constrained, displaced, interrupted or maintained. Compare alternatives on isolated forks of retained states. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1580 | Follow actual identities and continuities, functions or relationships across changing participants, and conditions or questions through gaps, recovery and recurrence. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1596 | Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 
 ## World generation
 

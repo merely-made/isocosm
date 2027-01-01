@@ -2,9 +2,11 @@
 
 **Status · 2027-01-01: plan.** Cases 1557 to 1560, 1563, 1572 to 1578,
 1581 and 1582 clarify G, L and S. Cases 1585 and 1586 permit
-individual composition and interacting payloads. The [five instructions](#five-genetic-instructions),
-[catalogue translation](#translating-the-catalogue), [removals](#what-can-go)
-and [recursive subjects](#when-agents-make-another-agent) are proposals.
+individual composition and interacting payloads. [D24 to D33](#genetic-instructions-and-recursive-agency)
+settle the [five instructions](#five-genetic-instructions), what can evolve,
+what can be learned and [when agents make another agent](#when-agents-make-another-agent).
+The [catalogue translation](#translating-the-catalogue), implementation
+and [removals](#what-can-go) remain proposals.
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -120,11 +122,66 @@ evidence that an action succeeded.
 
   Links: area Processes and rules · draws on 1548, 1058, 1354, 1365, 1488, 1506, 1507 · summary Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth.
 
+### Genetic instructions and recursive agency
+
+Mark, approving Q1 to Q10 (2027-01-01): "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."
+
+The letters give the final recommendations covered by this answer.
+The [case record](2026-09-18_wing_design_plan.md) keeps the alternatives.
+These decisions govern what can happen, not the layout of a genome,
+a particular controller, numerical settings or removal of code.
+
+**Round 1. What can evolution invent?**
+
+- **D24, Q1: The language of inherited biology (2027-01-01), refines schema.8 and bodies.6 and applies bodies.3; promoted to case 1587.** A. Grow, Produce (including release), React, Respond and Wire are the common language. Traits combine them. Extend it only for an otherwise inexpressible operation.
+
+  Links: area The sim's schema and saves · draws on 1587 · summary Grow, Produce (including release), React, Respond and Wire are the common language. Traits combine them. Extend it only for an otherwise inexpressible operation.
+
+- **D25, Q2: Structural variation and linkage (2027-01-01), refines bodies.11 and applies ecology.1; promoted to case 1588.** A+C. Linked instructions can travel together and diverge internally. Allow duplication, deletion, recombination and reconnection as well as parameter changes.
+
+  Links: area Bodies and anatomy · draws on 1588 · summary Linked instructions can travel together and diverge internally. Allow duplication, deletion, recombination and reconnection as well as parameter changes.
+
+- **D26, Q3: New substances after founding (2027-01-01), refines ecology.6 and applies processes.15 and world.8; promoted to case 1589.** A+C. Set fundamental properties and transformation laws at founding, leaving the products open. New combinations derive their properties. Independent sources can converge in function without losing provenance.
+
+  Links: area Ecology · draws on 1589 · summary Set fundamental properties and transformation laws at founding, leaving the products open. New combinations derive their properties. Independent sources can converge in function without losing provenance.
+
+- **D27, Q4: Material properties and carried substances (2027-01-01), refines ecology.6 and applies bodies.5 and bodies.14; promoted to case 1590.** A. An inherent property follows the material. A carried substance can be made, moved, accumulated and exhausted separately. Account for the matter once.
+
+  Links: area Ecology · draws on 1590 · summary An inherent property follows the material. A carried substance can be made, moved, accumulated and exhausted separately. Account for the matter once.
+
+**Round 2. What can a mind learn?**
+
+- **D28, Q5: Misleading relief (2027-01-01), refines schema.6 and applies directing.4 and record.3; promoted to case 1591.** A+C. Felt relief can teach even while a need persists. Pleasure, sensed recovery and later understanding can reinforce independently or disagree.
+
+  Links: area The sim's schema and saves · draws on 1591 · summary Felt relief can teach even while a need persists. Pleasure, sensed recovery and later understanding can reinforce independently or disagree.
+
+- **D29, Q6: Meanings of signals (2027-01-01), refines bodies.10 and applies processes.14 and mesocosm.7; promoted to case 1592.** A+C. Signalling conventions can evolve or be learned. Inherited meanings can specialize, change or differ between receivers.
+
+  Links: area Bodies and anatomy · draws on 1592 · summary Signalling conventions can evolve or be learned. Inherited meanings can specialize, change or differ between receivers.
+
+- **D30, Q7: Interests within a larger mind (2027-01-01), refines processes.12 and applies schema.2 and schema.6; promoted to case 1593.** A+C. Autonomous constituents can pursue and learn from their own objectives. Organization determines alignment; shared reinforcement can evolve.
+
+  Links: area Processes and rules · draws on 1593 · summary Autonomous constituents can pursue and learn from their own objectives. Organization determines alignment; shared reinforcement can evolve.
+
+**Round 3. How does a new individual come into existence?**
+
+- **D31, Q8: An emergent decision-maker (2027-01-01), refines schema.2 and applies bodies.1 and processes.12; promoted to case 1594.** A+C. Agents can form another subject by sustaining a shared way to perceive, decide and commit resources. Inherited structure can predispose them. Their interaction can implement the whole method.
+
+  Links: area The sim's schema and saves · draws on 1594 · summary Agents can form another subject by sustaining a shared way to perceive, decide and commit resources. Inherited structure can predispose them. Their interaction can implement the whole method.
+
+- **D32, Q9: Continuity through replacement (2027-01-01), refines bodies.1 and applies record.2 and record.3 and mesocosm.7; promoted to case 1595.** A+C. Identity follows continuing organization and supported state through even complete turnover, subject to what that form of life requires.
+
+  Links: area Bodies and anatomy · draws on 1595 · summary Identity follows continuing organization and supported state through even complete turnover, subject to what that form of life requires.
+
+- **D33, Q10: Fusion, incorporation and independent members (2027-01-01), refines record.3 and applies bodies.1 and bodies.17 and processes.12; promoted to case 1596.** A+C, with B where members remain independent. Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
+
+  Links: area Record and history · draws on 1596 · summary Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
+
 ## Phases
 
 These are four obligations on existing owners, not a build order.
-**Reading, not ruled:** the logical records, proposed algorithms and
-checks below implement the decisions. Names in tables denote data,
+**Reading, not ruled:** the logical records, algorithms and checks below
+are proposals for meeting the decisions. Names in tables denote data,
 not new public types, file formats, crates or player terminology.
 
 ### G. Procedural composition
@@ -246,11 +303,24 @@ A cyclic drainage or circulation result must not fail the recipe cycle check.
 permit both individual composition vectors and effects between payloads.
 They do not require every life to carry a fixed list of chemicals.
 
-**Reading, not ruled.** Use one inherited recipe to describe what grows,
-what it can transform and what it responds to. In
+[D24 to D27](#genetic-instructions-and-recursive-agency) settle the common
+language and what can change. Set the world's basic properties and
+transformation laws at founding. Its first inhabitants need not exhaust what those
+laws can produce. Distinguish three facts:
+
+* **What it does.** Derive properties from the combination. Two products
+  can serve the same use and differ in other respects.
+* **Where it came from.** Keep the actual sources and transformations.
+  Convergence does not restore an extinct source or its history.
+* **What carries it.** Bitterness can follow the tissue itself. A coating
+  or stored product can move and run out separately. A reading of either
+  cannot create another stock. [S8](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)
+  owns transfers and conversions.
+
+**Reading, not ruled.** In
 [Creatures](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf)
 emitters, reactions and receptors connect development, drives and
-learning. Borrow the connections. Make the same world-defined substances
+learning. Borrow the connections. Make the same derived substances
 available inside and outside bodies through actual transfers. Borrow
 [shared interaction rules](https://gamesbeat.com/the-legend-of-zelda-breath-of-the-wild-makes-chemistry-just-as-important-as-physics/)
 rather than an authored outcome for each pair.
@@ -282,9 +352,14 @@ properties of what was sensed.
 
 ##### Five genetic instructions
 
-**Reading, not ruled.** Let a gene vary a construction, not name an
-outcome. A trait is a reusable bundle of instructions. A catalogue part
-is one arrangement of those bundles. A living part is what the creature
+**Ruled, D24 and D25.** Grow, Produce, React, Respond and Wire are the
+common instructions. Add another only where composition cannot express
+the operation. A trait is a reusable bundle. Linked bundles can pass
+together while their instructions can diverge. Vary parameters and allow
+duplication, deletion, recombination and reconnection. Keep physically
+possible failures distinct from malformed definitions.
+
+**Reading, not ruled.** A catalogue part is one arrangement of bundles. A living part is what the creature
 actually managed to build. It can express several functions, fail at
 some, and lose one without losing the others.
 
@@ -340,9 +415,12 @@ rate, receptor curve or starting connection. Keep linkage, bounds,
 streams for form, color, pattern and motion, and the actual
 [policy scope](../shared/cosmograph/src/directing/policy/scoped.rs).
 Resolve the inherited revision and permitted overrides by origin.
-Duplication creates a new origin with explicit connections; deletion
-must account for consumers. Validate the expanded result before
-accepting an edit. A changed rule for descendants cannot edit a living
+Record a copy's new origin and its source. On recombination, reconnect
+by origin and compatible ports, not row position. Deletion can leave
+a well-formed receptor with nothing to detect. Do not quietly supply
+its missing partner or reject the descendant because it fares poorly.
+Reject invalid units or undefined required operations. Validate the
+expanded result before accepting an edit. A changed rule for descendants cannot edit a living
 adult. An acquired function needs its own source. In particular
 [secrete](../shared/cosmograph/src/rules/body.rs) is acquired, not a free
 starting function because Produce occurs in the recipe.
@@ -470,7 +548,7 @@ compiler runs.
 | --- | --- |
 | The mandatory `IntakePort` in [repertoire admission](../shared/cosmograph/src/repertoire.rs), the special `tissue` escape for senses and port-only equivalence in [founder selection](../shared/cosmograph/src/bodied/catalogue.rs) | Admit a supported construction independently of feeding. Compare functional outputs, not just food ports. Keep compact prefilters for genuine mouths and exchanges. [Final shape W3](2026-12-28_final_shape_plan.md#w3-readable-micro-voxel-creature-anatomy-unified-body-shading-and-3d-vtt-wildlife) owns preserving shape identity. That alone cannot supply the missing behaviors. |
 | The chain of trait and effect name tests in [`feeding_port` and `guard_organ`](../shared/cosmograph/src/repertoire/lower.rs), including the special regrowth combination | Compile all supported uses and gates to indexed capabilities. A leaf can shade, feed and defend. Keep geometry, the 15 body functions, actual stores, mechanical resistance, viable growth, severing, contact and payment. Derive a fast regrowth flag if useful. |
-| [`Guard::toxic`](../shared/cosmograph/src/ecology/guard/read.rs) as a separate source of harm from secreting cells, and blanket tolerance for a modeled payload | Use actual delivered load, transformation, susceptibility and timing. Preserve the intended defense, its price and nonchemical injury. Do not apply both shortcuts and reactions. A different result for an empty reservoir is intended, not a rounding error. |
+| [`Guard::toxic`](../shared/cosmograph/src/ecology/guard/read.rs) as a separate source of harm from secreting cells, and blanket tolerance for a modeled payload | Distinguish a property of bitten tissue from a separately delivered dose (D27). Use actual contact, transformation, susceptibility and timing. Preserve the intended defense, its price and nonchemical injury. Do not apply both shortcuts and reactions. A different result for an empty reservoir is intended, not a rounding error. |
 | Hand-listed good names in `exchange` and independent biological rules for each partnership | Compile offers, intake, conditions and costs from the same bindings. Keep [`supplies` and `bargain`](../shared/cosmograph/src/ecology/mutualism/partners.rs) as possible matchers, real carriers, simultaneous terms, physical transport, settlement, actual partners and reliance. The [16-good mask](../shared/cosmograph/src/process/port.rs) is not a body inventory limit. |
 | [`serves_need`](../shared/cosmograph/src/directing/choice.rs) guessing biological benefit from effect shape and a catch-all matter case | Compile the physical maintenance requirement, felt pressure via Respond and believed relief via Wire separately. Keep named needs, explicit account and campaign goals, welfare readings and actual conditions of survival. Hunger can be suppressed in a starving body. |
 | A fixed eight-input scorer as the only neural shape; one [pending act](../shared/cosmograph/src/schema/learned.rs) as the whole explanation of delayed learning | Express the small scorer as one motif. Keep cheap direct weights and act biases when sufficient. Bind other pathways to perceived features, attempt, expectation and outcome under L2. Retain [learned differences](../shared/cosmograph/src/directing/learn.rs), [route knowledge and scoped movement](../shared/cosmograph/src/directing/movement/roads.rs), practice, teaching and authorized transmission. |
@@ -496,7 +574,15 @@ last follows loss of support automatically. Distinguish the anatomical
 [process registry](../shared/cosmograph/src/process/registry.rs) from
 a scheduled `rules::Process`. The five instructions replace neither.
 
-**Done when** a catalogue audit accounts for every authored and generated
+**Done when** linked instructions can pass together, a copy can diverge
+and a recombined set retains its actual sources. Reconnect just one
+copy; delete its input and keep the valid but ineffective descendant.
+Reject a mistyped connection. Derive a product absent at founding from
+two independent sources. Test equivalent use, distinct origins and exact
+accounts through save and reload. Wash off a coating and empty a store
+separately: neither change removes an intrinsic property of intact tissue.
+
+A catalogue audit accounts for every authored and generated
 part, every trait contribution and each effect at each site. Compare
 bindings against source, not just admitted part counts. Every required
 use has an owner, unit, support, timing and method or a specific refusal;
@@ -695,12 +781,17 @@ rule. It reaches a shared policy only by the channels in [L4](#l4-what-can-cross
 
 ##### When agents make another agent
 
-**Reading, not ruled.** The strongest use of recursion is that the
-members can **implement** the next subject. To the level above, that
-subject has senses, a limited repertoire, continuing state and actions
-with uncertain results. Inside, each can be the work of several other
-subjects. A coordinated choice need not require an extra brain above
-the participants.
+**Ruled, [D30 to D33](#genetic-instructions-and-recursive-agency).** The
+members can **implement** the next subject. What matters is a continuing
+way to perceive, decide and commit shared resources. It can emerge from
+their interaction. An inherited structure can favor it without prescribing
+it. Autonomous members can have their own objectives and learn from
+different results. They may develop shared reinforcement. A regulator
+need not have interests; a common reward need not confer authority.
+
+**Reading, not ruled.** To the next level, expose senses, a limited
+repertoire, continuing state and actions with uncertain results. Inside,
+each can be the work of several other subjects.
 
 [TAG §3 and Algorithm 1](https://arxiv.org/pdf/2502.15425#page=4)
 wrap a level of agents as the environment (`LevelEnv`) for the level
@@ -790,13 +881,24 @@ deliberation. Roll a result up by contribution, not another transfer.
 Keep the world's causal account distinct from any learner's credit.
 A disconnected member can continue local work within surviving grants.
 
-**Change the organization independently of detail.** At growth,
-departure, fission or succession, rebind surviving endpoints and
+**What continues (D32 and D33).** Follow the organization and the state
+it actually supports. A form can require a particular organ or survive
+replacement of every original member. Neither attachment nor loss of
+contact alone changes the number of minds. Distinguish:
+
+| Resulting organization | Whose experience survives |
+| --- | --- |
+| Independent members constitute a larger subject | They remain learners. The composite has only what its method and channels support. |
+| Two minds integrate into one | The fused mind may retain memories from both. Preserve conflicting recollections and their sources rather than reconciling them into a false fact. |
+| One mind incorporates part of another | Follow the continuing mind. Trace the particular faculties or memories acquired; do not import the other's entire experience by default. |
+| A shared mind actually divides (1411) | Each successor retains the whole experience still held, then learns separately. Daughter stocks partition. |
+
+**Proposed handling.** At growth, departure, fusion, incorporation,
+fission or succession, rebind surviving endpoints and
 revalidate outstanding authority. Keep costs already paid and delivered
 reports; route or expire things still in flight by their actual path.
-On real [division of a shared mind](2026-12-14_cosmograph_simplification_plan.md)
-each successor retains the experience still held, then learns separately.
-Daughter stocks still partition. A cohort split does not split a mind.
+Keep [mind continuity](2026-12-14_cosmograph_simplification_plan.md)
+distinct from splitting or merging a cohort.
 A queen's death can end reproduction without making her the previous
 owner of every decision. Aggregate or expand the implementation behind
 a boundary only if it preserves binding choices, capacities, delays,
@@ -814,7 +916,29 @@ accepted dates, mandates, debits, delivered reports and pending learning
 exactly with uninterrupted execution under the same model. Change
 detail separately and check the protected facts, not identical tactics.
 
+Give a member and its group conflicting feedback, then connect a shared
+reward. Check who learns and who can spend in both arrangements. Preserve
+identity across complete supported turnover and a temporary outage.
+Contrast loss of an indispensable support. For each row above check
+decision ownership, accessible memories, origins and obligations before
+and after reload. Neither attachment nor a change of solver grants access.
+An integrated mind can remember two incompatible reports without either
+becoming world truth.
+
 #### L2. What a learner can change
+
+**Ruled, D28 and D29.** Felt relief can reinforce a choice while the
+underlying need persists. Pleasure, sensed recovery and later understanding
+can teach independently, with different signs. A mind can learn to distrust
+its own relief, or never connect the harm to the act. A signal must travel,
+but its meaning can evolve or be learned by senders and receivers.
+An inherited interpretation can specialize or change. Two populations
+can read the same call differently; another species can exploit it.
+
+**Reading, not ruled.** Distinguish sensing the carrier, interpreting
+the cue and trusting the sender. Record which feedback reached this
+learner, through which path, for which attempt and when. Never infer
+sensed recovery from a hidden ledger entry.
 
 Express the applicable inherited
 basis, local specialization and member differences by origin, not by
@@ -1003,9 +1127,9 @@ ground truth. Bind the resulting attempt to its actual outcome.
 | Repeated demand on limited capacity | A proposed structural change with its own cost and predicted use | A new hidden unit created implicitly by fitting a table or by opening the inspector |
 
 Keep eligibility for credit separate from whether the outcome is good.
-Update a bounded personal difference from the signed outcome and the
-inputs active for that choice. Where consequences arrive late, match the
-pending attempt, purpose and interval; expire or settle it once. Treat
+Use the sign and timing of each received signal and the inputs active for
+that choice. Match delayed feedback to the attempt, purpose and interval;
+credit a contribution once. An early reward need not close a later path. Treat
 recognition of a new context and improved actuator timing as separately
 measurable. The explanation should identify candidate, perceived cue,
 advice, learned influence, physical refusal and subsequent change where
@@ -1573,6 +1697,13 @@ diverge without editing their source. Break a provider's route and
 verify the effect on actual intake and care; rename a role and verify
 unchanged decisions.
 
+Hold a deficit constant while varying felt relief. Let only a learner with
+the connection reinforce the choice. Delay sensed harm and vary access
+to later evidence independently. Track immediate preference, later credit
+and the real deficit separately. Hold the carrier fixed across divergent
+interpretations, change only the sender's reliability, then break the
+channel. Check learned convention, inherited bias and trust separately.
+
 Holding inherited structure fixed, show a changed weight,
 a rewired connection, a paid addition and a retirement, each separately
 observable after reload. Change only a perceived target difference and
@@ -1644,6 +1775,12 @@ ready)` response limits is settled in `bodies` D3 (case 1547).
 The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md#give-a-choice-to-the-right-subject)
 distinguishes a collective policy from a population estimate. S governs
 what must survive when either acts at a different resolution.
+
+**D24 to D33 across scales.** A common inherited bundle does not make
+members interchangeable. Keep consequential variations, exposed shares,
+different interpretations and conflicting interests through changes of
+detail. [Daily settlement](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
+checks that grouping neither fuses minds nor erases a distributed subject.
 
 **Ruled ([1557 and 1558](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
 The rows below describe site tiers. Keep the followed site's protection.
@@ -1784,6 +1921,15 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+- **2027-01-01 · Limits of the existing mechanisms.** [Generated parts](../shared/cosmograph/src/catalog/generate.rs)
+  pair one trait with one effect; 54 of 100 authored parts have multiple
+  effects. [Cell variation and role changes](../shared/cosmograph/src/systems/vary.rs)
+  are narrower than D25. The [relief test](../shared/cosmograph/src/directing/pass_start_tests.rs)
+  removes a real pressure, moving mood from −10 to 0 while holdings fall
+  from 10 to 9. It checks bond credit in both execution modes, not learning
+  from misleading relief. [Collective tests](../shared/cosmograph/tests/society_collective/strategy.rs)
+  check existing authority, not the emergence or fusion of minds.
+
 - **2027-01-01 · Catalogue and executable parts on main.** The
   [catalogue](../shared/cosmograph/src/catalog/tests.rs) combines 80
   traits and 68 effects into 100 authored and 172 generated parts.
@@ -1923,6 +2069,10 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Recorded D24 to D33 (1587 to 1596). Updated G and L
+  and their checks. The five instructions and conditions for agency are
+  ruled; catalogue conversion, controller design and deletions remain open.
 
 - **2027-01-01.** Mapped the catalogue to five proposed instructions,
   identified removable special cases and specified how members can

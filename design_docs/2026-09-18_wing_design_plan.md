@@ -16967,6 +16967,105 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       Outcome: refines ecology.6. Lift the body-only restriction in [the trophic grammar's stop rules](../mesocosm/design_docs/archive_docs/2026-10-10/2026-09-04_trophic_grammar_plan.md#3-stop-rules), carried into S8. The [August memo](../mesocosm/design_docs/2026-08-29_elements_and_traits_memo.md#history-of-the-two-restrictions) called it ruled; a separate earlier answer from Mark has not been established. This permits reactions, without prescribing a reaction language or changing material accounting.
       Links: area Ecology · draws on 1007, cosmograph-architecture D38 · plans cosmograph-architecture, composition-and-behavior, daily-settlement, sim · summary Payloads may act on one another as well as on bodies. Effects follow from interacting properties.
 
+1587. **The language of inherited biology.**
+      2027-01-01. Genetic instructions and recursive agency, round 1, Q1. Are the five instructions the actual language of inherited biology?
+      A (Recommended). Make the five the common language. Traits become reusable combinations. Add another instruction only when something genuinely cannot be expressed.
+      B. Close the vocabulary permanently at five.
+      C. Keep the five alongside independently programmed biological traits.
+      Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."
+      Outcome: refines schema.8 and bodies.6 and applies bodies.3. Selected option: A. New traits ordinarily require data. The five still rely on native capacities and processes. This does not approve a particular encoding or retire code.
+
+      Links: area The sim's schema and saves · draws on 1233, 1505, 1581, 1585, 1586, composition-and-behavior D24 · plans composition-and-behavior, cosmograph-architecture, daily-settlement, sim · summary Grow, Produce (including release), React, Respond and Wire are the common language. Traits combine them. Extend it only for an otherwise inexpressible operation.
+
+1588. **Structural variation and linkage.**
+      2027-01-01. Genetic instructions and recursive agency, round 1, Q2. Can evolution change the structure of a genetic program?
+      A (Recommended). Allow duplication, deletion, recombination and reconnection of instructions, alongside parameter variation.
+      B. Restrict structural variation to combinations of established instruction bundles.
+      C. Allow linked bundles to be inherited together while their internal instructions can subsequently diverge.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines bodies.11 and applies ecology.1. Selected combination: A+C. A pathway and its copy can acquire different uses. Physically possible failures are legitimate outcomes. This sets neither mutation rates nor a repair algorithm.
+
+      Links: area Bodies and anatomy · draws on 491, 563, 583, 1353, 1587, composition-and-behavior D25 · plans composition-and-behavior, cosmograph-architecture, daily-settlement, sim · summary Linked instructions can travel together and diverge internally. Allow duplication, deletion, recombination and reconnection as well as parameter changes.
+
+1589. **New substances after founding.**
+      2027-01-01. Genetic instructions and recursive agency, round 1, Q3. Can life introduce a substance that didn't exist when the world was generated?
+      A (Recommended). Establish the world's fundamental properties and transformation laws at founding. Allow organisms to produce previously unseen combinations with derived properties.
+      B. Establish the complete vocabulary of possible substances at founding. Evolution discovers uses for them.
+      C. Allow unrelated lineages to independently arrive at functionally equivalent substances, retaining distinct provenance.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines ecology.6 and applies processes.15 and world.8. Selected combination: A+C. Novelty grants neither a new fundamental quantity nor a free source. A substitute cannot retroactively become the lost lineage’s product.
+
+      Links: area Ecology · draws on 1007, 1420, 1586, 1587, composition-and-behavior D26 · plans composition-and-behavior, cosmograph-architecture, sim, daily-settlement · summary Set fundamental properties and transformation laws at founding, leaving the products open. New combinations derive their properties. Independent sources can converge in function without losing provenance.
+
+1590. **Material properties and carried substances.**
+      2027-01-01. Genetic instructions and recursive agency, round 1, Q4. Is chemistry a property of matter or a quantity of its own?
+      A (Recommended). Support both. Some properties belong to the material itself. Other substances are separately produced, transported, accumulated and exhausted.
+      B. Represent every chemically active constituent as a separately accounted quantity.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines ecology.6 and applies bodies.5 and bodies.14. Selected option: A. Bitter tissue can stay bitter after its coating washes off or its reservoir empties. The same effect need not have the same physical support.
+
+      Links: area Ecology · draws on 872, 873, 1585, 1586, 1589, composition-and-behavior D27 · plans composition-and-behavior, cosmograph-architecture, sim, daily-settlement · summary An inherent property follows the material. A carried substance can be made, moved, accumulated and exhausted separately. Account for the matter once.
+
+1591. **Misleading relief.**
+      2027-01-01. Genetic instructions and recursive agency, round 2, Q5. Can a creature be physiologically deceived into learning the wrong thing?
+      A (Recommended). Let experienced relief reinforce behavior even when the underlying need remains unmet.
+      B. Let apparent relief influence current decisions, but require separately sensed functional improvement before reinforcing the behavior.
+      C. Allow multiple independent reinforcement pathways, including immediate pleasure, physical recovery and later understanding.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines schema.6 and applies directing.4 and record.3. Selected combination: A+C. A mind may learn to distrust its pleasure, or never make the connection. Learning does not repair the underlying deficit.
+
+      Links: area The sim's schema and saves · draws on 1345, 1484, 1575, 1587, composition-and-behavior D28 · plans composition-and-behavior, cosmograph-architecture, daily-settlement, sim · summary Felt relief can teach even while a need persists. Pleasure, sensed recovery and later understanding can reinforce independently or disagree.
+
+1592. **Meanings of signals.**
+      2027-01-01. Genetic instructions and recursive agency, round 2, Q6. Can creatures invent the meaning of their signals?
+      A (Recommended). Allow signals to acquire meaning through evolution and experience between senders and receivers.
+      B. Define the meaning of every signal in the world rules. Creatures learn when to use and trust them.
+      C. Support inherited meanings that can subsequently change, specialize or be interpreted differently.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines bodies.10 and applies processes.14 and mesocosm.7. Selected combination: A+C. A third species can exploit an established interpretation. A real channel is still required. Recognizing a signal, interpreting it and trusting it differ.
+
+      Links: area Bodies and anatomy · draws on 1079, 1229, 1512, 1576, 1587, composition-and-behavior D29 · plans composition-and-behavior, cosmograph-architecture, daily-settlement, sim · summary Signalling conventions can evolve or be learned. Inherited meanings can specialize, change or differ between receivers.
+
+1593. **Interests within a larger mind.**
+      2027-01-01. Genetic instructions and recursive agency, round 2, Q7. Do the constituent agents of a larger mind have their own interests?
+      A (Recommended). Each genuinely autonomous constituent can have its own objectives and reinforcement.
+      B. Constituent agents learn according to the larger subject's objective while participating in its decisions.
+      C. Allow organization to determine how closely local interests are aligned, including the evolution of shared reinforcement.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines processes.12 and applies schema.2 and schema.6. Selected combination: A+C. Allow cooperation, specialization, defection and conflict. A local regulator need not have interests. Sharing a reward does not transfer decision rights.
+
+      Links: area Processes and rules · draws on 1389, 1529, 1576, 1591, composition-and-behavior D30 · plans composition-and-behavior, cosmograph-architecture, daily-settlement, sim · summary Autonomous constituents can pursue and learn from their own objectives. Organization determines alignment; shared reinforcement can evolve.
+
+1594. **An emergent decision-maker.**
+      2027-01-01. Genetic instructions and recursive agency, round 3, Q8. Can a new level of agency emerge without being explicitly specified in a genome?
+      A (Recommended). Allow a functioning organization of agents to constitute another agent when it develops a continuing way to perceive, decide and commit shared resources.
+      B. Require an inherited or authored collective structure before a higher-level subject can exist.
+      C. Allow inherited structures to predispose organisms toward particular forms of collective organization.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines schema.2 and applies bodies.1 and processes.12. Selected combination: A+C. A separate central brain is optional. Synchrony alone is insufficient. Only a constitutive group decision or process can establish a polity.
+
+      Links: area The sim's schema and saves · draws on 1389, 1529, 1576, 1593, composition-and-behavior D31 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Agents can form another subject by sustaining a shared way to perceive, decide and commit resources. Inherited structure can predispose them. Their interaction can implement the whole method.
+
+1595. **Continuity through replacement.**
+      2027-01-01. Genetic instructions and recursive agency, round 3, Q9. What preserves the identity of a composite agent as its constituents change?
+      A (Recommended). Continuity follows the sustained organization and its supported state, even through complete replacement of its original members.
+      B. Require a continuing physical anchor, such as a particular brain, nucleus, queen or founding core.
+      C. Let different forms of life have different requirements for maintaining that continuity.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines bodies.1 and applies record.2 and record.3 and mesocosm.7. Selected combination: A+C. Some forms need a particular organ; others can replace every part. Interrupted communication alone does not divide a mind.
+
+      Links: area Bodies and anatomy · draws on 1220, 1389, 1411, 1576, 1594, composition-and-behavior D32 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Identity follows continuing organization and supported state through even complete turnover, subject to what that form of life requires.
+
+1596. **Fusion, incorporation and independent members.**
+      2027-01-01. Genetic instructions and recursive agency, round 3, Q10. Can two formerly independent minds genuinely become one?
+      A (Recommended). Allow genuine fusion. A newly integrated mind can retain supported memories from both predecessors, including contradictory experiences and their origins.
+      B. Independent minds can form a higher-level agent but always remain distinct underneath.
+      C. Allow asymmetric incorporation, where one mind persists and assimilates some of another's faculties or memories.
+      Approval: Mark’s answer covering Q1 to Q10 in 1587.
+      Outcome: refines record.3 and applies bodies.1 and bodies.17 and processes.12. Selected combination: A+C, with B where members remain independent. The resulting organization decides. B describes coexistence, not a universal ban on fusion. Attachment alone grants neither fusion nor access. Case 1411 still governs actual division.
+
+      Links: area Record and history · draws on 1236, 1389, 1410, 1411, 1576, 1594, 1595, composition-and-behavior D33 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
