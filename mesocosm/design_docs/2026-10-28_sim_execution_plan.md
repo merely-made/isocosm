@@ -3,6 +3,7 @@
 **Status · 2027-01-01:** E3, E5 and [E6c](#what-runs-together) apply
 1557, 1558, 1560, 1563, 1567, 1569 to 1572, 1578 and 1581 to 1584.
 Mixed-period settlement, retention and parallel work are ruled.
+[Minute and daily integration](#joining-minute-and-daily-work) maps the running paths to E6c.
 The record layouts and implementation remain proposed.
 
 **Status · 2026-12-26:** D86: realized individuals live in shipyard (case 1463). E9 still waits on whether the record of note wants hand-written stores.
@@ -908,6 +909,11 @@ under ordinary [scheduling](../../shared/cosmograph/src/schedule/mod.rs).
 The unit of work is a due process over participants with access to one
 another. It is neither a member, a site nor a frame.
 
+**Scope of replacement.** The [live day step](../../design_docs/2026-12-24_daily_settlement_plan.md#the-model)
+already works on Cosmograph's population. Keep its working reductions
+and replace competing local allocations at the [join](#joining-minute-and-daily-work).
+The following instruction concerns the separate draft runner.
+
 **Replace, do not synchronize.** Take the draft population solver's
 compilation of traits, allocation of integer shares and settlement of
 population distributions into Cosmograph. Keep reusable arithmetic
@@ -950,14 +956,12 @@ cannot reserve stock. On failure use only preselected branches or
 timely reflexes and trained responses within the original decision budget.
 Charge actual attempts. Reassigning a share (1552) is a separate decision.
 
-**Proposed join.** Connect the [minute scheduler](../../shared/cosmograph/src/schedule/mod.rs)
-and [daily operator](../../shared/cosmograph/src/population/dynamics/commit.rs)
-at the shared balance and ordered pass. Identify the one owner of each
-share, time interval and payment. A body estimate contributes eligible
-shares; it cannot average away a particular obligation. Supply actual contributions for [reliance
-discovery](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
-(1560) even on an unwatched day. A query about potential providers issues
-neither a claim nor a wake. See [mixed-clock checks](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#implementation-and-existing-work).
+**Proposed join.** [Joining minute and daily work](#joining-minute-and-daily-work)
+uses this contract. An estimate of eligible shares cannot average away
+a particular obligation. Supply actual contributions for [reliance
+discovery](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#derive-reliance-and-history-from-the-same-result)
+(1560) even on an unwatched day. An inquiry about merely possible
+providers issues neither a claim nor a wake.
 
 **Ruled (1555, [Processes 7](../../design_docs/doctrine.md#processes-7-time)).**
 Index rare changes, arrivals and threshold crossings. Frequent work
@@ -1023,6 +1027,35 @@ canonical order for discrete remainders. When a storage split bisects
 one opportunity, draw once for that opportunity and allocate its results,
 not once per piece. A rejected step leaves the opening state and due work
 intact.
+
+#### Joining minute and daily work
+
+**Reading, not ruled.** The integration point is before ownership of an
+input changes. Returning an adjustment after both solvers have spent it
+would require undoing decisions that saw the wrong balance. These are
+operations on the four records above, not another set of records.
+
+| Code to change | Responsibility at the boundary |
+| --- | --- |
+| [`advance_active` and `scheduled`](../../shared/cosmograph/src/schedule/mod.rs), [`step_places`](../../shared/cosmograph/src/population/dynamics/commit.rs) | Expose the next due interaction from each path, including arrivals, hosted turns, clock changes and the earliest affected threshold. Bound the elapsed reduction by that cut. Finish work strictly before the contested pass under the old conditions. Respect world order among distinct passes at the same date. |
+| [`settles` and `minute_places`](../../shared/cosmograph/src/population/dynamics/mod.rs), [rows](../../shared/cosmograph/src/population/dynamics/rows.rs) | Replace the site-only exclusion where methods mix. For each represented share, process and interval identify exactly one producer and its settled-through position. Subtract any lifted exception before reducing the remainder. Keep the followed-site rule. On a local refusal return the unspent interval to an admissible producer, never replay its elapsed prefix. |
+| [`Frame`](../../shared/cosmograph/src/schedule/frame.rs), [day arithmetic](../../shared/cosmograph/src/population/dynamics/allocate.rs), [day growth](../../shared/cosmograph/src/population/dynamics/day/growth.rs) | Separate asking from awarding. Offer both paths' quantities in common units against the same opening. Include constraints outside the local row: lot, destination capacity, passage, subject time or shared provider. Trace overlaps transitively, including two bids connected through a third. Keep a local allocator only when it covers that whole contest and implements its rule. |
+| [Projects and their debits](../../shared/cosmograph/src/projects/debit/types.rs), [journeys](../../shared/cosmograph/src/journey.rs), [execution](../../shared/cosmograph/src/execute.rs) | Check outstanding rights and occupied time before granting. Bind grants to actual inputs. Feed them into existing effect and row arithmetic **instead of** allowing another draw or local spend. Separate paid effort from unspent rights; a prepared alternative still needs its own inputs. Apply the process's transfer rule to unused shares within the original contest. |
+| [Publication](../../shared/cosmograph/src/stage/publication.rs), [writeback](../../shared/cosmograph/src/population/dynamics/commit.rs) and [journal](../../shared/cosmograph/src/simulation.rs) | Validate the combined candidate. Pass gross contributions and actual effects forward before merging. Advance each producer only through the settled instant; retain residues and the unfinished interval. Later passes in this operation see the result. Keep the entire operation reversible through [outer acceptance](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#what-acceptance-must-cover). |
+
+**Interaction check.** Extend [the scheduling tests](../../shared/cosmograph/tests/schedule.rs)
+and [day tests](../../shared/cosmograph/src/population/dynamics/tests/rings.rs)
+with a release, a journey arrival and a hosted turn inside the same
+background span. Change the arrival from before to after the last useful
+pass, then to the pass itself. Account for the travelling quantity at
+every cut. Compare a split requested by the caller with one forced by
+the interaction: identical accepted grants, effort, contributions, next
+draw and residual intervals with the same model. Make one claim cross
+two source accounts, and put its competitors on different paths. Reverse
+enumeration and vary callback budgets. Fail if the paths award separately,
+if equal dates erase a priority boundary or if a local refusal recharges
+the prefix. Repeat with a fully specified transfer and an inseparable
+coupling; report exactly which work changed clock.
 
 #### Pacing and runaway protection
 
@@ -1378,6 +1411,14 @@ Remembered per-part hashes make that proportional to what changed.
 
 ## Findings
 
+- **2027-01-01 · E6c.** [`advance_active`](../../shared/cosmograph/src/schedule/mod.rs)
+  calls `settle_day` around spans. Inside `scheduled` a queued process
+  gets its own pass, with a frame where applicable and planning for
+  `takes_shared`. [`step_span`](../../shared/cosmograph/src/population/dynamics/commit.rs)
+  reads residents separately. [`Claims::award`](../../shared/cosmograph/src/population/dynamics/allocate.rs)
+  handles a supply, not joint bids across paths. A common clock and
+  population already exist; the shared contest does not.
+
 - **2026-12-22 · E6c.** [Exchange scheduling](../../shared/cosmograph/src/schedule/exchanges.rs)
   checks estimated remaining evaluations and charges actual ones.
   [Session](../../shared/cosmograph/src/history.rs) already accumulates
@@ -1477,6 +1518,8 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2027-01-01.** Mapped E6c to the running minute and day operators, their writeback and mixed-interval checks. Design only.
 
 - **2027-01-01.** Applied 1563, 1567, 1569 to 1572, 1578 and 1581 to 1584 to E3, E5 and E6c. Design only.
 
