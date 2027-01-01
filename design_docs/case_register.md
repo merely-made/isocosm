@@ -273,6 +273,8 @@ three design docs that cite it. The record holds the words.
 | 1529 | Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1532 | Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1548 | Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
+| 1551 | Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1552 | Each process declares whether an unused share can pass to another claimant in the same opportunity. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 
 ## Ecology
 
@@ -507,7 +509,7 @@ three design docs that cite it. The record holds the words.
 | 873 | Defence compares the final pass-granted bite on the protected part, not the planned bite; admission uses the same grant. | none |
 | 1049 | A shared presentation skin in isometer's body adapter draws bodies inside declared extents, palette from matter; sim-off creatures keep pack classes. | none |
 | 1071 | Sensing separates the active from the inert: a baseline sense by the form's own means, body first; organs extend it; the ladder runs inert, sensing, sentient, sapient. | [DOC README](DOC_README.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
-| 1079 | World agency is a three-way world setting; members keep a prior reading per sense; use shapes conducting networks; influence fields share reach's machinery; non-neural bodies join systems slowly. | [DOC README](DOC_README.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1079 | World agency is a three-way world setting; members keep a prior reading per sense; use shapes conducting networks; influence fields share reach's machinery; non-neural bodies join systems slowly. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 | 1085 | A body's speed is a world baseline scaled by size times an anatomy factor, relative to the route's difficulty; it bounds the handback and out-of-view travel. | [seed bank](../mesocosm/design_docs/2026-11-08_seed_bank_brief.md) |
 | 1087 | Speed's anatomy factor follows leg length by the Froude rule, stride capped by joint swing; legless bodies move in body lengths per second. | none |
 | 1088 | Each joint carries an axis and an angle range drawn per lineage within its form; animation, stride and foot placement keep within them. | [denizen](2026-11-02_denizen_plan.md), [creature lineages foundation](../mesocosm/design_docs/2026-12-02_creature_lineages_foundation_brief.md) |
@@ -625,6 +627,7 @@ three design docs that cite it. The record holds the words.
 | 1538 | A replacement starts from the chosen save point and drops the old suffix on the revised path. Preserve the source. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1539 | Bound the working tail independently of immutable history referenced by other paths. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1540 | Store shared history beside session bookmarks. Standalone traces and campaign files stay portable. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1549 | Record consequential losses and recoveries of established dependencies even without intention or attempt. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## World generation
 
@@ -730,7 +733,7 @@ three design docs that cite it. The record holds the words.
 | 1425 | Found established regional ranges. Isolated places can have distinctive natives at the start without inventing past events. | [one product](2026-11-28_one_product_plan.md), [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1426 | Found the cause, age, rock and activity of a range. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1427 | Require an ocean connection for sea flooding. Account for inland water separately. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
-| 1428 | Let water and living cover affect rain downwind and the ecology it supports. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
+| 1428 | Let water and living cover affect rain downwind and the ecology it supports. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1429 | Found a region with the sources and populations that affect it. Preserve them on arrival. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1431 | Fit optional kinds, ranges and proportions to local support. Preserve the seed, geography, requirements and explicit settings. Explain conflicts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [mesocosm game](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md) |
 | 1440 | Uses derive from rooms and facilities. Restoring a use can leave a grievance, request for payment or quest. | [DOC README](DOC_README.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md), [DOC README](../eponym/design_docs/DOC_README.md) |
@@ -792,7 +795,7 @@ three design docs that cite it. The record holds the words.
 | 862 | The existing native bond and scheduled chooser suffice for directed travel; no extra impression filter, trust threshold or motivation layer. | none |
 | 866 | A native act records participation in every goal it actually served; no primary goal discards the others. | none |
 | 876 | Location identity is learned by explicit native observation or telling; member sites and extent are disclosed separately. | none |
-| 1010 | An arc's parts are things the sim has; an arc is a derived thread, never stored; a game makes its statement; the storyteller is the world entity's agency. | [DOC README](DOC_README.md) |
+| 1010 | An arc's parts are things the sim has; an arc is a derived thread, never stored; a game makes its statement; the storyteller is the world entity's agency. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 | 1051 | A lineage's small integer policy scores the chooser's offered processes from its terms and recurrent state; deliberative fauna carry one, non-choosers grow by grammar. | [sim host](2026-11-12_sim_host_brief.md), [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md) |
 | 1054 | Under each bond a creature keeps trust per kind of direction, learned from outcomes; it speeds, slows or refuses directions and carries as the bond does. | [mesocosm overlay](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md), [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_brief.md) |
 | 1055 | Sapience is read from behaviour (novel directions, imitation, tool use); a lineage is sapient by a share of passing members, and any passing individual may be driven. | [creature minds](../mesocosm/design_docs/2026-10-31_creature_minds_brief.md), [ecology from bodies](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
@@ -836,6 +839,7 @@ three design docs that cite it. The record holds the words.
 | 1517 | A member can value outcomes for particular others, including across species. Concern is distinct from the ability to provide care. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1518 | Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1522 | Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1550 | Following a history retains relevant evidence from then on at the detail produced, without changing simulation detail or disclosure. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## Presentation
 
@@ -1098,7 +1102,7 @@ three design docs that cite it. The record holds the words.
 | 1230 | Only a colony's reproductives breed; losing the queen is a crisis; daughter colonies from nuptial flights are the lineage's critters for succession. | none |
 | 1231 | A colony plays live, ridden or watched, and its colony-level choices also fall due at colony events, whichever view the player holds. | none |
 | 1244 | The player is the lineage's continuity: in one body at a moment, and at larger scales acting only through regard, learning and selection; world-scale levers are earned. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
-| 1248 | The world itself is the top world-class lineage, held by regard read from the web's health, its levers the bounded offsets, time's flow and cycles. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
+| 1248 | The world itself is the top world-class lineage, held by regard read from the web's health, its levers the bounded offsets, time's flow and cycles. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1249 | Time runs at play speed only while something attended needs it and otherwise passes over the coarse step, aiming at a round of an hour or two as a measured bar. | [living world](2026-12-26_living_world_plan.md), [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1251 | Mesocosm's v1 is the middle scale's solo loop with members learning, the world map read-only between rounds, at 1249's tempo; the other kingdoms and levers after. | [game spine](../mesocosm/design_docs/2026-11-25_game_spine_brief.md) |
 | 1382 | Offer every local review to the player, with explicit delegation. | [biological continuity](2026-12-13_biological_continuity_plan.md), [lineage rounds](../mesocosm/design_docs/2026-11-09_lineage_rounds_plan.md) |

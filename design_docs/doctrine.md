@@ -383,9 +383,11 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs 
 
 Populations act without representative bodies or IDs for every member.
 Track habitat, lineage, subclade, form, stage, stocks and joint variation.
-A configurable group cap per place merges the closest pair first to keep
-rare traits. Attended sites index individuals by awake site in Shipyard
-(1463, 1491). Surrounding sites settle hourly, distant sites daily.
+Keep physical arrangements that change function, even unattended. Equal
+mass can hide unequal light capture. At a place's configurable group cap
+merge the closest eligible pair first to keep rare traits. A common body
+requires functional equivalence. Index attended individuals by awake site
+in Shipyard (1463, 1491). Surrounding sites settle hourly, distant sites daily.
 Respect what members know, their assignments, kin and commitments.
 Derive rates from mass, interacting traits, overlap and actual eligibility.
 Draw by seed, restore accounts once and replay deterministically.
@@ -395,11 +397,11 @@ resolution of the same act. Preserve personal histories without inventing
 player teaching. Require conservation, persistence across seeds, expected
 responses to disturbances and unchanged totals on drawing out and folding back.
 
-*Owed:* awake-site Shipyard indexing in `cosmograph` (`final-shape`).
+*Owed:* awake-site Shipyard indexing and preserving functional layout through daily growth and merging.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508 · summary Choice models can differ by scale. Keep exact accounts and personal histories; qualify on multi-seed survival, disturbances and changes of detail.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551 · summary Choices may differ by scale. Preserve accounts, personal histories and consequential structure. Qualify ecological outcomes across seeds and changes of detail.
 
-*Refined 2026-12-28 from case 1508. Mark: "3, 1 for inspiration if that works (or broad similarity with differences is ok too!), but three is totally fine!"*
+*Refined 2026-12-31 from case 1551. Mark: "3A" (preserve consequential structure).*
 
 ### Processes 7. Time
 
@@ -434,13 +436,17 @@ identity order decides nothing. When access is contested, opportunity,
 condition and competitive traits determine full, partial and failed access.
 Carry those outcomes into reserves, preserving their distribution and any
 individual consequences. Equal opportunity need not mean equal intake.
+If a claimant cannot use its share, the process states whether another
+eligible claimant can take it in the same opportunity or must wait.
+Only unused amounts are released. Costs already incurred stand.
 
 *Implementation status:* the account allocator still uses proportional
-shares; meal allocation is separate. The population distribution is owed.
+shares; meal allocation is separate. Population distributions and
+process-specific reuse of failed claims are owed.
 
-Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9 · summary Choices and competition divide finite resources; actual access changes reserves.
+Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9, 1552 · summary Competition allocates finite resources. Each process decides whether a failed claim leaves its unused share available immediately.
 
-*Refined 2026-12-14 (Mark: "9a; that sounds like site conditions, then cohort dynamics, then individual stores?").*
+*Refined 2026-12-31 from case 1552. Mark: "4C" (make this a property of the process).*
 
 ### Processes 9. Fights
 
@@ -792,12 +798,12 @@ on a lineage cannot use it; a rare material is a rare critter, and an
 extinction ends a material. Microbes die all the time and leave their matter
 in the ground.
 
-*Not yet built:* microbes giving matter back; the rule is tried in the daily
-settlement plan (S6) and awaits its ruling.
+*Built:* hosted stocks return matter to soil under daily-settlement D8
+(S6 and living-world W3, worlds without local reserves).
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
 
-*Refined 2026-12-24 from daily-settlement D6. Mark: "Microbes are dying all the time, right?"*
+*Applied 2026-12-26 from daily-settlement D8. Mark: "yes and yes, i suppose" (the first yes on microbial return).*
 
 ### Ecology 7. Routes to an ability
 
@@ -1187,29 +1193,27 @@ Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331, 133
 
 ### Record 2. Three tiers of keeping
 
-The ambient (the soup) is regenerated from basic facts; a thing of note
-carries a note, made by the sim as a player would make one; legend never
-fades. The record of significant events (unprecedented, legendary or
-narratively significant) is never lossy, and the hagiograph judges promotion
-by novelty, quality and relevance. Noting and promotion are world events;
-collection and merging are work on the record. Collection is roots and
-reachability: a thing of note is kept while something reaches it from a root
-(what players attend, asserted facts a live thing relies on, pending due
-events, legend), and collected only when nothing reachable could tell it from
-its regenerated self, counts and masses conserved. It sheds in steps: the full
-individual, a stub an event names it by, then the event alone. Picking a
-subject counts at its own scale. Minor interactions fade. An enduring bond
-can keep the parties identifiable without keeping their bodies instantiated.
-Authors retract their collaborative facts; retracting another's
-needs a recognized proposal. Issue a fresh active checkpoint without the fact;
+Regenerate the ambient (the soup) from basic facts. The sim notes things
+of note as a player would. Legend never fades. Keep significant events
+(unprecedented, legendary or narratively significant) losslessly. Include
+consequential losses and recoveries of established dependencies (Directing 7).
+The hagiograph judges promotion by novelty, quality and relevance. Noting
+and promotion are world events; collection and merging are record work.
+Roots include player attention, asserted facts relied on, pending events
+and legend. Following a history keeps relevant evidence from then on at
+its original detail (Directing 5). Collect only when nothing reachable
+could tell the difference from regeneration. Conserve counts and masses.
+Shed from individual to named stub to event alone. Picks count at their
+scale. Minor interactions fade. A bond can keep identities without bodies.
+Authors retract their collaborative facts. Retracting another's needs a
+recognized proposal. Issue a fresh active checkpoint without the fact;
 the original log stays under its retention policy.
 
-*Not yet built (sim plan, S4):* graded collection. Today collection folds
-only exactly equivalent state.
+*Owed:* graded collection (sim S4), dependency histories and passive follows.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3 · summary Bonds can outlast the interactions that formed them; preserve significant history and retraction rights.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550 · summary Keep significant history including changes to established dependencies. Following a history preserves evidence prospectively.
 
-*Refined 2026-12-14 (Mark: "stuff should forget minor, transient interactions and be absorbed back into the general population").*
+*Refined 2026-12-31 from cases 1549 and 1550. Mark: "1A, 2A" (established dependencies and keeping evidence at the detail produced).*
 
 ### Record 3. Memory is local and fades
 
@@ -1776,29 +1780,26 @@ Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 
 
 ### Directing 5. Attention
 
-Cosmograph takes a pick at its own scale. Picking a kind can show several
-sites; entering one need not identify its occupants. Picking an individual
-or an act that distinguishes one establishes that identity. Modules own
-gestures and how players influence the environment. Attention includes
-played subjects, pins, picks and the game's own care. A
-player's event stream carries what is attended. Survival filters through what
-the played critter knows and the reach. A location's identity is learned by
-observation or telling, its members and extent disclosed separately. The tier
-line is directing's: a near view can draw detail without asserting a history
-for everyone it shows. Individual resolution follows consequential
-differences (Processes 6). The rendered area's size is measured: the largest window that renders
-and simulates inside 16.7 ms on the matched fixture. A member keeps its tier
-until it has been out of that tier's area for a band of ticks, a world rule,
-so the view's sweeps and the edge do not churn. Travel crosses site borders
-map by map, the lift hidden in the crossing; seamless is a later world
-setting.
+Picking a kind may show several sites. Entering one need not identify
+occupants. Picking or distinguishing an individual establishes identity.
+Modules own gestures and influence. Played subjects, pins, picks and game
+care shape the stream. Survival filters by the played subject's knowledge
+and reach. Learn a location by sight or report, its extent and members
+separately. A history follow keeps relevant evidence from then on without
+changing simulation detail, knowledge or grants (Record 2). It differs
+from an examination or pin that can bring a site onto the minute clock.
+A near view can draw detail without establishing everyone's history.
+Individual resolution follows consequential differences (Processes 6).
+Measure the largest window that renders and simulates inside 16.7 ms on
+the matched fixture. Keep a member's tier until outside its area for a
+world-set band of ticks to avoid churn. Travel crosses map by map with
+the lift hidden; seamless travel is a later world setting.
 
-*Not yet built:* the tier line (the execution plan's E5); the window is
-unmeasured.
+*Owed:* passive follows and the tier line (E5); the window is unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2 · summary A pick identifies its subject at the chosen scale; drawing a site does not identify every occupant.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550 · summary A pick identifies at its own scale. A history follow keeps evidence without switching the solver or granting knowledge.
 
-*Refined 2026-12-14 (Mark: "you just pick, for cosmograph").*
+*Refined 2026-12-31 from case 1550. Mark: "2A" (keep evidence without changing simulation detail).*
 
 ### Directing 6. Death and new lives
 
@@ -1825,15 +1826,16 @@ that changes what the person will give up. Losing an opportunity changes the
 world immediately. The person can persist until they learn of it, seek
 other means, wait or revise the purpose itself. Keep achievement, costs,
 later action and changing judgment distinct.
+Record consequential losses and recoveries of what individuals,
+populations and practices rely on even without an intention or attempt.
+A capability alone does not establish reliance or imply a choice.
 
 *Status:* explicit goal records and derived threads exist. Generating
-intentions and revising them from a person's evidence remain design work.
+intentions, revising them on evidence and tracing reliance remain design work.
 
-Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350 · summary People act on purposes, learn when a way closes and may change their minds. The sim records acts and goals; each game makes its own statement.
+Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350, 1549 · summary Goal threads are derived. An established dependency can fail or recover independently of intention, attempt and discovery.
 
-*Refined 2026-12-13, cases 1343, 1346, 1347, 1349 and 1350. Mark: "The
-chance is gone even before Nell hears. Her intention can persist until
-she finds out, then she might look elsewhere, wait or move on."*
+*Refined 2026-12-31 from case 1549. Mark: "1A" (established dependencies).*
 
 ### Directing 8. Imitating a rhythm
 

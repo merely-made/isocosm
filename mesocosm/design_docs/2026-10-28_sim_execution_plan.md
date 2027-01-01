@@ -865,6 +865,11 @@ a job, a sample, a decision or a wake.
 
 ### E6c. One clock and one commit
 
+**Status, 2026-12-31.** The four records below are proposed interfaces,
+not existing shared Rust types. [Cosmograph's architecture](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#where-the-information-lives)
+maps their producers and consumers. The process-specific rule for
+unused shares is settled (1552); the representation is proposed.
+
 **Reading, not ruled.** Use the [same population and individual accounts](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
 under ordinary [scheduling](../../shared/cosmograph/src/schedule/mod.rs).
 The unit of work is a due process over participants with access to one
@@ -905,10 +910,15 @@ pass, read its opening facts once. Proposed information across functions:
 
 | Record | Required fields |
 | --- | --- |
-| Opportunity | Process, time interval, reachable portions of each party, limiting passages, conditional access and versioned inputs |
-| Claim | Source participant and share, exclusive effort, source account, requested units, destination, priority from actual rules, costs of trying |
-| Settlement | Amount paid, actual participants by outcome, retained, shed and carried quantities, injury or other changed state, departure and arrival if applicable |
+| Opportunity | Process and branch, subject or eligible share, target, means and path, earliest and last useful start, duration, costs, reachable portions, limiting passages, conditional access and inputs at the opening cut |
+| Claim | Opportunity, participant and share, exclusive interval, source account, requested units, destination, priority, costs of trying, link to any ongoing obligation, joint requirements and the process's rule for unused shares |
+| Settlement | Actual participants by outcome, amounts granted, released, reassigned and paid, retained, shed and carried quantities, injury or other changed state, departure and arrival if applicable, reference to the method and interval |
 | Wake | Reader, input or time threshold, physical extent and last settled instant |
+
+**Case 1552 ([Processes 8](../../design_docs/doctrine.md#processes-8-competition)).**
+If a grant cannot be used, the process states whether another eligible
+pending claim can take that share now or must wait. Reassignment
+creates neither a new credit nor a refund of effort. Compare both outcomes under [the same demands](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#settle-rival-demands-once).
 
 A share is a disjoint allocation of members or effort for the interval,
 not necessarily a list of IDs. Joining claims by their supplying account

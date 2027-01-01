@@ -1,7 +1,8 @@
 # Places settle by the day
 
-**Status:** 2026-12-28, S1, S2, S4 and S5 built and checked; S3 run on five
-seeds. Cosmograph steps every place nobody is following on the world's own
+**Status:** 2026-12-31, updated design. As of 2026-12-28,
+S1, S2, S4 and S5 built and checked; S3 run on five seeds.
+Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
 followed life, once a day elsewhere. The followed life's own site keeps
 the minute scheduler. New starter worlds use the day step and real-time
@@ -15,9 +16,9 @@ D2, D4 and D6 still apply to the wound probe and saved rules.
 With microbial return, 27 of 28 starters remain occupied after three
 years and 16 retain half the founding population.
 Cases 1494 and 1508 govern acceptance across scales. Living-world D22
-distinguishes known residents and physical stands. Still to ask: how a
-plant's body is carried through its day;
-see [Open](#open).
+distinguishes known residents and physical stands. Case 1551 settles
+[plant layout and merging](#structure-through-the-day). The solver still
+needs to preserve consequential structure.
 
 **2026-12-31 clarification.** [The model](#the-model) distinguishes the
 share available to travel from the movement rule's choice of destination
@@ -95,7 +96,7 @@ back, so a save, a rollback and the witness hash see one population.
 | Hosted stocks | `hosting.rs` | A surface lineage's turn at a settled place: rot, entry into bodies, feeding, release from the dead, worked on cohorts. A cohort divides where a stock enters only its first members. |
 | Handoff | `leave_day`, `unsettle`, `realise` | Settles the part of the day a leaving place has stood, then turns each pool into bodies holding q and q+1 so the minute scheduler reads true holdings. |
 
-**Which engine runs a place.** At the world's first tick and at every
+**Which engine runs a place today.** At the world's first tick and at every
 day boundary, a place is settled unless someone follows it or it holds a
 particular life. Followed: a root, an attention root or buffered
 identity, a released identity inside its collection buffer, a spatial
@@ -108,6 +109,10 @@ caller cuts the clock. A world with every place settled and nobody
 travelling runs straight to the boundary, and a span with nothing on the
 minute scheduler builds none of its indexes
 (`schedule/mod.rs`, `advance_span`).
+
+**Ruled (1550).** A [history follow](2026-12-31_cosmograph_architecture_plan.md#let-the-games-change-and-read-that-history)
+keeps evidence prospectively. It is not a followed life or place in this
+scheduler. It must not add a pin, wake a site or change its rings.
 
 **Tiers.** A site is in one of three tiers (`site_tier`): by the minute,
 in ring *n*, or by the day. `Daily.rings` lists the rings from the inside
@@ -247,7 +252,7 @@ Every division's remainder is settled by a draw keyed by world seed,
 tick, place, line and first identity, so one member lives or dies at the
 rule's rate and never by rounding.
 
-**The cap.** Groups of one line and branch in one state of life may join.
+**The cap today.** Groups of one line and branch in one state of life may join.
 Like bodies born the same tick always join. Past `groups`, the closest in
 age join: like bodies first, then unlike bodies, where one body drawn by
 head count stands for all and the pool carries the difference. Bodies are
@@ -258,7 +263,43 @@ cap and the tally says so. Bodies are like only when they carry the same
 hosted stocks; past the cap a carrier may join clean members of its line
 and branch, and its stock then lies over the group.
 
-**Real-time rates.** `Founding.real_time` stretches the A1 rules by each
+### Structure through the day
+
+**Ruled (1551, [architecture D3](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
+Preserve physical differences that change function. D7 still chooses
+by head count **among eligible bodies**. The cap is not permission to
+lose a function. [Case 1508](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
+allows another way of choosing, not another body for the same task.
+
+**Today.** Tissue gain fills parts with room and loss draws from parts
+with the most. The order matters. At identical holdings on day six of
+seed 42, line 5 had 115,456 lit canopy units as grown against 68,800
+when laid in one operation (Findings, leaf layout). The [curve](../shared/cosmograph/src/population/dynamics/compile/canopy.rs)
+uses the latter method. Even correct timing against that curve cannot
+recover the missing structure. [Capping](../shared/cosmograph/src/population/dynamics/merge.rs)
+can also select a common body without testing functional equivalence.
+
+**Proposed.** Carry the layout for each distinct functioning share,
+not each plant. Apply accepted growth, loss and repair in order and use
+the result at the next interception. Split on divergent structure; write
+back the changed parts and holdings together. Reuse a curve only for
+states whose responses remain equivalent through the next change.
+Where equivalence cannot be established, keep the distinction and use
+the existing over-cap tally when there is no legal merge.
+
+**Done when** the [day](../shared/cosmograph/src/population/dynamics/tests/day.rs)
+and [world](../shared/cosmograph/src/population/dynamics/tests/world.rs) checks include
+equal holdings reached by different orders of gain and loss, not just
+a supplied curve. At identical accepted operations compare part balances,
+light capture and subsequent growth eligibility exactly with direct
+anatomy evaluation, including across a save, handoff and a cap of one.
+A forced merge that changes capture must fail. Report excess groups,
+retained bytes and cost per settled day. These are new checks, not the
+historical seed result.
+
+### Real-time rates
+
+`Founding.real_time` stretches the A1 rules by each
 role's upkeep interval (`world_time::role_time`): upkeep and feeding
 cadence, maturity and breeding by the role's days, an ageing curve in
 place of the lifespan cut-off, founding ages spread behind a whole-year
@@ -393,16 +434,9 @@ To rule:
   copies it. It is to give matter back (D6). The rule and its numbers are
   in S6, approved (D8). W3 compared the same carriers turn by turn
   and repeated the four runs. Two of the four ended without microbes.
-- **A plant's body through its day.** A unit of tissue goes to the parts
-  with room and leaves the parts that hold most (`anatomy::give`,
-  `anatomy::take`), so a body's layout depends on the order of its gains
-  and losses, and the lit canopy reads the layout. The day step reads a
-  row's canopy off its body as first met, laid in one go to the tissue it
-  then holds, which under-reads a canopy grown a few units at a time
-  (Findings, leaf layout). Exact is to carry each row's body through the
-  window's events in their order and write it back: a body per row and
-  holding in place of a curve, and rows that part where their bodies
-  do. The other course keeps a curve and its bias.
+- **A plant's body through its day** (answered, 1551): see
+  [structure through the day](#structure-through-the-day) for the required
+  distinction and the gap in the current solver.
 - **Learning in a settled place** (answered, D5): see learned roads
   above and [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule).
 - **Plants cross between places** under the rules as founded: any living
@@ -453,7 +487,7 @@ mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_archite
   mid-stay reads as if it had been so throughout.
 - **Husks.** A dead body with nothing left is removed as its place is
   stepped; the minute scheduler keeps it.
-- **Past the cap** unlike bodies of one line and branch join under one
+- **Past the cap today** unlike bodies of one line and branch join under one
   body, so variation within a line can be lost there. Lines and branches
   never join.
 - **Not scaled by real-time rates:** the dormancy season, the weather
@@ -779,6 +813,9 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
 
 ## Progress
 
+- **2026-12-31.** Distinguished passive history follows from playing a
+  site (1550). Closed the layout question and qualified D7 (1551).
+  These are design changes, not new solver results.
 - **2026-12-24.** S1, S2 and S4 built: the day step
   (`shared/cosmograph/src/population/dynamics/`), the switch and the
   handoff (`mod.rs`, `settle_day`, `leave_day`; `commit.rs`, `unsettle`,

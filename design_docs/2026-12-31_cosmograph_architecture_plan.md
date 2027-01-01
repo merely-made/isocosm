@@ -1,10 +1,10 @@
 # Cosmograph as a story generator
 
-**Status · 2026-12-31: architecture plan.** Reading, not ruled. The
-[vision](vision.md) sets the aim. The [doctrine](doctrine.md) and cited
-decisions govern. [Findings](#findings) says what runs today. The contracts
-below are proposals for joining those systems, not new cases or a report
-of implementation.
+**Status · 2026-12-31: architecture plan.** The [vision](vision.md) sets
+the aim. [Decisions](#decisions) and [doctrine](doctrine.md) distinguish
+rulings from proposals. **Today** reports the implementation;
+**proposed** describes the connections still to build. [Findings](#findings)
+lists the evidence and its limits.
 
 **Cosmograph generates circumstances by changing what inhabitants can do
 next.** The games let people notice, inhabit and alter different parts of
@@ -17,10 +17,17 @@ anyone to have asked for a story.
 incidents. Separate three jobs here. **Producing events** belongs to the
 world's processes, including the world's own agency where its rules give
 it one ([World 4](doctrine.md#world-4-the-world-is-a-generative-entity)).
-**Attention** selects what matters to someone now. **Explanation** works
-back from the evidence available to that observer. The GM, a creature, a
-spell or a world with goals can deliberately intervene. A request for a
-more interesting account cannot.
+**Following a history** selects evidence to keep. **Explanation** works
+back from what the observer may know. Neither directs the world.
+A GM, a creature, a spell or a world with goals can intervene.
+
+**Today:** looking at a rendering and admitting an examination are
+different operations. A [pinned or examined place](../shared/cosmograph/src/attention.rs)
+can join the [minute sites](../shared/cosmograph/src/population/dynamics/mod.rs)
+and change its neighbors' clocks. The decision models can then give
+different answers (1508). **Ruled (D2):** following a history must not
+take that path. A camera motion is passive only insofar as it sends
+no such command.
 
 [Founding](#found-a-world-that-can-change-its-own-conditions) ·
 [Scheduling](#compile-what-can-change-and-who-can-reach-it) ·
@@ -32,9 +39,46 @@ more interesting account cannot.
 [Host](#continue-the-same-world-across-machines-and-frames) ·
 [Acceptance](#whole-world-acceptance)
 
+## Decisions
+
+Mark, 2026-12-31: "1A, 2A, 3A, 4C." These answers govern the design.
+The mechanisms and checks below describe how to meet them.
+
+- **D1, established dependencies (2026-12-31), refines directing.7 and record.2; promoted to case 1549.** Mark: "1A". Record consequential losses and recoveries of established dependencies even without intention or attempt.
+
+  Links: area Record and history · draws on 1549 · summary Record consequential losses and recoveries of established dependencies even without intention or attempt.
+
+- **D2, keep evidence without changing simulation detail (2026-12-31), refines directing.5 and record.2; promoted to case 1550.** Mark: "2A". Following a history retains relevant evidence from then on at the detail produced, without changing simulation detail or disclosure.
+
+  Links: area Directing and play · draws on 1550 · summary Following a history retains relevant evidence from then on at the detail produced, without changing simulation detail or disclosure.
+
+- **D3, preserve consequential structure (2026-12-31), refines processes.6; promoted to case 1551.** Mark: "3A". Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements.
+
+  Links: area Processes and rules · draws on 1551 · summary Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements.
+
+- **D4, who can take a released share (2026-12-31), refines processes.8; promoted to case 1552.** Mark: "4C". Each process declares whether an unused share can pass to another claimant in the same opportunity.
+
+  Links: area Processes and rules · draws on 1552 · summary Each process declares whether an unused share can pass to another claimant in the same opportunity.
+
+## Questions from review
+
+**Not ruled.** These are separate from D1 to D4.
+
+* **A.** Should the [reason for a clock change](#let-the-games-change-and-read-that-history)
+  be available as protected historical evidence, or only to replay and diagnostics?
+* **B.** Once functional and personal distinctions are protected, should
+  [source shares](#settle-rival-demands-once) with surviving evidence
+  stay separate, or may a merge carry their contributions by reference?
+* **C.** Should [wakes](#compile-what-can-change-and-who-can-reach-it)
+  index only infrequent changes and thresholds, or should each input
+  carry a revision? The old timings do not settle today's cost.
+* **D.** [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+  holds the proposed execution table today. Keep it there or move it
+  here and link back. Either way there is only one specification.
+
 ## One passage through the simulator
 
-Read this as a loop over world time. Each arrow has an owner. Environments
+**Proposed.** Read this as a loop over world time. Each arrow has an owner. Environments
 and populations can complete the loop without ever going through a mind.
 
 ```text
@@ -59,35 +103,46 @@ as a cause can make the explanation false.
 
 ### Where the information lives
 
-These are interface shapes, illustrative rather than compile-ready. Extend
-the [E6c opportunity, claim, settlement and wake](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
-and [everyday-life evidence](2026-12-13_everyday_life_plan.md#from-a-vocabulary-to-interactions).
-The names below describe their uses, not five new tables. A **cut** means
-the facts at a particular point in the accepted order.
+[E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+specifies **proposed** execution records. It does not describe four Rust
+types already shared across Cosmograph. A **cut** is one position in the
+accepted order. Here is where those records meet existing owners.
 
-| Concept | Existing owner | What must pass across the boundary |
-| --- | --- | --- |
-| Process | [`rules::Process`](../shared/cosmograph/src/rules/mod.rs), [`Query`](../shared/cosmograph/src/rules/query.rs), [`Effect`](../shared/cosmograph/src/rules/effect.rs) and the native operator | Versioned operation and branch address; participant bindings, contact, requirements, clock and window, demands, possible effects, risk, interruption and failure. Compile once per definition revision. |
-| Opportunity | E6c, the [chooser](../shared/cosmograph/src/directing/choice.rs) and [settlement rows](../shared/cosmograph/src/population/dynamics/rows.rs) | At a cut: subject or eligible share, act, target or available stock, means and path, earliest start, last useful start, duration, costs and limiting facts. Derive physical access and each observer's estimate separately. |
-| Commitment | E6c claims, [projects](../shared/cosmograph/src/projects/mod.rs), [journeys](../shared/cosmograph/src/schema.rs), agreements and [goals](../shared/cosmograph/src/goals.rs) | Owning act and participants, claimed quantities and exclusive intervals, progress, paid costs, outstanding conditions, next check and release terms. Keep the continuing obligation in its owner. A goal can bind conduct without reserving goods. |
-| Change | E6c settlement, [staging](../shared/cosmograph/src/stage/mod.rs), [population writeback](../shared/cosmograph/src/population/dynamics/commit.rs), [flows](../shared/cosmograph/src/flows.rs) and existing events | Accepted operation, date or interval, affected extent and subjects, actual before/after distinction or signed amounts, bound contributors with roles, method and uncertainty. Derive while the opening values still exist. Retain only what has a reader. |
-| History thread | `goals::Thread` for actual goals; [record](../shared/cosmograph/src/simulation.rs), [knowledge](../shared/cosmograph/src/knowing.rs), [attention](../shared/cosmograph/src/attention/stream.rs) and game views otherwise | Query by dependency, purpose, relationship, practice or place, time range, branch and observer. Return supported changes, continuities, alternatives lost or regained, disputed readings and unresolved questions. Rebuild the answer. |
+* **Process → Opportunity.** Compile [rules](../shared/cosmograph/src/rules/mod.rs),
+  [queries](../shared/cosmograph/src/rules/query.rs), [effects](../shared/cosmograph/src/rules/effect.rs)
+  and native work by definition revision. The [chooser](../shared/cosmograph/src/directing/choice.rs)
+  uses perceived options; [settlement rows](../shared/cosmograph/src/population/dynamics/rows.rs)
+  need actual access. Test each against its own inputs.
+* **Commitment → Claim.** [Projects](../shared/cosmograph/src/projects/mod.rs),
+  [journeys](../shared/cosmograph/src/schema.rs) and agreements keep
+  participants, progress, paid costs, release terms and the next check
+  across cuts. They issue claims for work due now. A [goal](../shared/cosmograph/src/goals.rs)
+  can change conduct without reserving goods. A claim can be instantaneous.
+* **Settlement → changed facts and evidence.** At [staging](../shared/cosmograph/src/stage/mod.rs)
+  or [population writeback](../shared/cosmograph/src/population/dynamics/commit.rs),
+  one accepted settlement can change several facts. Pair the actual
+  delta with its dated contributors [below](#explain-an-outcome-without-inventing-its-causes).
+  This is a reading of the result, not a replacement settlement record.
+* **Wake → due work.** A wake asks a reader to reconsider. A check can
+  produce nothing. It is not evidence of an effect.
+* **History → query.** Follow [everyday-life evidence](2026-12-13_everyday_life_plan.md#from-a-vocabulary-to-interactions)
+  by branch, subject or dependency, interval and observer. Use
+  `goals::Thread` for real goals. Rebuild other threads from retained
+  evidence through [knowledge](../shared/cosmograph/src/knowing.rs) and
+  [attention](../shared/cosmograph/src/attention/stream.rs).
 
-Use the world's branch, tick, command or native pass position and stable
-action/effect address where present. Refer to a subject by its established
-identity or the portion of the source population at that cut. Preserve
-correspondence across splits and moves. A row index, frame, memory address
-or current location cannot identify an earlier contribution.
-
-The join between forward work and backward evidence is a **versioned
-fact**, such as a particular part's tissue balance or the passability of
-an edge for a given body. Illustrative data flow inside the sim:
+**Proposed join.** Identify a fact at the cut where it was used: branch,
+tick, command or native pass position, operation and effect address,
+established subject or share of a dated population. A location or row
+index cannot identify a past contribution. Carry correspondence through
+splits, moves **and merges**. Identifying a dated input for explanation
+does not require maintaining a revision counter on every scalar.
 
 ```text
 compile(operation, version) -> possible reads, writes and guarded branches
-bind(reader, extent, cut)   -> actual fact keys and revisions, next check
+bind(reader, extent, cut)   -> actual inputs and next check
 settle(opening, claims)      -> grants, chosen branches, proposed writes
-admit(validated writes)      -> changed keys with old and new revisions
+admit(validated writes)      -> changed values at this cut
     for scheduling: match old/new support to readers; revise their due work
     for history:    join actual inputs and grants to each realized change
 ```
@@ -98,6 +153,9 @@ second can need gross transfers even when the net balance did not change.
 Neither needs a global event bus.
 
 ## Feature targets and done-conditions
+
+These are **proposed** implementations unless marked **today** or
+**ruled**. The checks are requirements, not results.
 
 ### Found a world that can change its own conditions
 
@@ -134,8 +192,10 @@ forms before offering the resulting world to a game.
   means they share. A vacancy persists until something really takes over.
 
 **Done when** authored, generated and played origins use the same checks
-across the living catalogue. Vary founding guarantees apart from ongoing
-supply. Trace each established range, impossible requirement, surviving
+across the living catalogue. Extend the [founding checks](../shared/cosmograph/src/generate/density.rs).
+Reopen identical inputs and compare ranges, obligations and accounts
+exactly. Force a conflict with a protected person and require rejection
+without a partial write. Vary guarantees apart from ongoing supply. Trace each established range, impossible requirement, surviving
 function and recolonization to its actual support. Reopen and refine a
 population without inventing a biography, duplicating scarce expertise or
 losing a known exception.
@@ -180,12 +240,28 @@ the window. A shared stock has one owner even where its extent overlaps
 several queries. [One world at several resolutions](2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
 owns the accounting.
 
-**Schedule the reader, not the writer's neighborhood.** Extend [filed
-gates and timers](../shared/cosmograph/src/schedule/filed.rs) with dependencies keyed by
-fact kind, subject or account, spatial support and revision. Include
-negative reads (missing partner, blocked path, last substitute gone). Keep a
-reverse index on candidate habitat and passage as well as existing
-matches, or the first new connection can never wake its reader.
+**Cost constraint.** The older [E1 probe](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e1-waking)
+put the ceiling at 14% of scheduling. Strain, upkeep and hazards
+wrote almost every member every tick. [Execution D11](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#decisions)
+dropped a proposed re-choice cache for a saving estimated at 0.6 of 93.6 seconds. Neither measured
+today's hourly and daily solver. Sparse changes between places could
+avoid broad work there; daily batching could also leave less to save.
+The earlier results argue against inferring a speedup from fewer checks.
+Keep D11 in force.
+
+**Proposed comparison.** Start from [filed gates and timers](../shared/cosmograph/src/schedule/filed.rs)
+as the control. Compare indexing infrequent changes (passage, arrival,
+expiry and threshold) while frequent work runs on its periods against
+maintaining revisions for every read. Use identical command histories
+and detail changes. Count writes, index maintenance, false wakes, scans,
+resident bytes and time per simulated day across quiet, high-turnover
+and disrupted regions. Include changed terrain and moving populations.
+Compare end-to-end cost, not only scheduler time.
+
+**Scheduling semantics for either approach.** Match readers over their
+own footprint, including missing partners, blocked paths and exhausted
+substitutes. Check potential habitat and passage too, so the first
+connection can reach a reader with no current match.
 
 1. Find the next boundary from due passes, arrivals, expiries, seasonal
    changes, predicted threshold crossings and pending contact. For a
@@ -195,17 +271,19 @@ matches, or the first new connection can never wake its reader.
 2. Close elapsed exposure under the old facts. Apply the admitted change
    at its ordered boundary. Query both old and new footprints, including
    paths depending on a changed edge and downstream arrivals. Recheck
-   changed predicates; retire stale timers by revision. Coalesce duplicate
-   wakes on the same reader, extent and date.
+   changed predicates; discard timers whose basis changed. Coalesce
+   duplicate wakes on the same reader, extent and date.
 3. Recompute a reader's next possible change. Loss of access is effective
    now; a slow reader need not run its full process now. Schedule the
    earliest affected decision or threshold. Preserve the world's pass
    order. A feedback cycle needs a later pass or elapsed time. Refuse
    runaway work atomically rather than truncating its consequences.
 
-**Done when** an exhaustive evaluation of the same model and the indexed
-one agree, including absence becoming presence, topology splitting and
-rejoining, brief windows entirely between two daily readings, stationary
+**Done when** [scheduler tests](../shared/cosmograph/tests/schedule.rs)
+compare indexed work with exhaustive evaluation of the same model.
+Require identical accepted outcomes, deadlines and draws. Include
+missing partners arriving, topology splitting and rejoining, brief
+windows entirely between two daily readings, stationary
 resources under moving ranges and a clock boundary with no writer.
 Unrelated sleeping regions add storage, not minute work.
 
@@ -264,11 +342,31 @@ watershed ordinarily has flows.
   **at the act**. Keep rival claims dated. Later succession cannot
   authorize earlier conduct. Enforcement still requires people and means.
 
+**Who can play the world?** [World 4](doctrine.md#world-4-the-world-is-a-generative-entity)
+and cases 1010, 1079 and 1248 distinguish three settings. In one, fields
+and processes alone produce events. In another, the GM or the world's
+disposition can also direct those processes through ordinary intents.
+In the third a world mind has its own goals and chooses. Its temperament
+responds to what happens to the world, its cycles and epochs, not the
+identity of its inhabitants. The world's agency is its storyteller.
+
+**Proposed:** bind world acts to the saved setting. Give a choosing world
+the observations its rules admit, its own decision period and the levers
+it actually has. Submit a change in weather, disease pressure or a cycle
+through the affected process. Changing wind redirects subsequent transport;
+it cannot create water or rewrite yesterday's rain. Retain the initiator
+and accepted forcing separately from downstream effects. Test the same
+request in all three settings, including missing authority and an exhausted
+source. Reading a story supplies neither an intent nor a reward.
+
 **Done when** severing a signal changes coordination without conferring
 knowledge, a member can resist a request, and replacing the decisive
 specialist can fail despite unchanged headcount. Distinguish drift,
 constitution, operation and actual provision. Trace a practice through
 turnover, loss, revival from a record and reconstruction from traces.
+Extend [goal tests](../shared/cosmograph/tests/society_goals.rs) with a
+severed report path: compare dated adoptions, actual work and delivered
+reports, requiring zero credited lessons or orders from an absent signal.
 
 ### Settle rival demands once
 
@@ -286,14 +384,20 @@ intersects an unfinished coarse interval, settle the elapsed portion
 before it and join the conflicting claims at the common boundary. Do not
 settle the whole day and then insert the contact.
 
-**Resolve.** Within each connected set, apply the declared contest,
-sharing, yield or trade rule. Bound simultaneous draws by the opening
-supply. Sum costs across contests. Require all legs for an indivisible
-act; reduce a divisible act only as its rules allow. Release unusable
-claims and reallocate only where the rule permits. Keep full, partial
-and failed outcomes distinct. Resolve ties by the world's keyed draws
-and deterministic remainder rule, never by who was visible or visited
-first. A credit cannot fund another draw on the same opening supply.
+**Ruled (D4).** Each process declares whether an unused share is
+available to another eligible claimant in the same opportunity.
+Expiring access does not destroy unspent matter.
+
+**Proposed.** Resolve the connected claims using the declared contest,
+sharing, yield or trade rules. Require all inputs for an indivisible act;
+reduce a divisible act only where allowed. If a claim fails, return only
+the unused portion. Where substitution is allowed, reconsider still
+eligible outstanding bids against it while time remains. A failed bid
+leaves contention for that opportunity. This bounds retries by the
+original bids and gives nobody an extra choice. Otherwise close that
+opportunity. Keep the original effort costs and distinct full, partial
+and failed results. Use [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+for draw identity, ordering and the opening stock limit.
 
 **Post.** Check invariants on the whole candidate. For each stock, closing
 equals opening plus admitted receipts less actual debits, accounting for
@@ -321,18 +425,47 @@ TAG's control hierarchy. Retain joint access, condition, knowledge and
 assignments where they affect an answer. Draw a member from that
 remainder, subtract it before individual claims, preserve its outstanding
 work and return it only once. A named life can be cheap. An anonymous share
-at a bottleneck may need fine accounting. If a merge loses a binding
-distinction, split or keep the exception. [Composition S](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
-owns the handoff and qualification rules. Key draws by world seed,
-process, due time and the actual subject or physical opportunity. If a
-storage split divides one opportunity, allocate its one result across
-the pieces. A new decision model is a change of semantics, not a storage split.
+at a bottleneck may need fine accounting.
+
+**Ruled (D3).** Preserve differences in structure that change what a
+body can do. Equal tissue, age and lineage do not establish equivalent
+light capture, locomotion or reach. See [daily layout and the cap](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+and [Composition S](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales).
+A different decision model is not a storage split.
+
+**Today.** Daily settlement [protects identities](../shared/cosmograph/src/population/dynamics/commit.rs)
+through [`band_identities(true)`](../shared/cosmograph/src/band.rs),
+including legend participants and record holders. [`Daily`](../shared/cosmograph/src/population/dynamics/mod.rs)
+defaults to 48 groups per place. Protected groups count. If eligible
+merges run out, [`cap`](../shared/cosmograph/src/population/dynamics/merge.rs)
+reports `over_cap`. A merged interval gets new IDs. Its pooled stock
+cannot say which prior share contributed which amount.
+
+**Proposed, B.** Before replacing intervals, bind each contributing
+source at its cut to the new interval with count, transferred balances
+and any still-distinguishable obligations. Compose those links over
+further splits and merges only to the precision retained. Collect
+unreferenced correspondence under Record 2. After mixing,
+report a share or an unknown individual, never an invented survivor.
+Keep protected identities and live commitments exact. Evidence alone
+could then retain a link rather than a live group. The alternative
+keeps groups referenced by world evidence separate at greater cost.
+Neither route lets a passive history follow block a merge.
 
 **Done when** concurrent fine and coarse consumers cannot spend the same
 meal, teacher, crossing or interval twice. Interrupt and resume on either
 side of a due instant, during travel and after a partial exchange. Compare
-the balances, protected lives, progress, next deadlines and evidence with
-uninterrupted execution of the same model.
+the balances, protected lives, progress, next deadlines and evidence
+**exactly** with uninterrupted execution of the same model. Extend
+[scheduled meals](../shared/cosmograph/tests/scheduled_meals.rs) with
+two bids on one unit. The winner loses required access, the other
+remains eligible. Vary only D4: one transfer if allowed, zero otherwise,
+with identical sunk costs and no repeated draw. Reverse input order and
+require identical results within each rule. Extend the [cap tests](../shared/cosmograph/src/population/dynamics/tests/world.rs)
+with split, move, merge twice, save and draw out. Reconcile every
+retained source count and balance exactly. Require the same functional
+differences and commitments under a cap of one and the default. Measure
+peak excess groups separately from bytes of retained links.
 
 ### How living cover changes the future
 
@@ -342,6 +475,32 @@ generate. [**Waking Mars**](https://www.gamedeveloper.com/design/road-to-the-igf
 another](https://store.steampowered.com/app/227200/Waking_Mars/).
 Extend that idea to the [whole food web](../mesocosm/design_docs/2026-11-02_ecology_from_bodies_brief.md)
 by letting several processes read **the same physical change**.
+
+**Today.** [Ecology](../shared/cosmograph/src/ecology.rs) credits
+`sim:energy` from sunlight. [Climate needs](../shared/cosmograph/src/climate.rs)
+read a water condition; that reading is not a conserved atmospheric store.
+[Daily compilation](../shared/cosmograph/src/population/dynamics/compile.rs)
+refuses climate. The three-year [persistence figures](#findings) do not
+qualify that combination.
+
+**Ruled:** living cover can change rain downwind (1428). **Proposed
+accounting:** use [S9's regional balance](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies)
+and [landscape connectivity](2026-12-20_isometer_landscape_plan.md#regional-geography-and-voxel-edits).
+Isometer supplies geometry and connections. Cosmograph owns quantities,
+not the weather display or the map.
+
+| Quantity | Owner and units | Stored state and transfer |
+| --- | --- | --- |
+| Soil and basin water | Cosmograph's local material accounts, integer units of `world:water` mass. [Cell density](../shared/cosmograph/src/cells/rules.rs) converts filled volume to mass. | Finite water held by a soil volume or basin, capacity and pending flows. Debit uptake, evaporation and outflow at source. Fine cells replace the corresponding coarse amount. A connected sea is a supply boundary; account separately for exchange and isolated water ([World 7](doctrine.md#world-7-the-volume-is-the-worlds-body)). |
+| Atmospheric moisture | S9's regional air and wind processes, the same mass units. | Store available water by region and directed transfers by quantity, departure and arrival. Evaporation and transpiration credit air from actual withdrawals. Wind debits origin into transit. Only arrived mass can rain out into surface accounts. |
+| Light and capture | [Ecology 5](doctrine.md#ecology-5-light-and-life) and [WR1](../mesocosm/design_docs/2026-10-28_sim_plan.md#wr1-light-credit-as-a-world-rule). Dimensionless illumination and intercepted fractions; integer `sim:energy` credits per tick. | Derive illumination from rules, place and time. Derive interception from actual layout. Keep the spendable energy balance and fractional carry, not a second light stock per plant. Split incident supply among surfaces before crediting capture. |
+
+For an unattended region, integrate only to the next changed cover,
+capacity crossing, wind change or arrival, splitting a day when necessary.
+Carry integer remainders and pending water across the boundary. Read
+the resulting exposure at each local growth or dormancy turn. Until
+the daily operator can account for these exchanges, report the unsupported
+combination. Measure long spans with climate enabled separately.
 
 | Accepted change | Who reads it, where and when | Return path |
 | --- | --- | --- |
@@ -362,7 +521,13 @@ means, missing the deadline and suffering the eventual harm.
 the readers' own dates, with accounted sources and sinks. Check changing
 and unchanged readers, reversal and delayed effects from hosts to regions
 and back through descendants. Detect a broken return path even when
-another process masks it in the final population total.
+another process masks it in the final population total. Extend
+[flood accounting](../shared/cosmograph/src/cells/tests/flood.rs) and
+the S9 wind reversal check. At every cut require zero unexplained mass
+across stores, bodies and transit after boundary exchange. An isolated
+dry source contributes zero; in-flight rain cannot be spent. Repeat
+across a save and changed spatial partition. Compare the same accepted
+flows exactly; compare different ecological models as [below](#whole-world-acceptance).
 
 ### Explain an outcome without inventing its causes
 
@@ -396,18 +561,35 @@ to that calculation. If soil already limited growth, report the light
 change separately from the binding soil limit. If the route still had
 clearance, its recheck is not a consequence to tell as a lost road.
 
-**The opportunity that disappeared.** Where a life, practice, project
-or enduring dependency relies on a condition, watch the feasibility
-predicate on its actual alternatives and deadline. At a relevant change
-or clock edge compare the old and new answer. Record the lost means or
-narrowed share against the underlying change or expiry if consequential.
-If the path still exists but the earliest arrival is after the window,
-time alone closed it. This needs neither an attempted act nor a synthetic
-refusal. Preserve a coarse interval where the exact instant is unknown.
-A later query may reconstruct a loss from sufficient retained facts;
-otherwise report the gap. Never turn this into a foregone choice.
-[Directing 7](doctrine.md#directing-7-arcs-and-goals) keeps learning of
-the loss and changing one's mind on their own dates.
+**Ruled (D1).** Record consequential losses **and recoveries** of
+established dependencies independently of goals, attempts and witnesses.
+Do not enumerate everything a body might ever do.
+
+**Proposed: bound the work by existing reliance.** The process that
+actually sustains a population, life or practice registers what it
+supplies; the project or goal owner does so for an undertaking. Use
+evidence of dependence such as ongoing maintenance, repeated provision
+or a binding requirement. A possible provider alone registers nothing.
+A history follow does not create reliance.
+
+* Coalesce to at most one standing check per distinct **dependent share,
+  required function, extent and decision window** in that live state.
+  Store the last feasible share, limiting fact and next deadline. Owners
+  share checks with identical conditions. Query alternatives by current
+  reach on change, not a permanent row per possible route or provider.
+* On a relevant change or expiry compare what could arrive in time
+  before and after it. Distinguish loss of a means, lost redundancy,
+  last access, partial recovery and a restored function. Preserve a
+  coarse interval when that is all the model supports. A closed window
+  is neither a refusal nor an act passed over. [Directing 7](doctrine.md#directing-7-arcs-and-goals)
+  dates discovery and reconsideration separately.
+* Rebind on movement and succession. Keep failed support while reliance
+  persists, so a return is visible. Retire the check when the need ends.
+  Limit the **index**, not the number of real dependencies. If its
+  configured row or byte budget fills, mark the affected partition for
+  a batched scan of the owning records at each relevant boundary, including
+  deadlines. Finish before publishing; never drop a loss or silently
+  postpone it. Report peak rows, bytes, scanned records and spills.
 
 **Keep only what must survive.** Under [Schema 12](doctrine.md#schema-12-the-derivation-rule)
 and [Record 2](doctrine.md#record-2-three-tiers-of-keeping), keep current
@@ -432,12 +614,15 @@ If a fact can be rederived, keep the rule revision and inputs needed to
 do so, or recover it by replay of that branch. Never run today's model
 over an old population and call the estimate a recovered fact.
 
-**Done when** a shared loss, simultaneous contributions and a season of
-offsetting gains and losses can be explained at the warranted precision.
-Remove a merely consulted fact from the explanation; remove one true
-contributor and detect the missing support. Observe an opening and expiry
-with nobody trying the act. Rebuild after collection without attributing
-it to an uninformed person.
+**Done when** a shared loss, simultaneous contributions and a season
+of offsetting gains and losses can be explained at the warranted
+precision. Remove a merely consulted fact from the explanation; remove
+one true contributor and detect the missing support. Compare unlimited
+indexing, one available slot and scanning alone. Require identical losses, recoveries, due dates and
+accepted state through an unwitnessed closure, a substitute arriving
+too late and a reopening. Include a merely possible use that never
+became a dependency. Rebuild after collection without attributing an
+attempt to anyone.
 
 ### Let the games change and read that history
 
@@ -449,6 +634,27 @@ before ranking, aggregating or following links. A seat cannot discover a
 secret by a changed badge count, an unavailable button, a hidden causal
 parent or a pause. Expose only the visible exterior on sight; internal
 inspection needs its own grant.
+
+**Ruled (D2), proposed retention path.** To follow a migration,
+relationship, practice or changing forest, bind the reader and permitted
+scope to the current branch and start cut. At each acceptance retain
+references to matching evidence at the detail produced. Share bounded
+summaries across readers. This is a [record](doctrine.md#record-2-three-tiers-of-keeping)
+root, not a [play pin](../shared/cosmograph/src/attention/care.rs) or a
+reason to prevent a population merge. Store the support outside the live
+scheduler and its identity set. Earlier history uses surviving evidence
+only. Resume from the saved cut. On unfollow release this root alone;
+on every read recheck disclosure. A daily estimate stays a daily estimate.
+
+**Proposed for active attention, A.** At the actual transition, rather
+than every frame, identify branch, cut, site, prior and next model,
+responsible participant and [window commands](../shared/cosmograph/src/attention.rs), plus other
+reasons the site stays awake. Track multiple seats and the release
+buffer: a second pin need not switch anything. Link affected intervals
+to the model they used. The open question is whether to keep the reason
+as protected supporting evidence available under disclosure, or only
+for internal replay. Neither establishes what an inhabitant would have
+done on another clock or attributes an ecological act to the viewer.
 
 For each followed concern ask what it depends on, what changed, when a
 decision can still matter and how certain the reading is. Report a
@@ -501,8 +707,15 @@ real alternatives and cause links to support a reading of values. Shape
 alone cannot found a faction. Materials retain their distinct provenance.
 Rights and private knowledge do not travel merely because a body does.
 
-**Done when** different seats can give different supported accounts of
-one history. Switch attention, let people die, change the sustaining
+**Done when** two seats can give different supported accounts of
+one history. Compare with and without a history follow: retained evidence
+may differ, but decisions, draws, tier changes, due times and physical
+state must match exactly. Extend [attention](../shared/cosmograph/tests/attention.rs)
+and [rings](../shared/cosmograph/src/population/dynamics/tests/rings.rs)
+with two seats pinning and releasing one site across a save. Require
+the same tier transitions on replay, zero disclosure of another seat's
+private activity and no switch for a redundant pin. With different
+active commands use case 1508. Let people die, change the sustaining
 conditions of a spell or practice, and return through another mode.
 Consequences remain available where admitted, while undisclosed facts
 and lost knowledge stay unavailable.
@@ -561,8 +774,11 @@ materialized bodies, retained evidence and bytes copied as well as time.
   worker and in-step paths and compare the same contract under web/Wasm
   callback budgets without assuming threads or synchronous GPU readback.
 
-**Done when** save, resume, independent replay and authorized handoff
-agree after long advances, interruptions, edits and pauses. Show actual
+**Done when** [snapshot restore and replay](../shared/cosmograph/src/history/snapshot.rs)
+and authorized handoff agree exactly on accepted order, balances,
+pending work and retained evidence after long advances, interruptions,
+edits and pauses. Include a history follow that straddles a save and
+an arrival due immediately after it. Show actual
 sim throughput and frame delivery on each target under sustained world
 activity. A native worker type, a headless test or a smooth empty map
 does not establish that result.
@@ -606,8 +822,11 @@ the generator produces.
   (Processes 1). Changing the chooser or cadence invokes cases 1494 and
   1508: conserve accounts and histories, measure persistence and responses
   to disturbances across seeds. Compare choices to diagnose, not to
-  demand identical paths. Hold actual attention commands fixed when
-  testing camera independence. Measure cost on the same active worlds.
+  demand identical paths. For the [four measures of web health](doctrine.md#ecology-3-the-webs-health)
+  use the saved world's declared limits. Report the seed set, horizon,
+  denominators, spread and failures. A missing bound leaves a measurement,
+  not a pass. Hold active attention commands fixed when testing camera
+  independence. Measure cost on the same active worlds.
 
 ## Findings
 
@@ -631,20 +850,28 @@ not acceptance of the design.
   [Daily compilation](../shared/cosmograph/src/population/dynamics/compile.rs) refuses, among
   others, climate, biological continuity and local reserves. Check the
   combination, not the features separately. The [canopy curve](../shared/cosmograph/src/population/dynamics/compile/canopy.rs)
-  and [growth timing](../shared/cosmograph/src/population/dynamics/day.rs) do not settle the
-  [open plant layout question](2026-12-24_daily_settlement_plan.md#open).
+  and [growth timing](../shared/cosmograph/src/population/dynamics/day.rs) still lack the
+  [required layout continuity](2026-12-24_daily_settlement_plan.md#structure-through-the-day) (D3).
   Regional moisture feedback and dependable cross-model support remain work.
+* **Persistence.** In the [December 27 W4 comparison under D7](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--d7),
+  27 of 28 unattended starters with microbial return were occupied at
+  three years and 16 retained at least half the founding population.
+  Without return the counts were 24 and 10. These are historical outcomes
+  for those rules, not survival requirements, new measurements or evidence
+  for coupled climate.
 * **Scheduling.** [Passes](../shared/cosmograph/src/schedule/mod.rs), [opening reads and shares](../shared/cosmograph/src/schedule/frame.rs)
   and `Filed` already schedule and arbitrate real work. `Changed::between`
   compares entity facts, not every spatial or social dependency.
   [`lift` and `restrict`](../shared/cosmograph/src/population.rs) manipulate cohort intervals;
-  [capping](../shared/cosmograph/src/population/dynamics/merge.rs) can combine unpinned groups
-  and average birth times. `step_span` rebuilds [resident lists](../shared/cosmograph/src/population/dynamics/rows.rs)
+  [capping](../shared/cosmograph/src/population/dynamics/merge.rs) can average birth times.
+  `fuse` removes the old intervals, pools balances and inserts a fresh
+  interval. The rollback journal is not a durable correspondence map. `step_span` rebuilds [resident lists](../shared/cosmograph/src/population/dynamics/rows.rs)
   by scanning groups. Overlap-aware wakes and Final shape W5's awake-site
   index cannot be assumed from a working daily solver.
 * **Decision and settlement.** [`execute.rs`](../shared/cosmograph/src/execute.rs) applies
   `Process.commitments` before outcome effects within the attempt. They
-  are not a general reservation across time. `Receipt.facts_read` holds
+  are not a general reservation across time. [Process](../shared/cosmograph/src/rules/mod.rs)
+  has no general D4 substitution term. `Receipt.facts_read` holds
   strings; `foregone` is gathered for `Run::Act` against the supplied
   target, not a census of routes or minds. `RiskOutcome` can be accepted.
   Noting an [`Event`](../shared/cosmograph/src/schema.rs) is conditional; its one optional
@@ -656,8 +883,10 @@ not acceptance of the design.
   handle act changes and pending credit. [Roads](../shared/cosmograph/src/directing/movement/roads.rs)
   consult member, subclade and lineage (1548). [Background departures](../shared/cosmograph/src/population/dynamics/day/crossing.rs)
   can depend on unfed turns. The [earlier forced comparison](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-28--living-tables-and-movement)
-  agreed on roads alone and differed with competing meals. That is a
-  diagnostic, not a current benchmark. The [tier tests](../shared/cosmograph/src/population/dynamics/tests/rings.rs)
+  agreed on roads alone. With competing meals each background clock
+  kept 5 of 11, 4 of 20 and 3 of 10 home on three seeds where the minute
+  clock kept zero. These are aggregate shares, not identified eaters,
+  migration rates or proof a particular pin changed an outcome. The [tier tests](../shared/cosmograph/src/population/dynamics/tests/rings.rs)
   require minute equality for roads alone, not for the competing decision.
   [Boundary scoring](../shared/cosmograph/src/lineage/boundary.rs)
   compares holdings and members; [review](../shared/cosmograph/src/lineage/review.rs) offers
@@ -684,6 +913,10 @@ not acceptance of the design.
 
 ## Progress
 
+- **2026-12-31.** Recorded cases 1549 to 1552. Distinguished passive
+  retention from solver selection, corrected the execution contract's
+  status and specified tests against the earlier measurements. Design
+  work only.
 - **2026-12-31.** Connected world formation, scheduling, settlement,
   evidence and game projections in one proposal. Identified where existing
   operators can supply the contract and where they cannot. Runtime work

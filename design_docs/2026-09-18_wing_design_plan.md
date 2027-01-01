@@ -16639,6 +16639,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 1058, 1354, 1365, 1488, 1506, 1507, composition-and-behavior D23 · plans composition-and-behavior, biological-continuity, mordial, living-world · summary Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth.
 
+1549. **When an opportunity matters without an attempt.**
+      2026-12-31. Which unrealized possibilities deserve a history? Mark: "1A". The selected answer was "Established dependencies": "Recognize what populations, individuals and practices have come to rely on. Record consequential losses and recoveries, even without an intention or attempted act."
+      Outcome: refines directing.7 and record.2. Mere capability does not establish reliance. Keep the change distinct from anyone finding out.
+
+      Links: area Record and history · draws on 4, 69, 125, 1350, cosmograph-architecture D1 · plans cosmograph-architecture, everyday-life · summary Record consequential losses and recoveries of established dependencies even without intention or attempt.
+
+1550. **Following a history without bringing a place into play.**
+      2026-12-31. Can a player ask the world to remember something? Mark: "2A". The selected answer was "Keep evidence without changing simulation detail": "I can follow a migration, a relationship, a practice or a changing forest. Cosmograph retains relevant evidence from then onward at whatever resolution actually produced it."
+      Outcome: refines directing.5 and record.2. This is distinct from examining or pinning a subject for play. It cannot recover an unrecorded past.
+
+      Links: area Directing and play · draws on 125, 445, 691, 1508, sim-execution D25, daily-settlement D3, cosmograph-architecture D2 · plans cosmograph-architecture, daily-settlement · summary Following a history retains relevant evidence from then on at the detail produced, without changing simulation detail or disclosure.
+
+1551. **Physical structure in an unattended population.**
+      2026-12-31. How much physical history must a population retain? Mark: "3A". The selected answer was "Preserve consequential structure": "Keep distinct arrangements wherever they change function. Group bodies that remain functionally equivalent. More population subgroups and computation."
+      Outcome: refines processes.6. Equal tissue need not give equal light capture. The head-count draw in daily-settlement D7 chooses among bodies eligible to merge. Different choice models under 1508 remain allowed.
+
+      Links: area Processes and rules · draws on 1494, 1508, cosmograph-architecture D3 · amends daily-settlement D7 · plans cosmograph-architecture, daily-settlement, composition-and-behavior, sim-execution · summary Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements.
+
+1552. **Unused shares in the same opportunity.**
+      2026-12-31. A claimant wins a scarce resource but loses access. Can another claimant use the share immediately? Mark: "4C". The selected answer was "Make this a property of the process": "Some opportunities permit immediate substitution; others are lost. Require the rules to distinguish them."
+      Outcome: refines processes.8. Keep the costs already paid and the limit set by opening stock.
+
+      Links: area Processes and rules · draws on 115, 240, 269, cosmograph-simplification D9, cosmograph-architecture D4 · plans cosmograph-architecture, sim-execution · summary Each process declares whether an unused share can pass to another claimant in the same opportunity.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency
