@@ -5,7 +5,8 @@
 maps [D1 to D38](#decisions) (1549 to 1586) to running code,
 changes to existing plans and missing capabilities. [D37 and D38](#individual-composition-and-interacting-payloads)
 lift two restrictions. [Shared physiology](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
-is a proposal for using that freedom. [The vision](vision.md)
+and [recursive agency](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent)
+are proposals for connecting bodies to choices. [The vision](vision.md)
 sets the aim. The [rulings](doctrine.md) govern behavior. The proposed
 implementation and checks are distinct from [what runs today](#findings).
 
@@ -432,7 +433,12 @@ a finer internal habitat must replace its portion of the coarse stock.
 ### Physiology in the shared simulator
 
 **Reading, not ruled.** [Composition](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
-owns the proposed inherited instructions. [S8](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)
+owns the proposed [five instructions](2026-12-28_composition_and_behavior_plan.md#five-genetic-instructions).
+[Catalogue translation](2026-12-28_composition_and_behavior_plan.md#translating-the-catalogue)
+separates a supported construction from any one use, including
+feeding. [What can go](2026-12-28_composition_and_behavior_plan.md#what-can-go)
+identifies special cases that could become compiled results.
+[S8](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)
 owns what a physical exchange delivers. A single definition can connect
 an internal store, a receptor, a response and the environmental stock
 that reaches another body. The two organisms need not read that stock
@@ -915,15 +921,13 @@ watershed ordinarily has flows.
   assignment within actual control. Internal state can be shared only
   where the organization supports it. A law neither moves a limb nor
   gives its author a citizen's observations.
-* For a real composite subject, borrow the bidirectional information
-  pattern of [**TAG**](https://arxiv.org/html/2502.15425v4). Local policies report observations,
-  deficits, confidence and outcomes over actual connections. The policy
-  above sees those reports at its cadence and returns context, constraints
-  or requested effort. Repeat at each real level. Charge signalling,
-  respect delays and failed links, and read the prior cut on a cycle.
-  A parent choosing a shared allocation and a member choosing its use
-  own different decisions. Reserve the effort once. Do not apply a
-  parent's proposed action and its child's response as two orders.
+* **Reading, not ruled.** A lower tier can [constitute the subject above it](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent).
+  Borrow [TAG's interface between levels](https://arxiv.org/pdf/2502.15425#page=4).
+  The reports, available actions and results of that subject come
+  from the members' real organization. A binding procedure among them
+  can itself be the higher policy. Count the resulting commitment once,
+  whether the procedure is distributed or a supported coordinator
+  decides. Signal delays and due work run on world time.
 * [**Creatures**](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf) couples drives to learning through experienced
   consequences. Use that distinction in [adaptive policies](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies):
   separate a grown ability, knowing when to try it, valuing its likely
@@ -1705,6 +1709,10 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-01.** Linked physiology and recursive control to the
+  instruction, catalogue and subject contracts in Composition and
+  behavior. Proposals under existing rulings.
 
 - **2027-01-01.** Recorded D37 and D38 (1585, 1586). Connected the proposed
   physiology to execution, evidence, S8 and population settlement. Design only.

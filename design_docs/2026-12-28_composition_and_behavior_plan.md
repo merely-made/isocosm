@@ -2,9 +2,10 @@
 
 **Status · 2027-01-01: plan.** Cases 1557 to 1560, 1563, 1572 to 1578,
 1581 and 1582 clarify G, L and S. Cases 1585 and 1586 permit
-individual composition and interacting payloads. [Shared physiology](#shared-physiology)
-is proposed, alongside the four cross-game contracts. [Findings](#findings) separates the existing
-paths from the gaps. The [vision](vision.md) sets the scope: environments,
+individual composition and interacting payloads. The [five instructions](#five-genetic-instructions),
+[catalogue translation](#translating-the-catalogue), [removals](#what-can-go)
+and [recursive subjects](#when-agents-make-another-agent) are proposals.
+[Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
 **Read by question.** [What can I compose?](#g-procedural-composition)
@@ -254,28 +255,11 @@ available inside and outside bodies through actual transfers. Borrow
 [shared interaction rules](https://gamesbeat.com/the-legend-of-zelda-breath-of-the-wild-makes-chemistry-just-as-important-as-physics/)
 rather than an authored outcome for each pair.
 
-Five ways to write a recipe can compile to three mechanisms. These are
-proposed authoring forms, not new Rust types or a limit on the catalogue.
-Each row has an inherited origin, conditions for expression and bindings
-to actual occurrences. A missing binding disables that use or makes a
-required recipe invalid. It must not silently bind to a different part.
-
-| Instruction | What the author or generator supplies | What runs |
-| --- | --- | --- |
-| Grow a part | Attachment, growth condition, form, functions and material demand | **Development.** Use the [growth grammar](../shared/cosmograph/src/rules/grammar.rs) and M1. Bind ports, stores, receptors and control to the part that actually grew. |
-| Produce or release a substance | Source, input costs, output, location, rate and release path | **Reaction.** Debit the source or convert inputs. Releasing a stored quantity is a transfer. An informational indication does not mint matter. |
-| React substances | Participants, contact, required stocks, proportions, capacity, elapsed time, products and waste | **Reaction.** Use the [same physical process](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native) for a body's interior, an exchange or a patch of ground. |
-| Respond to a substance | Accessible quantity or concentration, response curve, delay, persistence and destination | **Signal.** Modulate a growth condition, drive, action readiness or another local response. A response that consumes stock still requests a reaction. |
-| Connect senses to choices | Perceptible features, internal context, pathway, possible responses and what may change with experience | **Signal.** Feed the developed local circuit or [adaptive policy](#l1-how-the-policies-fit-together). A recommendation competes with other responses; the body still needs to perform it. |
-
-**Share instructions, not experience.** Extend the existing
-[form](../shared/cosmograph/src/lineage/form.rs) and [policy](../shared/cosmograph/src/directing/policy.rs)
-definitions. Compile by effective inherited revision, including subclade
-differences. Specialize only where development, damage, grafting or a
-local edit changes a binding. Keep individual composition, active amounts,
-delays, experience and learned differences with their bearer. A common
-recipe does not imply equal contents. Changing the template for future
-offspring does not rewrite living adults.
+[Five instructions](#five-genetic-instructions) compile to three kinds
+of work: development, reactions and signals. [Translate the catalogue](#translating-the-catalogue)
+by what a part actually does. [Remove duplicate rules](#what-can-go)
+where the compiled result can take over. [Compose subjects](#when-agents-make-another-agent)
+through the same working connections.
 
 **Keep the fact separate from the response.** Reserve depletion can
 raise hunger; a second signal can suppress the felt need without refilling
@@ -296,15 +280,242 @@ the authoritative explanation becomes a sensory feature. A learned
 association can affect the next choice without changing the physical
 properties of what was sensed.
 
-**Done when** removing a receptor changes the response but not the
-delivered amount, changing a reaction can change the outcome with the
-cue held fixed, and changing only the cue can change a learned choice
-without changing the reaction. Compare the same opportunities with
-learning disabled. Test a delayed outcome after a second meal, interrupted
-contact, lost parts, an unrelated lookalike and a member that cannot sense
-the cue. Reload before feedback. Require identical pending experience
-and the same update under the same model. Apply the [population checks](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
-to these distinctions.
+##### Five genetic instructions
+
+**Reading, not ruled.** Let a gene vary a construction, not name an
+outcome. A trait is a reusable bundle of instructions. A catalogue part
+is one arrangement of those bundles. A living part is what the creature
+actually managed to build. It can express several functions, fail at
+some, and lose one without losing the others.
+
+Use G1's definition, operation and port records. The five instructions
+are ways to write them, not five new simulators. An inherited row has an
+origin within a versioned definition, a selector (where and how many),
+an expression condition (stage, local inputs, support), parameters and
+typed connections. Spell out the source and recipient, unit, delay,
+combination rule and meaning of absence on each connection. Distinguish
+a missing *required definition* (reject), a lost *binding* (suspend or
+retire that use) and a valid reading of zero. A selector for both sides
+of a body expands to two occurrences, not two writers to one cell.
+
+A row selects a checked operation, not an arbitrary callback named
+after the desired behavior. A rate can depend on declared inputs;
+it cannot search the world for a partner or edit another ledger.
+If the world lacks excavation, writing “dig” on a Wire output exposes
+that gap. It does not close it.
+
+| Instruction | Arguments beyond the common fields | Result and boundary |
+| --- | --- | --- |
+| **Grow** | Parent attachment and local frame, bounded pattern of copies, developmental operation, shape parameters, cell allocation by function, build and upkeep demands, stage changes | Submit growth against reachable supplies. On admission expose the new part, capacity, paths and local controller sites with M1 correspondence. A recipe for a gland cannot secrete. Injury can leave its store but disable its outlet. |
+| **Produce** (including release) | Source store or named conversion, supported rate or amount per trigger, destination, carrier, route and limits | Compile to a transfer, or to **React** for manufacture followed by transfer if needed. Issue only what was made or available. Account for retained product, actual export and loss to a named sink. A cue carried by that material is a reading, not another debit. |
+| **React** | Where inputs meet, quantities in and out per extent of work, required but unspent support, rate law, capacity, divisibility and residual products | Request one connected operation. Settle the admitted extent against rivals, write all deltas together, carry rounding residue. A gate or reusable tool is not a consumed input. The same operation can run in a part, a body, a host habitat or the ground. |
+| **Respond** | Accessible reading (amount, amount per occupied volume, flux, damage, light, strain), filter, curve or switch, delay, persistence and target parameter | Turn a local measurement into a signal such as felt need, readiness or a rate change. Keep adaptation and on/off state with the receptor. An absent volume yields an unavailable sample. A receptor that binds material needs an accompanying transfer or reaction. |
+| **Wire** | Source and destination selectors, allowed channel, gain and delay, integration or local policy, initial state, adjustable connections and learning rule | Connect transduced signals to other units, a controller, candidate score or report. Update funded state, return a request or influence. The chooser, motor and world still own selection, attainable motion and actual effect. |
+
+**What this compiles to.** Grow uses [development](../shared/cosmograph/src/development.rs)
+and the [grammar](../shared/cosmograph/src/rules/grammar.rs). Repeat,
+branch, radiate, differentiate, accrete, fuse, partner, partition and
+stage switches remain useful operations within it. A deposit describes
+material work, even where a grammar places its source. Produce and React
+use [scheduled processes](../shared/cosmograph/src/rules/mod.rs), native
+transfer and transformation under [S8](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native).
+Respond and Wire use M and L. A response can operate alone. A network
+can be recurrent without making every receptor an agent.
+
+The existing [15 functions](../shared/cosmograph/src/rules/body.rs)
+describe *what is there to work with*. They are not rival instructions:
+
+* `support`, `adhesion`, `grip` and `contract` supply structure,
+  attachment and force. A motor uses them; a wire cannot replace them.
+* `intake`, `store`, `circulate`, `gate`, `secrete` and `excrete`
+  constrain what can enter, remain, travel or leave.
+* `fix` and `respire` support conversions. `sense` and `conduct`
+  support observation and transmission. `reproduce` supplies capacity,
+  not a guaranteed offspring.
+
+**Inheritance and cost.** Use [FormGenome](../shared/cosmograph/src/lineage/form.rs)
+for inherited values and variation, not chemicals. Its scalar, turn,
+count, choice and flag parameters can change a branch count, release
+rate, receptor curve or starting connection. Keep linkage, bounds,
+streams for form, color, pattern and motion, and the actual
+[policy scope](../shared/cosmograph/src/directing/policy/scoped.rs).
+Resolve the inherited revision and permitted overrides by origin.
+Duplication creates a new origin with explicit connections; deletion
+must account for consumers. Validate the expanded result before
+accepting an edit. A changed rule for descendants cannot edit a living
+adult. An acquired function needs its own source. In particular
+[secrete](../shared/cosmograph/src/rules/body.rs) is acquired, not a free
+starting function because Produce occurs in the recipe.
+
+Share compiled tables by effective revision. Group like operations by
+input layout and method. Bind local indices to living occurrences and
+store only changing quantities, outstanding work and differences there.
+A body composition entry is either an owned amount or a reading of
+named accounts. Never add a total to its parts. Individuals sharing a
+recipe can have different contents, wiring and experience.
+
+**One timeline.** Compile reads for scheduling and claims for settlement
+separately. With a known trajectory, schedule the next crossing only up
+to the next possible change of inputs. An earlier delivery, lost path
+or competing draw ends that prediction. Settle elapsed work, then
+recompute. Run continuously changing work on its own periods. A new
+reading can wake a response without forcing a deliberation. On feedback
+use G2's delay or bounded solver, not row order. A release, contact,
+conversion and recognition can have four dates. Save due work, residue,
+delayed signals and pending credit. [E6c](2026-12-31_cosmograph_architecture_plan.md#settle-across-methods)
+owns the proposed execution records; a gene owns none.
+
+**Illustrative binding, not a file format.** A two-sided forager can
+both follow and maintain a trail. One inherited definition expands
+across the body and into processes at the places it visits:
+
+| Row | Binding at runtime |
+| --- | --- |
+| Grow | For each anterior side, develop a sensor with its own origin, direction and path to conducting tissue. Bind an outlet only on a working release path. |
+| React | At a supported store, convert available material to trail stock plus residue according to the world's recipe. Supply the named stock, not a “trailing” flag. |
+| Produce | On an admitted marking effort, move stock through the outlet to the contacted surface. The surface now owns it and its subsequent decay. |
+| Respond | Each sensor samples only the surface in its reach at its own time. Output a dated strength and confidence. A damaged side is missing, not a clean surface. |
+| Wire | Compare the available signals in the body's frame. Feed directional evidence and current need into the route policy. Separately connect a successful return to a candidate marking effort. Credit follows perceived results. |
+
+The surface couples unrelated travelers without naming partners. A
+creature can read a trail it cannot make, maintain one it cannot read,
+or exploit a trail made by another lineage. A functioning collective
+needs [more than that](#when-agents-make-another-agent).
+
+For example, let a store offer six units and a competing use leave four
+for release. Three reach a second body and one stays on the ground.
+If each conversion takes two delivered units and returns one retained
+and one waste unit, the recipient has one unconverted, one retained and
+one waste. Together with the ground unit these account for all four.
+A responding circuit can suppress appetite or learn avoidance; neither
+can reverse those entries. This is illustrative arithmetic, not a rate.
+
+##### Translating the catalogue
+
+**Reading, not ruled.** Keep the [source catalogue](../shared/cosmograph/datasheets/catalog)
+and [combination rules](../shared/cosmograph/src/catalog/generate.rs).
+The change is what comes out. A part recipe combines the instructions
+from its traits with the effects bound to its sites. Compile **each**
+declared use, not the first one that makes a port. Merge identical
+references to one occurrence, not genuinely separate contributions.
+Produce a diagnostic per unbound use. Supporting a part's shape does
+not establish its effects.
+
+Here is the translation by job for the current 80 trait keys and 68
+effect keys (prefixes omitted). Read across as possible bindings, not
+a new compatibility table. The catalogue still selects the pairings.
+Some rows require world processes that do not exist yet.
+
+| Trait bundles | Effects needing a binding | What the instructions provide and what the world does |
+| --- | --- | --- |
+| broad-leaf, needle-leaf, c4-fixation, shade-tolerance | shade-cast, smother-mat | Grow exposed surface. Respond to available light and React at the supported rate. Actual cover changes light for neighbors through geometry. |
+| deep-root, broad-root, scarce-nutrient-uptake, nitrogen-fixation | soil-draw, deep-draw, scarce-draw, nitrogen-deposit, aerate-soil | Grow access and transport. React on reachable stocks and Produce returns. Soil depth, disturbance and distinct supply accounts belong to the site. |
+| rigid-stem, woody-tissue, fire-resistant-bark, cell-wall-fibre, silica-grit, large-body | tough-matter, bulk-immunity, slow-litter, root-turnover | Grow material and structure. Contact, load, disturbance, size exclusion and decay read actual properties, including after death. |
+| storage-body, resprouting, drought-tolerance, cold-tolerance, dormant | regrow-after-bite | Grow storage. Respond to damage and environment, regulate consumption, release real reserves and fund replacement growth. |
+| fast-growth, high-fecundity, semelparous-burst, runner, seed-bank | bank-germination, fire-seed-release | Respond to stage, stores and triggers. Allocate between survival, growth and reproduction. Birth, survival and descent stay world facts. |
+| wind-seed, floating-seed, burr-seed, fleshy-fruit, spore-cloud, pollen-load | pollen-pickup, seed-attach, spore-burst, seed-release, scatter-propagule, sugar-reward | Grow a carrier or attachment. Produce a paid release or reward. Wind, water, another body and subsequent establishment determine travel and success. |
+| hollow-conduit, hyphal-net, mycorrhizal-sheath, nectar-gland, exudate-gland | nutrient-for-sugar-swap, exudate-trade, nutrient-handout, nectar-reward | Grow connected stores and outlets. Bind each direction of exchange to Produce or React. Check compatible carriers, contact and delivery independently of benefit. |
+| jaw, grinding, piercing, broad-mouth, gripping-limb | graze-producer, take-prey, grip-hold, grind-tough, pierce-armour, suck-sap | Grow reachable effectors. Wire attempts where controlled. Mechanics settles contact and penetration; intake transfers only the portion won. |
+| plated-armour, thick-hide, chitin-shell, spine, breakaway-limb | armour-threshold, spine-prick, shed-part | Grow resistance, edges and attachments. Respond where release is regulated. Contact, separation, damage and ownership survive without a mind. |
+| dead-stock-mouth, scavenging, coprophagy, litter-feeding, decomposer-eating | scavenge-fresh, scavenge-aged, eat-decomposer, eat-dung, eat-litter, category-harm | Separate what can enter, what can be used, what hurts and what looks worth trying. Grow access, React on delivery, Respond to cues, Wire preference only where supported. |
+| digestive-enzyme, cellulase, lignin-breaker, detox-tolerance, gut-symbiont-chamber | digest-wood, detoxify, gut-unlock, nutrient-rich-flesh, fresh-carrion, dung-deposit, flesh-ageing, rot-to-soil | Grow a compartment. React on the actual contents, Produce returns. A living partner must actually be present. Residues can keep changing after the producer dies. |
+| alkaloid, tannin, cyanogenic, venom, sting-cell, decomposer-toxin | toxin-bite, sting, inject-venom, toxic-litter | Grow support. Produce into a store, transfer through the contact that happened, React locally. Keep mechanical injury, delivered load, resulting harm and sensed warning separate. |
+| allelochemical, antibiotic, anti-parasite-chemistry, immune-response | allelopathic-inhibit, resist-infection | Produce, React and Respond at an actual exposure. The target can be another payload. The recipient's state matters independently of the source's identity. |
+| host-entry, host-feeding, host-aid, vector-bite, pathogen-load | enter-host, host-feed, host-aid-gift, transmit-pathogen, trophic-transmission, release-pathogen | Grow interfaces. Transfer stocks or actual occupants through contacts. Hosted lives retain their own descent, costs and opportunities. A host response does not grant the guest control. |
+| keen-sense, scent-tracking, warning-colour, camouflage, lure, alarm-signal | warning-display, camouflage-hide, lure-bait, alarm-signal, track-prey | Grow visible surfaces or sensors. Produce a carried cue where needed. Respond to what arrives. Wire interpretation and learned expectation. A display cannot write its observer's belief. |
+| fast-legs, ambush, burrowing | flee-burst, ambush-strike, burrow-refuge | Grow effectors, Respond to opportunity, Wire aim and coordination. Travel, excavation and attack need time, actual work and a world operation. |
+| brood-care | nurse-young | A need or recognized relationship can recruit a response. Wire a choice, then transfer what the caregiver can provide. Kinship, perception, competing obligations and learning are separate. |
+
+**Where an effect goes.** On [catalogue records](../shared/cosmograph/src/catalog/types.rs),
+keep kingdom weights, shape and function defaults for generation; keep
+models, analogues and category for editing and explanation. Translate
+`admits`, `emits` and `unlocks` to typed access, transfer or capability,
+not success. Bind strengths to measured support, attack or defense;
+light response to a rate input. Resolve `via` and `needs` to actual
+implementations. Replace declared reader names as execution evidence
+with compiled dependencies. Charge construction once per built unit;
+a quoted `cost_mg` is not automatically a fee on every use.
+
+Bind contact, eating, being eaten, death and soil to distinct participants
+and times. Preserve target, gate polarity, onset, intensity, duration,
+decay and stacking where specified. A death release can be funded only
+by what remains. Schedule later work on the surviving carrier or place.
+Neither a missing operator nor a failed transfer can be repaired by
+calling the effect a trait.
+
+**Read actual recipes across the table:**
+
+* `resprouting-tuber` combines storage, regrowth and drought response.
+  Its bite and death bindings compete for the same stock. A lost
+  connection can prevent regrowth without erasing the tuber.
+* `grazer-lips` binds eating **and** return to soil. `tannin-leaf` and
+  `detox-gut` change the consequences of what gets through. `trail-nose`
+  can supply information, not a promise of edible prey. Let two possible
+  foods share a cue. A learned avoidance may transfer to the harmless
+  one even though the physical effect does not.
+* `mycorrhizal-root` can expose an exchange and an exudate use. A
+  `hyphal-mat` needs branched reach even before deciding what it can
+  deliver. A `wind-pod` needs release and carriage even if it has
+  nothing resembling a mouth.
+
+##### What can go
+
+**Reading, not ruled.** The main simplification is to remove competing
+answers to the same question. Keep useful compiled shortcuts. Remove
+each as a *source of behavior* only when its replacement covers the uses
+on the right. This is a deletion test, not a claim that the proposed
+compiler runs.
+
+| Candidate for removal or narrowing on main | Replacement and what must survive |
+| --- | --- |
+| The mandatory `IntakePort` in [repertoire admission](../shared/cosmograph/src/repertoire.rs), the special `tissue` escape for senses and port-only equivalence in [founder selection](../shared/cosmograph/src/bodied/catalogue.rs) | Admit a supported construction independently of feeding. Compare functional outputs, not just food ports. Keep compact prefilters for genuine mouths and exchanges. [Final shape W3](2026-12-28_final_shape_plan.md#w3-readable-micro-voxel-creature-anatomy-unified-body-shading-and-3d-vtt-wildlife) owns preserving shape identity. That alone cannot supply the missing behaviors. |
+| The chain of trait and effect name tests in [`feeding_port` and `guard_organ`](../shared/cosmograph/src/repertoire/lower.rs), including the special regrowth combination | Compile all supported uses and gates to indexed capabilities. A leaf can shade, feed and defend. Keep geometry, the 15 body functions, actual stores, mechanical resistance, viable growth, severing, contact and payment. Derive a fast regrowth flag if useful. |
+| [`Guard::toxic`](../shared/cosmograph/src/ecology/guard/read.rs) as a separate source of harm from secreting cells, and blanket tolerance for a modeled payload | Use actual delivered load, transformation, susceptibility and timing. Preserve the intended defense, its price and nonchemical injury. Do not apply both shortcuts and reactions. A different result for an empty reservoir is intended, not a rounding error. |
+| Hand-listed good names in `exchange` and independent biological rules for each partnership | Compile offers, intake, conditions and costs from the same bindings. Keep [`supplies` and `bargain`](../shared/cosmograph/src/ecology/mutualism/partners.rs) as possible matchers, real carriers, simultaneous terms, physical transport, settlement, actual partners and reliance. The [16-good mask](../shared/cosmograph/src/process/port.rs) is not a body inventory limit. |
+| [`serves_need`](../shared/cosmograph/src/directing/choice.rs) guessing biological benefit from effect shape and a catch-all matter case | Compile the physical maintenance requirement, felt pressure via Respond and believed relief via Wire separately. Keep named needs, explicit account and campaign goals, welfare readings and actual conditions of survival. Hunger can be suppressed in a starving body. |
+| A fixed eight-input scorer as the only neural shape; one [pending act](../shared/cosmograph/src/schema/learned.rs) as the whole explanation of delayed learning | Express the small scorer as one motif. Keep cheap direct weights and act biases when sufficient. Bind other pathways to perceived features, attempt, expectation and outcome under L2. Retain [learned differences](../shared/cosmograph/src/directing/learn.rs), [route knowledge and scoped movement](../shared/cosmograph/src/directing/movement/roads.rs), practice, teaching and authorized transmission. |
+| Separate handwritten definitions of what the same creature can do at different scales | Derive the inputs and limits for [daily methods](../shared/cosmograph/src/population/dynamics/compile.rs) from the same rows. Keep specialized kernels, correlated distributions and exceptions. Refine where a threshold, joint obligation or particular history is at risk. A reduced method is still work to implement and qualify. |
+
+**Behavior is not another trait switch.** For each actual opportunity,
+distinguish physical access, registration, expected benefit, preference,
+commitment and outcome. A movement rule can score perceived destinations;
+[choice](../shared/cosmograph/src/directing/choice.rs) still weighs moving
+against eating, tending, resting or continuing a project. Directions
+are parameters of an attempt, not four inherited instincts. A trained
+reflex may respond locally within its limits. Recall, a priority sheet,
+a nudge and a plan can bias the same chooser. Only an equipped mind can
+reason from known effects. Neither a strong signal nor a plan supplies
+another subject's consent. Teaching, custom, offices and claims are
+history and organization, not genome fields.
+
+Keep [Part, Entity and Lineage](../shared/cosmograph/src/schema.rs),
+their identities and the facts tested by other rules. A named trait
+can remain an editor bundle, an inherited marker, a condition asserted
+by a ruleset or a derived description of working abilities. Only the
+last follows loss of support automatically. Distinguish the anatomical
+[process registry](../shared/cosmograph/src/process/registry.rs) from
+a scheduled `rules::Process`. The five instructions replace neither.
+
+**Done when** a catalogue audit accounts for every authored and generated
+part, every trait contribution and each effect at each site. Compare
+bindings against source, not just admitted part counts. Every required
+use has an owner, unit, support, timing and method or a specific refusal;
+adding a sense cannot erase a trade. Preserve the difference between
+the two grazer recipes in [Findings](#findings) even if both pass
+the same food filter. Compare old and compiled behavior
+on unchanged semantics at fixed inputs and draws. Require identical
+accepted transfers, charges, targets and continuations there. For changed
+semantics assert the intended difference directly: block the outlet,
+exhaust the store, remove the partner, disconnect the receptor and swap
+only the cue independently. Interrupt contact and sever a part. Holding
+delivery fixed, a lost receptor changes response, not the delivered
+amount. Changing only a cue can change a learned choice without
+changing the reaction. Check delayed credit after two contacts. Reload
+before feedback and require identical outstanding experiences and
+updates. Compare with learning disabled and a subject unable to detect
+the cue. Preserve established facts on save migration without inventing
+old exposures. Apply [population checks](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
+and [S4](#s4-what-to-compare) to behavior over generated worlds.
 
 ### M. Developmental control
 
@@ -481,6 +692,127 @@ rule. It reaches a shared policy only by the channels in [L4](#l4-what-can-cross
 | Lineage and subclade | Inherited development and policy motifs, marked units and connections, starting weights, local specializations, cultural contributions and fractional residue with source | The current contents of any one mind |
 | Individual | Effective birth basis and accepted revisions, learned adjustments, added and retired units, connections, support allocations, responses, triggers, locks and evidence | An automatic edit to the lineage |
 | Decision or ongoing attempt | Perceived alternatives, recurrent context, pending signals, commitments, expected results and outstanding credit by attempt and interval | A new heritable trait or an extra learning example on reload |
+
+##### When agents make another agent
+
+**Reading, not ruled.** The strongest use of recursion is that the
+members can **implement** the next subject. To the level above, that
+subject has senses, a limited repertoire, continuing state and actions
+with uncertain results. Inside, each can be the work of several other
+subjects. A coordinated choice need not require an extra brain above
+the participants.
+
+[TAG §3 and Algorithm 1](https://arxiv.org/pdf/2502.15425#page=4)
+wrap a level of agents as the environment (`LevelEnv`) for the level
+above. Policies use observations from below and actions from above;
+communication functions send messages and rewards up. Adjacent levels
+can have many connections. That is an interface for coordination. The
+[paper's discussion](https://arxiv.org/pdf/2502.15425#page=8) explicitly
+says the depth and connections were specified in advance. It does not
+tell us when a swarm becomes a subject, how a colony divides or who
+may commit its stores.
+
+**Three different arrangements** can produce the same visible movement:
+
+* Members follow local cues. A trail forms, but nobody chooses for the
+  group. A summary of the flow is adequate for some questions.
+* Members jointly decide. Their exchanges and a binding procedure turn
+  several local preferences into one commitment. The procedure **is**
+  the higher policy. Its state may be distributed among members and
+  durable markings. A neural network can implement some or all of it.
+* A coordinating organ or authorized office chooses from reports. Its
+  policy has actual support, time, jurisdiction and failure modes. It
+  implements the group's decision in that domain, not a second vote on
+  top of an already binding collective decision.
+
+A reflex or a filter need not be a choosing subject. Two agents
+coordinating by a signal need not form a third. For a genuine composite,
+name the continuing bearer, what it can decide together, what implements
+the decision and how a result binds it. [Colony organization](doctrine.md#mesocosm-7-colonies)
+and [political authority](2026-12-13_everyday_life_plan.md#how-a-group-acquires-authority)
+supply different answers. A faction can align without constituting a polity.
+
+**Use the same boundary recursively.** These are bindings of G1, M1,
+L1 and the world's existing relations, not a parallel tree of entities.
+
+| At a decision boundary | What the next tier can use | What must exist underneath |
+| --- | --- | --- |
+| Subject, domain and interval | A continuing source of reports and addressee for requests | Dated membership, actual control or consent, decision procedure, support and succession. A shared member can serve several groups. A particular choice has one owner. |
+| Observation | A stamped reading or report, its age, uncertainty and missing inputs | A source, encoding, channel, travel time, expiry and receiver. Combining duplicate reports does not multiply supplies or let a listener read the world ledger. |
+| Repertoire | Conditional offers of work, duration, joint demands and dependencies | Capable members, contact, routes and competing uses. Combine shared capacities jointly. A forecast of willingness is not a reservation. |
+| Downward influence | A target, priority, constraint, request or authorized assignment, with scope and lifetime | The route to each addressed receiver, authority at use and its remaining choices. An allocation is distinct from the member's method of using it. |
+| Return and memory | Attained work, shortfall, refusal or pending result, as known | Settled contributions and actual observations. Keep each learner's goals, predictions and credit separate. A group may benefit while a member loses. |
+
+For a biological organization, **Grow** lays down support and interfaces.
+**Produce** and **React** maintain stores and change shared surroundings.
+**Respond** makes local readings. **Wire** can carry an observation up,
+let peer controllers coordinate or carry a target down. A nest trail
+can be persistent shared state without being shared memory of everything
+each worker has seen. Where the channel is speech, a practiced routine
+or an institution, use the same ports with different implementations.
+A gene need not encode a law. A sixth instruction saying “be an agent”
+would supply none of these connections.
+
+**Neural implementation.** For each due controller, collect delivered
+peer and lower reports by relation, preserving direction and identity
+where relevant. Combine them with its own state and admitted context
+from above. Evaluate the funded circuit once for that decision. Route
+its outputs to local candidates, messages and revised state. Repeated
+members can share weights without sharing activation or credit.
+Combination can itself be learned, but the circuit cannot include an
+unconnected observation or spend a represented member twice. If a
+binding decision is realized by the network of members, expose its
+result as the composite's output. Do not evaluate a second circuit to
+approve it. A vote can expose the same interface without learning.
+
+**Trace across two boundaries.** At a colony event, delivered reports of
+the nest's condition and incoming food can change a collective allocation
+between tending and gathering. The deciding process may itself consist
+of workers responding to one another. A call travels over an actual
+trail. A worker receiving it still has its own condition, obligations
+and knowledge of routes. Its selected journey sets a direction and
+effort for its locomotor controllers. Local support and slip can change
+the attainable stride. Only an achieved crossing changes arrival;
+only delivered food changes the nest's stock. The controllers can
+adjust coordination, the worker can revise its route preference, and
+the colony can change subsequent calls using different evidence. A lost
+trail can delay the last change even after the stock has changed.
+That same colony can be a participant in another organization without
+exposing the contents of each worker's mind.
+
+**One settlement, not a recursive clock.** Replace a synchronous call
+down through the whole stack with dated deliveries and due decisions.
+Use the latest admissible reports. A reply cannot affect its own
+premise. Resolve competing commitments together at contact; a parent
+request and the child performing it refer to the same work. Debit the
+actual bearer once, plus genuinely separate costs of communication or
+deliberation. Roll a result up by contribution, not another transfer.
+Keep the world's causal account distinct from any learner's credit.
+A disconnected member can continue local work within surviving grants.
+
+**Change the organization independently of detail.** At growth,
+departure, fission or succession, rebind surviving endpoints and
+revalidate outstanding authority. Keep costs already paid and delivered
+reports; route or expire things still in flight by their actual path.
+On real [division of a shared mind](2026-12-14_cosmograph_simplification_plan.md)
+each successor retains the experience still held, then learns separately.
+Daughter stocks still partition. A cohort split does not split a mind.
+A queen's death can end reproduction without making her the previous
+owner of every decision. Aggregate or expand the implementation behind
+a boundary only if it preserves binding choices, capacities, delays,
+losses and protected history under [S](#s-behavior-across-scales).
+Neither following a member nor grouping a population creates authority.
+
+**Done when** the same boundary accepts a distributed decision and a
+coordinator, and a mere crowd cannot commit a shared stock. Cut the
+upward report, expire the call, withdraw a member's mandate and injure
+an effector independently. Expect stale knowledge, missing influence,
+refused authority and reduced performance respectively. Give two groups
+the same worker: concurrent claims cannot spend two intervals. Save
+between dispatch and arrival, change membership, then resume. Compare
+accepted dates, mandates, debits, delivered reports and pending learning
+exactly with uninterrupted execution under the same model. Change
+detail separately and check the protected facts, not identical tactics.
 
 #### L2. What a learner can change
 
@@ -1452,6 +1784,37 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+- **2027-01-01 · Catalogue and executable parts on main.** The
+  [catalogue](../shared/cosmograph/src/catalog/tests.rs) combines 80
+  traits and 68 effects into 100 authored and 172 generated parts.
+  Of 272, 194 are marked expressible, 62 need a rule and 16 name a
+  proposed process. Testing [`lowering_full`](../shared/cosmograph/src/repertoire/lower.rs)
+  with categories, guard, mutualism, detritus and nutrients enabled
+  yields 93 templates; the [sensing exception](../shared/cosmograph/src/repertoire.rs)
+  adds two, including `trail-nose`. Of the other 99 expressible parts,
+  85 have no supported port (including `wind-pod`), 13 require a branch
+  and one a joint. These are results for that compiler, not a count of
+  all usable anatomy. `declare` also rejects `Rates::WorldTime`. A
+  template is not evidence that every described use runs. For example,
+  [`tannin-leaf`](../shared/cosmograph/datasheets/catalog/parts_flora.toml)
+  names both bite and death effects. [Guard](../shared/cosmograph/src/ecology/guard/read.rs)
+  computes load from secreting cells and strength, not a history of
+  transported amounts.
+- **2027-01-01 · Port equality is too weak.** Including the five
+  [goods](../shared/cosmograph/datasheets/catalog/goods.toml) as in
+  [`trading`](../shared/cosmograph/src/repertoire/lower.rs), the 95
+  primary templates have 71 distinct (kingdom, port) pairs. For example
+  `grazer-lips` and `fauna-broad-mouth-graze-producer` agree on that
+  pair. Only the first names a dung deposit. [Roster comparison](../shared/cosmograph/src/bodied/catalogue.rs)
+  substitutes port descriptions for part references in a larger
+  signature. This is a lost distinction in that field, not evidence
+  of 24 identical creatures or of actual differences in deposition.
+- **2027-01-01 · Boundaries of control.** [Response capacity](../shared/cosmograph/src/rules/body.rs)
+  checks reachable support. [Institution policy](../shared/cosmograph/src/institutions/policy.rs)
+  checks an electorate and rejects a changed one on a pending proposal.
+  Those checks and M2's controllers below are distinct from a recursive
+  policy that can be constituted by its members.
+
 - **2027-01-01 · Physiology on main.** [Lineage and Part](../shared/cosmograph/src/schema.rs)
   already separate inherited definitions from part ledgers. The [composed
   need catalogue](../shared/cosmograph/datasheets/catalog/needs.toml)
@@ -1560,6 +1923,10 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Mapped the catalogue to five proposed instructions,
+  identified removable special cases and specified how members can
+  constitute a subject under 1576. Design only.
 
 - **2027-01-01.** Connected the permissions in 1585 and 1586 to a proposed
   shared recipe for development, reactions and signals. Design only.
