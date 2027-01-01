@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2026-12-22:** in progress. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2027-01-01:** in progress. [Resolution](#when-detail-can-change) now incorporates cases 1557 and 1558. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -180,6 +180,14 @@ A rooted patch is allowed to be the physical extent of one of those lives.
 Its tissue cannot also exist as a separate inventory of edible terrain.
 
 ### When detail can change
+
+**Ruled ([architecture D9 and D10](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
+Resolution varies by process category and by the dependencies of the work
+at hand. Keep the followed site's minute turns. A fine decision about
+one crossing need not speed up all growth in the region. For background
+bodies, D11's joint variation supports statistical estimates by default.
+Keep functional differences as needed. [Day settlement](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+distinguishes estimating a capability from erasing an established one.
 
 Keep three operations distinct. **Reindexing** the same facts must be
 exact. **Establishing** an unresolved detail reads the conditional state
@@ -669,6 +677,8 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2027-01-01.** Applied cases 1557 and 1558 to changes of resolution. Implementation remains with the linked operators.
 
 - **2026-12-24.** The coarse resolution of [one world at several
   resolutions](#one-world-at-several-resolutions) is built by the place:

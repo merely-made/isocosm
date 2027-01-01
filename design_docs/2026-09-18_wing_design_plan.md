@@ -16687,6 +16687,34 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Method and documents · draws on 616, method.5, cosmograph-architecture D8 · plans cosmograph-architecture, sim-execution · summary E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence.
 
+1557. **What determines simulation detail.**
+      2026-12-31. What determines which parts of the simulation run in greater detail? Mark: "1a+c".
+      A. Follow the dependencies (Recommended): refine the populations, resources and processes that interact and need it. B. Follow geographical boundaries: refine the whole affected site. C. Follow process categories: water, vegetation, movement, cognition and other systems each have independently adjustable resolution.
+      Outcome: refines processes.6 and processes.7. A and C together. A followed life still brings its site onto the minute clock. Neither a new set of speeds nor a change to attention was chosen.
+
+      Links: area Processes and rules · draws on 1491, 1494, 1508, 1542, 1550, 1553, 1555, daily-settlement D3, sim-execution D23, cosmograph-architecture D9 · plans cosmograph-architecture, cosmograph-simplification, daily-settlement, sim-execution, composition-and-behavior · summary Adjust detail separately by process category and refine where interactions require it. Preserve followed sites, one accepted order and exact accounts.
+
+1558. **Physical detail in background populations.**
+      2026-12-31. How much physical detail must a background population retain? Mark: "2c with a as needed".
+      A. Preserve functional differences (Recommended): retain distributions of exposed leaf area, usable limbs, digestion, damage or reproductive readiness, and anatomy where summaries fail. B. Preserve complete representative anatomy per population group through ordered changes. C. Use statistical approximations: estimate capabilities from form, age and holdings, accepting some divergence for scale.
+      Outcome: refines processes.6 and applies ecology.5 and bodies.3. C is the default. Use A where needed, including to keep established distinctions. This refines the representation required by 1551, not the protection of particular lives, conservation or the outcome checks in 1508. It accepts neither a particular canopy model nor a tolerance.
+
+      Links: area Processes and rules · draws on 1494, 1508, 1554, cosmograph-simplification D11, daily-settlement D7, cosmograph-architecture D10 · amends 1551, cosmograph-architecture D3 · plans cosmograph-architecture, daily-settlement, cosmograph-simplification, composition-and-behavior, sim-execution · summary Estimate background capabilities statistically by default. Retain functional differences and detailed anatomy as needed.
+
+1559. **Reasoning out an untried strategy.**
+      2026-12-31. Can creatures reason their way to strategies they have never performed? Mark: "3a+c".
+      A. Bounded planning from known effects (Recommended): work back from a result to missing prerequisites and combine familiar actions in a new strategy. B. Learning and association alone: experiment, imitate, reinforce and recombine learned behavior. C. Explicit planning abilities: prospective planning requires particular developed or inherited faculties; other minds remain associative.
+      Outcome: refines schema.6 and directing.4 and applies directing.7. A with C. Imagining an ambition under 1345 does not supply a plan. Reasoning can use only the subject’s own knowledge and cannot confer capability, another’s consent or success.
+
+      Links: area The sim's schema and saves · draws on 1006, 1345, 1346, 1350, 1508, cosmograph-architecture D11 · plans cosmograph-architecture, everyday-life, composition-and-behavior · summary Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites.
+
+1560. **Discovering an undeclared dependency.**
+      2026-12-31. Should Cosmograph discover dependencies that nobody explicitly declared? Mark: "4a with c as an analytical query".
+      A. Discover dependencies from actual interactions (Recommended): track recurring contributions, available substitutes and consequences of loss, distinguishing habit from reliance. B. Track explicitly established dependencies: requirements, agreements, commitments and player concerns; others show through consequences. C. Continuously evaluate potential dependencies including relationships not exercised.
+      Outcome: refines record.2 and directing.7 and applies processes.6. A during play, including unwitnessed exchanges. C only on inquiry, not continuous maintenance. Testing real substitutes for an established dependency remains live work under 1549. An analysis supplies neither historical evidence of use nor an inhabitant’s knowledge.
+
+      Links: area Record and history · draws on 1549, 1550, 1554, 1555, 1556, cosmograph-architecture D1, cosmograph-architecture D12 · plans cosmograph-architecture, everyday-life, composition-and-behavior, sim-execution · summary Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

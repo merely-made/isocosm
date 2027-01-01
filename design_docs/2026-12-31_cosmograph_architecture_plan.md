@@ -1,6 +1,6 @@
 # Cosmograph as a story generator
 
-**Status · 2026-12-31: architecture plan.** The [vision](vision.md) sets
+**Status · 2027-01-01: architecture plan, implementation mapped for D9 to D12.** The [vision](vision.md) sets
 the aim. [Decisions](#decisions) and [doctrine](doctrine.md) distinguish
 rulings from proposals. **Today** reports the implementation;
 **proposed** describes the connections still to build. [Findings](#findings)
@@ -30,6 +30,7 @@ take that path. A camera motion is passive only insofar as it sends
 no such command.
 
 [Founding](#found-a-world-that-can-change-its-own-conditions) ·
+[Implementation and existing work](#implementation-and-existing-work) ·
 [Scheduling](#compile-what-can-change-and-who-can-reach-it) ·
 [Agency](#give-a-choice-to-the-right-subject) ·
 [Settlement](#settle-rival-demands-once) ·
@@ -52,7 +53,7 @@ The proposed mechanisms and checks below describe how to meet them.
 
   Links: area Directing and play · draws on 1550 · summary Following a history retains relevant evidence from then on at the detail produced, without changing simulation detail or disclosure.
 
-- **D3, preserve consequential structure (2026-12-31), refines processes.6; promoted to case 1551.** Mark: "3A". Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements.
+- **D3, preserve consequential structure (2026-12-31), refines processes.6; promoted to case 1551.** Mark: "3A". **Representation refined by D10 below.** Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements.
 
   Links: area Processes and rules · draws on 1551 · summary Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements.
 
@@ -77,6 +78,26 @@ The proposed mechanisms and checks below describe how to meet them.
 - **D8, one home for the execution contract (2026-12-31), applies method.5; promoted to case 1556.** Mark (D): "Keep the contract in E6c. Have the architecture plan describe the connections, with commitments and history as distinct uses."
 
   Links: area Method and documents · draws on 1556 · summary E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence.
+
+**Implementation, round 1, 2026-12-31.** Mark: "1a+c, 2c with a as needed, 3a+c, 4a with c as an analytical query. Let's record those"
+The [case record](2026-09-18_wing_design_plan.md) keeps the alternatives.
+These answers settle the four choices, not the proposed algorithms.
+
+- **D9, what determines simulation detail (2026-12-31), refines processes.6 and processes.7; promoted to case 1557.** Mark: "1a+c". Adjust detail separately by process category and refine where interactions require it. Preserve followed sites, one accepted order and exact accounts.
+
+  Links: area Processes and rules · draws on 1557 · summary Adjust detail separately by process category and refine where interactions require it. Preserve followed sites, one accepted order and exact accounts.
+
+- **D10, physical detail in background populations (2026-12-31), refines processes.6 and applies ecology.5 and bodies.3; promoted to case 1558.** Mark: "2c with a as needed". Estimate background capabilities statistically by default. Retain functional differences and detailed anatomy as needed. This qualifies D3.
+
+  Links: area Processes and rules · draws on 1558 · summary Estimate background capabilities statistically by default. Retain functional differences and detailed anatomy as needed.
+
+- **D11, reasoning out an untried strategy (2026-12-31), refines schema.6 and directing.4 and applies directing.7; promoted to case 1559.** Mark: "3a+c". Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites.
+
+  Links: area The sim's schema and saves · draws on 1559 · summary Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites.
+
+- **D12, discovering an undeclared dependency (2026-12-31), refines record.2 and directing.7 and applies processes.6; promoted to case 1560.** Mark: "4a with c as an analytical query". Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes.
+
+  Links: area Record and history · draws on 1560 · summary Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes.
 
 ## One passage through the simulator
 
@@ -154,6 +175,44 @@ Use the staged writes directly in both reductions before publishing.
 The first needs keys even when there is nothing worth remembering. The
 second can need gross transfers even when the net balance did not change.
 Neither needs a global event bus.
+
+## Implementation and existing work
+
+**Reading, not ruled.** The minute scheduler and the day step already
+work on the same population. They still need to resolve competing uses
+of it together. What they must preserve depends on who reads the result:
+a body needs enough detail to act, a mind needs grounds for its next
+choice, and the record needs evidence of what that action sustained.
+
+| Decision | Keep and extend | Missing connection |
+| --- | --- | --- |
+| D9. Which work needs detail? | [Simplification](2026-12-14_cosmograph_simplification_plan.md#when-detail-can-change) owns resolution; [daily settlement](2026-12-24_daily_settlement_plan.md#the-model) owns the reducers. [Final shape W5](2026-12-28_final_shape_plan.md#w5-awake-site-shipyard-cast-revision-counted-handoffs-and-resumable-state-snapshots) owns the proposed index of active lives. | [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together) must join work on different periods where it actually competes. Finding an awake site does not decide how to settle an intervening transfer. |
+| D10. How much body does that require? | [Composition S](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales) qualifies estimates; [daily structure](2026-12-24_daily_settlement_plan.md#structure-through-the-day) carries them through growth, movement and merging. | Estimate what the affected share can do. Preserve the distinctions it needs when the group changes, a member becomes individual or that member returns. A finer interaction need not instantiate the rest of the population. |
+| D11. Who can work out a new means? | [Composition L](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies) supplies faculties and learned responses. [Everyday life](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action) owns reasoning about purposes. | Pass a proposed next act to the existing chooser. Only the chosen act goes to settlement. A predicted effect cannot reserve its inputs or teach its author. |
+| D12. What came to depend on it? | Use actual settlements, [everyday evidence](2026-12-13_everyday_life_plan.md#from-a-vocabulary-to-interactions) and [Record 2](doctrine.md#record-2-three-tiers-of-keeping). | Link realized contributions across cuts to the function they sustain. Test timely substitutes as conditions change, even if untried. Searching for merely possible relationships creates no live dependency. |
+
+**Today.** [Minute passes](../shared/cosmograph/src/schedule/mod.rs)
+plan demands against an opening [frame](../shared/cosmograph/src/schedule/frame.rs)
+for shared work. [Day writeback](../shared/cosmograph/src/population/dynamics/commit.rs)
+can split a span at hosted turns. These are separate paths.
+
+**Proposed.** Where they compete in the same pass, neither path can
+spend the balance first and notify the other later. At that boundary, take
+each due claim from its owning path, replace the competing local debits
+with the one E6c result, and return the grants to those same paths.
+Keep ordered passes separate. Retain the reason for changing detail and
+the actual contribution with the result, not with the candidate list.
+
+A late rejection in [the outer operation](../shared/cosmograph/src/simulation.rs)
+must also undo provisional reliance, learning, split shares, due work and
+their supporting evidence. A [save](../shared/cosmograph/src/history/snapshot.rs)
+after acceptance needs the remaining intervals, paid costs, active
+distinctions, knowledge and established
+support, not scratch searches or reader indexes. Rebuild those from
+the accepted state and its rule versions. Check rollback, save and
+resume at both sides of a mixed-clock transfer, including an equal
+return flow. Require one spend in each direction and two contributions
+even when neither endpoint shows a net change.
 
 ## Feature targets and done-conditions
 
@@ -243,6 +302,22 @@ the window. A shared stock has one owner even where its extent overlaps
 several queries. [One world at several resolutions](2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
 owns the accounting.
 
+**Ruled (D9).** Set resolution by process category and refine the work
+linked by actual dependencies. Keep the followed site's minute protection
+and the [seat rule through downtime](2026-12-28_final_shape_plan.md#time-votes-and-full-replicas-d17d20).
+A history follow is still passive. One clock orders the results.
+
+**Proposed.** Make [daily admission](../shared/cosmograph/src/population/dynamics/compile.rs)
+answer for a process, affected share and interval, rather than infer
+support from a world switch. Map each periodic and native operator to
+its inputs, writes, possible boundaries and supported methods. Include
+effects conditional on a failed attempt. Start from the due readers
+and follow the claims that can change their answer before the next
+boundary. Stop at an independent balance, a sufficient estimate or a
+dated delivery. Reopen the affected work on arrival. If a coupling
+cannot be separated, include all of it even across sites. Do not clear
+a global refusal until all affected work has a valid owner.
+
 **Cost constraint.** The older [E1 probe](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e1-waking)
 put the ceiling at 14% of scheduling. Strain, upkeep and hazards
 wrote almost every member every tick. [Execution D11](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#decisions)
@@ -289,6 +364,12 @@ Require identical accepted outcomes, deadlines and draws. Include
 missing partners arriving, topology splitting and rejoining, brief
 windows entirely between two daily readings, stationary
 resources under moving ranges and a clock boundary with no writer.
+Extend [ring tests](../shared/cosmograph/src/population/dynamics/tests/rings.rs)
+to change one category's resolution across a site boundary. Check that
+a coupled reader sees the transfer once, unrelated work in the same
+place keeps its period and a followed site keeps its minute turns.
+Exercise the seven refusal categories separately and together, recording
+which operator ran or why the combination still cannot run.
 Unrelated sleeping regions add storage, not minute work. Against the
 current filed scheduler, hold command histories and detail fixed across
 quiet, high-turnover and disrupted regions. Measure index maintenance,
@@ -315,6 +396,23 @@ if it actually took place. A failed validation cannot.
 A response need not be deliberative. Let costly deliberation wake on a
 new cue, failed expectation, changed drive or expired plan. Keep actual
 contact tests due even when the decision policy stays asleep.
+
+**Ruled (D11).** An ambition can be unprecedented (1345) without its
+owner knowing a route to it. Only a mind with the inherited or developed
+faculty can work back from known effects to an untried strategy. Others
+can still learn, associate and act.
+
+**Proposed.** Use the [subject's model](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action),
+not the full index of possible effects. Bound the search by the faculty
+available now. Keep the desired result, believed means, unmet conditions,
+sources and uncertainties separate from the real inputs to the next act.
+Offer that act to [`consider`](../shared/cosmograph/src/directing/choice.rs)
+against routine responses. Reconsider on new evidence or incapacity.
+Discard the search when its grounds change. Keep a continuing intention
+and its believed prerequisites if they affect later choices; a learned
+[act weight](../shared/cosmograph/src/schema/learned.rs) cannot represent
+them. A fact the subject cannot know can block execution without
+changing its beliefs. An analytical dependency query (D12) is not a sense.
 
 **Bind agency independently of detail.** For each decision, name the
 subject, the domain it controls and the interval. Distinguish a body,
@@ -375,6 +473,11 @@ turnover, loss, revival from a record and reconstruction from traces.
 Extend [goal tests](../shared/cosmograph/tests/society_goals.rs) with a
 severed report path: compare dated adoptions, actual work and delivered
 reports, requiring zero credited lessons or orders from an absent signal.
+Vary planning faculty and knowledge independently. Only the equipped,
+informed mind can derive a previously unperformed combination. Withhold
+an intermediate effect: the search must not discover it from the true
+rules. Check that a denied request spends only the costs actually incurred
+and leaves the proposed later steps unexecuted.
 
 ### Settle rival demands once
 
@@ -435,11 +538,15 @@ remainder, subtract it before individual claims, preserve its outstanding
 work and return it only once. A named life can be cheap. An anonymous share
 at a bottleneck may need fine accounting.
 
-**Ruled (D3).** Preserve differences in structure that change what a
-body can do. Equal tissue, age and lineage do not establish equivalent
-light capture, locomotion or reach. See [daily layout and the cap](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+**Ruled (D10 refining D3).** Estimate a background population's physical
+capabilities statistically by default, using form, age and holdings.
+Retain functional distinctions as needed, down to anatomy where a
+summary fails. An approximation may diverge; it cannot erase established
+injury, a particular life, material balances or a binding difference.
+Equal tissue alone cannot certify equal light capture, locomotion or
+reach. See [daily structure and the cap](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
 and [Composition S](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales).
-A different decision model is not a storage split.
+Changing the model differs from repacking the same state.
 
 **Today.** Daily settlement [protects identities](../shared/cosmograph/src/population/dynamics/commit.rs)
 through [`band_identities(true)`](../shared/cosmograph/src/band.rs),
@@ -451,7 +558,7 @@ cannot say which prior share contributed which amount.
 
 **Ruled (D6).** A historical reference alone keeps the source share
 and its contribution, not a live population group. Keep obligations,
-protected identities and differences in function intact. A history
+protected identities and distinctions required under D10 intact. A history
 follow therefore cannot consume a group slot or prevent a legal merge.
 
 **Proposed.** At writeback, before retiring source intervals, link
@@ -474,8 +581,8 @@ remains eligible. Vary only D4: one transfer if allowed, zero otherwise,
 with identical sunk costs and no repeated draw. Reverse input order and
 require identical results within each rule. Extend the [cap tests](../shared/cosmograph/src/population/dynamics/tests/world.rs)
 with split, move, merge twice, save and draw out. Reconcile every
-retained source count and balance exactly. Require the same functional
-differences and commitments under a cap of one and the default. Measure
+retained source count and balance exactly. Require the same protected
+distinctions and commitments under a cap of one and the default. Measure
 peak excess groups separately from bytes of retained links. Vary only
 the historical reference and require identical live groups, merge choices
 and cap tallies. Replace that reference with a binding obligation and
@@ -507,7 +614,7 @@ not the weather display or the map.
 | --- | --- | --- |
 | Soil and basin water | Cosmograph's local material accounts, integer units of `world:water` mass. [Cell density](../shared/cosmograph/src/cells/rules.rs) converts filled volume to mass. | Finite water held by a soil volume or basin, capacity and pending flows. Debit uptake, evaporation and outflow at source. Fine cells replace the corresponding coarse amount. A connected sea is a supply boundary; account separately for exchange and isolated water ([World 7](doctrine.md#world-7-the-volume-is-the-worlds-body)). |
 | Atmospheric moisture | S9's regional air and wind processes, the same mass units. | Store available water by region and directed transfers by quantity, departure and arrival. Evaporation and transpiration credit air from actual withdrawals. Wind debits origin into transit. Only arrived mass can rain out into surface accounts. |
-| Light and capture | [Ecology 5](doctrine.md#ecology-5-light-and-life) and [WR1](../mesocosm/design_docs/2026-10-28_sim_plan.md#wr1-light-credit-as-a-world-rule). Dimensionless illumination and intercepted fractions; integer `sim:energy` credits per tick. | Derive illumination from rules, place and time. Derive interception from actual layout. Keep the spendable energy balance and fractional carry, not a second light stock per plant. Split incident supply among surfaces before crediting capture. |
+| Light and capture | [Ecology 5](doctrine.md#ecology-5-light-and-life) and [WR1](../mesocosm/design_docs/2026-10-28_sim_plan.md#wr1-light-credit-as-a-world-rule). Dimensionless illumination and intercepted fractions; integer `sim:energy` credits per tick. | Derive illumination from rules, place and time. Estimate interception under D10 or use retained layout where necessary. Keep the spendable energy balance and fractional carry, not a second light stock per plant. Split incident supply among surfaces before crediting capture. |
 
 For an unattended region, integrate only to the next changed cover,
 capacity crossing, wind change or arrival, splitting a day when necessary.
@@ -579,12 +686,30 @@ clearance, its recheck is not a consequence to tell as a lost road.
 established dependencies independently of goals, attempts and witnesses.
 Do not enumerate everything a body might ever do.
 
-**Proposed: bound the work by existing reliance.** The process that
-actually sustains a population, life or practice registers what it
-supplies; the project or goal owner does so for an undertaking. Use
-evidence of dependence such as ongoing maintenance, repeated provision
-or a binding requirement. A possible provider alone registers nothing.
-A history follow does not create reliance.
+**Ruled (D12).** Discover undeclared reliance from actual interactions,
+including autonomous exchanges outside anyone's view. Repetition can
+show a habit without showing dependence. Check real substitutes for
+established support in the running world. Explore potential dependencies
+beyond that only as an analytical query.
+
+**Proposed: discover from work already done.** At a realized transfer,
+service or exposure, the owner of the receiving process joins the
+beneficiary or share, function, due window and amount actually used to
+its source. Reduce repeated contributions into the current support for
+that function, carrying mixed shares under D6. Use the receiving rule
+to test what the beneficiary needs, how long its reserves last and
+what portion could still be supplied in time. A binding requirement
+or commitment can already establish the need. Repetition alone cannot.
+Where the evidence is incomplete, report observed use and uncertainty
+rather than inventing necessity. Registration is independent of attention.
+
+For example, [compatible ports](../shared/cosmograph/src/ecology/mutualism/partners.rs)
+only identify candidates. Join [daily exchange](../shared/cosmograph/src/population/dynamics/day/growth.rs)
+at the actual quantity given and received after fees, before rows are
+pooled. Do the equivalent at ordinary [transfers](../shared/cosmograph/src/flows.rs).
+A second provider sharing the same depleted store cannot cover both
+claims. Keep the loss of a source, the resulting shortfall and subsequent
+harm distinct even when they occur in different generations.
 
 * Coalesce to at most one standing check per distinct **dependent share,
   required function, extent and decision window** in that live state.
@@ -604,6 +729,11 @@ A history follow does not create reliance.
   a batched scan of the owning records at each relevant boundary, including
   deadlines. Finish before publishing; never drop a loss or silently
   postpone it. Report peak rows, bytes, scanned records and spills.
+* For an analytical query, bind possible providers to a specified
+  world cut, extent, function and horizon. Return possibilities, limits,
+  assumptions and unknowns under the caller's grants. Discard scratch
+  work. Do not register a relationship, reserve capacity, consume a
+  world draw, inform a mind or add an event.
 
 **Keep only what must survive.** Under [Schema 12](doctrine.md#schema-12-the-derivation-rule)
 and [Record 2](doctrine.md#record-2-three-tiers-of-keeping), keep current
@@ -636,7 +766,11 @@ indexing, one available slot and scanning alone. Require identical losses, recov
 accepted state through an unwitnessed closure, a substitute arriving
 too late and a reopening. Include a merely possible use that never
 became a dependency. Rebuild after collection without attributing an
-attempt to anyone.
+attempt to anyone. Hold repeated use fixed and vary reserves, shared
+capacity and delivery dates. Detect an unwitnessed loss without a goal or
+agreement. An on-time substitute can prevent the shortfall. Run potential
+queries between the same commands and require identical state, histories,
+knowledge, future work and draw keys, with private providers still hidden.
 
 ### Let the games change and read that history
 
@@ -850,6 +984,34 @@ the generator produces.
 
 ## Findings
 
+**2027-01-01 · Implementation boundaries on main.**
+
+* [`followed` and `minute_places`](../shared/cosmograph/src/population/dynamics/mod.rs)
+  select sites. [`plan`](../shared/cosmograph/src/population/dynamics/compile.rs)
+  can reject daily work globally for [seven feature categories](2026-12-24_daily_settlement_plan.md#the-model)
+  before individual process support is considered. Those are different
+  from a particular body failing local admission. The `final-shape`
+  integration branch has site-local geometry revisions in
+  [`site_geometry.rs`](../shared/cosmograph/src/spatial/site_geometry.rs)
+  where main still keys on a terrain digest. Reuse that invalidation
+  work on integration. Geometry freshness does not settle D9.
+* The `composition-behavior` branch is already in main. The separate
+  `final-shape` branch uses 1545 to 1551 for different cases. D10
+  amends **main's** 1551 (physical structure), not the branch's 1551
+  (edit authority). Reconcile those citations by subject on integration
+  and regenerate the registers under [DOC_POLICY](DOC_POLICY.md#11-decisions-and-doctrine).
+* [`Row`](../shared/cosmograph/src/population/dynamics/rows.rs) already
+  carries tissue, bite, a canopy curve and knowledge. The [measured
+  layout discrepancy](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+  calls for qualification, not blanket reconstruction or acceptance.
+* [`serves_need` and `consider`](../shared/cosmograph/src/directing/choice.rs)
+  match effects to needs and score candidate actions. `schedule::plan`
+  prepares execution, not a creature's strategy. Neither establishes D11.
+* [Flow capture](../shared/cosmograph/src/flows.rs) is opt-in. Daily
+  exchange updates row gains, losses, ground and tallies. Neither port
+  compatibility nor a net tally identifies continuing reliance. D12
+  needs accepted contributions from both paths even with capture off.
+
 **2026-12-31 · Source on main.** These are boundaries of current evidence,
 not acceptance of the design.
 
@@ -871,7 +1033,7 @@ not acceptance of the design.
   others, climate, biological continuity and local reserves. Check the
   combination, not the features separately. The [canopy curve](../shared/cosmograph/src/population/dynamics/compile/canopy.rs)
   and [growth timing](../shared/cosmograph/src/population/dynamics/day.rs) still lack the
-  [required layout continuity](2026-12-24_daily_settlement_plan.md#structure-through-the-day) (D3).
+  [qualified background representation](2026-12-24_daily_settlement_plan.md#structure-through-the-day) (D3 refined by D10).
   Regional moisture feedback and dependable cross-model support remain work.
 * **Persistence.** In the [December 27 W4 comparison under living-world D7](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--d7),
   27 of 28 unattended starters with microbial return were occupied at
@@ -932,6 +1094,8 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-01.** Connected the December 31 implementation rulings (1557 to 1560) to their code paths, existing owners and proposed checks. Design only.
 
 - **2026-12-31.** Cases 1553 to 1556 settle the four review questions.
   Connected clock changes and merged shares to protected evidence,

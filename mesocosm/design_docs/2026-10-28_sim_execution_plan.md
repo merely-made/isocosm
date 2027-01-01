@@ -1,5 +1,7 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
+**Status · 2027-01-01:** [E6c](#what-runs-together) incorporates cases 1557, 1558 and 1560. The mixed-period join is proposed.
+
 **Status · 2026-12-26:** D86: realized individuals live in shipyard (case 1463). E9 still waits on whether the record of note wants hand-written stores.
 
 **Status · 2026-12-25:** D85 reopens D42 (case 1459). E9 waits on the benchmark of [the keeping brief](../../design_docs/2026-12-25_keeping_and_entity_storage_brief.md).
@@ -902,6 +904,24 @@ of loading a campaign.
 
 #### What runs together
 
+**Ruled ([1557 and 1558](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#decisions)).**
+Adjust resolution by process category and refine where dependencies
+require it. The followed site keeps its minute turns. Use statistical
+background capabilities by default, preserving functional differences
+as needed. Neither choice changes the single accepted order.
+
+**Reading, not ruled.** Reconcile the [minute scheduler](../../shared/cosmograph/src/schedule/mod.rs)
+and [daily operator](../../shared/cosmograph/src/population/dynamics/commit.rs)
+inside this contract. For each shared interval identify who advances
+each participating share, who owns the opening balance and which work
+contends at the same pass. End both spans at the interaction. Use one
+settlement for the competing claims and resume each remainder from that
+cut. A body estimate contributes eligible shares; it cannot average
+away a particular obligation. Supply actual contributions for [reliance
+discovery](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
+(1560) even on an unwatched day. A query about potential providers issues
+neither a claim nor a wake. See [mixed-clock checks](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#implementation-and-existing-work).
+
 **Ruled (1555, [Processes 7](../../design_docs/doctrine.md#processes-7-time)).**
 Index rare changes, arrivals and threshold crossings. Frequent work
 runs on its own clocks. Capture evidence at settlement independently
@@ -1398,6 +1418,8 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2027-01-01.** Connected the existing minute and daily paths to the E6c proposal under cases 1557, 1558 and 1560. The contract is not yet implemented.
 
 - **2026-12-24.** The twenty failing simulator tests are settled. One was
   a fault. Since `68865ae5` a passage falls due every tick, and only a

@@ -1,6 +1,7 @@
 # How worlds are composed and creatures learn
 
-**Status · 2026-12-28: plan.** Four contracts across the games, not a
+**Status · 2027-01-01: plan.** Cases 1557 to 1560 clarify L and S.
+Four contracts across the games, not a
 report of a running controller. [Findings](#findings) separates the existing
 paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
@@ -357,6 +358,17 @@ inputs, time scales and evidence of success. A neural score never
 establishes that an act is legal. A lineage need not run a second chooser
 alongside each member: it supplies the starting policy and receives only
 the changes allowed to cross a boundary.
+
+**Ruled (1559).** A particular inherited or developed faculty permits
+bounded planning from known effects. Other minds can still learn
+associations. A strong learned response need not involve planning.
+
+**Reading, not ruled.** Give [reasoning about a purpose](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action)
+the subject's current capacity and believed effects. Return a candidate
+next response to L3. Do not give a planner another choice that tick.
+Track any cost through the same body as other activity. Test loss and
+recovery of the faculty independently of learned responses, knowledge
+and ability to perform the act.
 
 **Reading the control loop** (illustrative data flow):
 
@@ -1196,6 +1208,13 @@ The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md#gi
 distinguishes a collective policy from a population estimate. S governs
 what must survive when either acts at a different resolution.
 
+**Ruled ([1557 and 1558](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
+The rows below describe site tiers. Keep the followed site's protection.
+Vary resolution independently by process category and refine where
+dependencies require it. Estimate background capabilities statistically
+by default. Keep functional differences as needed, including anatomy
+where summaries fail. See [the canopy comparison](2026-12-24_daily_settlement_plan.md#structure-through-the-day).
+
 **S1. One account of what happened, different ways of deciding.** A
 change in detail changes the work done to predict an outcome. It does
 not change who is entitled to an act, make an unavailable resource
@@ -1233,6 +1252,12 @@ A change to water can alter viable habitat, pressure on a food stock,
 movement, exposure to predators, waste and regrowth. Check all of these
 against the same material accounts, including transfers across sites.
 A plausible mean can still hide a broken chain of causes.
+
+**Reading, not ruled.** For [undeclared reliance](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
+(1560), pass on the shares that actually provided and received support.
+Compare the same totals with different matches. Only the share left
+without timely cover should show a shortfall. Inspecting hypothetical
+partners must not give a population a new response or an encounter.
 
 **Local practice (L6).** In the two watch groups there is one caller
 among watchers and one among replacements. Keep the pairs and both
@@ -1399,6 +1424,8 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Linked L and S to bounded planning, process-specific resolution, statistical bodies and actual reliance (1557 to 1560). Design only.
 
 - **2026-12-28.** Specified the four contracts, reconciled their owning
   plans and preserved the distinction between existing mechanisms and

@@ -76,7 +76,7 @@ three design docs that cite it. The record holds the words.
 | 1024 | "Any group decision-making" covers faction and polity; a constitution makes a faction a polity. | [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1259 | Whether the sim or the ruleset leads is chosen at a campaign's founding, among the directions its worldset supports; a worldset does not pick. | [one product](2026-11-28_one_product_brief.md) |
 | 1271 | Personal standing follows the known character and evidence that reached the observer. Lineage regard retains its persona key. | [one product](2026-11-28_one_product_brief.md), [one product](2026-11-28_one_product_plan.md), [eponym overlay](../eponym/design_docs/2026-10-28_eponym_overlay_plan.md) |
-| 1345 | Experience supplies the parts of an ambition. Their combination can be unprecedented. | [everyday life](2026-12-13_everyday_life_plan.md) |
+| 1345 | Experience supplies the parts of an ambition. Their combination can be unprecedented. | [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1348 | Repeated choices and exceptions can support a description for a familiar observer. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1351 | Known acts ground local roots, compounds and semantic drift. English glosses remain separate. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1452 | Keep the history of practice distinct from what a faction or polity adopts. | none |
@@ -98,6 +98,7 @@ three design docs that cite it. The record holds the words.
 | 1531 | Each polity determines which enactments, prior judgments or living customs can supply law. Preserve the source and interpretation used in each case. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1533 | Write v8 snapshots. Migrate v6 and v7 once, deriving biological continuity from the rules, never the version. | [biological continuity](2026-12-13_biological_continuity_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
 | 1534 | Convert Refuge before removing native v1 through v5 readers. Test explicit refusal of the old formats. | [final shape](2026-12-28_final_shape_plan.md) |
+| 1559 | Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 
 ## Processes and rules
 
@@ -277,6 +278,8 @@ three design docs that cite it. The record holds the words.
 | 1552 | Each process declares whether an unused share can pass to another claimant in the same opportunity. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
 | 1554 | Retain source contributions through merges by reference. Preserve live obligations, protected identities and functional differences. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 | 1555 | Use selective wakes and periodic work. Record actual contributions at settlement independently of the wake index. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1557 | Adjust detail separately by process category and refine where interactions require it. Preserve followed sites, one accepted order and exact accounts. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1558 | Estimate background capabilities statistically by default. Retain functional differences and detailed anatomy as needed. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 
 ## Ecology
 
@@ -630,6 +633,7 @@ three design docs that cite it. The record holds the words.
 | 1539 | Bound the working tail independently of immutable history referenced by other paths. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1540 | Store shared history beside session bookmarks. Standalone traces and campaign files stay portable. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1549 | Record consequential losses and recoveries of established dependencies even without intention or attempt. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1560 | Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 
 ## World generation
 

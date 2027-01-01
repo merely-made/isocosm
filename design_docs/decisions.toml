@@ -9074,6 +9074,39 @@ summary = "E6c owns the execution contract. The architecture plan connects it to
 draws_on = ["616", "cosmograph-architecture D8", "method.5"]
 plans = ["cosmograph-architecture", "sim-execution"]
 
+[cases."1557"]
+title = "What determines simulation detail"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Adjust detail separately by process category and refine where interactions require it. Preserve followed sites, one accepted order and exact accounts."
+draws_on = ["1491", "1494", "1508", "1542", "1550", "1553", "1555", "cosmograph-architecture D9", "daily-settlement D3", "sim-execution D23"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "cosmograph-simplification", "daily-settlement", "sim-execution"]
+
+[cases."1558"]
+title = "Physical detail in background populations"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Estimate background capabilities statistically by default. Retain functional differences and detailed anatomy as needed."
+draws_on = ["1494", "1508", "1554", "cosmograph-architecture D10", "cosmograph-simplification D11", "daily-settlement D7"]
+amends = ["1551", "cosmograph-architecture D3"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "cosmograph-simplification", "daily-settlement", "sim-execution"]
+
+[cases."1559"]
+title = "Reasoning out an untried strategy"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites."
+draws_on = ["1006", "1345", "1346", "1350", "1508", "cosmograph-architecture D11"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "everyday-life"]
+
+[cases."1560"]
+title = "Discovering an undeclared dependency"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes."
+draws_on = ["1549", "1550", "1554", "1555", "1556", "cosmograph-architecture D1", "cosmograph-architecture D12"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "everyday-life", "sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9552,6 +9585,34 @@ source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
 area = "Method and documents"
 summary = "E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence."
 draws_on = ["1556"]
+
+[decisions."cosmograph-architecture D9"]
+title = "what determines simulation detail (2026-12-31), refines processes.6 and processes.7; promoted to case 1557"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "Adjust detail separately by process category and refine where interactions require it. Preserve followed sites, one accepted order and exact accounts."
+draws_on = ["1557"]
+
+[decisions."cosmograph-architecture D10"]
+title = "physical detail in background populations (2026-12-31), refines processes.6 and applies ecology.5 and bodies.3; promoted to case 1558"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "Estimate background capabilities statistically by default. Retain functional differences and detailed anatomy as needed."
+draws_on = ["1558"]
+
+[decisions."cosmograph-architecture D11"]
+title = "reasoning out an untried strategy (2026-12-31), refines schema.6 and directing.4 and applies directing.7; promoted to case 1559"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "The sim's schema and saves"
+summary = "Only minds with the requisite faculties can devise new strategies by bounded reasoning from known effects and prerequisites."
+draws_on = ["1559"]
+
+[decisions."cosmograph-architecture D12"]
+title = "discovering an undeclared dependency (2026-12-31), refines record.2 and directing.7 and applies processes.6; promoted to case 1560"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Record and history"
+summary = "Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes."
+draws_on = ["1560"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -12496,7 +12557,7 @@ title = "Functions"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
 summary = "Fifteen functions in one catalogue; no shape or kingdom gates a function; active moves are read off the body; mimicry is a skill; activity past a threshold spends, below it is upkeep."
-draws_on = ["273", "277", "278", "338", "339", "407", "461", "466", "492", "493", "1232", "1233", "1234"]
+draws_on = ["273", "277", "278", "338", "339", "407", "461", "466", "492", "493", "1232", "1233", "1234", "1558"]
 
 [statements."bodies.4"]
 title = "Shape names"
@@ -12621,8 +12682,8 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Members can care about others, anticipate help and coordinate as their capabilities permit. Rank each response once across bundles."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "1517", "1518", "1519", "1521", "1522", "sim-execution D6"]
+summary = "Minds with the faculty can plan within their knowledge. Weigh the next act once alongside other responses."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "1517", "1518", "1519", "1521", "1522", "1559", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
@@ -12642,8 +12703,8 @@ draws_on = ["61", "406"]
 title = "Arcs and goals"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Goal threads are derived. An established dependency can fail or recover independently of intention, attempt and discovery."
-draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "1549", "vtt.4"]
+summary = "Derive goal threads and discover reliance from actual interactions. Potential dependencies are an analytical query."
+draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "1549", "1559", "1560", "vtt.4"]
 
 [statements."directing.8"]
 title = "Imitating a rhythm"
@@ -12692,7 +12753,7 @@ title = "Light and life"
 source = "design_docs/doctrine.md"
 area = "Ecology"
 summary = "Light credit scales with the sun and a store holds a night; life spans are individual hazards under a drawn ceiling."
-draws_on = ["906", "949", "971", "972", "973", "980", "982", "983", "984"]
+draws_on = ["906", "949", "971", "972", "973", "980", "982", "983", "984", "1558"]
 
 [statements."ecology.6"]
 title = "Matter"
@@ -13070,15 +13131,15 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Choice models may vary. Preserve function and personal histories; trace source contributions across merges without pinning groups for evidence alone."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
+summary = "Estimate capabilities statistically by default. Keep functional differences as needed and preserve established histories across changes of detail."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "1557", "1558", "1560", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
 
 [statements."processes.7"]
 title = "Time"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Index rare changes, arrivals and threshold crossings. Run frequent work on its own clocks. Capture evidence at settlement."
-draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "1555", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
+summary = "Refine by process category and dependency on one clock. Index rare changes, arrivals and crossings; run frequent work periodically."
+draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "1555", "1557", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
 
 [statements."processes.8"]
 title = "Competition"
@@ -13176,7 +13237,7 @@ title = "Three tiers of keeping"
 source = "design_docs/doctrine.md"
 area = "Record and history"
 summary = "Keep significant history, followed evidence, protected solver context and links across population merges."
-draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "1549", "1550", "1553", "1554", "cosmograph-simplification D3"]
+draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "1549", "1550", "1553", "1554", "1560", "cosmograph-simplification D3"]
 
 [statements."record.3"]
 title = "Memory is local and fades"
@@ -13252,8 +13313,8 @@ draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024", "1531"]
 title = "Minds"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Traits grow on temperament and show through familiar conduct. Ambition combines known effects. Mood is read, strain kept."
-draws_on = ["62", "96", "158", "159", "160", "1345", "1348"]
+summary = "Traits grow on temperament and show through familiar conduct. Imagining an aim differs from being able to plan a way to it."
+draws_on = ["62", "96", "158", "159", "160", "1345", "1348", "1559"]
 
 [statements."schema.7"]
 title = "Culture and knowledge"

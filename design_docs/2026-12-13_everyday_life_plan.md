@@ -1,5 +1,7 @@
 # Everyday lives: what an act means, and why do it again?
 
+**Status · 2027-01-01:** Cases 1559 and 1560 distinguish [planning](#how-an-ambition-becomes-an-action), lived dependence and a query about possible means. The proposed mechanisms remain open.
+
 **Status · 2026-12-28:** [How a group acquires authority](#how-a-group-acquires-authority) specifies collective founding, offices, sources of law and disputed succession (D13–16). The [checks](#how-to-check-institutional-continuity) are proposed; [Findings](#findings) separates them from today's institutional operations.
 
 **Status · 2026-12-28:** Cases 1524 and 1525 distinguish valuing a custom and teaching successors from knowing how the work is done. The mechanism is proposed.
@@ -55,6 +57,14 @@ meanings are warranted by what it actually changed?
 Use the same [evidence of change](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
 for an act, an accumulated exposure and a dependency that fails before
 anyone acts. The interpretation of that evidence belongs here.
+
+**Ruled (1560).** Discover reliance through actual exchanges, even
+without a request, observer or agreement. Distinguish habit from reliance.
+Checking what can still arrive in time for an existing need is live work.
+An inquiry about potential relationships is analysis. It cannot create
+a history of service or inform the parties.
+
+**Proposed joins:**
 
 - At load, index `rules::Process` by the effects it can produce, roles it
   can bind, required queries, costs, possible branches and rule edition.
@@ -167,10 +177,16 @@ a model. Only checked acts change custody, rights, skills or recorded work.
 
 ## How an ambition becomes an action
 
+**Ruled (1559).** Imagining a new end (1345) differs from finding a way
+to it. A mind with inherited or developed planning faculties can reason
+back from known effects within its capacity, combining familiar actions
+into an untried strategy. Other minds can learn by association.
+
 **Reading, not ruled.** Run the same patterns forward for understanding
-and backward for planning. The person can use only patterns they know,
-including things heard rather than performed. A story can suggest a way
-to live without conferring the ability to live that way.
+and, for a capable subject, backward for planning. Restrict the search
+to patterns as the person knows them, including things heard rather
+than performed. A story can suggest a way to live without conferring
+the ability to live that way.
 
 | What Fen would count as success | How to distinguish it | A step available now |
 |---|---|---|
@@ -196,8 +212,9 @@ These are hypotheses, not biographies assigned to the founders.
    of why it matters. Ask whether a substitute would satisfy it. If
    several wishes fit, leave them live. One observed choice is weak
    evidence for an enduring trait when every other route was closed.
-4. **Find means.** Work back from the desired change to known processes,
-   then their unmet prerequisites. Bind roles to real possibilities.
+4. **Find means.** Recall learned responses. With the faculty, work back
+   from the desired change to known processes and unmet prerequisites.
+   Bind roles to possibilities as the subject understands them.
    A missing skill can suggest practice; a missing teacher suggests an
    inquiry. End a plan at another person's unmade choice. Mark cycles,
    uncertain assumptions and missing knowledge. Do not equate failure
@@ -259,8 +276,9 @@ Give its holder a test for success and a way to reconsider a blocked means;
 do not infer either from the goal's display text.
 
 **When does anyone ask?** Reconsider a purpose on changes to its known
-means, beneficiaries, risks or time limits. Work backward from a desired
-result to missing conditions using the [same model as everyday choice](#how-an-ambition-becomes-an-action).
+means, beneficiaries, risks or time limits. A learned request may suffice.
+Only a subject capable of [planning](#how-an-ambition-becomes-an-action)
+can reason back from the desired result to new combinations of means.
 For each gap compare doing the work, learning, acquiring the result, asking,
 organizing, waiting, changing the means or leaving it undone. Consider who
 can be reached and trusted, the cost of disclosing the need, their competence
@@ -693,6 +711,10 @@ links from the successful outcome.
 
 ## Integration and done-conditions
 
+- **Planning and reliance.** Use the [faculty and knowledge controls](2026-12-31_cosmograph_architecture_plan.md#give-a-choice-to-the-right-subject)
+  and the [substitution and query controls](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes).
+  A true loss can precede discovery. An unchanged belief can support a
+  failed act; an analyst's finding must never silently correct it.
 - **Cosmograph.** Use the same action and evidence rules for backstory,
   ordinary play and return visits. Read from the decision's snapshot,
   recheck at resolution, keep goal participation separate from immediate
@@ -1006,6 +1028,8 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- **2027-01-01.** Distinguished an ambition from the faculty to devise means and actual dependence from a hypothetical relationship (1559 and 1560).
 
 - **2026-12-28.** D13–16 distinguish a faction emerging from alignment from a group founding a polity. Specified recognition without backdating, customary law, contested acts, succession and enforcement. Design only.
 

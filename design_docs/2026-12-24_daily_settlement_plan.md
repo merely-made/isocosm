@@ -1,6 +1,6 @@
 # Places settle by the day
 
-**Status:** 2026-12-31, updated design. As of 2026-12-28,
+**Status:** 2027-01-01, updated design. As of 2026-12-28,
 S1, S2, S4 and S5 built and checked; S3 run on five seeds.
 Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
@@ -16,9 +16,9 @@ D2, D4 and D6 still apply to the wound probe and saved rules.
 With microbial return, 27 of 28 starters remain occupied after three
 years and 16 retain half the founding population.
 Cases 1494 and 1508 govern acceptance across scales. Living-world D22
-distinguishes known residents and physical stands. Case 1551 settles
-[plant layout and merging](#structure-through-the-day). The solver still
-needs to preserve consequential structure.
+distinguishes known residents and physical stands. Cases 1557 and 1558
+govern selective detail and [background anatomy](#structure-through-the-day).
+The existing site tiers and canopy curve do not meet those targets by themselves.
 
 **2026-12-31 clarification.** [The model](#the-model) distinguishes the
 share available to travel from the movement rule's choice of destination
@@ -191,6 +191,34 @@ meets the body, and `daily_unread` gives the reason. An advance never
 fails for it. A place released this way keeps the day it had not yet
 settled unstepped.
 
+**Ruled (1557).** Keep D3's followed site on minutes. Adjust resolution
+by process category and refine the work its dependencies require.
+
+**Reading, not ruled.** Distinguish the world refusals above from a
+local unreadable body. Have `compile::read_process` report the supported
+methods and limits of the process it reads. Cover native turns as well.
+Where a finer process takes part of a row or draws on its balance,
+`step_places` must stop the affected work at the shared boundary,
+[settle once](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together)
+and carry forward the remaining time and quantities. Counting a whole
+place as awake is not a substitute for joining the two claims.
+[Mixed-period checks](2026-12-31_cosmograph_architecture_plan.md#compile-what-can-change-and-who-can-reach-it)
+must cover the current refusals, not just eligible starter worlds.
+
+**What each refusal protects (proposed checks, not support today).**
+Compare the same accepted operations with the existing owners below.
+A missing joint method leaves the corresponding refusal in force.
+
+| World option | Work that cannot be skipped or done twice |
+| --- | --- |
+| [Counted births](../shared/cosmograph/src/schedule/births.rs) | Partition protected parents from the counted share. Reconcile paid reproduction, newborn counts and identities at birth, not from the net change in residents. |
+| [Biological continuity](../shared/cosmograph/src/stage/continuity.rs) | Return work already paid and dated parentage, including birth order where descent reads it. A summarized birth must not invent an ancestor. |
+| [Spread capacity](../shared/cosmograph/src/spread/capacity.rs) | Evaluate the bound on the actual substrate. Join [overflow](../shared/cosmograph/src/spread/transport.rs) with departures, losses and later arrivals. |
+| [Item custody](../shared/cosmograph/src/custody/follow.rs) | Preserve the actual carrier chain through travel and changes of holder. Merge neither an assigned item nor its duty into an anonymous balance. |
+| [Local reserves](../shared/cosmograph/src/systems/carry.rs) | Keep the link between a part's nourishment and its available capacity when allocating work and exchange. |
+| [Root stores](../shared/cosmograph/src/anatomy/root_store.rs) | Distinguish exposed parts from storage. Resolve withdrawal, growth and loss against the same tissue. |
+| [Climate](../shared/cosmograph/src/climate.rs) | Read conditions over the affected dates, including a threshold crossed and reversed within a day. The [regional water feedback](2026-12-31_cosmograph_architecture_plan.md#how-living-cover-changes-the-future) is separate proposed work. |
+
 **Ruled (1555).** A day is a window for [periodic work and selective
 wakes](2026-12-31_cosmograph_architecture_plan.md#compile-what-can-change-and-who-can-reach-it).
 Keep frequent processes on their own clocks. Respect arrival, expiry
@@ -276,17 +304,19 @@ and branch, and its stock then lies over the group.
 **Ruled (1554).** A [merge](2026-12-31_cosmograph_architecture_plan.md#settle-rival-demands-once)
 keeps the source shares and their contributions by reference. Historical
 evidence alone must not force a group to stay separate. Live obligations,
-protected identities and functional distinctions still take precedence
-over the cap. Today `fuse` replaces the old intervals and pools their
+protected identities and [necessary functional distinctions](#structure-through-the-day)
+still take precedence over the cap. Today `fuse` replaces the old intervals and pools their
 balances without preserving those links.
 
 ### Structure through the day
 
-**Ruled (1551, [architecture D3](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
-Preserve physical differences that change function. D7 still chooses
-by head count **among eligible bodies**. The cap is not permission to
-lose a function. [Case 1508](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
-allows another way of choosing, not another body for the same task.
+**Ruled (1558 refining 1551, [architecture D10](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
+Use statistical estimates of background capabilities by default. Keep
+functional differences as needed, including anatomy where a summary
+cannot do the job. D7's head-count draw applies only to eligible merges.
+Keep established distinctions, material accounts and personal histories.
+[Case 1508](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
+still requires qualification across models.
 
 **Today.** Tissue gain fills parts with room and loss draws from parts
 with the most. The order matters. At identical holdings on day six of
@@ -294,25 +324,34 @@ seed 42, line 5 had 115,456 lit canopy units as grown against 68,800
 when laid in one operation (Findings, leaf layout). The [curve](../shared/cosmograph/src/population/dynamics/compile/canopy.rs)
 uses the latter method. Even correct timing against that curve cannot
 recover the missing structure. [Capping](../shared/cosmograph/src/population/dynamics/merge.rs)
-can also select a common body without testing functional equivalence.
+uses `Stand::alike` but can fall back to `Stand::joins`, which checks
+protection, life state, lineage and branch, not the capability in question.
 
-**Proposed.** Carry the layout for each distinct functioning share,
-not each plant. Apply accepted growth, loss and repair in order and use
-the result at the next interception. Split on divergent structure; write
-back the changed parts and holdings together. Reuse a curve only for
-states whose responses remain equivalent through the next change.
-Where equivalence cannot be established, keep the distinction and use
-the existing over-cap tally when there is no legal merge.
+**Reading, not ruled.** The [row](../shared/cosmograph/src/population/dynamics/rows.rs)
+needs an answer about exposed tissue at its next growth turn. Estimate
+it for the form, age and holdings of that share. Compare against ordered
+gain, loss and repair. If the estimate misses a consequential distinction,
+carry the distribution of exposure with the share, correlated with its
+condition. Where that still fails, retain the relevant parts and their
+changes. Do not require a complete ordered body for every group. At
+writeback preserve what the next reader needs. Keep an exception over
+the cap if a protected distinction would otherwise be lost.
 
-**Done when** the [day](../shared/cosmograph/src/population/dynamics/tests/day.rs)
-and [world](../shared/cosmograph/src/population/dynamics/tests/world.rs) checks include
-equal holdings reached by different orders of gain and loss, not just
-a supplied curve. At identical accepted operations compare part balances,
-light capture and subsequent growth eligibility exactly with direct
-anatomy evaluation, including across a save, handoff and a cap of one.
-A forced merge that changes capture must fail. Report excess groups,
-retained bytes and cost per settled day. These are new checks, not the
-historical seed result.
+**Done when** [day](../shared/cosmograph/src/population/dynamics/tests/day.rs)
+and [world](../shared/cosmograph/src/population/dynamics/tests/world.rs)
+checks include equal holdings reached by different histories. Separate:
+
+* **Same model:** save, split, hand off and rejoin under the default cap
+  and a cap of one. Require exact balances, established differences,
+  obligations and replay of the same accepted history. Detect a forced
+  merge that erases a retained distinction.
+* **Different models:** compare estimates to direct anatomy across forms,
+  ages and growth histories. Report bias and spread in light capture,
+  missed growth thresholds and subsequent recruitment, persistence and
+  response to disturbance under [S4](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare).
+  Compare cost per settled day, retained bytes and excess groups. The
+  historical discrepancy sets neither a tolerance nor a passing result.
+  An estimate with no declared adequacy bound remains unqualified.
 
 ### Real-time rates
 
@@ -451,9 +490,9 @@ To rule:
   copies it. It is to give matter back (D6). The rule and its numbers are
   in S6, approved (D8). W3 compared the same carriers turn by turn
   and repeated the four runs. Two of the four ended without microbes.
-- **A plant's body through its day** (answered, 1551): see
-  [structure through the day](#structure-through-the-day) for the required
-  distinction and the gap in the current solver.
+- **A plant's body through its day** (answered, 1551 refined by 1558): see
+  [structure through the day](#structure-through-the-day) for the statistical
+  default, protected distinctions and open model comparison.
 - **Learning in a settled place** (answered, D5): see learned roads
   above and [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule).
 - **Plants cross between places** under the rules as founded: any living
@@ -829,6 +868,8 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-01.** Reconciled D3 and D7 with cases 1557 and 1558. The method for estimating capture remains open.
 
 - **2026-12-31.** Cases 1553 to 1555 distinguish clock changes from
   passive retention, keep references across merges and separate
