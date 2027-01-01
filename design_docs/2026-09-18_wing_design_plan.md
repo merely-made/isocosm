@@ -16663,6 +16663,30 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 115, 240, 269, cosmograph-simplification D9, cosmograph-architecture D4 · plans cosmograph-architecture, sim-execution · summary Each process declares whether an unused share can pass to another claimant in the same opportunity.
 
+1553. **Attention that changes the solver.**
+      2026-12-31. When an admitted pin or examination changes the solver, where does that fact belong? Mark (A): "Record the switch and its responsible attention as a protected contributing condition, not proof it changed any particular outcome. (Recommended)"
+      Outcome: refines directing.5 and record.2. A history follow under 1550 does not select a solver. An actual switch explains which model ran, not what would have happened on another clock.
+
+      Links: area Directing and play · draws on 445, 1508, 1550, daily-settlement D3, sim-execution D25, cosmograph-architecture D5 · plans cosmograph-architecture, daily-settlement, sim-execution · summary Keep the solver switch and the attention responsible as protected context, not proof of a particular effect.
+
+1554. **Source shares across a merge.**
+      2026-12-31. What survives when population groups merge? Mark (B): "Keep source shares and their contributions through merges. Let evidence alone use those links rather than reserving whole groups; keep live obligations and other protected distinctions intact. (Recommended)"
+      Outcome: refines processes.6 and record.2. A historical reference alone need not keep a group alive. A link cannot replace a necessary functional difference or a protected individual.
+
+      Links: area Processes and rules · draws on 1494, 1550, 1551, daily-settlement D7, cosmograph-architecture D6 · plans cosmograph-architecture, daily-settlement, sim-execution · summary Retain source contributions through merges by reference. Preserve live obligations, protected identities and functional differences.
+
+1555. **Which changes to index.**
+      2026-12-31. Which work merits a wake index? Mark (C): "Index rare changes, arrivals and threshold crossings. Run frequent work on its own clocks; capture evidence at settlement. (Recommended)"
+      Outcome: refines processes.7 and applies sim-execution D11. A fact can contribute to an outcome without a standing entry in the wake index. This does not reinstate the rejected re-choice cache.
+
+      Links: area Processes and rules · draws on 258, 1491, sim-execution D11, sim-execution D13, sim-execution D14, cosmograph-architecture D7 · plans cosmograph-architecture, sim-execution, daily-settlement · summary Use selective wakes and periodic work. Record actual contributions at settlement independently of the wake index.
+
+1556. **One home for the execution contract.**
+      2026-12-31. Where should Opportunity, Claim, Settlement and Wake be specified? Mark (D): "Keep the contract in E6c. Have the architecture plan describe the connections, with commitments and history as distinct uses. (Recommended)"
+      Outcome: applies method.5. The execution plan owns the proposed interfaces. This settles ownership, not the representation or implementation of the four records.
+
+      Links: area Method and documents · draws on 616, method.5, cosmograph-architecture D8 · plans cosmograph-architecture, sim-execution · summary E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

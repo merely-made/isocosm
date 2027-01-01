@@ -110,9 +110,13 @@ travelling runs straight to the boundary, and a span with nothing on the
 minute scheduler builds none of its indexes
 (`schedule/mod.rs`, `advance_span`).
 
-**Ruled (1550).** A [history follow](2026-12-31_cosmograph_architecture_plan.md#let-the-games-change-and-read-that-history)
-keeps evidence prospectively. It is not a followed life or place in this
-scheduler. It must not add a pin, wake a site or change its rings.
+**Ruled (1550, 1553).** [Following a history](2026-12-31_cosmograph_architecture_plan.md#let-the-games-change-and-read-that-history)
+keeps evidence without pinning a life, waking a site or changing its
+rings. When active attention actually switches the solver, preserve the
+switch and the attention responsible as protected context. A request
+can precede the switch or leave the current tier unchanged. In testing,
+separate the arrival of a second pin, release of the first and expiry
+of the last buffer. Only the effective transitions change the model.
 
 **Tiers.** A site is in one of three tiers (`site_tier`): by the minute,
 in ring *n*, or by the day. `Daily.rings` lists the rings from the inside
@@ -186,6 +190,12 @@ scheduler: the place is not admitted, or is released at the boundary that
 meets the body, and `daily_unread` gives the reason. An advance never
 fails for it. A place released this way keeps the day it had not yet
 settled unstepped.
+
+**Ruled (1555).** A day is a window for [periodic work and selective
+wakes](2026-12-31_cosmograph_architecture_plan.md#compile-what-can-change-and-who-can-reach-it).
+Keep frequent processes on their own clocks. Respect arrival, expiry
+and threshold boundaries inside the window. Capture contributions at
+settlement, including those from ordinary periodic work.
 
 **One window at one place.** Rows sort by line, shape, state of life,
 birth and first identity; no result depends on storage order or on when
@@ -262,6 +272,13 @@ body) never join; when nothing more may join the place stays over its
 cap and the tally says so. Bodies are like only when they carry the same
 hosted stocks; past the cap a carrier may join clean members of its line
 and branch, and its stock then lies over the group.
+
+**Ruled (1554).** A [merge](2026-12-31_cosmograph_architecture_plan.md#settle-rival-demands-once)
+keeps the source shares and their contributions by reference. Historical
+evidence alone must not force a group to stay separate. Live obligations,
+protected identities and functional distinctions still take precedence
+over the cap. Today `fuse` replaces the old intervals and pools their
+balances without preserving those links.
 
 ### Structure through the day
 
@@ -813,6 +830,9 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
 
 ## Progress
 
+- **2026-12-31.** Cases 1553 to 1555 distinguish clock changes from
+  passive retention, keep references across merges and separate
+  periodic work from selective wakes. Solver changes remain owed.
 - **2026-12-31.** Distinguished passive history follows from playing a
   site (1550). Closed the layout question and qualified D7 (1551).
   These are design changes, not new solver results.

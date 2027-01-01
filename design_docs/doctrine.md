@@ -385,10 +385,12 @@ Populations act without representative bodies or IDs for every member.
 Track habitat, lineage, subclade, form, stage, stocks and joint variation.
 Keep physical arrangements that change function, even unattended. Equal
 mass can hide unequal light capture. At a place's configurable group cap
-merge the closest eligible pair first to keep rare traits. A common body
-requires functional equivalence. Index attended individuals by awake site
-in Shipyard (1463, 1491). Surrounding sites settle hourly, distant sites daily.
-Respect what members know, their assignments, kin and commitments.
+merge the closest eligible pair first to keep rare traits. Require
+functional equivalence. Preserve source shares and contributions by
+link rather than holding groups apart for evidence alone. Keep protected
+lives, knowledge, assignments, kin and commitments intact. Index attended
+individuals by awake site in Shipyard (1463, 1491). Surrounding sites
+settle hourly, distant sites daily.
 Derive rates from mass, interacting traits, overlap and actual eligibility.
 Draw by seed, restore accounts once and replay deterministically.
 Choice models can differ by scale. Similarity helps diagnosis; matching
@@ -397,33 +399,35 @@ resolution of the same act. Preserve personal histories without inventing
 player teaching. Require conservation, persistence across seeds, expected
 responses to disturbances and unchanged totals on drawing out and folding back.
 
-*Owed:* awake-site Shipyard indexing and preserving functional layout through daily growth and merging.
+*Owed:* awake-site Shipyard indexing, daily layout continuity and merge links.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551 · summary Choices may differ by scale. Preserve accounts, personal histories and consequential structure. Qualify ecological outcomes across seeds and changes of detail.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554 · summary Choice models may vary. Preserve function and personal histories; trace source contributions across merges without pinning groups for evidence alone.
 
-*Refined 2026-12-31 from case 1551. Mark: "3A" (preserve consequential structure).*
+*Refined 2026-12-31 from case 1554. Mark: "Keep source shares and their contributions through merges. Let evidence alone use those links rather than reserving whole groups; keep live obligations and other protected distinctions intact."*
 
 ### Processes 7. Time
 
 A world sets its tick (default one minute), periods per process and decision
 periods per lineage for choices and moves. Finer time belongs to the
 foreground. Read bodily rates on demand. Index active individuals and due
-events by awake site so minute ticks never scan sleeping sites (1491). Skip
-idle time and wake on changed inputs or due events. Count lives separately
-from work and schedule by work; publish a complete moment once under explicit
-runaway guards, verifying digests at save and sync boundaries rather than per
-step. Settle spatial changes after each relevant tick. Foreground phases run
+events by awake site so minute ticks never scan sleeping sites (1491).
+Skip idle time. Index rare changes, arrivals and threshold crossings.
+Frequent work runs on its own clocks. Capture evidence at settlement,
+whether or not an input caused a wake. Count lives separately from
+work and schedule by work. Publish a complete moment once under runaway
+guards; verify digests at save and sync boundaries rather than per step.
+Settle spatial changes after each relevant tick. Foreground phases run
 per group, the background on a shared grid; epochs belong to Record 7. Worlds
 keep their own clocks and sync at crossings. A pass reads its start, evaluates
 in parallel and commits in order; draws depend on actor, tick and process,
 never thread count. Shard by the place graph with an ordered merge so one
 shard and N yield the same hash.
 
-*Open:* awake-site indexing, parallel evaluation, shards and crossing sync.
+*Owed:* awake-site indexing, cross-domain wakes, parallel evaluation, shards and crossing sync.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3 · summary Periods, due events and awake-site indexes govern world time; minute ticks skip sleeping sites and verify digests at save and sync boundaries.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555 · summary Index rare changes, arrivals and threshold crossings. Run frequent work on its own clocks. Capture evidence at settlement.
 
-*Refined 2026-12-28 from case 1491. Mark: "Yes, yes, yes, and yes."*
+*Refined 2026-12-31 from case 1555. Mark: "Index rare changes, arrivals and threshold crossings. Run frequent work on its own clocks; capture evidence at settlement."*
 
 ### Processes 8. Competition
 
@@ -1201,19 +1205,21 @@ The hagiograph judges promotion by novelty, quality and relevance. Noting
 and promotion are world events; collection and merging are record work.
 Roots include player attention, asserted facts relied on, pending events
 and legend. Following a history keeps relevant evidence from then on at
-its original detail (Directing 5). Collect only when nothing reachable
-could tell the difference from regeneration. Conserve counts and masses.
+its original detail. Keep actual solver switches and the attention
+responsible as protected context (Directing 5). Keep source contributions
+through merges by reference (Processes 6). Collect only if regeneration
+is indistinguishable to every root. Conserve counts and masses.
 Shed from individual to named stub to event alone. Picks count at their
 scale. Minor interactions fade. A bond can keep identities without bodies.
 Authors retract their collaborative facts. Retracting another's needs a
 recognized proposal. Issue a fresh active checkpoint without the fact;
 the original log stays under its retention policy.
 
-*Owed:* graded collection (sim S4), dependency histories and passive follows.
+*Owed:* graded collection (sim S4), dependency histories, passive follows, switch evidence and merge links.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550 · summary Keep significant history including changes to established dependencies. Following a history preserves evidence prospectively.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554 · summary Keep significant history, followed evidence, protected solver context and links across population merges.
 
-*Refined 2026-12-31 from cases 1549 and 1550. Mark: "1A, 2A" (established dependencies and keeping evidence at the detail produced).*
+*Refined 2026-12-31 from cases 1553 and 1554. Mark: "Record the switch and its responsible attention as a protected contributing condition, not proof it changed any particular outcome." "Keep source shares and their contributions through merges. Let evidence alone use those links rather than reserving whole groups; keep live obligations and other protected distinctions intact."*
 
 ### Record 3. Memory is local and fades
 
@@ -1788,6 +1794,8 @@ and reach. Learn a location by sight or report, its extent and members
 separately. A history follow keeps relevant evidence from then on without
 changing simulation detail, knowledge or grants (Record 2). It differs
 from an examination or pin that can bring a site onto the minute clock.
+Protect the switch and the attention responsible as a contributing
+condition. Neither proves a particular outcome would have differed.
 A near view can draw detail without establishing everyone's history.
 Individual resolution follows consequential differences (Processes 6).
 Measure the largest window that renders and simulates inside 16.7 ms on
@@ -1795,11 +1803,11 @@ the matched fixture. Keep a member's tier until outside its area for a
 world-set band of ticks to avoid churn. Travel crosses map by map with
 the lift hidden; seamless travel is a later world setting.
 
-*Owed:* passive follows and the tier line (E5); the window is unmeasured.
+*Owed:* passive follows, switch evidence and the tier line (E5); the window is unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550 · summary A pick identifies at its own scale. A history follow keeps evidence without switching the solver or granting knowledge.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550, 1553 · summary History follows are passive. Protect an attention-driven solver switch as context, not proof of an outcome.
 
-*Refined 2026-12-31 from case 1550. Mark: "2A" (keep evidence without changing simulation detail).*
+*Refined 2026-12-31 from case 1553. Mark: "Record the switch and its responsible attention as a protected contributing condition, not proof it changed any particular outcome."*
 
 ### Directing 6. Death and new lives
 
@@ -2857,9 +2865,9 @@ pointer, a purpose and a dated status, and a doc's own status line is the
 current one. Progress entries record landings with their commits and cite
 rulings by number; session notes are archived.
 
-Links: draws on 593, 612, 613, 614, 615, 616, 618, 628, 790 · summary Each fact has one home and every other mention links to it.
+Links: draws on 593, 612, 613, 614, 615, 616, 618, 628, 790, 1556 · summary Each fact has one home and every other mention links to it.
 
-*Reviewed 2026-10-21, new. Mark: "Both as drafted".*
+*Applied 2026-12-31 from case 1556. Mark: "Keep the contract in E6c. Have the architecture plan describe the connections, with commitments and history as distinct uses."*
 
 ### Method 6. Dated words
 

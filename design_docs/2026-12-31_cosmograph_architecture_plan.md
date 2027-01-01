@@ -42,7 +42,7 @@ no such command.
 ## Decisions
 
 Mark, 2026-12-31: "1A, 2A, 3A, 4C." These answers govern the design.
-The mechanisms and checks below describe how to meet them.
+The proposed mechanisms and checks below describe how to meet them.
 
 - **D1, established dependencies (2026-12-31), refines directing.7 and record.2; promoted to case 1549.** Mark: "1A". Record consequential losses and recoveries of established dependencies even without intention or attempt.
 
@@ -60,21 +60,23 @@ The mechanisms and checks below describe how to meet them.
 
   Links: area Processes and rules · draws on 1552 · summary Each process declares whether an unused share can pass to another claimant in the same opportunity.
 
-## Questions from review
+**Architecture review, 2026-12-31.** The next four rulings resolve A to D.
 
-**Not ruled.** These are separate from D1 to D4.
+- **D5, attention that changes the solver (2026-12-31), refines directing.5 and record.2; promoted to case 1553.** Mark (A): "Record the switch and its responsible attention as a protected contributing condition, not proof it changed any particular outcome."
 
-* **A.** Should the [reason for a clock change](#let-the-games-change-and-read-that-history)
-  be available as protected historical evidence, or only to replay and diagnostics?
-* **B.** Once functional and personal distinctions are protected, should
-  [source shares](#settle-rival-demands-once) with surviving evidence
-  stay separate, or may a merge carry their contributions by reference?
-* **C.** Should [wakes](#compile-what-can-change-and-who-can-reach-it)
-  index only infrequent changes and thresholds, or should each input
-  carry a revision? The old timings do not settle today's cost.
-* **D.** [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
-  holds the proposed execution table today. Keep it there or move it
-  here and link back. Either way there is only one specification.
+  Links: area Directing and play · draws on 1553 · summary Keep the solver switch and the attention responsible as protected context, not proof of a particular effect.
+
+- **D6, source shares across a merge (2026-12-31), refines processes.6 and record.2; promoted to case 1554.** Mark (B): "Keep source shares and their contributions through merges. Let evidence alone use those links rather than reserving whole groups; keep live obligations and other protected distinctions intact."
+
+  Links: area Processes and rules · draws on 1554 · summary Retain source contributions through merges by reference. Preserve live obligations, protected identities and functional differences.
+
+- **D7, which changes to index (2026-12-31), refines processes.7 and applies sim-execution D11; promoted to case 1555.** Mark (C): "Index rare changes, arrivals and threshold crossings. Run frequent work on its own clocks; capture evidence at settlement."
+
+  Links: area Processes and rules · draws on 1555 · summary Use selective wakes and periodic work. Record actual contributions at settlement independently of the wake index.
+
+- **D8, one home for the execution contract (2026-12-31), applies method.5; promoted to case 1556.** Mark (D): "Keep the contract in E6c. Have the architecture plan describe the connections, with commitments and history as distinct uses."
+
+  Links: area Method and documents · draws on 1556 · summary E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence.
 
 ## One passage through the simulator
 
@@ -103,10 +105,11 @@ as a cause can make the explanation false.
 
 ### Where the information lives
 
-[E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
-specifies **proposed** execution records. It does not describe four Rust
-types already shared across Cosmograph. A **cut** is one position in the
-accepted order. Here is where those records meet existing owners.
+**Ruled (D8).** [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+owns Opportunity, Claim, Settlement and Wake. Their fields are proposed,
+not four shared Rust types already in use. A **cut** is one position in
+the accepted order. The connections below show how existing owners would
+use those interfaces.
 
 * **Process → Opportunity.** Compile [rules](../shared/cosmograph/src/rules/mod.rs),
   [queries](../shared/cosmograph/src/rules/query.rs), [effects](../shared/cosmograph/src/rules/effect.rs)
@@ -249,19 +252,20 @@ avoid broad work there; daily batching could also leave less to save.
 The earlier results argue against inferring a speedup from fewer checks.
 Keep D11 in force.
 
-**Proposed comparison.** Start from [filed gates and timers](../shared/cosmograph/src/schedule/filed.rs)
-as the control. Compare indexing infrequent changes (passage, arrival,
-expiry and threshold) while frequent work runs on its periods against
-maintaining revisions for every read. Use identical command histories
-and detail changes. Count writes, index maintenance, false wakes, scans,
-resident bytes and time per simulated day across quiet, high-turnover
-and disrupted regions. Include changed terrain and moving populations.
-Compare end-to-end cost, not only scheduler time.
+**Ruled (D7).** Index rare changes, arrivals and threshold crossings.
+Frequent work runs on its own clocks. Capture evidence at settlement.
+A balance can change every tick and support an explanation without
+every write invalidating the schedules of all potential readers.
 
-**Scheduling semantics for either approach.** Match readers over their
-own footprint, including missing partners, blocked paths and exhausted
-substitutes. Check potential habitat and passage too, so the first
-connection can reach a reader with no current match.
+**Proposed.** Extend [filed gates and timers](../shared/cosmograph/src/schedule/filed.rs).
+For a changed passage, find readers over the old and new footprint.
+Include possible habitat and passage, so a missing partner can become
+reachable. For periodic upkeep, read the balance when due. When a
+withdrawal crosses a requirement for another process, wake that reader
+at the crossing, not on every earlier debit. If a crossing cannot be
+predicted safely, check on the writer's clock or split the interval.
+Capture actual transfers at settlement even when the threshold never
+changes. Retain them at the precision the record requires.
 
 1. Find the next boundary from due passes, arrivals, expiries, seasonal
    changes, predicted threshold crossings and pending contact. For a
@@ -285,7 +289,11 @@ Require identical accepted outcomes, deadlines and draws. Include
 missing partners arriving, topology splitting and rejoining, brief
 windows entirely between two daily readings, stationary
 resources under moving ranges and a clock boundary with no writer.
-Unrelated sleeping regions add storage, not minute work.
+Unrelated sleeping regions add storage, not minute work. Against the
+current filed scheduler, hold command histories and detail fixed across
+quiet, high-turnover and disrupted regions. Measure index maintenance,
+false wakes, scans, resident bytes and total time per simulated day.
+A lower wake count alone establishes no speedup.
 
 ### Give a choice to the right subject
 
@@ -441,16 +449,19 @@ merges run out, [`cap`](../shared/cosmograph/src/population/dynamics/merge.rs)
 reports `over_cap`. A merged interval gets new IDs. Its pooled stock
 cannot say which prior share contributed which amount.
 
-**Proposed, B.** Before replacing intervals, bind each contributing
-source at its cut to the new interval with count, transferred balances
-and any still-distinguishable obligations. Compose those links over
-further splits and merges only to the precision retained. Collect
-unreferenced correspondence under Record 2. After mixing,
-report a share or an unknown individual, never an invented survivor.
-Keep protected identities and live commitments exact. Evidence alone
-could then retain a link rather than a live group. The alternative
-keeps groups referenced by world evidence separate at greater cost.
-Neither route lets a passive history follow block a merge.
+**Ruled (D6).** A historical reference alone keeps the source share
+and its contribution, not a live population group. Keep obligations,
+protected identities and differences in function intact. A history
+follow therefore cannot consume a group slot or prevent a legal merge.
+
+**Proposed.** At writeback, before retiring source intervals, link
+each dated share to the new interval with count and transferred balances.
+Keep the link with the retained evidence, outside the live identity set.
+Compose links over splits, moves and repeated merges. Trace quantities
+only to the precision retained: after mixing, do not identify a particular
+survivor from a proportion. Collect unreachable links under Record 2.
+If a binding distinction cannot survive a merge, keep the exception
+and count any excess over the cap.
 
 **Done when** concurrent fine and coarse consumers cannot spend the same
 meal, teacher, crossing or interval twice. Interrupt and resume on either
@@ -465,7 +476,10 @@ require identical results within each rule. Extend the [cap tests](../shared/cos
 with split, move, merge twice, save and draw out. Reconcile every
 retained source count and balance exactly. Require the same functional
 differences and commitments under a cap of one and the default. Measure
-peak excess groups separately from bytes of retained links.
+peak excess groups separately from bytes of retained links. Vary only
+the historical reference and require identical live groups, merge choices
+and cap tallies. Replace that reference with a binding obligation and
+verify that its actual bearer and outstanding work survive.
 
 ### How living cover changes the future
 
@@ -646,15 +660,19 @@ scheduler and its identity set. Earlier history uses surviving evidence
 only. Resume from the saved cut. On unfollow release this root alone;
 on every read recheck disclosure. A daily estimate stays a daily estimate.
 
-**Proposed for active attention, A.** At the actual transition, rather
-than every frame, identify branch, cut, site, prior and next model,
-responsible participant and [window commands](../shared/cosmograph/src/attention.rs), plus other
-reasons the site stays awake. Track multiple seats and the release
-buffer: a second pin need not switch anything. Link affected intervals
-to the model they used. The open question is whether to keep the reason
-as protected supporting evidence available under disclosure, or only
-for internal replay. Neither establishes what an inhabitant would have
-done on another clock or attributes an ecological act to the viewer.
+**Ruled (D5).** When active attention changes the solver, keep the
+switch and the attention responsible as protected contributing evidence.
+It explains which model ran. It does not establish what would have
+happened under another model or make the observer the actor.
+
+**Proposed.** At the effective switch, link the branch, cut, affected
+sites and previous and new models to the admitted [window commands](../shared/cosmograph/src/attention.rs)
+and responsible participants. Link subsequent settlement intervals to
+the model in force. Two seats can hold one site awake. A redundant pin
+is not another switch. On release, distinguish the command date from
+the later expiry of the buffer and check other reasons to stay awake.
+Disclose each link only to authorized readers; a public consequence
+does not disclose a private observer.
 
 For each followed concern ask what it depends on, what changed, when a
 decision can still matter and how certain the reading is. Report a
@@ -714,7 +732,9 @@ state must match exactly. Extend [attention](../shared/cosmograph/tests/attentio
 and [rings](../shared/cosmograph/src/population/dynamics/tests/rings.rs)
 with two seats pinning and releasing one site across a save. Require
 the same tier transitions on replay, zero disclosure of another seat's
-private activity and no switch for a redundant pin. With different
+private activity and no switch for a redundant pin. Check the dated
+support for each actual switch, including a delayed release. Reject an
+explanation that credits a viewer with a creature's decision. With different
 active commands use case 1508. Let people die, change the sustaining
 conditions of a spell or practice, and return through another mode.
 Consequences remain available where admitted, while undisclosed facts
@@ -853,7 +873,7 @@ not acceptance of the design.
   and [growth timing](../shared/cosmograph/src/population/dynamics/day.rs) still lack the
   [required layout continuity](2026-12-24_daily_settlement_plan.md#structure-through-the-day) (D3).
   Regional moisture feedback and dependable cross-model support remain work.
-* **Persistence.** In the [December 27 W4 comparison under D7](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--d7),
+* **Persistence.** In the [December 27 W4 comparison under living-world D7](archive_docs/receipts/2026-12-26_living_world_plan_receipts.md#2026-12-27--d7),
   27 of 28 unattended starters with microbial return were occupied at
   three years and 16 retained at least half the founding population.
   Without return the counts were 24 and 10. These are historical outcomes
@@ -913,6 +933,10 @@ not acceptance of the design.
 
 ## Progress
 
+- **2026-12-31.** Cases 1553 to 1556 settle the four review questions.
+  Connected clock changes and merged shares to protected evidence,
+  separated wake indexing from settlement and kept the contract in E6c.
+  Implementation and measurements remain with the linked plans.
 - **2026-12-31.** Recorded cases 1549 to 1552. Distinguished passive
   retention from solver selection, corrected the execution contract's
   status and specified tests against the earlier measurements. Design

@@ -275,6 +275,8 @@ three design docs that cite it. The record holds the words.
 | 1548 | Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1551 | Preserve structure that changes function even in unattended groups. Draw a common body only among functionally equivalent arrangements. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 | 1552 | Each process declares whether an unused share can pass to another claimant in the same opportunity. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
+| 1554 | Retain source contributions through merges by reference. Preserve live obligations, protected identities and functional differences. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1555 | Use selective wakes and periodic work. Record actual contributions at settlement independently of the wake index. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## Ecology
 
@@ -840,6 +842,7 @@ three design docs that cite it. The record holds the words.
 | 1518 | Reacting, anticipating help, signalling and arranging a handoff have distinct requirements. Independent helpers need not share a mind. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1522 | Rank distinct responses together, using the highest applicable priority once. The combined order is inspectable and editable. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1550 | Following a history retains relevant evidence from then on at the detail produced, without changing simulation detail or disclosure. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
+| 1553 | Keep the solver switch and the attention responsible as protected context, not proof of a particular effect. | [daily settlement](2026-12-24_daily_settlement_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## Presentation
 
@@ -1363,3 +1366,4 @@ three design docs that cite it. The record holds the words.
 | 1160 | Retire Method 3's duplicate source-size statement and cite Mere stack.7. | none |
 | 1261 | The stated goal, full catalogs and horizontal systems included, is the target; no slices, MVPs or proving vignettes; no unasked build orders or advisory voice; elaboration is types, schemas, invariants, boundaries and edge cases. | none |
 | 1479 | Witness the exact living campaign founding, settling, advancing and replaying together. Report biology. Other generated ecology offers still require capture, return, birth and counterplay. | [living world](2026-12-26_living_world_plan.md) |
+| 1556 | E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence. | [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |

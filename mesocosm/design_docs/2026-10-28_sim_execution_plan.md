@@ -702,6 +702,10 @@ Which governs, from 2026-11-20: a played tick under the foreground rule stays un
 ## Phases
 
 ### E1. Waking
+
+**2026-12-31 · 1555.** [E6c](#e6c-one-clock-and-one-commit) specifies
+which changes to index across domains. The following results concern
+the existing gate implementation, not a saving measured on daily work.
 A process is reconsidered for a member only when something it reads about that member has changed since its last outcome, or when a time gate ripens; nudged deliberative members, terrain processes and anything whose reads cannot be stated statically always run. E1 is built in three exact parts (D13, D14): E1a (cheap necessary gates, mood left out), E1b (re-filing only gates whose reads an act changed) and E1c (the index kept across advances, `schedule/filed/kept.rs`) are built. Bounds from findings: a scratch probe put E1's ceiling at 14% of scheduling, and waking on an unchanged body would skip almost nothing, since strain, upkeep and hazard write nearly every member every tick; remaining blocked evaluations are mostly `mind:relief`, `mind:strain`, mood and `body:rest` healing, and moves on site conditions. The playable-loop route cache is waking as E1 means it, keyed by exact inputs; E1b and E1c can follow it.
 - Done when: E1: "the played world's ticks skip members whose reads did not change" (read under D18).
 - Needs: E1a, E1b, E1c (built)
@@ -865,10 +869,12 @@ a job, a sample, a decision or a wake.
 
 ### E6c. One clock and one commit
 
-**Status, 2026-12-31.** The four records below are proposed interfaces,
-not existing shared Rust types. [Cosmograph's architecture](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#where-the-information-lives)
-maps their producers and consumers. The process-specific rule for
-unused shares is settled (1552); the representation is proposed.
+**Ruled (1556).** This section owns the execution contract for
+Opportunity, Claim, Settlement and Wake. The [architecture plan](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#where-the-information-lives)
+connects their producers and consumers. A continuing commitment may
+issue many claims. A history can draw on many settlements. Neither is a
+second name for an execution record. The fields below are proposals,
+not existing shared Rust types.
 
 **Reading, not ruled.** Use the [same population and individual accounts](../../design_docs/2026-12-14_cosmograph_simplification_plan.md#one-world-at-several-resolutions)
 under ordinary [scheduling](../../shared/cosmograph/src/schedule/mod.rs).
@@ -896,11 +902,15 @@ of loading a campaign.
 
 #### What runs together
 
-For each due process keep the affected extent or participants, the time
-already settled, the inputs that can invalidate it and its next possible
-change. Wake on a due arrival, a changed input that matters or a predictable
-threshold. A sleeping stock with constant change can settle by elapsed
-time up to that boundary. A true per-tick competition still settles per
+**Ruled (1555, [Processes 7](../../design_docs/doctrine.md#processes-7-time)).**
+Index rare changes, arrivals and threshold crossings. Frequent work
+runs on its own clocks. Capture evidence at settlement independently
+of the decision to wake. D11's rejected re-choice cache stays out.
+
+**Proposed.** For each due process keep the affected extent or participants,
+time already settled and next possible change. For an indexed condition
+retain its relevant inputs and affected readers. A sleeping stock with
+constant change can settle by elapsed time up to that boundary. A true per-tick competition still settles per
 tick until an equivalent calculation is established. A distant wetland
 can require more frequent work than a dry slope in the foreground.
 
@@ -913,7 +923,14 @@ pass, read its opening facts once. Proposed information across functions:
 | Opportunity | Process and branch, subject or eligible share, target, means and path, earliest and last useful start, duration, costs, reachable portions, limiting passages, conditional access and inputs at the opening cut |
 | Claim | Opportunity, participant and share, exclusive interval, source account, requested units, destination, priority, costs of trying, link to any ongoing obligation, joint requirements and the process's rule for unused shares |
 | Settlement | Actual participants by outcome, amounts granted, released, reassigned and paid, retained, shed and carried quantities, injury or other changed state, departure and arrival if applicable, reference to the method and interval |
-| Wake | Reader, input or time threshold, physical extent and last settled instant |
+| Wake | Reader, trigger (rare change, arrival or threshold crossing), affected extent, due boundary and last settled instant |
+
+**Evidence at the boundary (1553, 1554).** Connect the actual execution
+interval to protected evidence of a solver switch where relevant. Before
+a merge retires an interval, pass on the source shares and contributions
+needed by the record. [Daily settlement](../../design_docs/2026-12-24_daily_settlement_plan.md#the-model)
+distinguishes historical links from identities that must remain separate.
+These references do not change grants, draws or the clock.
 
 **Case 1552 ([Processes 8](../../design_docs/doctrine.md#processes-8-competition)).**
 If a grant cannot be used, the process states whether another eligible

@@ -9042,6 +9042,38 @@ summary = "Each process declares whether an unused share can pass to another cla
 draws_on = ["115", "240", "269", "cosmograph-architecture D4", "cosmograph-simplification D9"]
 plans = ["cosmograph-architecture", "sim-execution"]
 
+[cases."1553"]
+title = "Attention that changes the solver"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "Keep the solver switch and the attention responsible as protected context, not proof of a particular effect."
+draws_on = ["445", "1508", "1550", "cosmograph-architecture D5", "daily-settlement D3", "sim-execution D25"]
+plans = ["cosmograph-architecture", "daily-settlement", "sim-execution"]
+
+[cases."1554"]
+title = "Source shares across a merge"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Retain source contributions through merges by reference. Preserve live obligations, protected identities and functional differences."
+draws_on = ["1494", "1550", "1551", "cosmograph-architecture D6", "daily-settlement D7"]
+plans = ["cosmograph-architecture", "daily-settlement", "sim-execution"]
+
+[cases."1555"]
+title = "Which changes to index"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Use selective wakes and periodic work. Record actual contributions at settlement independently of the wake index."
+draws_on = ["258", "1491", "cosmograph-architecture D7", "sim-execution D11", "sim-execution D13", "sim-execution D14"]
+plans = ["cosmograph-architecture", "daily-settlement", "sim-execution"]
+
+[cases."1556"]
+title = "One home for the execution contract"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Method and documents"
+summary = "E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence."
+draws_on = ["616", "cosmograph-architecture D8", "method.5"]
+plans = ["cosmograph-architecture", "sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9492,6 +9524,34 @@ source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
 area = "Processes and rules"
 summary = "Each process declares whether an unused share can pass to another claimant in the same opportunity."
 draws_on = ["1552"]
+
+[decisions."cosmograph-architecture D5"]
+title = "attention that changes the solver (2026-12-31), refines directing.5 and record.2; promoted to case 1553"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Directing and play"
+summary = "Keep the solver switch and the attention responsible as protected context, not proof of a particular effect."
+draws_on = ["1553"]
+
+[decisions."cosmograph-architecture D6"]
+title = "source shares across a merge (2026-12-31), refines processes.6 and record.2; promoted to case 1554"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "Retain source contributions through merges by reference. Preserve live obligations, protected identities and functional differences."
+draws_on = ["1554"]
+
+[decisions."cosmograph-architecture D7"]
+title = "which changes to index (2026-12-31), refines processes.7 and applies sim-execution D11; promoted to case 1555"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "Use selective wakes and periodic work. Record actual contributions at settlement independently of the wake index."
+draws_on = ["1555"]
+
+[decisions."cosmograph-architecture D8"]
+title = "one home for the execution contract (2026-12-31), applies method.5; promoted to case 1556"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Method and documents"
+summary = "E6c owns the execution contract. The architecture plan connects it to continuing obligations and historical evidence."
+draws_on = ["1556"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -12568,8 +12628,8 @@ draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "140
 title = "Attention"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "A pick identifies at its own scale. A history follow keeps evidence without switching the solver or granting knowledge."
-draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "1550", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
+summary = "History follows are passive. Protect an attention-driven solver switch as context, not proof of an outcome."
+draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "1550", "1553", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
 
 [statements."directing.6"]
 title = "Death and new lives"
@@ -12814,7 +12874,7 @@ title = "One home per fact"
 source = "design_docs/doctrine.md"
 area = "Method and documents"
 summary = "Each fact has one home and every other mention links to it."
-draws_on = ["593", "612", "613", "614", "615", "616", "618", "628", "790"]
+draws_on = ["593", "612", "613", "614", "615", "616", "618", "628", "790", "1556"]
 
 [statements."method.6"]
 title = "Dated words"
@@ -13010,15 +13070,15 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Choices may differ by scale. Preserve accounts, personal histories and consequential structure. Qualify ecological outcomes across seeds and changes of detail."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
+summary = "Choice models may vary. Preserve function and personal histories; trace source contributions across merges without pinning groups for evidence alone."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
 
 [statements."processes.7"]
 title = "Time"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Periods, due events and awake-site indexes govern world time; minute ticks skip sleeping sites and verify digests at save and sync boundaries."
-draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
+summary = "Index rare changes, arrivals and threshold crossings. Run frequent work on its own clocks. Capture evidence at settlement."
+draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "1555", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
 
 [statements."processes.8"]
 title = "Competition"
@@ -13115,8 +13175,8 @@ draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "
 title = "Three tiers of keeping"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Keep significant history including changes to established dependencies. Following a history preserves evidence prospectively."
-draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "1549", "1550", "cosmograph-simplification D3"]
+summary = "Keep significant history, followed evidence, protected solver context and links across population merges."
+draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "1549", "1550", "1553", "1554", "cosmograph-simplification D3"]
 
 [statements."record.3"]
 title = "Memory is local and fades"
