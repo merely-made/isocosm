@@ -1,9 +1,9 @@
 # How worlds are composed and creatures learn
 
 **Status · 2027-01-01: plan.** Cases 1557 to 1560, 1563, 1572 to 1578,
-1581 and 1582 clarify G, L and S.
-Four contracts across the games, not a
-report of a running controller. [Findings](#findings) separates the existing
+1581 and 1582 clarify G, L and S. Cases 1585 and 1586 permit
+individual composition and interacting payloads. [Shared physiology](#shared-physiology)
+is proposed, alongside the four cross-game contracts. [Findings](#findings) separates the existing
 paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -238,6 +238,73 @@ a delay, a grant, a required reference and an expansion bound independently;
 each refusal points to the cause and leaves state and draw history untouched.
 A cyclic drainage or circulation result must not fail the recipe cycle check.
 
+
+#### Shared physiology
+
+**Ruled.** [D37 and D38](2026-12-31_cosmograph_architecture_plan.md#individual-composition-and-interacting-payloads)
+permit both individual composition vectors and effects between payloads.
+They do not require every life to carry a fixed list of chemicals.
+
+**Reading, not ruled.** Use one inherited recipe to describe what grows,
+what it can transform and what it responds to. In
+[Creatures](https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf)
+emitters, reactions and receptors connect development, drives and
+learning. Borrow the connections. Make the same world-defined substances
+available inside and outside bodies through actual transfers. Borrow
+[shared interaction rules](https://gamesbeat.com/the-legend-of-zelda-breath-of-the-wild-makes-chemistry-just-as-important-as-physics/)
+rather than an authored outcome for each pair.
+
+Five ways to write a recipe can compile to three mechanisms. These are
+proposed authoring forms, not new Rust types or a limit on the catalogue.
+Each row has an inherited origin, conditions for expression and bindings
+to actual occurrences. A missing binding disables that use or makes a
+required recipe invalid. It must not silently bind to a different part.
+
+| Instruction | What the author or generator supplies | What runs |
+| --- | --- | --- |
+| Grow a part | Attachment, growth condition, form, functions and material demand | **Development.** Use the [growth grammar](../shared/cosmograph/src/rules/grammar.rs) and M1. Bind ports, stores, receptors and control to the part that actually grew. |
+| Produce or release a substance | Source, input costs, output, location, rate and release path | **Reaction.** Debit the source or convert inputs. Releasing a stored quantity is a transfer. An informational indication does not mint matter. |
+| React substances | Participants, contact, required stocks, proportions, capacity, elapsed time, products and waste | **Reaction.** Use the [same physical process](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native) for a body's interior, an exchange or a patch of ground. |
+| Respond to a substance | Accessible quantity or concentration, response curve, delay, persistence and destination | **Signal.** Modulate a growth condition, drive, action readiness or another local response. A response that consumes stock still requests a reaction. |
+| Connect senses to choices | Perceptible features, internal context, pathway, possible responses and what may change with experience | **Signal.** Feed the developed local circuit or [adaptive policy](#l1-how-the-policies-fit-together). A recommendation competes with other responses; the body still needs to perform it. |
+
+**Share instructions, not experience.** Extend the existing
+[form](../shared/cosmograph/src/lineage/form.rs) and [policy](../shared/cosmograph/src/directing/policy.rs)
+definitions. Compile by effective inherited revision, including subclade
+differences. Specialize only where development, damage, grafting or a
+local edit changes a binding. Keep individual composition, active amounts,
+delays, experience and learned differences with their bearer. A common
+recipe does not imply equal contents. Changing the template for future
+offspring does not rewrite living adults.
+
+**Keep the fact separate from the response.** Reserve depletion can
+raise hunger; a second signal can suppress the felt need without refilling
+the store. Body maintenance still charges the real reserve. A plant or
+fungus can regulate growth, send signals or sustain a network without a
+deliberative chooser. Bind possible responses to faculties, not kingdoms.
+A compatible exchange changes the prospects of both partners only if it
+takes place. Stable cooperation still depends on timing, access, cost
+and competing uses.
+
+**Learn from the contact as perceived.** At choice, keep the sensory
+features actually available (for example odor, size and movement),
+uncertainty, internal state, selected act and expectation. At feedback,
+join subsequent perceived changes to eligible experiences under
+[L2](#l2-what-a-learner-can-change) and architecture D27. A similar cue
+can evoke a response learned elsewhere. Neither a hidden lineage ID nor
+the authoritative explanation becomes a sensory feature. A learned
+association can affect the next choice without changing the physical
+properties of what was sensed.
+
+**Done when** removing a receptor changes the response but not the
+delivered amount, changing a reaction can change the outcome with the
+cue held fixed, and changing only the cue can change a learned choice
+without changing the reaction. Compare the same opportunities with
+learning disabled. Test a delayed outcome after a second meal, interrupted
+contact, lost parts, an unrelated lookalike and a member that cannot sense
+the cue. Reload before feedback. Require identical pending experience
+and the same update under the same model. Apply the [population checks](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
+to these distinctions.
 
 ### M. Developmental control
 
@@ -1385,6 +1452,19 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+- **2027-01-01 · Physiology on main.** [Lineage and Part](../shared/cosmograph/src/schema.rs)
+  already separate inherited definitions from part ledgers. The [composed
+  need catalogue](../shared/cosmograph/datasheets/catalog/needs.toml)
+  supplies hunger and wounds. Five generated starters used those two
+  needs and five exchange goods. [Policy scoring](../shared/cosmograph/src/directing/policy.rs)
+  has direct drive weights; its eight hidden inputs combine needs into
+  one value plus mood, priority, four action flags and a constant.
+  [Movement](../shared/cosmograph/src/directing/movement/roads.rs) also
+  reads senses. [Pending credit](../shared/cosmograph/src/schema/learned.rs)
+  identifies an act and start time, not the sensory features of a meal.
+  These are distinct mechanisms, not a general contact learner. An
+  isolated decision benchmark cannot establish whole-world cost.
+
 - **2026-12-31 · Movement after D23.** [Roads](../shared/cosmograph/src/directing/movement/roads.rs)
   now consult personal movement, then scoped movement (subclade before
   lineage). This updates the fallback described on 2026-12-28 below.
@@ -1480,6 +1560,9 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Connected the permissions in 1585 and 1586 to a proposed
+  shared recipe for development, reactions and signals. Design only.
 
 - **2027-01-01.** Connected cases 1563, 1572 to 1578, 1581 and 1582 to composition, learning and statistical estimates. Design only.
 

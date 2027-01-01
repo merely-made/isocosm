@@ -821,21 +821,21 @@ nis is a scale, not a material. A lineage's traits may travel between games as
 what things are made of (Law A, amended). Each declared material keeps a
 distinct native stock, and an edit's mass is credited by material, at a
 density and into an account set at founding. A material's properties are its
-lineage's traits. Effects follow from interacting properties rather than a
-table of pairs. An ordinary coat can carry pollen if it catches, retains
-and releases it. Specialization can improve a relationship already possible
-by accident. What a thing is made of is a note, and a sophont with no note
+lineage's traits. Payloads may affect one another as well as bodies.
+Effects follow from properties, not a table of pairs. An ordinary coat can
+catch, retain and release pollen. Specialization can improve a relationship
+already possible by accident. What a thing is made of is a note. A sophont with no note
 on a lineage cannot use it; a rare material is a rare critter, and an
 extinction ends a material. Microbes die all the time and leave their matter
 in the ground. Microbial populations descend, vary, compete and disperse
 between hosts and other habitats. Use concentrations, capacities and host
 effects at coarse scales; realize internal habitats and individuals where needed.
 
-*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity is owed.
+*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity and general payload reactions are owed.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564 · summary Material stocks stay distinct. Microbial communities persist across hosts and scales as populations.
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564, 1586 · summary Material stocks stay distinct. Payloads can interact. Microbial communities persist across hosts and scales as populations.
 
-*Refined by case 1564 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1586 (2027-01-01). Mark, on both restrictions: "When did we set those restrictions? I’m ok with not having those restrictions at all"*
 
 ### Ecology 7. Routes to an ability
 
@@ -943,8 +943,9 @@ Links: draws on 276, 360, 494, 1263, 1490, bodies.3, final-shape D2 · summary S
 
 ### Bodies 5. Matter in the body
 
-Tissue lives in parts, reserve in stores up to their cell capacity. Each
-part keeps its ledger and body totals are readings. Cells and cell mass
+An organism may carry its own composition vector. Count each stock once.
+Tissue lives in parts, reserve in stores up to their cell capacity.
+Parts keep ledgers; totals are readings. Cells and cell mass
 derive from extents; cells have identity (tracts and intake ports), authored
 cells entering by Command::Express. Meals land by hunger (full stores count
 as fed). Meals, tissue fill and rent reach parts in proportion. With local
@@ -961,9 +962,9 @@ in transit the part carries it to the next resident settlement.
 A bite lands on one part drawn by holdings; an incorporated part keeps
 donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386 · summary Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585 · summary Individual composition is permitted. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
 
-*Refined 2026-12-13 from case 1386. Mark: "Keep it on the part as pending release until the next resident settlement".*
+*Refined by case 1585 (2027-01-01). Mark, on both restrictions: "When did we set those restrictions? I’m ok with not having those restrictions at all"*
 
 ### Bodies 6. Recipes and growth
 

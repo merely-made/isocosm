@@ -1,15 +1,14 @@
 # Elements and Traits: How a Generated Vocabulary Becomes Real (2026-08-29)
 
-**Status: memo, material scheme ruled 2026-09-02; refreshed 2026-09-01.** Mark
-has reaffirmed the direction that world criteria shape generated biology.
-Section 7 items 1 through 5 are ruled: storage is scheme A, payloads are
-scheme C, fired on provenance, with no fields in PE4's first world and no
-per-organism composition vectors. See the ruling note under §7 and the
-[playable ecology plan](archive_docs/2026-10-10/2026-08-31_playable_ecology_plan.md) §6 ruling 4 for
-the full record. Companion to
+**Status · 2027-01-01.** [Cases 1585 and 1586](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#individual-composition-and-interacting-payloads)
+permit individual composition vectors and interactions between payloads.
+The original material scheme paired typed storage with exchange effects.
+Keep provenance and conservation. [S8](2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)
+owns exchange today; [shared physiology](../../design_docs/2026-12-28_composition_and_behavior_plan.md#shared-physiology)
+is proposed. This memo's historical paths, estimates and field limits
+describe the earlier model checked against `1b08f6c`. See also
 [forms of life](2026-08-29_forms_of_life_brief.md) and
-[traits and perception](2026-08-29_traits_and_perception_brief.md); it does not
-restate them. Claims checked against `1b08f6c`.
+[traits and perception](2026-08-29_traits_and_perception_brief.md).
 
 **W1, 2026-09-18:** keep. Tier: sim, fields. "No fields in PE4's first
 world" is a deferral the base profile cannot keep. Evaluated against the
@@ -25,6 +24,20 @@ placements, costs, and combinations may be generated. The
 [playable ecology plan](archive_docs/2026-10-10/2026-08-31_playable_ecology_plan.md) owns persistence,
 reachability, anti-affix validation, and the first ordinary/impossible-world
 proof. It deliberately does not choose scheme A, B, or C here.
+
+## History of the two restrictions
+
+* **Individual composition.** This memo proposed the exclusion on
+  2026-08-29 for cost. [Playable ecology §6, item 4](archive_docs/2026-10-10/2026-08-31_playable_ecology_plan.md#6-open-rulings)
+  records Mark's 2026-09-02 ruling for lineage and part only. Case 1585
+  removes the word *only*. Compare the costs of dense and sparse state.
+* **Payloads affecting one another.** The [August 6 fields proposal](archive_docs/2026-09-26/2026-08-06_general_model_plan.md#9-fields-proposed)
+  distinguished elements acting on materials from materials acting on
+  materials. It did not say that one payload cannot act on another.
+  This memo's August 29 draft described the stronger restriction as
+  already ruled. The [September 4 trophic plan](archive_docs/2026-10-10/2026-09-04_trophic_grammar_plan.md#3-stop-rules)
+  made it a stop rule carried into S8. An earlier direct ruling from
+  Mark on that wording has not been located. Case 1586 removes it.
 
 ## The question
 
@@ -170,10 +183,10 @@ is what everything else can see. Nobody wrote "big animals are conspicuous and
 expensive"; three numbers on one row did.
 
 **Cost.** Per-column state zero — the scheme's whole argument. Per-lineage
-E=100 × 50 lineages × 2 B ≈ 10 KB, free. **Per-organism vectors are refused:**
-at the scale plan's ~4,700 saturation, E=100 per organism is 470,000 serialized
-entries inside `state_hash`. If individuals must differ, differ them by which
-parts they grew. 250-400 LOC, mostly one file, conservation untouched.
+E=100 × 50 lineages × 2 B ≈ 10 KB. The original cost objection assumed
+100 entries on each of about 4,700 organisms, or 470,000 entries serialized
+in the state hash. That was an argument against one dense layout. Compare
+realized bodies, populations and shared definitions separately (1585).
 
 **Fails by:** being an affix system unless §2 is enforced from day one —
 coefficients into shared accumulators are commutative, and two elements feeding
@@ -207,21 +220,19 @@ generating payload and signal separately gives Batesian mimicry, aggressive
 mimicry and honest advertisement as three points in one space — with no mimicry
 system.
 
-**Cost.** Bounded condition slots per organism inside `state_hash` — bound them
-hard, 2-4 fixed-width, or it is unbounded state at saturation. Per-column zero
-unless a payload lands in soil. Application is at transfer sites, already
-O(meals). Observer side rides the traits brief's cheap formulation (a bitset on
-`LivingTarget`, which is `Copy` and not `Serialize`, so widening is
-hash-neutral); **do not widen `SENSOR_COUNT`** — that re-indexes every evolved
-policy. 300-500 LOC, plus closing a live inconsistency: only the *played* meal
-charges venom today.
+**Cost.** The original estimate assumed two to four condition slots
+per organism and evaluation at transfer only. Delayed or interacting
+payloads also incur state, timing, settlement and evidence costs.
+[Measure those on the actual work](../../design_docs/2026-12-24_daily_settlement_plan.md#physiology-between-decisions).
+The estimate sets neither a width nor a rule about what can react.
+Keep the original compatibility caution: changing `SENSOR_COUNT` in
+that model would reindex evolved policies. Bind new inputs by meaning
+and revision so old weights cannot silently read a different sense.
 
-**Fails by:** opacity (DF's failure — symptoms reported, causal chains never;
-the audit trail exists but must be surfaced); the pairwise table, unless the
-already-ruled asymmetry holds — **payloads act on bodies, payloads do not act
-on payloads**; and the UO trap, nearest here — a payload table keyed by element
-identity is a lookup in a chemistry costume. The guard: if you can delete the
-row and recompute it from the element's properties, it is real.
+**Fails by:** hiding the causal chain or substituting a table of named
+pairs for an effect derived from properties. Interactions between
+payloads are allowed (1586). Check what actually met and which inputs
+were used.
 
 ## 2. What structurally prevents "draw from X / resist Y"
 
@@ -304,7 +315,8 @@ fields: about 4 to 8.** Sparse changes this — a rare element in 20 columns cos
 
 **Tier 2 — body elements (moderate).** A material index per part is a byte,
 read through a walk the tick already performs. Per-lineage composition is free.
-**Per-organism vectors: refuse.** Tier 2 comfortably carries 20-40.
+The original estimate of 20 to 40 body materials assumed part-level storage.
+Individual vectors are also permitted (1585).
 
 **Tier 3 — world constants (free).** Genesis-time coefficients, hashed once.
 Unlimited for these purposes.
@@ -339,7 +351,7 @@ a sparse, dynamic 3D field eventually binds, not a reason to introduce one.
 | | A: typed matter | B: coefficients | C: exchange payloads |
 |---|---|---|---|
 | Fixed-verb grammar | native (`ProcessDef` ports) | verbs = whatever `rates.rs` holds | native (closed route, open payload) |
-| Exclusion relation | native (port mismatch) | weakest — blending has no refusal | partial — needs the asymmetry law |
+| Exclusion relation | native (port mismatch) | weakest: blending has no refusal | check contact and interacting properties (1586) |
 | UO comprehensibility | passes both halves | passes computation, fails discovery | passes if computed, fails if looked up |
 | F0 proof-first | worst — a vocabulary layer | poor | closest — half-built |
 | Conservation | hardest — per-channel receipt | untouched | template exists |
@@ -373,7 +385,7 @@ slice in the repo is a function waiting for its first caller.
 
 ## 7. What needs ruling
 
-**Items 1 through 5 ruled by Mark, 2026-09-02.** Matter is typed by
+**Historical answers, 2026-09-02, amended 2027-01-01.** Matter is typed by
 provenance: a milligram carries where it came from, kingdom first (flora,
 fauna, myco, micro, and the meso/macro scale words the world already uses)
 and lineage under it. Storage is scheme A's (typed stock in soil and
@@ -382,7 +394,7 @@ type vocabulary world-derived from the roster rather than an authored
 element table. Payloads are scheme C's and fire on provenance at the three
 transfer sites. Payloads are part of the generative pipeline: by the time a
 world has a roster it has its payloads. No fields in PE4's first world.
-Composition is not per-organism; see the [playable ecology plan](archive_docs/2026-10-10/2026-08-31_playable_ecology_plan.md)
+The original two layers were lineage and part. See the [playable ecology plan](archive_docs/2026-10-10/2026-08-31_playable_ecology_plan.md)
 §6 ruling 4 for the full ruling, including the two composition layers and
 the disfavoured-element-pair answer. The small typed chunk of matter this
 section calls "element" is under a naming round; do not write "element" as a
@@ -395,9 +407,8 @@ are answered, not deleted.
    no fields in PE4's first world.**
 3. ~~The field budget: how many dense channels?~~ **Ruled: moot per item 2**
    until fields are introduced.
-4. ~~Composition per lineage, per part, or per organism?~~ **Ruled: two
-   layers, lineage and part, no per-organism vectors.** See the playable
-   ecology plan §6 ruling 4.
+4. ~~Composition per lineage, per part, or per organism?~~
+   **Amended 2027-01-01 (1585):** all three are available. See the [history](#history-of-the-two-restrictions).
 5. ~~The processdef plan's open ruling: is a disfavoured element pair a hard
    gate or an expensive but recoverable graft?~~ **Ruled: a graft with
    conditioned limits**: a small milligram allowance with penalties that

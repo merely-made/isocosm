@@ -2,7 +2,8 @@
 
 **Status:** 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
-the targets below from current day behavior. As of 2026-12-28,
+the targets below from current day behavior. [Physiology between decisions](#physiology-between-decisions)
+applies the permissions in 1585 and 1586. As of 2026-12-28,
 S1, S2, S4 and S5 built and checked; S3 run on five seeds.
 Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
@@ -372,6 +373,37 @@ checks include equal holdings reached by different histories. Separate:
   through calibration. Check future correction without changing prior
   accepted grants or replay. Retain all four measures of web health.
 
+### Physiology between decisions
+
+**Reading, not ruled.** Use [the same inherited instructions](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
+as the particular life. Compile compatible pathways by effective form.
+Bind them to the share's actual composition, contacts and active
+receptors. Preserve the joint distribution where it changes an answer.
+Compare two populations. In each, half are hungry and half exposed. In
+one, the same members are both. In the other the sets are disjoint.
+A response requiring both conditions reaches half the first population
+and none of the second. The averages are identical.
+
+Advance predictable changes to the earliest relevant arrival, depletion,
+threshold, loss of contact or change of rate. Recompute that boundary
+when an input changes. A mind can sleep through a reaction; its inputs
+and products cannot wait for the next decision if another process needs
+them sooner. Use the [shared contest](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#joining-minute-and-daily-work)
+for scarce inputs. Refine where uncertainty can change the outcome.
+Carry the residue, unresolved exposure, due response and pending credit
+through extraction, merge and return. A history follow never forces
+individual evaluation.
+
+**Done when** the two distributions above give the correct eligible
+counts with the same totals. Insert an exposure and its reversal entirely
+between decisions. Require the proper dated transfers even when final
+concentrations match the opening. Split at the crossing and reload.
+Compare the same model exactly, and [qualify different methods](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare)
+on generated worlds. Report bytes by shared definition, population and
+realized life, active reactions, forced refinements, wakes and total cost
+per simulated day including movement, growth and accounting. A timing per
+decision is not a timing per simulated minute.
+
 ### Real-time rates
 
 **Ruled (1562).** [Common world time](2026-12-26_living_world_plan.md#w5-daily-populations-and-real-lifespans-on-for-new-worlds)
@@ -584,6 +616,12 @@ mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_archite
   clock, light costs and body-development ages.
 
 ## Findings
+
+- **2027-01-01.** [Row](../shared/cosmograph/src/population/dynamics/rows.rs)
+  has holdings, mood, learned roads and aggregate gains and losses.
+  [Daily exchange](../shared/cosmograph/src/population/dynamics/day/growth.rs)
+  distributes gains after a fee. These do not provide the joint exposure
+  and response history in [the proposed physiology](#physiology-between-decisions).
 
 - **2026-12-28.** A whole band can remain resident while only part of it
   can be placed. Keep the site total, mark the unplaced share where
@@ -902,6 +940,9 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-01.** Added proposed joint exposure, timing and handoff checks
+  under 1585 and 1586. Design only.
 
 - **2027-01-01.** Applied 1562, 1564, 1566, 1567, 1569, 1570, 1581 and 1582 to the limits of the current solver. Design only.
 

@@ -401,6 +401,7 @@ three design docs that cite it. The record holds the words.
 | 1430 | Let present resources and breeding requirements constrain success. Lineages can respond to crowding or overshoot. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1564 | Microbes have descent, variation, competition and dispersal. Use concentrations, capacity and host effects at coarse resolution; realize internal habitats and individuals as needed. | [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1566 | Derive displacement from actual means, attachment, transport and cost. Distinguish individual locomotion from collective movement by growth, redistribution, propagules or cooperation. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [living world](2026-12-26_living_world_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
+| 1586 | Payloads may act on one another as well as on bodies. Effects follow from interacting properties. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## Bodies and anatomy
 
@@ -580,6 +581,7 @@ three design docs that cite it. The record holds the words.
 | 1510 | Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1545 | Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 | 1547 | Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [creature world](2026-12-28_creature_world_brief.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
+| 1585 | An organism may have its own composition vector. Account for each quantity of matter once. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 
 ## Record and history
 

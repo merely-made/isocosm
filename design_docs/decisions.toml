@@ -9299,6 +9299,22 @@ summary = "Nest persistent geographical regions and scheduled transfers, indepen
 draws_on = ["1432", "1556", "1569", "1581", "cosmograph-architecture D36"]
 plans = ["cosmograph-architecture", "sim", "sim-execution"]
 
+[cases."1585"]
+title = "Composition on an individual organism"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Bodies and anatomy"
+summary = "An organism may have its own composition vector. Account for each quantity of matter once."
+draws_on = ["544", "1558", "cosmograph-architecture D37"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlement", "sim"]
+
+[cases."1586"]
+title = "Interactions between payloads"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Payloads may act on one another as well as on bodies. Effects follow from interacting properties."
+draws_on = ["1007", "cosmograph-architecture D38"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlement", "sim"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9973,6 +9989,20 @@ source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
 area = "Processes and rules"
 summary = "Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations."
 draws_on = ["1584"]
+
+[decisions."cosmograph-architecture D37"]
+title = "per-organism composition (2027-01-01), refines bodies.5; promoted to case 1585"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Bodies and anatomy"
+summary = "An organism may have its own composition vector. Account for each quantity of matter once."
+draws_on = ["1585"]
+
+[decisions."cosmograph-architecture D38"]
+title = "interactions between payloads (2027-01-01), refines ecology.6; promoted to case 1586"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Ecology"
+summary = "Payloads may act on one another as well as on bodies. Effects follow from interacting properties."
+draws_on = ["1586"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -12930,8 +12960,8 @@ draws_on = ["276", "360", "494", "1263", "1490", "final-shape D2", "bodies.3"]
 title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Work and rent draw one ordered transport budget. Work holds local material until paid; permanent cancellation recovers reachable stock and spills excess."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383", "1386"]
+summary = "Individual composition is permitted. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess."
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383", "1386", "1585"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
@@ -13119,8 +13149,8 @@ draws_on = ["906", "949", "971", "972", "973", "980", "982", "983", "984", "1558
 title = "Matter"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Material stocks stay distinct. Microbial communities persist across hosts and scales as populations."
-draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420", "1564", "daily-settlement D6", "daily-settlement D8"]
+summary = "Material stocks stay distinct. Payloads can interact. Microbial communities persist across hosts and scales as populations."
+draws_on = ["96", "97", "98", "100", "139", "739", "836", "1007", "1420", "1564", "1586", "daily-settlement D6", "daily-settlement D8"]
 
 [statements."ecology.7"]
 title = "Routes to an ability"

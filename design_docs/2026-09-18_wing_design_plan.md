@@ -16955,6 +16955,18 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Processes and rules · draws on 1432, 1556, 1569, 1581, cosmograph-architecture D36 · plans cosmograph-architecture, sim-execution, sim · summary Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations.
 
+1585. **Composition on an individual organism.**
+      2027-01-01. Must composition be confined to lineage and part, or may each organism also carry its own composition vector?
+      Mark, on this and the payload restriction in 1586: "When did we set those restrictions? I’m ok with not having those restrictions at all"
+      Outcome: refines bodies.5. Lift the exclusion in [playable ecology §6, item 4](../mesocosm/design_docs/archive_docs/2026-10-10/2026-08-31_playable_ecology_plan.md#6-open-rulings) (2026-09-02). Individual composition itself is permitted, not merely a temporary signal. This does not require dense storage on every member, duplicate existing part stocks or set a width.
+      Links: area Bodies and anatomy · draws on 544, 1558, cosmograph-architecture D37 · plans cosmograph-architecture, composition-and-behavior, daily-settlement, sim · summary An organism may have its own composition vector. Account for each quantity of matter once.
+
+1586. **Interactions between payloads.**
+      2027-01-01. Must a payload act only on a body, or may it also affect another payload?
+      Mark, on both restrictions: "When did we set those restrictions? I’m ok with not having those restrictions at all"
+      Outcome: refines ecology.6. Lift the body-only restriction in [the trophic grammar's stop rules](../mesocosm/design_docs/archive_docs/2026-10-10/2026-09-04_trophic_grammar_plan.md#3-stop-rules), carried into S8. The [August memo](../mesocosm/design_docs/2026-08-29_elements_and_traits_memo.md#history-of-the-two-restrictions) called it ruled; a separate earlier answer from Mark has not been established. This permits reactions, without prescribing a reaction language or changing material accounting.
+      Links: area Ecology · draws on 1007, cosmograph-architecture D38 · plans cosmograph-architecture, composition-and-behavior, daily-settlement, sim · summary Payloads may act on one another as well as on bodies. Effects follow from interacting properties.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

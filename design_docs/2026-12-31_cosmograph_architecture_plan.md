@@ -2,8 +2,10 @@
 
 **Status · 2027-01-01: architecture and implementation plan.**
 [Implementation and existing work](#implementation-and-existing-work)
-maps all [36 decisions](#decisions) (1549 to 1584) to running code,
-changes to existing plans and missing capabilities. [The vision](vision.md)
+maps [D1 to D38](#decisions) (1549 to 1586) to running code,
+changes to existing plans and missing capabilities. [D37 and D38](#individual-composition-and-interacting-payloads)
+lift two restrictions. [Shared physiology](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
+is a proposal for using that freedom. [The vision](vision.md)
 sets the aim. The [rulings](doctrine.md) govern behavior. The proposed
 implementation and checks are distinct from [what runs today](#findings).
 
@@ -217,6 +219,19 @@ architecture, not specific algorithms, numerical settings or delivery.
 
   Links: area Processes and rules · draws on 1584 · summary Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations.
 
+### Individual composition and interacting payloads
+
+2027-01-01. Mark, on both restrictions: "When did we set those restrictions? I’m ok with not having those restrictions at all"
+[History and dates](../mesocosm/design_docs/2026-08-29_elements_and_traits_memo.md#history-of-the-two-restrictions).
+
+- **D37, per-organism composition (2027-01-01), refines bodies.5; promoted to case 1585.** An organism may have its own composition vector. Account for each quantity of matter once. Lineage and part remain available. The permission does not require a vector for every member.
+
+  Links: area Bodies and anatomy · draws on 1585 · summary An organism may have its own composition vector. Account for each quantity of matter once.
+
+- **D38, interactions between payloads (2027-01-01), refines ecology.6; promoted to case 1586.** Payloads may act on one another as well as on bodies. Effects follow from interacting properties. The restriction on the target of an effect is lifted, not the requirement to account for its inputs.
+
+  Links: area Ecology · draws on 1586 · summary Payloads may act on one another as well as on bodies. Effects follow from interacting properties.
+
 ## One passage through the simulator
 
 **Proposed.** Read this as a loop over world time. Each arrow has an owner. Environments
@@ -314,6 +329,7 @@ behavior; the proposed division of Rust work can change.
 | [Definitions](#make-a-definition-executable) · D33, D20 | Process rules, effect traversal, guards, physical operators | Composition G and S7: bind methods and local rule changes to the same definitions | Coverage of native and reduced execution, maintained rule overrides |
 | [Founding](#connect-founding-to-ongoing-ecology) · D13, D14 | Generated forms, joint runs, starter and campaign checks | S9 and Living world W1, W4, W5, W8, W10: separate trial from opening and resolve rates once | Whole-web seasonal admission on the playable rules |
 | [Living environments](#connect-founding-to-ongoing-ecology) · D16, D17 | Cells, climate needs, host turnover, uptake and return | S9, S10 and W3: conserve transfers between changing extents | Regional moisture feedback and microbial population continuity through hosts and ground |
+| [Physiology](#physiology-in-the-shared-simulator) · D37, D38 | Inherited forms and policies, part ledgers, active ports, needs and defensive load | Composition G/M/L, S8 and daily rows: compile reactions and signals for the same bodies and extents | Individual composition, interactions among payloads and learning tied to perceived contact across both methods |
 | [Movement](#carry-lives-and-work-through-changing-places) · D18, D19 | Learned roads, routes, journeys and arrival index | W7 and daily S5: separate physical eligibility from preference | Timed dispersal, itineraries and interruption across both methods |
 | [Populations](#carry-lives-and-work-through-changing-places) · D3, D6, D10, D15, D34 | Cohort intervals, growth rows, lift, restriction and capping | Composition M/S and daily structure: carry joint variation and retained exceptions | Conditional realization, calibrated estimates and source continuity across merges |
 | [Due work](#choose-work-without-changing-its-date) · D7, D9, D35 | Filed gates, timers, settlement windows and site protection | Simplification, daily compilation and E5: choose methods per affected process | Cross-domain wakes, partial intervals and deterministic retention |
@@ -412,6 +428,33 @@ host. Derive concentration from that occupied habitat. Test host death,
 soil residence, uptake by a different line and a second release. Reconcile
 the original shares, descendants, losses and matter at each boundary;
 a finer internal habitat must replace its portion of the coarse stock.
+
+### Physiology in the shared simulator
+
+**Reading, not ruled.** [Composition](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
+owns the proposed inherited instructions. [S8](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)
+owns what a physical exchange delivers. A single definition can connect
+an internal store, a receptor, a response and the environmental stock
+that reaches another body. The two organisms need not read that stock
+the same way. Neither gains knowledge of its source merely by contact.
+
+Use the [ordinary execution path](#make-a-definition-executable).
+Compile the possible participants and effects once per effective recipe.
+Bind actual parts, quantities, exposure, timing and learned responses
+to the living subject or [represented share](2026-12-24_daily_settlement_plan.md#physiology-between-decisions).
+Feed scarce inputs and competing uses to [E6c](#settle-across-methods).
+Record the actual delivery, the later reaction and any perceived
+consequence at their respective dates. Keep them distinct: a cue
+can remain after the active substance is gone, and a harmful change
+can occur unnoticed. A learned association may be wrong.
+
+**Done when** a generated exchange can change an unattended population,
+leave a trace in a place and affect later choices after the original
+source has died. Follow it through a change of detail, a merge, a save
+and a return to play. Reconcile moved and transformed stocks exactly.
+Changing only who sensed it can change later conduct but cannot change
+the transfer already made. Compare [whole worlds](#whole-world-acceptance)
+for effects on renewal, substitution and inherited variation.
 
 ### Carry lives and work through changing places
 
@@ -630,7 +673,8 @@ serial execution, including continuations and the next decision.
   treatment of [inspection order](#findings) for previously unresolved
   shares, estimator limits and calibration methods, exact feedback and
   reconsideration timing within the ruled order, and retention costs
-  and settings. These are not outcomes of the 36 decisions. Use the
+  and settings. The physiology proposal also leaves the instruction set,
+state layout and number of active quantities open. Use the
   [feature checks](#feature-targets-and-done-conditions) for each change
   and [whole-world acceptance](#whole-world-acceptance) for the result.
 
@@ -1501,6 +1545,11 @@ the generator produces.
 
 ## Findings
 
+**2027-01-01 · Physiology.** [Current data and limits](2026-12-28_composition_and_behavior_plan.md#findings)
+distinguish shared inheritance, port compatibility, an immediate defence
+reading and act-based credit from the proposed connected physiology.
+The two permissions do not establish runtime behavior or performance.
+
 **2027-01-01 · Implementation audit.**
 
 * The declarations in [Query](../shared/cosmograph/src/rules/query.rs),
@@ -1656,6 +1705,9 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-01.** Recorded D37 and D38 (1585, 1586). Connected the proposed
+  physiology to execution, evidence, S8 and population settlement. Design only.
 
 - **2027-01-01.** Mapped D1 to D36 to implementation owners and missing
   work. Connected S9 founding and E6c settlement to existing paths,
