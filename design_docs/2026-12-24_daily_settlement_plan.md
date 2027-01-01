@@ -383,8 +383,11 @@ ownership, supported memories and sources where members change.
 
 **Reading, not ruled.** Compile compatible [pathways](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
 by effective form, including structural changes.
-Bind them to the share's actual composition, contacts and active
-receptors. Preserve the joint distribution where it changes an answer.
+Use the [common execution and recovery contract](2026-12-28_composition_and_behavior_plan.md#one-implementation-at-several-resolutions).
+Extend the compiled form key for behaviorally significant instruction
+differences. Keep concentrations, support changes, learned interpretations
+and outstanding work out of the shared template. Bind the operations to
+the share's actual composition, contacts and active receptors. Preserve the joint distribution where it changes an answer.
 Compare two populations. In each, half are hungry and half exposed. In
 one, the same members are both. In the other the sets are disjoint.
 A response requiring both conditions reaches half the first population
@@ -399,6 +402,12 @@ for scarce inputs. Refine where uncertainty can change the outcome.
 Carry the residue, unresolved exposure, due response and pending credit
 through extraction, merge and return. A history follow never forces
 individual evaluation.
+
+Exact restriction can group equivalent neighbors. Daily fusion can
+replace several groups with a new interval; pass on their source shares
+and joint state, not just the chosen body's traits and a pool adjustment.
+Neither is a fusion of minds. If an obligation or necessary distinction cannot be
+represented, retain the exception or refine the affected interaction.
 
 **Done when** the two distributions above give the correct eligible
 counts with the same totals. Insert an exposure and its reversal entirely
@@ -627,6 +636,13 @@ mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_archite
   clock, light costs and body-development ages.
 
 ## Findings
+
+- **2027-01-01.** [FormKey](../shared/cosmograph/src/population/dynamics/compile.rs)
+  includes lineage, traits, a plate and part data including material keys.
+  [Daily fusion](../shared/cosmograph/src/population/dynamics/merge.rs)
+  uses a representative, balance differences, pools and offspring counts
+  under a new interval. It is distinct from [restriction](../shared/cosmograph/src/population.rs)
+  at a save. Neither provides joint histories of chemical exposure.
 
 - **2027-01-01.** [Row](../shared/cosmograph/src/population/dynamics/rows.rs)
   has holdings, mood, learned roads and aggregate gains and losses.
@@ -951,6 +967,9 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-01.** Mapped inherited instructions to form keys, mutable
+  shares and the two grouping paths. No change to solver eligibility.
 
 - **2027-01-01.** Distinguished row merges from mind transitions and
   added inherited, material and learning contrasts (1587 to 1596). Design only.

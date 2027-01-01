@@ -1,6 +1,8 @@
 # Biological continuity across bodies, lineages and regions
 
-**Status:** 2026-12-13, B1–B4 implemented (1338–1342). B5–B6 have
+**Status · 2027-01-01:** [Inherited instructions](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
+reuse A2, A4 and P1. Scoped movement is partly built; general structural
+variation is a target. B1–B4 implemented (1338–1342). B5–B6 have
 [implementation briefs](#implementation-plan-and-agent-briefs) for
 cases 1353–1365 and 1372–1387. I0 and row 1 implement evidence, scoped
 practice and shared transport in opt-in worlds. See [Progress](#progress)
@@ -515,6 +517,17 @@ Own `lineage/{grammar,revise,program}.rs`, `rules/grammar.rs`,
 `validation/recipe.rs` and a new development reducer below `lineage/drift/`.
 P1 owns the policy reducer; the integrator owns their common `lineage/drift.rs`.
 
+**Proposed integration with Composition D24 and D25.** The same stable
+addresses below must identify an inherited use, including both ends of a
+connection. Carry linked sets and their source through crosses. Distinguish
+an inherited but unproductive connection from an invalid reference. Pass
+the accepted structure and scoped parameter values to A4. Newborn draws
+must not mutate the shared program. A2 compares fields only at compatible
+origins; never reduce two different connections into a mean connection.
+Check two copies diverging inside an inherited bundle, a deletion,
+a cross and an orphaned local override through birth and reload. This
+does not resume the paused integrations.
+
 A2 resolves form genome and biological traits with development (1381).
 Include them in the digest and route the severed-form and healing readers
 through it (integrator and W2 respectively). Keep ownership, regard and
@@ -627,10 +640,11 @@ and showing decisions. Keep own practice, seeded expression and the share
 handed down at birth distinct. Never read a later unassigned drift as if
 it were a subclade's own result.
 
-Apply this to movement as well. The current `directing/movement/roads.rs`
-falls back to the lineage; `movement/session.rs` can absorb directly
-there. A personal fit, read, demonstration and adoption must agree on
-scope. Two subclades with opposite practice must not overwrite one
+Build on the scoped movement reader and absorption path (1548).
+For [multiple feedback paths](2026-12-28_composition_and_behavior_plan.md#one-contact-several-results),
+reduce only fresh eligible personal changes by compatible origin and scope.
+A group result is not automatically every member's lesson. A personal fit,
+read, demonstration and adoption must agree on scope. Two subclades with opposite practice must not overwrite one
 another. Check birth, replay and a second adoption without fresh credit.
 This extends P1's target, not the status of the paused integrations.
 
@@ -915,6 +929,14 @@ default is three generations.
 
 ## Findings
 
+2027-01-01. [EffectiveDevelopment::read](../shared/cosmograph/src/lineage/continuity.rs)
+includes scope, stage, lineage form and traits but refuses nonempty local
+overrides. [Form expression](../shared/cosmograph/src/lineage/form.rs)
+looks up the current lineage. [Roads](../shared/cosmograph/src/directing/movement/roads.rs)
+reads personal movement, then scoped and lineage rules. [Absorption](../shared/cosmograph/src/directing/movement/session.rs)
+distinguishes a registry from the shared-only case. Reuse those paths;
+neither constitutes general inheritance of instruction connections.
+
 2026-12-13, review of `3835d539`. The original dispatch consumed types
 before publication, scheduled four jobs in row two and assigned both
 `Parties` adapters twice. I0 and the release tests replace that table.
@@ -958,6 +980,9 @@ growth in a meal. `tests/bodied/healing.rs` in the Cosmograph workspace
 checks that adding a trait alone does not install a work process.
 
 ## Progress
+
+- **2027-01-01.** Connected A2, A4 and P1 to instruction inheritance
+  and corrected the movement baseline. The pause on rows 2 to 4 stands.
 
 - **2026-12-21 · cases 1418–1419.** Gas exchange in air and water,
   immersion tolerance and a requirement for buoyancy are inherited

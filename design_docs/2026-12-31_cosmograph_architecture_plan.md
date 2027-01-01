@@ -6,6 +6,7 @@ maps [D1 to D38](#decisions) (1549 to 1586) to running code,
 changes to existing plans and missing capabilities. [D37 and D38](#individual-composition-and-interacting-payloads)
 lift two restrictions. [Composition and Behavior D24 to D33](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency)
 settle the common instructions, learning and recursive agency (1587 to 1596).
+See [implementation by owner](2026-12-28_composition_and_behavior_plan.md#implementing-the-instructions-and-recursive-agency).
 [The vision](vision.md)
 sets the aim. The [rulings](doctrine.md) govern behavior. The proposed
 implementation and checks are distinct from [what runs today](#findings).
@@ -439,7 +440,8 @@ a common origin. Separate a property of tissue from a carried stock.
 A felt benefit can teach without real recovery. A physically identical
 signal can acquire different meanings.
 
-**Reading, not ruled.** [Catalogue translation](2026-12-28_composition_and_behavior_plan.md#translating-the-catalogue)
+**Reading, not ruled.** [Compile every use](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
+and bind it to the applicable revision and live support. [Catalogue translation](2026-12-28_composition_and_behavior_plan.md#translating-the-catalogue)
 separates a supported construction from any one use, including
 feeding. [What can go](2026-12-28_composition_and_behavior_plan.md#what-can-go)
 identifies special cases that could become compiled results.
@@ -591,8 +593,9 @@ creature that lacks the planning faculty. A result withheld from that
 mind cannot train it from the history index.
 
 Apply [the same decision boundary](#give-a-choice-to-the-right-subject)
-to composite subjects. Bind a decision to its current holder, authority,
-communication path and time. Resolve requests, binding assignments and
+to [composite subjects](2026-12-28_composition_and_behavior_plan.md#a-subject-made-of-subjects).
+Bind a decision to its current holder, authority, communication path
+and time. Resolve requests, binding assignments and
 shared internal state through that binding. Use [institutional admission](../shared/cosmograph/src/institutions/admission.rs)
 for real collective acts. Replay across [office turnover](2026-12-13_everyday_life_plan.md#how-to-check-institutional-continuity):
 an earlier report keeps its author, a revoked mandate cannot command, and
@@ -1563,8 +1566,9 @@ the generator produces.
 **2027-01-01 · Physiology.** [Current data and limits](2026-12-28_composition_and_behavior_plan.md#findings)
 distinguish shared inheritance, port compatibility, an immediate defence
 reading and act-based credit from the common language and learning paths
-in cases 1587 to 1592. The rulings do not establish runtime behavior or
-performance.
+in cases 1587 to 1592. The [implementation audit](2026-12-28_composition_and_behavior_plan.md#implementation-audit-2027-01-01)
+also distinguishes existing division from general continuity. The rulings
+do not establish runtime behavior or performance.
 
 **2027-01-01 · Implementation audit.**
 
@@ -1721,6 +1725,9 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-01.** Linked the implementation, coverage audit and
+  transition checks for inherited biology and composite subjects.
 
 - **2027-01-01.** Applied Composition and Behavior D24 to D33 to
   physiology, agency and remaining implementation choices. Design only.

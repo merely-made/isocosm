@@ -5,8 +5,9 @@
 individual composition and interacting payloads. [D24 to D33](#genetic-instructions-and-recursive-agency)
 settle the [five instructions](#five-genetic-instructions), what can evolve,
 what can be learned and [when agents make another agent](#when-agents-make-another-agent).
-The [catalogue translation](#translating-the-catalogue), implementation
-and [removals](#what-can-go) remain proposals.
+The [implementation plan](#implementing-the-instructions-and-recursive-agency)
+maps those decisions to code, [catalogue translation](#translating-the-catalogue)
+and [removals](#what-can-go). These are proposals.
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -176,6 +177,300 @@ a particular controller, numerical settings or removal of code.
 - **D33, Q10: Fusion, incorporation and independent members (2027-01-01), refines record.3 and applies bodies.1 and bodies.17 and processes.12; promoted to case 1596.** A+C, with B where members remain independent. Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
 
   Links: area Record and history · draws on 1596 · summary Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
+
+## Implementing the instructions and recursive agency
+
+**2027-01-01 · Implementation proposal for [D24 to D33](#genetic-instructions-and-recursive-agency).**
+Change what a recipe produces. Today a part can reach the simulator as
+a box of working cells with a food port. That is useful for a bite. It
+cannot tell a mind which sense noticed the meal, or whether the next
+bite would deliver the same thing. Preserve the connections that were
+used to build the part. Compile them for the existing world processes,
+body and chooser. Do the same for connections *between* subjects.
+
+| Responsibility | Reuse on main | Change or supply | Insufficient by itself |
+| --- | --- | --- | --- |
+| [Definition and variation](#from-catalogue-to-working-body) · D24, D25 | Catalogue, development grammar, lineage and subclade, form parameters, birth cache | Inheritable instruction connections, source correspondence and validation of every use | A template, one port or a tag as the entire trait |
+| [Material and sensing](#one-contact-several-results) · D26, D27, D29 | Ledgers, transfers, conversions, physical routes, readings, event reach | Derived products and where they are, exposure, receptors and delayed signals | A matching good, defence score or smell radius as proof of delivery |
+| [Choice and learning](#one-contact-several-results) · D28 to D30 | Existing choices, bounded policies, movement, learning, motor control | Bind a perceived cue to an attempt, a learner and independently arriving feedback | A better mood or larger holding as the only teaching signal |
+| [A subject made of subjects](#a-subject-made-of-subjects) · D30 to D33 | Individuals, agreements, procedures, held knowledge, division | Continuing distributed decisions, scoped support, transfer of faculties and continuity | A cohort, a lineage key, common motion or common reward as a mind |
+| [Execution and recovery](#one-implementation-at-several-resolutions) · all ten | Scheduler, minute and daily operators, journal, save and witness | Shared compiled methods, live exceptions, transition and resumption of work | Independently defined background biology and learning |
+
+These are changes to [composition](#g-procedural-composition),
+[developmental control](#m-developmental-control),
+[learning](#l-adaptive-policies) and [scale](#s-behavior-across-scales). The [instruction table](#five-genetic-instructions)
+specifies inputs and outputs, the [catalogue mapping](#translating-the-catalogue)
+accounts for the vocabulary, and the [removal tests](#what-can-go) say
+when the old answers can go. Names below describe responsibilities, not
+approved Rust types or save formats.
+
+### From catalogue to working body
+
+**Compile each use.** Keep [authored definitions](../shared/cosmograph/src/catalog/types.rs),
+[generated combinations](../shared/cosmograph/src/catalog/generate.rs),
+validation and the native [function registry](../shared/cosmograph/src/process/registry.rs).
+Use [G1's operations and ports](#g-procedural-composition) to express a trait once. At each use attach
+the actual effect, site, conditions, timing, costs and source. Keep
+catalogue eligibility separate from the result of binding in this world.
+Count a shared part's construction once; do not collapse two uses because
+they share a sensor or read the same material.
+
+| Handoff | Proposed change | Result to check |
+| --- | --- | --- |
+| Catalogue → [repertoire](../shared/cosmograph/src/repertoire.rs) | Replace the ladder of flag arguments in [lowering](../shared/cosmograph/src/repertoire/lower.rs) with one compilation against available rules. Emit the template, optional root, supported functions, operations by site and a diagnostic for every unbound use. | Account for all 296 trait and 339 effect references in today's catalogue. Recompute the inventory as definitions change. A refusal names the unsupported operation. It does not count as implementation. |
+| Repertoire → [founders](../shared/cosmograph/src/bodied/catalogue.rs), [revision offers](../shared/cosmograph/src/lineage/repertoire.rs) and [preview](../shared/cosmograph/examples/lineage_preview.rs) | Use the same compiled capabilities for all three. Keep a derived mouth filter for feeding. Compare the effective operations, binding sites, costs and timing when distinguishing constructions, not the debug print of a food port. | The eye and nose can share anatomy but differ in inputs. Two equivalent implementations can share compiled work without losing either source. Check explicit selections as well as the generated roster. |
+| Descent → Grow | Extend [effective development](../shared/cosmograph/src/lineage/continuity.rs) and [A2/A4](2026-12-13_biological_continuity_plan.md#plan-a-descent-and-effective-development) with linked instructions. Apply the actual scope, stage, inherited changes and field bounds before unfolding. Keep [form parameters](../shared/cosmograph/src/lineage/form.rs) for typed values, not the contents of a life. | Reordering leaves targets intact. Copying establishes a distinct origin. Recombining cannot redirect a local override by accident. An intact but useless pathway can be inherited. |
+| Grow → live occurrences | Use [development](../shared/cosmograph/src/development.rs), [ordinary births](../shared/cosmograph/src/meaning/births.rs), [provisioned births](../shared/cosmograph/src/stage/staged/births.rs) and M1. Associate each origin and expansion path with the realized part and its support. Resolve again after growth, injury, repair, graft or a stage switch. | A reused part address cannot revive an old state. Removing one path leaves other users of the part working. Transfer actual provisions once. A newborn inherits neither an unfinished thought nor personal motor compensation. |
+
+**What crosses the compiler boundary.** Extend `Lowered` with a table
+of operations indexed by kind and use. Derive each `Entry` and `Template`
+from it. Update `Lowered::validate`, which currently rejects kinds without
+a port. Move the test for live support out of the port-only path so a
+sense with no food port still requires working tissue.
+
+Keep the source address (definition revision, origin, site, use) for
+diagnostics and descent. At expression add the expansion path and the
+realized part. Compile dense local indices for
+running those connections. A saved reference uses the stable address,
+not an index into a particular build. Feed the same description to the
+minute process, the reduced method and the inspection view. The last
+shows only permitted information.
+
+**Share code, not lives.** Cache the compiled tables by effective definition,
+operation versions and applicable world rules. Share organs' immutable
+layout when [the birth cache](../shared/cosmograph/src/inherit/cache.rs)
+can do so. The key for sharing layout is not the key for sharing behavior.
+Keep the admitted basis and inherited differences with the member or
+represented share. Bind only realized sites. Allocate mutable stores,
+delays, learning and local state where required. Do not copy the entire
+program, instantiate every possible wire per member or run a gene
+interpreter every minute.
+
+Use the existing [revision history](../shared/cosmograph/src/lineage/program.rs)
+for accepted edits, extended with the structural changes and their sources.
+Birth draws belong with births. A preview, a later lineage edit or a fresh
+lookup of the current display form cannot retroactively change an adult's
+experience. Invalidate affected compiled entries for future uses. Rebind
+a living subject only for an applicable change, retaining state by origin,
+compatible purpose and surviving support. A broken route can prevent use
+without destroying its endpoint. Account for displaced matter and paid
+work even if the old operation disappears.
+
+### One contact, several results
+
+**Produce and React.** Keep three identities separate: what a product
+is, where it came from and which holding contains it. Only a separately
+held amount needs a balance. Derive a reusable description
+from its constituents and the applicable transformation law. Keep actual
+sources on the contributions, not in the equivalence test for a use.
+For new products, propose a sparse breakdown of an existing material
+holding by product and location. The breakdown partitions the accounted
+amount; an unclassified remainder stays explicit. A product moved into a
+separate account leaves the parent holding. An inherent property is a
+reading of the material, never another balance. A novel combination
+cannot declare a new conserved quantity.
+
+* Bind a release to the actual store, outlet, carrier and destination.
+  Bind a conversion to co-located inputs, capacity, unused support and
+  products including residue. Generate ordinary [effect work](../shared/cosmograph/src/meaning/effects.rs)
+  where it fits. Extend the checked conversion path where it cannot
+  express the balance. Keep own-lineage restrictions on synthesis and
+  digestion. Do not add a second material book beside [typed flows](../shared/cosmograph/src/flows/composition.rs).
+* Keep [partner matching](../shared/cosmograph/src/ecology/mutualism/partners.rs)
+  cheap by indexing offers and receivers by properties and carrier at
+  places of contact. Expand actual candidates only for due work. A match
+  can be out of stock or spoken for. Recheck the quantities and terms at
+  settlement, including both legs of an exchange.
+* Use [routed debits](../shared/cosmograph/src/stage/staged/parties.rs),
+  the actual [meal grant](../shared/cosmograph/src/stage/staged/meal.rs)
+  and [S8](../mesocosm/design_docs/2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native).
+  Carry the same breakdown through competing uses, death, soil, hosting,
+  graft and transport. Do not create a process per pair of products or
+  species.
+* A release can end with material in the world and a signal in transit.
+  Moving the material costs once. More than one receiver can sense it.
+  If reception consumes some, that use competes too. Cutting the path
+  affects future delivery, not what arrived earlier.
+
+**One result can have several dates.** Put the offered amount only in
+the claim. The grant sets the upper bound for release. An accepted
+transfer changes the reachable stock at delivery; a later reaction uses
+only what remains. At each contact wake only affected readers. A
+receiver can miss the product, learn the wrong association or report
+a later effect to a group. Its report is another dated observation,
+not a second transfer. Use the accepted contributions for history,
+not the proposal, the wake or the learner's explanation.
+
+**Respond and Wire.** Feed [senses](../shared/cosmograph/src/senses.rs)
+with a sample at an actual receptor: measured feature, frame, availability,
+date and uncertainty. Preserve the existing environmental readings.
+Use [reach](../shared/cosmograph/src/reach.rs) for event propagation
+where applicable, not to move matter. A call, a lingering trail and an
+explicit [report](../shared/cosmograph/src/knowing/statements.rs) can
+reach different audiences. Only deliver what a receiver can perceive.
+Interpretation and trust belong to the receiver.
+
+Feed the resulting pressures, expectations and reachable actions into
+[offers](../shared/cosmograph/src/directing/offers.rs) and the existing
+[choice](../shared/cosmograph/src/directing/choice.rs). A belief can
+produce a failed attempt. A policy can score, predict, communicate or
+regulate; it cannot admit the effect. Preserve explicit priorities,
+advice and consent. Give an accepted aim to the existing [motor circuit](../shared/isometer/src/bodies/motor/circuit.rs).
+Use M3's admitted contacts and [exertion](../shared/cosmograph/src/stage/staged/exertion.rs),
+not animation or a second simulated action, for feedback.
+
+Extend [Learned](../shared/cosmograph/src/schema/learned.rs) at the
+[crediting point](../shared/cosmograph/src/directing/learn.rs). Index
+outstanding experience by learner and attempt, with the perceived cue,
+target features, expectation and paths used. Match feedback by source,
+time and what the subject could connect to that attempt. Settle each
+contribution once. Keep recent traces and later reinterpretation where
+the mind allows. Finishing one reward path must not close the others.
+Use [L4](#l4-what-can-cross-lives) for transmission. Recollection, a
+message relayed through three members and loading a save are not three
+new successes to absorb at the next epoch.
+
+### A subject made of subjects
+
+**Reuse the decision, not a fixed hierarchy.** Production and sensing
+can work without a chooser. A controller can coordinate parts without
+a self. An individual may belong to several organizations. Use the
+[existing entities, relations and polities](../shared/cosmograph/src/schema.rs)
+for their respective facts. Give an actual composite a continuing
+identity, distinct from this interval's membership list or cohort ID.
+Add the missing link between the subject and what implements its
+decisions. Use [the same interface](#when-agents-make-another-agent)
+whether the implementation is one organ, cooperating members or an
+authorized office.
+
+| Work to implement | Where it belongs | Boundary that must hold |
+| --- | --- | --- |
+| Detect and maintain organization | Re-evaluate an affected set of working connections on formation, lost support, membership change or expiry. Trace a continuing observation path, a way to decide and a way to commit real resources. Keep supporting origins and the state carried forward. | The participating network can itself be the decision method. Neither an authored parent node nor a central brain is required. An aligned faction still needs [constitution](2026-12-13_everyday_life_plan.md#how-a-group-acquires-authority) to act as a polity. |
+| Locate authority at use | Resolve subject, domain, interval, deciding procedure, participating roles and actual grants. Adapt [social agreements](../shared/cosmograph/src/social/terms.rs) and [institution checks](../shared/cosmograph/src/institutions/policy.rs) where they apply. Keep bodily control usable independently of the society feature. | One owner per choice. Two organizations can request the same work; neither can spend the other's grant. A changed electorate or revoked mandate can invalidate pending authority without invalidating a delivered observation. |
+| Run a due decision | Feed dated observations up and constraints, influence or legitimate assignments down. A neural policy can combine local state and incoming messages, producing requests, reports and next state. A distributed binding procedure returns its decision directly. | Use the previous committed state or actual delivery time on feedback edges. Reject unsupported same-instant cycles under G2. Do not run another chooser over the same binding decision. A child still decides what remains its own. |
+| Return the result | Relate each request to the work actually performed. Let the parent observe the returned result through its real channels. Route local and shared reinforcement only over supported links to the relevant attempts. | A single delivery can help the group and hurt a member. Do not credit twice via two reports, infer that everyone learned, or reward agreement as completion. |
+| Carry or change identity | Generalize [division](../shared/cosmograph/src/knowing/division.rs), [held statements](../shared/cosmograph/src/knowing/statements.rs) and [continuity](2026-12-14_cosmograph_simplification_plan.md) together. Determine what organization continues, what ceased and who succeeds before assigning state. | Use the [four outcomes](#when-agents-make-another-agent), not a union of member data. Preserve incompatible memories with source and holder. Sharing supported past experience does not duplicate stocks or rights. |
+
+**Bind by decision, not by membership alone.** Keep a dated binding
+from (subject, decision domain) to the supporting members or organ,
+the method, its available observations and its authority. Index the
+binding back from the live links that support it. Process a lost link
+only for those bindings; recompute reach before declaring the method
+lost. A second path may carry on. A decision can issue a request to
+another subject or invoke an effector under its own control. Resolve
+the former at the recipient's next applicable opportunity; the latter
+does not buy an extra decision. Link the request, attempt and return
+without conflating distinct choices. Where several controllers constitute
+the policy, keep their state without duplicating it in the parent.
+
+**Publish a transition between minds atomically.** At the cut, settle elapsed
+work. Record predecessors, continuing subjects and successors with dated
+support. Carry faculties, memory and access only along the actual
+correspondence. Resolve in-flight reports, grants and unfinished attempts
+against that correspondence. Preserve paid costs; release only claims
+that have actually ended. A member that departs intact keeps its own experience.
+An old address cannot silently redirect a private message or reward to a
+new occupant. On refusal, restore everything, including pending work.
+The record may retain evidence unavailable to any surviving mind.
+
+**Done when** independent cuts to a report path, membership, an essential
+organ and a mandate distinguish stale information, replacement, lost
+support and lost jurisdiction. Contrast temporary isolation with real division,
+complete turnover with re-creation, and integration with two independent
+minds serving a larger subject. Check who can decide, spend, remember
+and learn after each transition. Include a member shared by two groups.
+
+### One implementation at several resolutions
+
+**Compile the same work for both paths.** Extend the [process compiler](2026-12-31_cosmograph_architecture_plan.md#make-a-definition-executable)
+with each bound operation's reads, possible effects, due boundaries and
+available methods. Use [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
+for competing work. Its four records are proposals, not a second API to
+implement here. Emit ordinary claims for real operations, not every
+intermediate signal. Do not let an index of possible dependencies stand
+in for evidence of what actually happened.
+
+| Changed input | Recompute | Preserve |
+| --- | --- | --- |
+| Inherited revision, enabled world rule or closed-over parameter | Only the affected compiled definitions, coarse methods and derived signatures | Older bases still in use, earned differences, saved choices |
+| Body topology, support, role or mandate | Affected bindings, routes, opportunities and executable requests | Surviving state by origin, sunk costs and original dates |
+| A transfer, new exposure, lost contact or arriving message | Settle the affected interval to contact. Update the changed amounts and reconsider affected boundaries | Other processes' clocks. Index arrivals, rare changes and crossings, leaving frequent work on periods |
+| A change of representation | Rebuild local indexes from the accepted state and hand off outstanding work at the cut | Subject continuity, settled totals, correlated differences and dated evidence. A cache miss must not roll another life |
+
+For [minute work](../shared/cosmograph/src/schedule/mod.rs), bind reads
+to the opening frame. Resolve claims before publishing state changes.
+Extend both [framed merging](../shared/cosmograph/src/schedule/frame.rs)
+and [publication](../shared/cosmograph/src/stage/publication.rs):
+combine deltas to stocks, serialize or jointly resolve competing updates
+to one controller, and queue delayed outputs once. A later writer must
+not overwrite an earlier debit or credit.
+
+For [ring and day work](2026-12-24_daily_settlement_plan.md#physiology-between-decisions),
+share the compiled operation across equivalent forms. Batch independent
+uses; advance predictable amounts to the next valid boundary. Keep
+mutable quantities and the joint distribution of consequential
+differences with the represented shares. An exact topology or live
+commitment can require a finer binding. When no reduction applies,
+run the affected dependency set finely. The current global refusals
+remain until the missing methods or local fallback exist. Do not bypass
+the continuity pause or remove followed-site protection.
+
+**Save facts, rebuild indexes.** Extend [State](../shared/cosmograph/src/simulation.rs),
+[journal](../shared/cosmograph/src/journal.rs), [witness inputs](../shared/cosmograph/src/simulation/preimage.rs)
+and [snapshots](../shared/cosmograph/src/history/snapshot.rs) together.
+Keep reachable source revisions and overrides, owned balances and
+breakdowns, active bindings with lasting consequences, delays, dates,
+residues, learned changes, outstanding credit, membership, authority
+and continuity. Derive compiled tables, reverse lookups, queues of
+predictable crossings and presentation from those facts. If removing a
+cache changes the next accepted result, the missing input is state.
+
+Version changed behavior as well as data. Load supported older records
+under their original meanings. On explicit migration preserve established
+results, identify unresolved bindings and never manufacture an old
+exposure or teacher. Do not silently reinterpret a historical defence
+score as a stored amount. Check ordinary resume separately from replay
+from genesis and a fork with a shared prefix.
+
+### Acceptance and removal
+
+**One audit by use.** Extend [catalogue checks](../shared/cosmograph/src/catalog/tests.rs)
+and [repertoire tests](../shared/cosmograph/src/repertoire/tests.rs)
+to join every part, trait, effect site and occurrence to the emitted work
+or a named gap. Check gate direction, timing, costs and the opposite
+condition. A diagnostic makes missing work visible; it does not satisfy
+a required use. A new combination of supported instructions should need
+data, without another branch in feeding, choosing or daily settlement.
+
+**Retire a shortcut by replacing its callers.** For the [candidates below](#what-can-go)
+compare the old result and the compiled one on the same inputs without
+committing both. Require exact unchanged grants, dates, balances and
+continuations. For deliberately changed semantics test the contrast:
+empty versus inherent, unseen versus absent, immediate relief versus
+delayed harm, compliance versus attempted control. Keep a compact fast
+path when it computes the same answer. Remove independent logic from
+runtime, generation, previews and reduced methods once its uses pass;
+retain old interpretation only where a supported record needs it.
+
+**Check the whole simulation.** Extend the [division fixtures](../shared/cosmograph/tests/harm/division.rs),
+[collective controls](../shared/cosmograph/tests/society_collective/strategy.rs)
+and [settled-world checks](../shared/cosmograph/tests/settled_days.rs).
+Interrupt before and after a delivery, injury, membership change, fusion
+and a due decision. Compare rejection rollback, cold and warm caches,
+worker partitions, saves, full replay and continuation. Require the same
+accepted history under the same model, including the next pending work.
+Compare different resolutions under [S4](#s4-what-to-compare), across
+generated worlds, with the actual cost of movement, growth, learning,
+accounting and recovery. Count shared definitions, mutable bytes by
+share and by realized life, active connections, due evaluations, contested
+claims, forced refinements and time per simulated day. A gain that comes
+from dropping a required connection, rare life or obligation fails.
+
+**Reading, not ruled.** Encoding and storage layout, detailed variation
+draws, estimator limits, feedback timing and how each form recognizes
+sustained organization still require concrete choices. None of these
+checks sets a universal chemical count, controller size, grouping
+threshold or retention interval.
 
 ## Phases
 
@@ -544,14 +839,25 @@ each as a *source of behavior* only when its replacement covers the uses
 on the right. This is a deletion test, not a claim that the proposed
 compiler runs.
 
+**Remove the duplicate decision, not its consumers.** In particular,
+[port activation](../shared/cosmograph/src/mosaic/ports.rs) checks live
+support, [nearby offers](../shared/cosmograph/src/directing/offers.rs)
+also use `serves_need`, and [guard](../shared/cosmograph/src/ecology/guard/read.rs)
+reads exchange metadata. Switch these readers to the compiled facts
+before deleting the old source. Keep direct recipes and noncatalogue
+worlds working. A compatibility adapter can read an old recipe without
+letting both systems post changes.
+
 | Candidate for removal or narrowing on main | Replacement and what must survive |
 | --- | --- |
 | The mandatory `IntakePort` in [repertoire admission](../shared/cosmograph/src/repertoire.rs), the special `tissue` escape for senses and port-only equivalence in [founder selection](../shared/cosmograph/src/bodied/catalogue.rs) | Admit a supported construction independently of feeding. Compare functional outputs, not just food ports. Keep compact prefilters for genuine mouths and exchanges. [Final shape W3](2026-12-28_final_shape_plan.md#w3-readable-micro-voxel-creature-anatomy-unified-body-shading-and-3d-vtt-wildlife) owns preserving shape identity. That alone cannot supply the missing behaviors. |
+| The six public `lowering` variants as separate combinations of feature flags | Use one checked compiler and an explicit rules context. Convert the [preview](../shared/cosmograph/examples/lineage_preview.rs), [canopy checks](../shared/cosmograph/src/trophic/canopy_light.rs) and existing refusal tests. Keep only wrappers needed by callers. |
 | The chain of trait and effect name tests in [`feeding_port` and `guard_organ`](../shared/cosmograph/src/repertoire/lower.rs), including the special regrowth combination | Compile all supported uses and gates to indexed capabilities. A leaf can shade, feed and defend. Keep geometry, the 15 body functions, actual stores, mechanical resistance, viable growth, severing, contact and payment. Derive a fast regrowth flag if useful. |
 | [`Guard::toxic`](../shared/cosmograph/src/ecology/guard/read.rs) as a separate source of harm from secreting cells, and blanket tolerance for a modeled payload | Distinguish a property of bitten tissue from a separately delivered dose (D27). Use actual contact, transformation, susceptibility and timing. Preserve the intended defense, its price and nonchemical injury. Do not apply both shortcuts and reactions. A different result for an empty reservoir is intended, not a rounding error. |
 | Hand-listed good names in `exchange` and independent biological rules for each partnership | Compile offers, intake, conditions and costs from the same bindings. Keep [`supplies` and `bargain`](../shared/cosmograph/src/ecology/mutualism/partners.rs) as possible matchers, real carriers, simultaneous terms, physical transport, settlement, actual partners and reliance. The [16-good mask](../shared/cosmograph/src/process/port.rs) is not a body inventory limit. |
 | [`serves_need`](../shared/cosmograph/src/directing/choice.rs) guessing biological benefit from effect shape and a catch-all matter case | Compile the physical maintenance requirement, felt pressure via Respond and believed relief via Wire separately. Keep named needs, explicit account and campaign goals, welfare readings and actual conditions of survival. Hunger can be suppressed in a starving body. |
 | A fixed eight-input scorer as the only neural shape; one [pending act](../shared/cosmograph/src/schema/learned.rs) as the whole explanation of delayed learning | Express the small scorer as one motif. Keep cheap direct weights and act biases when sufficient. Bind other pathways to perceived features, attempt, expectation and outcome under L2. Retain [learned differences](../shared/cosmograph/src/directing/learn.rs), [route knowledge and scoped movement](../shared/cosmograph/src/directing/movement/roads.rs), practice, teaching and authorized transmission. |
+| The lineage marker as the sole test for mind division | Preserve its existing meaning for historical records. Resolve actual organization through the same transition logic on both wound paths. Keep the checks for living successors, memory capacity and source identity. |
 | Separate handwritten definitions of what the same creature can do at different scales | Derive the inputs and limits for [daily methods](../shared/cosmograph/src/population/dynamics/compile.rs) from the same rows. Keep specialized kernels, correlated distributions and exceptions. Refine where a threshold, joint obligation or particular history is at risk. A reduced method is still work to implement and qualify. |
 
 **Behavior is not another trait switch.** For each actual opportunity,
@@ -1172,10 +1478,10 @@ offspring's actual basis.
 
 [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) owns
 paid demonstrations, deterministic refits, earned versus edited records
-and movement tests. Move `MovementRule` onto subclade `ScopedPolicy` (D23,
-case 1548), extending [B3 and P1](2026-12-13_biological_continuity_plan.md)
-so each subclade inherits, absorbs and specializes its own movement baseline
-while deliberate shared edits touch only unspecialized weights. Keep `M2`
+and movement tests. Build on the existing subclade `MovementRule` on
+`ScopedPolicy` (D23, case 1548). Use [B3 and P1](2026-12-13_biological_continuity_plan.md)
+for transmission: local practice belongs to its own scope and deliberate
+shared edits touch only unspecialized weights. Keep `M2`
 motor-circuit phase and recruitment offsets strictly personal and acquired
 during life, resetting newborns to the grown motif recipe so injury
 compensations never pass at birth. Refitting a record for inspection,
@@ -1921,6 +2227,62 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+### Implementation audit, 2027-01-01
+
+* **The unit of coverage is a use.** Count [part records](../shared/cosmograph/src/catalog/types.rs)
+  as declared, with each entry in a trait list and each effect at each
+  site counted once per occurrence. Across 272 parts there are 296 trait
+  and 339 effect references, in 326 part/site groups for the effects.
+  49 parts span more than one site. 64 effect references have gates and
+  58 have timing. The [mapping](#translating-the-catalogue) names all
+  80 trait keys and 68 effect keys exactly once. Under the
+  [lowering settings below](#catalogue-and-control-on-main), the 95
+  admitted primary templates come from parts naming 126 effects by
+  occurrence but only 34 distinct effect keys. That is an upper bound
+  on coverage through those references, not a count of implemented effects.
+* **Overlap with [Final shape W3](2026-12-28_final_shape_plan.md#w3-readable-micro-voxel-creature-anatomy-unified-body-shading-and-3d-vtt-wildlife).**
+  The separate `final-shape` work at `f1e3d1b0` touches the same
+  shape mapping, founding profiles and form seeding. Preserve those
+  outputs when reconciling the compiler. They are not main's baseline
+  here, nor a substitute for binding a sense.
+* **Even the full template loses distinctions.** Including goods, grouping
+  those 95 by kingdom, template and optional root gives 71 combinations,
+  18 shared by multiple sources. [Keen eye and trail nose](../shared/cosmograph/datasheets/catalog/parts_fauna.toml)
+  share a template and the tracking effect, but name different traits.
+  [Senses](../shared/cosmograph/src/senses.rs) reads a lineage radius
+  for smell; sense reach tests for a living sense cell. Neither describes
+  a particular scent sample. A sensory distinction is not recoverable
+  from the template alone.
+* **There are three different material questions.** [Stock](../shared/cosmograph/src/matter/stock.rs)
+  tracks four channels (untyped, producer, consumer, decomposer).
+  [Material recipes](../shared/cosmograph/src/material/recipe.rs)
+  require declared matter accounts. [Port masks](../shared/cosmograph/src/process/port.rs)
+  name possible exchanges. None identifies the contents and origin of
+  an evolved coating on one part. [Partner matching](../shared/cosmograph/src/ecology/mutualism/partners.rs)
+  tests compatibility. The generated exchange process transfers a
+  particular bargain. Neither is a general product balance.
+* **Division is not starting from zero.** Both [direct injury](../shared/cosmograph/src/harm.rs)
+  and [staged injury](../shared/cosmograph/src/stage/staged/harm.rs) reach
+  [divide_mind](../shared/cosmograph/src/knowing/division.rs). It uses a
+  lineage marker, carries skills, learning, past visits and selected notes
+  to a living fragment, and clears the copy's pending act. Keep both
+  callers. The [division tests](../shared/cosmograph/tests/harm/division.rs)
+  also pass without the society feature, while [institution commands](../shared/cosmograph/tests/society_gate.rs)
+  are gated. The marker does not establish which working organization
+  continues. Clearing a pending act is not a rule for all mind transitions.
+* **Two existing save tests need distinct controls.** In [healing](../shared/cosmograph/tests/harm/healing.rs)
+  the altered save is rejected, but the assertion expects different
+  wording. Check the class of refusal without weakening the check.
+  [Telling](../shared/cosmograph/tests/telling.rs) compares raw state
+  after [snapshot restriction](../shared/cosmograph/src/history/snapshot.rs).
+  In that fixture only population representation differed at load;
+  notes, witnesses and re-saved records agreed. Full replay matched the
+  original state. Resumed raw state agreed again after one tick and at
+  later checks. Check exact canonical state and continuation separately
+  from group layout. Keep the told place and who knew it as assertions.
+
+### Catalogue and control on main
+
 - **2027-01-01 · Limits of the existing mechanisms.** [Generated parts](../shared/cosmograph/src/catalog/generate.rs)
   pair one trait with one effect; 54 of 100 authored parts have multiple
   effects. [Cell variation and role changes](../shared/cosmograph/src/systems/vary.rs)
@@ -2069,6 +2431,10 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Mapped D24 to D33 to code, missing state and
+  retirement checks. Audited catalogue occurrences, existing division
+  and save behavior. Design only.
 
 - **2027-01-01.** Recorded D24 to D33 (1587 to 1596). Updated G and L
   and their checks. The five instructions and conditions for agency are
