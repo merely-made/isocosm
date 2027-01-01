@@ -1,6 +1,8 @@
 # Places settle by the day
 
-**Status:** 2027-01-01, updated design. As of 2026-12-28,
+**Status:** 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
+on time, hosted life, movement, competition and reductions distinguish
+the targets below from current day behavior. As of 2026-12-28,
 S1, S2, S4 and S5 built and checked; S3 run on five seeds.
 Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
@@ -194,6 +196,13 @@ settled unstepped.
 **Ruled (1557).** Keep D3's followed site on minutes. Adjust resolution
 by process category and refine the work its dependencies require.
 
+**Ruled (1569, 1570, 1581).** Each process declares its inputs, effects,
+boundaries and supported methods. Use derived or specialized reductions
+where applicable and selective finer execution elsewhere. Join complete
+competing bids at the interaction. Only explicitly divisible work scales
+down. Schedule fully specified independent transfers; use the finest clock
+temporarily only for inseparable coupling.
+
 **Reading, not ruled.** Distinguish the world refusals above from a
 local unreadable body. Have `compile::read_process` report the supported
 methods and limits of the process it reads. Cover native turns as well.
@@ -225,7 +234,7 @@ Keep frequent processes on their own clocks. Respect arrival, expiry
 and threshold boundaries inside the window. Capture contributions at
 settlement, including those from ordinary periodic work.
 
-**One window at one place.** Rows sort by line, shape, state of life,
+**One window at one place today.** Rows sort by line, shape, state of life,
 birth and first identity; no result depends on storage order or on when
 a shape was first compiled.
 
@@ -327,6 +336,12 @@ recover the missing structure. [Capping](../shared/cosmograph/src/population/dyn
 uses `Stand::alike` but can fall back to `Stand::joins`, which checks
 protection, life state, lineage and branch, not the capability in question.
 
+**Ruled (1582).** Keep statistical estimates as the default. Refine when
+uncertainty could change a consequential distinction, threshold, allocation
+or opportunity, even inside a family error limit. Configure those limits
+per estimator family and use periodic detailed samples to measure and
+correct estimates. The measured discrepancy is not a chosen tolerance.
+
 **Reading, not ruled.** The [row](../shared/cosmograph/src/population/dynamics/rows.rs)
 needs an answer about exposed tissue at its next growth turn. Estimate
 it for the form, age and holdings of that share. Compare against ordered
@@ -352,10 +367,18 @@ checks include equal holdings reached by different histories. Separate:
   Compare cost per settled day, retained bytes and excess groups. The
   historical discrepancy sets neither a tolerance nor a passing result.
   An estimate with no declared adequacy bound remains unqualified.
+  Exercise small errors on opposite sides of a threshold and large
+  errors away from it. Detect the former before allocation, the latter
+  through calibration. Check future correction without changing prior
+  accepted grants or replay. Retain all four measures of web health.
 
 ### Real-time rates
 
-`Founding.real_time` stretches the A1 rules by each
+**Ruled (1562).** [Common world time](2026-12-26_living_world_plan.md#w5-daily-populations-and-real-lifespans-on-for-new-worlds)
+unifies rate units, not the intervals of different processes. The current
+switch is not that model.
+
+**Today.** `Founding.real_time` stretches the A1 rules by each
 role's upkeep interval (`world_time::role_time`): upkeep and feeding
 cadence, maturity and breeding by the role's days, an ageing curve in
 place of the lifespan cut-off, founding ages spread behind a whole-year
@@ -412,6 +435,11 @@ minute scheduler's work each tick follows the groups awake, with every
 hash unchanged.
 
 ### S6. What a hosted stock gives back
+
+**Ruled (1564).** A stock is one possible resolution of a microbial
+population. [W3](2026-12-26_living_world_plan.md#w3-microbes-die-back-into-the-soil)
+covers matter return. It does not yet preserve descent, variation and
+competition through every host change.
 
 **Approved** (D8). It is built as W3 of the
 [living world plan](2026-12-26_living_world_plan.md#w3-microbes-die-back-into-the-soil).
@@ -495,8 +523,11 @@ To rule:
   default, protected distinctions and open model comparison.
 - **Learning in a settled place** (answered, D5): see learned roads
   above and [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule).
-- **Plants cross between places** under the rules as founded: any living
-  body in a low mood may take a `move:` choice. The day step copies it.
+- **Plants crossing between places (answered, 1566).** The current day
+  step copies the low-mood movement offer. Require actual propulsion,
+  release from attachment, carriage or other funded means. Growth,
+  propagules and cooperation can shift a range without a walking adult.
+  Test a rooted adult, a carried propagule and a mobile form separately.
 - **Mordial** (answered, D2): the shared movement rule above does not
   unify pulse and population settlement. `directing/rhythm` works over
   single lives: each trait's meter on one world pulse (`pulse.rs`),
@@ -521,13 +552,16 @@ mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_archite
   the day step can now read those offers through `movement_roads`:
   a sighted member's rule can use `Input::Need`. That does not make
   its departure decision the minute chooser's.
-- **One crossing a window.** A member crosses once between two steps of
+- **One crossing a window (current limitation, answered by 1567).**
+  A member crosses once between two steps of
   its place and stands in the next place as the step ends: once a day,
   or once between two turns of a hosted stock in a stirred place. A kind
   that decides several times a day crosses about twice a day by the
   minute, and a carrier's second crossing can land a step late
-  (Findings, the carrier). A shorter `day` is the setting that changes
-  it.
+  (Findings, the carrier). A shorter `day` can change the symptom today.
+  The target is [independently timed arrivals](2026-12-14_cosmograph_simplification_plan.md#space-movement-and-terrain).
+  Cross multiple legs in a single window, then block the second. Check
+  the actual stop, costs, carried stock and arrival dates across a save.
 - **Bites land evenly.** What is eaten off a kind is shared across its
   rows by what they hold. By the minute each bite lands on one body, so
   the unlucky plant falls low and leaves where the day step's does not.
@@ -868,6 +902,8 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-01.** Applied 1562, 1564, 1566, 1567, 1569, 1570, 1581 and 1582 to the limits of the current solver. Design only.
 
 - **2027-01-01.** Reconciled D3 and D7 with cases 1557 and 1558. The method for estimating capture remains open.
 

@@ -126,35 +126,34 @@ brings it support.
 *Status:* polities are built behind the society feature. Sources of law
 and their application are owed. Enforcement is unverified.
 
-Links: draws on 64, 67, 68, 81, 988, 989, 991, 992, 1024, 1531 · summary A polity determines the sources of law and can borrow enforcement. Keep interpretation, efficacy and legitimacy distinct.
+Links: draws on 64, 67, 68, 81, 988, 989, 991, 992, 1024, 1531, 1576 · summary A polity determines the sources of law and can borrow enforcement. Keep interpretation, efficacy and legitimacy distinct.
 
-*Refined 2026-12-28 from case 1531. Mark: "(Recommended) Each polity can recognize enactments, prior judgments or living custom as sources. Record which source and interpretation governed each case."*
+*Applied by case 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Schema 6. Minds
 
-A mind's mood is read from what it remembers, needs and lives through;
-strain is kept, building while mood stays low and eased by rest or relief.
-Personality traits are discrete traits grown on the five-factor temperament,
-seeded from it, inheritable and developed by what one does. Someone who
-knows a person well can read a plain-language portrait from the conduct
-and exceptions they know. Models met in life, including stories and
-requests, supply effects a mind can combine into an ambition it has
-never seen achieved, even before it knows how. Only a mind with inherited
-or developed planning faculties can reason back from known effects to
-prerequisites and combine familiar actions into an untried strategy.
-Other minds can learn by association. Abilities are
-what an entity can do; skills are practised pursuits that accumulate
-experience; a technique is an ability with a skill precondition, shared
-between those who hold the skill. The significant dead go to the planes after
-life, and summoning them back is a costly possibility.
+Mood follows memory, needs and lived conditions. Low mood builds strain;
+rest or relief eases it. Discrete personality traits grow on five-factor
+temperament, seeded from it, inherited and developed by conduct. Familiar
+observers can read a plain portrait from known conduct and exceptions.
+Models met in life, including stories and requests, let a mind combine
+known effects into unprecedented ambitions without knowing how to act.
+Inherited or developed planning faculties permit bounded reasoning from
+known effects to prerequisites and untried strategies. Others can associate.
+Ordinary thought fits a decision period. Extended reasoning takes time
+and attention. Some minds can overlap it with routines subject to interference.
+Learning from later consequences depends on the mind (Record 3).
+Abilities are what an entity can do. Skills are practised pursuits accumulating
+experience. A technique is an ability shared by holders of a prerequisite
+skill. Significant dead go to the planes; summoning them back is costly.
 
-*Owed:* prospective planning, personality traits, techniques, the planes after life. Mood
-is read live from needs, strain is kept as an account in played worlds, and
-every entity holds its skills and five-factor disposition.
+*Owed:* planning, extended thought, personality traits, techniques and planes.
+Mood reads needs live; played worlds keep strain as an account. Every entity
+holds its skills and five-factor disposition.
 
-Links: draws on 62, 96, 158, 159, 160, 1345, 1348, 1559 · summary Traits grow on temperament and show through familiar conduct. Imagining an aim differs from being able to plan a way to it.
+Links: draws on 62, 96, 158, 159, 160, 1345, 1348, 1559, 1563, 1573, 1574, 1575, 1576 · summary Ambition differs from planning. Extended thought occupies time; concurrency and delayed learning depend on the mind.
 
-*Refined 2026-12-31 from case 1559. Mark: "3a+c" (bounded planning from known effects requires the faculty).*
+*Refined by cases 1573, 1575; applied by cases 1563, 1574, 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Schema 7. Culture and knowledge
 
@@ -195,9 +194,9 @@ defaults to its ruleset leading. Ledger, record and derivation hold either way.
 
 *Owed:* shared composition, per-campaign choice and supported directions.
 
-Links: draws on 41, 114, 218, 538, 1014, 1259, 1505 · summary One composition language, domain-specific native rules. At founding choose which leads, sim or ruleset, within the world's constraints.
+Links: draws on 41, 114, 218, 538, 1014, 1259, 1505, 1581 · summary One composition language, domain-specific native rules. At founding choose which leads, sim or ruleset, within the world's constraints.
 
-*Refined 2026-12-28 from case 1505. Mark: "(Recommended) One composition language with domain-specific operations. Authors and generators can exchange reusable subgraphs; each domain compiles its own native rules."*
+*Applied by case 1581 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Schema 9. Saves stay readable
 
@@ -251,10 +250,9 @@ history that touched it. The rule is also the cost model: storage follows
 what was asserted, processing what is due, and nothing costs anything for
 merely existing (Processes 18).
 
-Links: draws on 14, 41, 69, 70 · summary A world is its seed, rules and asserted facts; all else is derived and discardable; storage follows the asserted, processing the due.
+Links: draws on 14, 41, 69, 70, 1563, 1579 · summary A world is its seed, rules and asserted facts; all else is derived and discardable; storage follows the asserted, processing the due.
 
-*Reviewed 2026-10-22, new: from the design record's §1, ruled with the
-record; split from the four rules at Mark's word ("Split them").*
+*Applied by cases 1563, 1579 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Schema 13. Traditions across crafts
 
@@ -307,17 +305,17 @@ names exact quantity lots; later matter never inherits earlier owners. Debits
 select their lots (whole or an exact portion), with no FIFO or proportional
 split; each operation declares which outputs keep the owners' claims or
 closes them, and matter is conserved either way. A later process names a
-produced lot by its operation, output and quantity. Work reserves its inputs
-in a project ledger and spends from it; interruption keeps inputs and
-progress, the work staying where it was made unless carried. The owners of
+produced lot by its operation, output and quantity. Reserve only secured
+resources, occupied time and committed participants. Other future needs
+compete. A project reserves inputs in its ledger and spends from it.
+Interruption keeps inputs and progress; work stays put unless carried. The owners of
 the reserved inputs together grant access; a polity grants by its authored
 strategy (decision, unanimity or representatives); any eligible, authorized
 subject may resume. A help action is a separate pathway, not yet designed.
 
-Links: draws on 53, 54, 837, 838, 839, 840, 843, 844, 845, 846, 849, 850, 863 · summary Ownership is asserted by exact lots; debits select lots; projects reserve inputs; input owners grant access.
+Links: draws on 53, 54, 837, 838, 839, 840, 843, 844, 845, 846, 849, 850, 863, 1571 · summary Ownership names exact lots. Reserve only explicitly secured inputs, occupied time and committed participants.
 
-*Refined 2026-10-22 in the schema review: who can hold and own (53, 54)
-opens it (Mark: "Fold into Processes 2").*
+*Refined by case 1571 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 3. Other genres adapt a ruleset
 
@@ -358,10 +356,9 @@ one by seed.
 distribution, cause tallies. Bounded amounts and layered stacking (in
 defence) are built.
 
-Links: draws on 268, 427, 428, 429, 430, 431, 433, 435, 436 · summary One effect vocabulary, many sources; modifiers in world-ordered layers with declared stacking and scope; conditions on places or as records.
+Links: draws on 268, 427, 428, 429, 430, 431, 433, 435, 436, 1568 · summary One effect vocabulary, many sources; modifiers in world-ordered layers with declared stacking and scope; conditions on places or as records.
 
-*Reviewed 2026-10-22, new: drafted in the schema review and placed here at
-Mark's word ("To Processes and rules").*
+*Applied by case 1568 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 5. The background and its shapes
 
@@ -376,69 +373,78 @@ processes at the rung above them. The definition widens only with fields the
 probe proves; deep time is the same sim; nondeterministic water is fine where
 a field directs it.
 
-Links: draws on 2, 10, 14, 28, 32, 93, 265 · summary Ecology, society and arcs run in the background; processes are choices under scarcity plus field processes and rung transitions.
+Each process declares inputs, effects, boundaries and available methods.
+Derive applicable reductions from the definition, specialize where needed
+and run finer work selectively when a reduced method is unavailable.
 
-*Reviewed 2026-10-22, new. Mark moved its pair, arcs and goals, to Directing 7
-("Arcs to Directing"); this statement as drafted.*
+*Owed:* common declarations and selective execution across operators.
+
+Links: draws on 2, 10, 14, 28, 32, 93, 265, 1581 · summary Choice, field and transition processes declare inputs, effects, boundaries and methods. Derive reductions or refine selectively.
+
+*Refined by case 1581 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 6. Similitude and the crowd
 
 Populations need neither a representative body nor an ID per member.
-Track habitat, lineage, subclade, form, stage, stocks and joint variation.
+Track joint variation by habitat, lineage, subclade, form, stage and stocks.
+Establish scarce skills, ties and historical distinctions early. Draw the
+remaining traits together when needed, never inventing a biography.
 Estimate background capabilities statistically by default. Keep functional
-differences as needed, down to anatomy where summaries fail. Preserve
-established distinctions, lives, knowledge, assignments, kin and obligations.
-At the configurable place cap merge the closest eligible pair first to
-keep rare traits. Link source shares and contributions; evidence alone
-must not block a merge. Index attended individuals by awake site in Shipyard.
-A followed life keeps its site on minutes, neighbors normally on hours,
-distant sites on days. Refine by process and dependency (Processes 7).
+differences down to anatomy as needed. Refine if uncertainty can change a
+consequence, threshold, allocation or opportunity. Calibrate under Ecology 3.
+Preserve established lives, knowledge, assignments, kin and obligations.
+At the configurable place cap merge closest eligible pairs first to keep
+rare traits. Link source shares and contributions; evidence alone cannot
+bar a merge. Index attended individuals by awake site in Shipyard. Followed
+sites keep minutes, neighbors normally hours, distant sites days (Processes 7).
 Derive rates from mass, interacting traits, overlap and actual eligibility.
-Draw by seed, restore accounts once and replay deterministically.
-Choice models may differ. Matching distributions is diagnostic, not required.
-Processes 1 still compares the same act. Require conservation, persistence
-across seeds, expected disturbance responses, personal histories without
-invented player teaching and unchanged totals on drawing out and folding back.
+Draw by seed, replay exactly and restore accounts once. Choice models may
+differ; distribution matching is diagnostic. Compare the same act (Processes 1).
+Require conservation through lift and return, persistence across seeds,
+expected disturbance responses and personal histories without invented teaching.
 
-*Owed:* awake-site indexing, qualified body estimates, selective refinement and merge links.
+*Owed:* indexing, calibrated estimates, conditional realization, selective refinement and merge links.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560 · summary Estimate capabilities statistically by default. Keep functional differences as needed and preserve established histories across changes of detail.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582 · summary Estimate joint variation, establish scarce distinctions early, refine consequential uncertainty and conserve accounts and personal history.
 
-*Refined 2026-12-31 from cases 1557 and 1558, applied by 1560. Mark: "1a+c", "2c with a as needed", "4a with c as an analytical query".*
+*Refined by cases 1563, 1582; applied by cases 1564, 1578, 1581 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 7. Time
 
-A world sets its tick (default one minute), periods per process and decision
-periods per lineage for choices and moves. Adjust resolution independently
-by process category. Refine interacting populations, resources and work
-where their dependencies require it, within one accepted clock and order.
-Keep followed sites on minutes. Read bodily rates on demand. Index active lives and due
-events by awake site so minute ticks never scan sleeping sites (1491).
-Skip idle time. Index rare changes, arrivals and threshold crossings.
-Frequent work runs on its own clocks. Capture evidence at settlement,
-whether or not an input caused a wake. Count lives separately from
-work and schedule by work. Publish a complete moment once under runaway
-guards; verify digests at save and sync boundaries rather than per step.
-Settle spatial changes after each relevant tick. Foreground phases run
-per group, the background on a shared grid; epochs belong to Record 7. Worlds
-keep their own clocks and sync at crossings. A pass reads its start, evaluates
-in parallel and commits in order; draws depend on actor, tick and process,
-never thread count. Shard by the place graph with an ordered merge so one
-shard and N yield the same hash.
+A world sets its tick (default one minute), process periods and lineage
+decision and movement periods. Derive rates in world time (Ecology 5).
+Vary detail by process and dependency. Followed sites keep minutes. Read
+body rates on demand. Index active lives and due events by awake site;
+minute ticks must not scan sleepers. Skip idle time. Index rare changes,
+arrivals and threshold crossings. Run frequent work on its own clocks;
+capture evidence at settlement independently of wakes.
+Settle elapsed work at interactions, resolve competition together, resume.
+Schedule fully specified transfers between independent processes; use the
+finest clock temporarily only where coupling is inseparable. Settle space
+after relevant ticks. Foreground phases run per group, background on a shared
+grid; epochs follow Record 7. Worlds keep clocks and sync at crossings.
+Count lives separately; schedule by work. Publish a whole moment once under
+runaway guards. Check digests at save and sync, not every step. Partition by
+persistent regions of the place graph, independent work per pass, then
+reproducible batches of like operations. Read pass-start facts, commit in
+order. Key draws by actor, tick and process. Require identical results
+across worker and shard counts.
 
-*Owed:* awake-site indexing, selective refinement, cross-domain wakes, parallel evaluation, shards and crossing sync.
+*Owed:* awake indexing, cross-domain wakes, mixed clocks, parallel batches, shards and crossing sync.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555, 1557 · summary Refine by process category and dependency on one clock. Index rare changes, arrivals and crossings; run frequent work periodically.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555, 1557, 1562, 1569, 1572, 1581, 1583, 1584 · summary One accepted order across periods. Settle at interactions, schedule known transfers and refine inseparable work. Nest parallel work reproducibly.
 
-*Refined 2026-12-31 from case 1557. Mark: "1a+c".*
+*Refined by cases 1562, 1569, 1584; applied by cases 1572, 1581, 1583 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 8. Competition
 
-When two want what there isn't enough of, each side's methodology chooses
-contest, yield, share or trade, and the sim resolves the choices; a lineage's
-leaning is a trait. Competitions are keyed by what is contested; a member
-enters every one it needs in a tick, each against the tick's start, costs
-summed at its end. Shared ground is capped at the pass's opening stock;
+When supply is short, each side's method chooses contest, yield, share or
+trade, and the sim resolves the choices; a lineage's leaning is a trait.
+Competitions are keyed by what is contested. A member enters every one
+it needs in a tick against that tick's start. Resolve connected claims as
+complete bids. Require all inputs together for an indivisible action. Scale
+only explicitly divisible work proportionately. Sum costs at the tick's end.
+Shared ground is capped at the pass's opening stock;
 identity order decides nothing. When access is contested, opportunity,
 condition and competitive traits determine full, partial and failed access.
 Carry those outcomes into reserves, preserving their distribution and any
@@ -448,12 +454,12 @@ eligible claimant can take it in the same opportunity or must wait.
 Only unused amounts are released. Costs already incurred stand.
 
 *Implementation status:* the account allocator still uses proportional
-shares; meal allocation is separate. Population distributions and
+shares; meals are separate. Joint bids, population distributions and
 process-specific reuse of failed claims are owed.
 
-Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9, 1552 · summary Competition allocates finite resources. Each process decides whether a failed claim leaves its unused share available immediately.
+Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9, 1552, 1569, 1570, 1571, 1572, 1578 · summary Resolve complete bids together at the interaction. Only explicitly divisible work scales. Each process controls reuse of failed grants.
 
-*Refined 2026-12-31 from case 1552. Mark: "4C" (make this a property of the process).*
+*Refined by cases 1569, 1570; applied by cases 1571, 1572, 1578 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 9. Fights
 
@@ -514,29 +520,29 @@ Links: draws on 87, 117, 118, 119, 241, 1001, 1295, 1352, processes.19 · summar
 
 ### Processes 12. Collective action
 
-A faction acts by consent, peer to peer. Disagreement does not gate it:
-for that act use the method its members' alignments rank highest under
-general world protocols. Founding a polity requires a group decision or
-process asserting a constitution (Schema 5), never drift. The form is who
-qualifies and what act decides, data rather than an enum. At founding rank
-forms by members' alignment preferences weighted by influence, seeded
-ties. Group authority can deadlock one act at a time. Rival claims to
-office can attract different recognition. Keep contested acts and who
-honored them. The polity may settle them by its own methods.
-Change a constitution by its own way or amendment rule. Force outside
-it founds a new polity; secession is the seceders' act. Read inactivity
-(lacking support), suppression (another's enforcement), supersession
-(another binding its focus) or subordination (a faction's will running
-its methods) from the record. A polity ends by dissolution or when
-nothing holds it any more.
+A faction acts by peer consent. Disagreement does not gate action: use the
+method members' alignments rank highest under general world protocols.
+Only a group decision or process asserting a constitution founds a polity
+(Schema 5), never drift. Forms are data: who qualifies, what act decides.
+Rank them by alignment preferences weighted by influence with seeded ties.
+Authority can deadlock one act. Retain disputed offices, recognition and
+acts honored; a polity may settle them itself. Amend by its own methods.
+Outside force founds anew; secession is the seceders' act. Derive inactivity
+(lost support), suppression (another's enforcement), supersession (another
+binding its focus) and subordination (a faction running its methods) from
+history. Dissolution or loss of all support ends a polity.
+Recursive subjects exchange observations, deficits, priorities, constraints
+and outcomes over real channels. Each decision has one owner. Directly
+assign only within legitimate control; share internal state only where
+organization supports it. Law alone cannot control citizens like limbs.
 
-*Status:* constitutions are built behind the society feature. Group
-founding from preferences, rival claims, secession, the four conditions
-and death when nothing holds a polity are owed.
+*Status:* society has constitutions. Founding by preference, rival claims,
+secession, those four conditions, death by loss of support and recursive
+control remain work.
 
-Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532 · summary Only a group process can found a polity. Disputed claims can persist. Collective deadlock affects one act. Force outside the constitution founds anew.
+Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576 · summary A polity needs a group process. Recursive decision rights and shared state depend on actual organization.
 
-*Refined 2026-12-28 from case 1532. Mark: "(Recommended) Let rival claims attract different recognition. Keep contested acts and who honored them. Use the polity’s own means to settle them, if it can."*
+*Refined by case 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 13. Making and learning
 
@@ -607,6 +613,10 @@ a carver cannot hold (416) is not verified. Mark: "Processes statement".*
 
 ### Processes 16. Journeys
 
+Schedule each arrival independently of the decision or settlement window.
+Reassess at meaningful arrivals under current conditions. A chosen itinerary
+may continue across legs until interrupted; retain exceptional journeys
+among timed population flows (Ecology 4).
 A journey takes the route's travel time unless interrupted. Retain progress
 between scheduled events. A blocked leg ends at the last reachable place,
 where travellers can forage, meet others or be rescued while choosing
@@ -616,11 +626,11 @@ A child born en route shares the remaining journey. Events in transit
 stay on that journey without site reach until a later telling. A corpse
 finishes the journey and becomes available at its end.
 
-*Still due:* interruption and local presence. The journey index schedules arrival.
+*Still due:* continuing itineraries, interruption and local presence. The journey index schedules arrival.
 
-Links: draws on 817, 820, 821, 822, 823, 1407 · summary Track progress. Blocked travellers stop at a reachable place with local interactions. Upkeep, births, events and corpses follow the journey.
+Links: draws on 817, 820, 821, 822, 823, 1407, 1567 · summary Keep independent arrivals, continuing itineraries, interruptions and exceptional journeys within timed flows.
 
-*Refined 2026-12-20 from case 1407. Mark chose "Stop them at the last reachable spot."*
+*Refined by case 1567 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 17. Magic
 
@@ -630,13 +640,17 @@ exchange). An effect's script joins its fundamental character to
 characteristics other generators of the sim set (fire burning hotter near
 fire, ice spreading until the sun stops it), authored as world laws by
 modders or the generator. Surprising builds are welcome where their behaviour
-and exchange can be explained.
+and exchange can be explained. Magic can change ordinary properties,
+transfers, forces and conditions, introduce world-specific conserved
+quantities, fields and ecological requirements, or temporarily alter rules
+within a bounded extent. Declare precedence, maintenance and expiry for
+rule changes. Ending support does not undo its lasting consequences.
 
 *Not yet built.*
 
-Links: draws on 404, 1009 · summary Magic composes fundamental effects as combinable cantrips, each level costing sharply more; scripts hook other generators; explainable surprises welcome.
+Links: draws on 404, 1009, 1568 · summary Magic can change facts, add fields or change bounded rules temporarily. Account for power, precedence, maintenance and expiry.
 
-*Reviewed 2026-10-22, new. Mark: "Magic as Processes 17; flow to Schema 9".*
+*Refined by case 1568 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Processes 18. Holding many things
 
@@ -727,9 +741,9 @@ is a separate act. A region has collapsed when a level it once held is gone ther
 collapse is the world's own authored predicate; a world that declares
 none has no total collapse (Method 8).
 
-Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1387, 1430 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
+Links: draws on 225, 226, 687, 689, 754, 878, 1338, 1357, 1358, 1362, 1363, 1373, 1374, 1378, 1387, 1430, 1565 · summary Regions follow biomass. Present conditions govern breeding. Only migrant reproduction resets isolation.
 
-*Refined 2026-12-22 from case 1430. Mark: "A rich patch can overshoot and crash."*
+*Applied by case 1565 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Ecology 3. The web's health
 
@@ -740,37 +754,48 @@ catastrophe follows. Harmony, order and chaos are readings of balance:
 unmaintained, maintained, unbalanced. An added ecological noun counts as
 independent only through a distinct authored mechanical effect.
 
-Links: draws on 267, 283, 383, 879 · summary Four measures keep a level alive; disease, overperformer and keystone first; harmony, order and chaos are readings.
+Set configurable numerical error limits per estimator family. Periodic
+detailed samples measure and correct estimates. These checks supplement
+the four measures and refinement for consequential uncertainty (Processes 6).
 
-*Reviewed 2026-10-22, new. Mark: "Both as drafted".*
+*Owed:* ongoing calibration and family limits.
+
+Links: draws on 267, 283, 383, 879, 1561, 1582 · summary Keep the four measures of web health. Calibrate estimates by family limits and periodic detailed samples.
+
+*Refined by case 1582; applied by case 1561 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Ecology 4. Spread and migration along routes
 
-Mobile populations move in fractions along reachable routes according to
-mobility, behavior, resource pressure, suitability and perceived opportunity.
-Some lineages sense crowding and defer breeding or disperse.
-Departures enter transit until arrival; do not count them at both ends.
-Growth beyond what its substrate holds (soil, a host's tissue) moves to
-neighbours: the excess splits equally among routes with positive
-transmission, each route transmits its share after its travel, and what is
-not transmitted stays. Capacity is a lineage-trait mechanic, with authored
-values modifying it at the substrate. A chooser (a player's mold) directs its
+Derive displacement from actual means, attachment, propulsion, transport
+and cost. Growth, redistribution, propagules and cooperation can move a
+population without individuals walking. Use timed flows along reachable
+routes, retaining exceptional journeys (Processes 16). Fractions leaving
+reflect mobility, behavior, resource pressure, suitability and perceived
+opportunity. Sensed crowding can defer breeding or prompt dispersal.
+Count departures in transit until arrival, never at both ends.
+Excess over substrate capacity splits equally among positive transmission
+routes; each transmits its share after travel and the rest stays. Capacity
+follows lineage traits modified at the substrate. A chooser can direct
 overflow. Feeding follows local encounters (Processes 6).
+Births spread to neighbors by air, water or walking speed over distance
+(Bodies 16), scaled by a drawn lineage trait. Producers inherit drawn seed
+size. Each season a keyed fraction of a site's stock can wake, heavier at less light.
+Dormant seeds pay fractional upkeep and prevent extinction without counting
+as residents. Range is where the lineage persists. Remains wait as detritus
+until decomposers make soil of them.
 
-Births spread too: some land at a neighbouring site, seeds and spores
-carried by a site's air and water, a walker's young at its walking speed over
-the route's length (Bodies 16), each scaled by a drawn lineage trait. A
-producer's seed size is drawn and inherited too; its seeds may lie dormant,
-paying a fraction of active upkeep, and wake at less light the heavier they
-are, a keyed fraction of a site's stock each season. Dormant stock keeps a
-lineage from extinction but is no resident. Its range is where the lineage persists.
-Remains wait as detritus until decomposers make soil of them.
+*Owed:* consistent displacement checks and timed flows across detail levels.
 
-Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1111, 1193, 1194, 1195, 1196, 1430, cosmograph-simplification D6 · summary Sensed crowding can change breeding or migration. Substrate overflow and newborn dispersal have distinct causes.
+Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1111, 1193, 1194, 1195, 1196, 1430, cosmograph-simplification D6, 1566, 1567 · summary Displacement needs actual means. Distinguish locomotion, collective spread and population flows with transit.
 
-*Refined 2026-12-22 from case 1430. Mark: "A lineage can also sense crowding and defer breeding or disperse."*
+*Refined by cases 1566, 1567 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Ecology 5. Light and life
+
+Derive metabolism, development, reproduction and environmental intervals
+from physical and biological properties in common world-time units.
+Growth, consumption and environment inform maturation. Authors can
+specify departures, including fantastical life histories.
 
 The light field is a pure function of the world's rules, the tick and the
 site, nothing stored: a 1,440-tick day with night and seasons from the year;
@@ -780,12 +805,12 @@ its own effect, and a site's store holds a night, so producers draw down in the 
 world's rules. A life span is individual: a death hazard under the lineage's
 drawn ceiling, acting only where the ceiling is above maturity.
 
-*Not yet built:* the credit and store as world rules; they are constants in
-`ecology.rs` today (500 and 360,000, A1's values), owed in the sim plan.
+*Owed:* common rates across profiles and world rules for the credit and
+store. A1 uses constants (500 and 360,000 in `ecology.rs`).
 
-Links: draws on 906, 949, 971, 972, 973, 980, 982, 983, 984, 1558 · summary Light credit scales with the sun and a store holds a night; life spans are individual hazards under a drawn ceiling.
+Links: draws on 906, 949, 971, 972, 973, 980, 982, 983, 984, 1558, 1562, 1582 · summary Derive intervals in world time with explicit departures. Sunlight scales credit and individual hazards govern life spans.
 
-*Applied 2026-12-31 by case 1558. Mark: "2c with a as needed" (estimate interception under Processes 6, not a change to the sun).*
+*Refined by case 1562; applied by case 1582 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Ecology 6. Matter
 
@@ -802,14 +827,15 @@ and releases it. Specialization can improve a relationship already possible
 by accident. What a thing is made of is a note, and a sophont with no note
 on a lineage cannot use it; a rare material is a rare critter, and an
 extinction ends a material. Microbes die all the time and leave their matter
-in the ground.
+in the ground. Microbial populations descend, vary, compete and disperse
+between hosts and other habitats. Use concentrations, capacities and host
+effects at coarse scales; realize internal habitats and individuals where needed.
 
-*Built:* hosted stocks return matter to soil under daily-settlement D8
-(S6 and living-world W3, worlds without local reserves).
+*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity is owed.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8 · summary Materials keep distinct stocks. Their properties can support incidental interactions before specialization.
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564 · summary Material stocks stay distinct. Microbial communities persist across hosts and scales as populations.
 
-*Applied 2026-12-26 from daily-settlement D8. Mark: "yes and yes, i suppose" (the first yes on microbial return).*
+*Refined by case 1564 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Ecology 7. Routes to an ability
 
@@ -899,9 +925,9 @@ a threshold the body sets spends matter or energy, efficiency raising it.
 *Not yet built:* kingdom weights, the activity threshold and mimicry as a
 skill; the catalogue and its scaling are built.
 
-Links: draws on 273, 277, 278, 338, 339, 407, 461, 466, 492, 493, 1232, 1233, 1234, 1558 · summary Fifteen functions in one catalogue; no shape or kingdom gates a function; active moves are read off the body; mimicry is a skill; activity past a threshold spends, below it is upkeep.
+Links: draws on 273, 277, 278, 338, 339, 407, 461, 466, 492, 493, 1232, 1233, 1234, 1558, 1566 · summary Fifteen functions in one catalogue; no shape or kingdom gates a function; active moves are read off the body; mimicry is a skill; activity past a threshold spends, below it is upkeep.
 
-*Applied 2026-12-31 by case 1558. Mark: "2c with a as needed" (background estimates of function under Processes 6).*
+*Applied by case 1566 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Bodies 4. Shape names
 
@@ -1196,60 +1222,55 @@ Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331, 133
 
 ### Record 2. Three tiers of keeping
 
-Regenerate the ambient (the soup) from basic facts. The sim notes things
-of note as a player would. Legend never fades. Keep significant events
-(unprecedented, legendary or narratively significant) losslessly. Include
-consequential losses and recoveries of established dependencies, including
-those found through actual exchanges. A query about potential dependence
-does not establish history or reveal it to participants (Directing 7).
-The hagiograph judges promotion by novelty, quality and relevance. Noting
-and promotion are world events; collection and merging are record work.
+Regenerate ambient history from basic facts. Keep significant events
+(unprecedented, legendary or narratively significant) losslessly; legend
+never fades. Include consequential dependency loss and recovery (Directing 7).
+Date actual contributions and roles: supplied, enabled, constrained,
+displaced, interrupted, maintained. Counterfactuals on isolated forks of
+retained states are comparisons, not evidence on the original (Record 4).
+The hagiograph promotes by novelty, quality and relevance. Noting and
+promotion are world events. Collection and merging are record work.
 Roots include attention, relied-on assertions, pending events and legend.
-A follow keeps evidence from then on at its original detail. Protect solver
-switches and responsible attention (Directing 5). Link source contributions
-across merges (Processes 6). Collect only if regeneration is indistinguishable
-to every root. Conserve counts and masses.
-Shed from individual to named stub to event alone. Picks count at their
-scale. Minor interactions fade. A bond can keep identities without bodies.
-Authors retract their collaborative facts. Retracting another's needs a
-recognized proposal. Issue a fresh active checkpoint without the fact;
-the original log stays under its retention policy.
+Follow continuity, functions, relations or questions prospectively at
+produced detail (Directing 5). Protect actual solver switches and responsible
+attention. Link source contributions across merges. Collect only if every
+root sees indistinguishable regeneration. Conserve counts and masses.
+Shed individual to named stub to event. Picks count at their scale; minor
+interactions fade. Bonds can keep identities without bodies. Authors retract
+their collaborative facts. Retracting another's needs a recognized proposal.
+Issue a fresh checkpoint without the fact; retain the original log under its policy.
 
-*Owed:* graded collection (sim S4), dependency histories, passive follows, switch evidence and merge links.
+*Owed:* graded collection, dependency histories, passive follows, switch evidence and merge links.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554, 1560 · summary Keep significant history, followed evidence, protected solver context and links across population merges.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554, 1560, 1577, 1579, 1580 · summary Keep significant changes with dated roles. Distinguish causal evidence, passive follows and isolated comparisons.
 
-*Refined 2026-12-31 from case 1560. Mark: "4a with c as an analytical query".*
+*Refined by cases 1579, 1580; applied by case 1577 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Record 3. Memory is local and fades
 
-One memory, graded, over one history, from a critter's habit to a sophont's
-events; knowledge arrives by an event's reach, a field on the place graph. A
-mind keeps what was new to it, mattered to it, was intense or kept happening,
-and what it keeps fades at that mind's rate unless renewed; physical notes
-(journals, diaries) do not fade. A thing stays of note while some mind
-remembers it or some bearer records it, then returns to the ambient. A player
-keeps things through who they play and what they pin; Eponym's player notes
-are diegetic, the VTT's and Mesocosm's are not. When an exported character
-and its original are both played, each learns from its own lived history.
-Either version can travel with those habits under the receiving campaign's
-admission policy (1265).
+One graded memory over one history, from habit to a sophont's events.
+Knowledge travels by event reach on the place graph. Keep novelty, stakes,
+intensity and recurrence. Memories fade at the mind's rate unless renewed;
+physical notes do not. A thing stays of note while remembered or recorded,
+then returns to the ambient. Players keep through play and pins. Eponym's
+player notes are diegetic; VTT and Mesocosm notes are not. An exported
+character and its original learn separately. Either may travel with those
+habits under the receiving campaign's admission policy (1265).
+Learn routes individually by travel, map, report or observation. Keep source
+and age; accounts can be wrong. Knowing endpoints reveals neither path nor
+condition. When a shared mind divides, each retains the whole experience
+still held, then diverges. Physical connection alone cannot make one mind.
+According to the mind, keep bounded outstanding experiences with act,
+circumstances, expectations and possible feedback; distribute credit by a
+decaying activity trace; reinterpret old experiences from later evidence,
+reports or recollection. A changed reading cannot change the past.
 
-Each route is learned separately by travel, map, report or observation.
-Remember its source and age; a last account can be wrong. Knowing both
-places does not disclose the paths or their present condition.
+*Owed (S4):* delayed credit across attempts, selection and fading by mind.
+Note lifetime is fixed by the writing process.
 
-When one shared mind becomes two independent minds, each retains the whole
-experience the mind still held at separation. Learning and forgetting then
-diverge. Physical connection alone does not make several minds one.
+Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575 · summary Memory is local. Delayed learning can use bounded experiences, fading activity and later reinterpretation according to the mind.
 
-*Not yet built (sim plan, S4):* fading at the holder's memory rate (a note's
-lifetime is today a fixed count set by the process that writes it) and the
-four criteria for what a mind keeps.
-
-Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411 · summary Memory fades locally. Route knowledge has a source and age. Divided minds share the remembered past, then diverge.
-
-*Refined 2026-12-20 from cases 1410–1411. Mark: "There is no “one route”" and "2 seems simpler for a connected, whole organism."*
+*Refined by case 1575 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
@@ -1269,9 +1290,9 @@ outcomes or accept replay and keep those outcomes as tales. Related worlds
 can share context. Isocosm and Soothsayer exchange only deliberate one-way
 guest copies of selected history, never travellers or branches.
 
-Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344, 1535, 1536, 1537, 1538, 1539, 1540, final-shape D11, final-shape D12, final-shape D13, final-shape D14 · summary Forks preserve prior paths. Campaign satellites reserve dependencies and return proposals. Changes of rules require verified cuts. Guest copies carry selected history.
+Links: draws on 7, 104, 105, 126, 274, 444, 1269, 1278, 1279, 1344, 1535, 1536, 1537, 1538, 1539, 1540, final-shape D11, final-shape D12, final-shape D13, final-shape D14, 1579 · summary Forks preserve prior paths. Campaign satellites reserve dependencies and return proposals. Changes of rules require verified cuts. Guest copies carry selected history.
 
-*Refined 2026-12-28, cases 1535–1540. Mark: "Treat a replacement as a new starting state. Discard the affected future on that path rather than trying to replay it."*
+*Applied by case 1579 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Record 5. The witness
 
@@ -1390,9 +1411,9 @@ Links: draws on 72, 88, 74, 996, 997, 1004, daily-settlement D4 · summary Site,
 A world has traits, a lineage timeline and processes of its own. It may be
 an inert body, a macro critter such as a turtle, a sophont, a god, or dead
 with its entity on the planes. Its geology is its anatomy. Found ranges
-with a cause, age, underlying rock and present activity. Wind carries
-moisture between regions. Water and living cover can change rainfall
-downwind, changing the conditions of life there in turn.
+with cause, age, underlying rock and activity. Use overlapping physical
+networks specific to each process (World 7). Wind carries moisture between
+regions; water and living cover can change downwind rain and conditions of life.
 A world's agentless processes are its metabolism, chosen where it is a
 critter or sophont. Seeded, configurable magic and materials can be static
 or conditional. Materials range from a ruleset's base to fully generated.
@@ -1409,9 +1430,9 @@ it to GM and storyteller (the default), or turn the measure off.
 regional moisture feedback, a true cosmology and the measure of understanding.
 The starter draws a map, roster and founders within one set of rules.
 
-Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274, 1426, 1428 · summary A world's kind stays open; it has traits and a lineage timeline; magic and materials are seeded, configurable, static or fluid; landforms have causes and cover affects rain; its worldset may hold a true cosmology that beliefs are measured against.
+Links: draws on 99, 101, 102, 120, 121, 122, 140, 1008, 1010, 1273, 1274, 1426, 1428, 1564, 1565, 1568 · summary The world has its own processes. Overlapping networks let water and living cover change downwind conditions.
 
-*Refined 2026-12-21 from cases 1426 and 1428. Mark: "Give the range a cause, age, underlying rock and present activity as starting facts." "Let regional moisture carried by wind respond to water and living cover."*
+*Refined by case 1565; applied by cases 1564, 1568 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### World 5. Founding and authoring
 
@@ -1492,22 +1513,26 @@ A cell so supplied always reads full and no account counts it. Outflow is
 issued from the ground as a carve is, inflow taken back. The sea supplies
 only connected cells. On isolation account for the water that remains
 and the basin's own inputs and losses. Poured, conjured and settled water
-is finite.
+is finite. Account explicitly for transfers between overlapping extents.
+Subdivide where gradients, contacts or local changes require it. A changed
+partition does not move or duplicate the water.
 
 *Still due:* connecting local basin flow to distant sources and updating
 the supply and remaining water when a crossing changes.
 
-Links: draws on 412, 413, 414, 415, 1312, 1316, 1427 · summary Earth is matter: carving and filling conserve mass; edits are ordered shape operations kept as provenance and read across borders, their result stored as deviation bricks; the sea maintains its level only where connected, other water is finite.
+Links: draws on 412, 413, 414, 415, 1312, 1316, 1427, 1565 · summary Conserve across edits, transfers and adaptive subdivisions. Supplied and finite water differ.
 
-*Refined 2026-12-21 from case 1427. Mark: "Cutting a pass can let the sea in."*
+*Refined by case 1565 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### World 8. Founded lineages are drawn within what bodies allow
 
 Basic play seeds a locally supportable living web from traits under the
 world's conditions, varying optional kinds, ranges and proportions within the
-founder's settings and checking inputs and renewal. Catalogues and bestiaries
-offer other starts (World 11); neither chemical origins nor Mordial is
-required. Populations start with established ranges by habitat, dispersal and
+founder's settings and checking inputs and renewal. Screen supply and demand,
+then test ordinary processes on a disposable copy through relevant seasons
+and recruitment. Preserve the unaged original. Later collapse is legitimate.
+Catalogues and bestiaries offer other starts (World 11); neither chemical
+origins nor Mordial is required. Populations start with established ranges by habitat, dispersal and
 density without invented past events (floor six per line, one for designed
 rarity). Flora and fauna draw kingdom recipes, `FormGenome` defaults and
 supported life histories; generated fauna express distinct head, living sense
@@ -1515,11 +1540,11 @@ and jointed limb-chain topologies with `FORM_GRAMMAR_V2` named anatomical
 shapes rather than flush box bars. Myco and micro become territories and
 surfaces, and extentless bodies remain a scale control.
 
-*Open:* generator web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies) and articulated consumer founding recipes (`final-shape`).
+*Owed:* generator web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies) and articulated consumer founding recipes (`final-shape`).
 
-Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2 · summary Seed locally supportable webs with established ranges and articulated head, sense and limb-chain fauna recipes over FormGenome.
+Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2, 1561 · summary Found a locally supportable web. Screen inputs and test renewal on a disposable copy, preserving the unaged opening.
 
-*Refined 2026-12-28 from case 1490. Mark: "Yes, yes, yes, and yes."*
+*Refined by case 1561 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### World 9. Places carry quality and alignment
 
@@ -1761,55 +1786,56 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-Choose one Choice per tick for a deliberative critter; reconsider an empty
-choice at most once at a later pass start. The integer recurrent policy
-weighs needs, drives, mood, senses, state and priorities. Otherwise use
-hand-written scores; non-choosers can grow by grammar. Log nudges as
-native commands. Bonds weight placeless participants' influence. Advice
-can be declined. Practice can change connections and add or retire personal
-units at bodily cost. Concern for particular others can be a drive, even
-across species. Lineage, temperament, bonds and experience shape it.
-Capacity varies from reacting to need to anticipating help, signalling and
-handoffs. Help need not imply a shared aim. Collective acts need a collective.
-Within their capacity, planners (Schema 6) may propose novel means from
-what they know. The chooser still weighs the next act; a plan binds nobody.
-Sensed cues recall responses within bodily limits. Rank distinct responses
-by highest applicable priority once across bundles (Mesocosm 2). Locks
-protect against replacement, not dormancy or damage. Allow improvisation.
-Edit conditions for actual learners. All required cues including place and
-target must match. Weigh feasible acts; resolution settles them. Keep deeds
-and earned options. Responses need transmission.
+Choose one Choice per tick for a deliberative critter. Reconsider an empty
+choice at most once at a later pass start. After failure allow only a
+preselected conditional alternative or a physically timely reflex or trained
+response within that budget. Charge actual attempts. Ordinary deliberation
+fits a period; extended thought competes for attention (Schema 6).
+The integer recurrent policy weighs needs, drives, mood, senses, state and
+priorities. Otherwise use hand-written scores; non-choosers can grow by grammar.
+Log nudges as native commands. Bonds weight placeless participants' influence. Advice
+can be declined. Practice can change connections and add or retire units
+at bodily cost. Concern even across species can be a drive, shaped by
+lineage, temperament, bonds and experience. Reactions, anticipation, signals
+and handoffs vary. Help need not imply a shared aim. Collective acts need a
+collective. A forecast binds nobody. Recall within bodily limits; match every cue
+including place and target. Rank distinct responses once by highest applicable
+priority across bundles (Mesocosm 2). Locks prevent replacement, not dormancy
+or damage. Allow improvisation. Edit conditions for actual learners. Weigh
+feasible acts; resolution settles them. Keep deeds and earned options.
+Responses need transmission.
 
-*Owed:* planning, response bank, delegation, social learning, recurrence and structural learning.
+*Owed:* contingencies, planning, response bank, delegation, social learning, recurrence and structural learning.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559 · summary Minds with the faculty can plan within their knowledge. Weigh the next act once alongside other responses.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575 · summary One decision budget. Prepared responses can follow failure. Extended thought takes attention.
 
-*Refined 2026-12-31 from case 1559. Mark: "3a+c".*
+*Refined by cases 1572, 1573; applied by case 1575 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Directing 5. Attention
 
-Picking a kind may show several sites. Entering one need not identify
-occupants. Picking or distinguishing an individual establishes identity.
-Modules own gestures and influence. Played subjects, pins, picks and game
-care shape the stream. Survival filters by the played subject's knowledge
-and reach. Learn a location by sight or report, its extent and members
-separately. A history follow keeps relevant evidence from then on without
-changing simulation detail, knowledge or grants (Record 2). It differs
-from an examination or pin that can bring a site onto the minute clock.
-Protect the switch and the attention responsible as a contributing
-condition. Neither proves a particular outcome would have differed.
-A near view can draw detail without establishing everyone's history.
-Individual resolution follows consequential differences (Processes 6).
-Measure the largest window that renders and simulates inside 16.7 ms on
-the matched fixture. Keep a member's tier until outside its area for a
-world-set band of ticks to avoid churn. Travel crosses map by map with
-the lift hidden; seamless travel is a later world setting.
+Picking a kind may show several sites. Entry need not identify occupants.
+Distinguishing or picking an individual establishes identity. Modules own
+gestures and influence. Play, pins, picks and game care shape the stream.
+Survival filters by the played subject's knowledge and reach. Learn a
+location by sight or report, its extent and members separately.
+Follow entities, lineages, places or institutions through actual continuity;
+functions or relationships through changing parties; conditions or questions
+through disappearance, interruption, recovery and recurrence. Keep evidence
+from then on without changing detail, knowledge or grants. Examination or
+pinning can put a site on minutes. Protect the switch and its responsible
+attention as context, not proof a particular outcome changed. A near view
+can draw detail without establishing lives. Resolve by consequence (Processes 6).
+Retain costly representation for a configurable multiple of the relevant
+decision or process period. Extend deterministically if repeated interaction
+makes rebuilding dearer. Host timing cannot change facts or their dates.
+Measure the largest window rendering and simulating within 16.7 ms on the
+matched fixture. Hide the lift in map-by-map travel; seamless is a later setting.
 
-*Owed:* passive follows, switch evidence and the tier line (E5); the window is unmeasured.
+*Owed:* passive follows, switch evidence and retention (E5); the window is unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550, 1553 · summary History follows are passive. Protect an attention-driven solver switch as context, not proof of an outcome.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550, 1553, 1580, 1583 · summary Follow identities, functions or questions passively. Retain detail by period and recurrence, without changing historical dates.
 
-*Refined 2026-12-31 from case 1553. Mark: "Record the switch and its responsible attention as a protected contributing condition, not proof it changed any particular outcome."*
+*Refined by cases 1580, 1583 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Directing 6. Death and new lives
 
@@ -1824,28 +1850,30 @@ Links: draws on 61, 406 · summary Death is final, each game with its trick; a n
 
 ### Directing 7. Arcs and goals
 
-Entities pursue consequential goals for real reasons. The world tells
-stories; games present them, at the table as DM hooks (VTT 4). Derive an
-arc from cause-links from adoption to ending. A consequential goal leaves
-a note. An act records every goal it served. Cosmograph supplies everyday
-lives to Isocosm and Soothsayer; each supplies its setting and play.
-Conduct can turn a wish into a commitment, even a private resolution
-that changes what someone will give up. Loss can precede discovery.
-A person can persist, seek other means, wait or revise the purpose.
-Keep achievement, costs, later action and changing judgment distinct.
-Discover undeclared reliance from actual interactions, even unattended.
-Distinguish repeated use from dependence by what others can supply
-in time and what fails without it. Record consequential losses and
-recoveries for lives, populations and practices without requiring an
-intention or attempt. Test real substitutes as conditions change.
-Explore merely potential dependencies on request, not continuously.
+Entities pursue consequential goals for real reasons. The world tells stories;
+games present them, at the table as DM hooks (VTT 4). Derive an arc from
+cause-links from adoption to ending. Note consequential goals and every
+goal an act served. Cosmograph supplies everyday lives to Isocosm and
+Soothsayer; each supplies its setting and play. Conduct can turn a wish into
+a commitment, even a private change in what someone will give up. Plan
+through others' possible choices using beliefs, uncertainty and alternatives,
+not assumed consent (Directing 9). Loss can precede discovery. Persist, seek
+other means, wait or revise the purpose. Separate achievement, costs, later
+action and changing judgment. Discover reliance even unattended when use,
+outstanding needs and alternatives show loss would impair a function.
+Support can be occasional, partial, seasonal or indispensable. Count joint
+capacity once across shared supplies, obligations, access and deadlines.
+Separate physical replacements from expected ones given willingness,
+reliability and relationships. Check real substitutes on change; query mere
+possibilities on demand without making history or informing minds.
+Record consequential loss and recovery for lives, populations and practices
+without requiring intention or attempt.
 
-*Status:* explicit goals and derived threads exist. Generating and revising
-intentions on evidence and tracing reliance remain design work.
+*Status:* explicit goals and derived threads exist. Generating and revising intentions on evidence and tracing reliance are owed.
 
-Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350, 1549, 1559, 1560 · summary Derive goal threads and discover reliance from actual interactions. Potential dependencies are an analytical query.
+Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350, 1549, 1559, 1560, 1574, 1577, 1578, 1580 · summary Plans can anticipate others conditionally. Discover reliance by impairment and distinguish joint capacity from expected replacement.
 
-*Applied 2026-12-31 by case 1559, refined by 1560. Mark: "3a+c", "4a with c as an analytical query".*
+*Refined by cases 1574, 1577, 1578; applied by case 1580 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Directing 8. Imitating a rhythm
 
@@ -1880,14 +1908,16 @@ and by public calls through people and institutions. Each can carry different
 terms. The agreement says what counts as performance and who judges it.
 What happened, the finding under those terms, what was paid and how people
 feel about it can disagree. Ending an agreement is not evidence that the
-promised work happened.
+promised work happened. A conditional forecast does not secure cooperation.
+Shared plans need communication and agreement. Contingent reservations,
+queues, appointments and priority rights count only where enforceable.
 
 *Status:* directed offers and standing agreements exist. General circulation,
 tests of performance and named judges are design work.
 
-Links: draws on 63, 67, 1349, 1352, 1444, 1445, directing.7, processes.12, processes.19 · summary Requests travel through people and institutions. Terms specify performance and judgment, separately from payment and opinion.
+Links: draws on 63, 67, 1349, 1352, 1444, 1445, directing.7, processes.12, processes.19, 1571, 1574 · summary Communication and agreement establish shared plans. Rights require enforcement; performance differs from promise and payment.
 
-*New and refined 2026-12-24, cases 1444 and 1445. Mark: "Let the agreement specify what counts and who judges it." "Each can carry different terms."*
+*Refined by cases 1571, 1574 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ## Presentation
 
@@ -2182,10 +2212,9 @@ exists, so that day needs no redesign. Every contract type round-trips
 through bytes, and the contract crate depends on none of the sim's internals;
 between the sim and its own cores there is no component boundary (Stack 4).
 
-Links: draws on 78, 154, 1000, stack.4 · summary The contract is coarse batches per tick, WIT-shaped, bound natively first; its types round-trip through bytes; it depends on no sim internals.
+Links: draws on 78, 154, 1000, stack.4, 1584 · summary The contract is coarse batches per tick, WIT-shaped, bound natively first; its types round-trip through bytes; it depends on no sim internals.
 
-*Reviewed 2026-10-22, new: from the design record's §5.2, carried by case
-1000 (Mark: "Its own Stack statement").*
+*Applied by case 1584 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ### Stack 14. The wing's rungs
 
@@ -2467,11 +2496,9 @@ flights found the daughter colonies that carry the lineage.
 
 *Not yet built:* all of it; a colony is a candidate kingdom (case 1220).
 
-Links: draws on 1220, 1228, 1229, 1230, 1231 · summary A colony is played from its aggregate view or a ridden member; it pools resources and sacrifices members; it is steered by trails, caste shares, expiring calls and its nest; its queen is its germ line.
+Links: draws on 1220, 1228, 1229, 1230, 1231, 1576 · summary A colony is played from its aggregate view or a ridden member; it pools resources and sacrifices members; it is steered by trails, caste shares, expiring calls and its nest; its queen is its germ line.
 
-*New 2026-11-09 from cases 1228 to 1231 (Mark: "what would make a colony
-different is the coordination"), drafted without a card round at his word:
-"Brief, cases, doctrine (Recommended)".*
+*Applied by case 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
 
 ## Eponym
 

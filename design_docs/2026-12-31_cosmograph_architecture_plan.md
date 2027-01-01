@@ -1,7 +1,8 @@
 # Cosmograph as a story generator
 
-**Status · 2027-01-01: architecture plan, implementation mapped for D9 to D12.** The [vision](vision.md) sets
-the aim. [Decisions](#decisions) and [doctrine](doctrine.md) distinguish
+**Status · 2027-01-01: architecture plan.** [D13 to D36](#implementation-rulings)
+settle rounds 2 to 7 (1561 to 1584). [Implementation and existing work](#implementation-and-existing-work)
+connects the rulings to their owners. The [vision](vision.md) sets the aim. [Decisions](#decisions) and [doctrine](doctrine.md) distinguish
 rulings from proposals. **Today** reports the implementation;
 **proposed** describes the connections still to build. [Findings](#findings)
 lists the evidence and its limits.
@@ -99,6 +100,123 @@ These answers settle the four choices, not the proposed algorithms.
 
   Links: area Record and history · draws on 1560 · summary Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes.
 
+<a id="implementation-rulings"></a>
+
+**Implementation, rounds 2 to 7, 2027-01-01.** Mark: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."
+
+The combinations below are the final recommendations accepted by that
+answer, not individual quotations. The [case record](2026-09-18_wing_design_plan.md)
+keeps each question and all three alternatives. The answers settle
+architecture, not specific algorithms, numerical settings or delivery.
+
+**Round 2. What constitutes a living world?**
+
+- **D13, Q5: Testing a founding ecology (2027-01-01), refines world.8 and applies ecology.3; promoted to case 1561.** A+C. Screen for support analytically and test the candidate through relevant seasons and recruitment on a disposable simulation. Keep the unaged opening.
+
+  Links: area World generation · draws on 1561 · summary Screen for support analytically and test the candidate through relevant seasons and recruitment on a disposable simulation. Keep the unaged opening.
+
+- **D14, Q6: Rates in world time (2027-01-01), refines processes.7 and ecology.5; promoted to case 1562.** A+C. Derive biological and environmental intervals from physical and biological properties in common world time. Allow explicit authored departures.
+
+  Links: area Processes and rules · draws on 1562 · summary Derive biological and environmental intervals from physical and biological properties in common world time. Allow explicit authored departures.
+
+- **D15, Q7: An anonymous life before recognition (2027-01-01), refines processes.6 and applies schema.6 and schema.12; promoted to case 1563.** A+C. Establish scarce capabilities, ties and historical distinctions early. Draw remaining details together when needed from the conditioned population.
+
+  Links: area Processes and rules · draws on 1563 · summary Establish scarce capabilities, ties and historical distinctions early. Draw remaining details together when needed from the conditioned population.
+
+- **D16, Q8: Microbial communities (2027-01-01), refines ecology.6 and applies processes.6 and world.4; promoted to case 1564.** A+B+C at different resolutions. Microbes have descent, variation, competition and dispersal. Use concentrations, capacity and host effects at coarse resolution; realize internal habitats and individuals as needed.
+
+  Links: area Ecology · draws on 1564 · summary Microbes have descent, variation, competition and dispersal. Use concentrations, capacity and host effects at coarse resolution; realize internal habitats and individuals as needed.
+
+**Round 3. How do environments and their inhabitants change one another?**
+
+- **D17, Q9: Overlapping environmental networks (2027-01-01), refines world.4 and world.7 and applies ecology.2; promoted to case 1565.** A+C. Use overlapping networks suited to each process. Account for transfers explicitly and subdivide where gradients, contacts or changes require.
+
+  Links: area World generation · draws on 1565 · summary Use overlapping networks suited to each process. Account for transfers explicitly and subdivide where gradients, contacts or changes require.
+
+- **D18, Q10: Means of displacement (2027-01-01), refines ecology.4 and applies bodies.3; promoted to case 1566.** A+C. Derive displacement from actual means, attachment, transport and cost. Distinguish individual locomotion from collective movement by growth, redistribution, propagules or cooperation.
+
+  Links: area Ecology · draws on 1566 · summary Derive displacement from actual means, attachment, transport and cost. Distinguish individual locomotion from collective movement by growth, redistribution, propagules or cooperation.
+
+- **D19, Q11: Travel between decisions (2027-01-01), refines processes.16 and ecology.4; promoted to case 1567.** A+B+C. Schedule arrivals independently. Reassess at meaningful stops, continue valid chosen itineraries across legs and use timed network flows for populations with exceptional journeys retained.
+
+  Links: area Processes and rules · draws on 1567 · summary Schedule arrivals independently. Reassess at meaningful stops, continue valid chosen itineraries across legs and use timed network flows for populations with exceptional journeys retained.
+
+- **D20, Q12: What magic changes (2027-01-01), refines processes.17 and applies processes.4 and world.4; promoted to case 1568.** A+B+C. Magic can change ordinary facts, add world-specific conserved quantities, fields and needs, or temporarily change rules within a bounded extent with precedence, upkeep and expiry.
+
+  Links: area Processes and rules · draws on 1568 · summary Magic can change ordinary facts, add world-specific conserved quantities, fields and needs, or temporarily change rules within a bounded extent with precedence, upkeep and expiry.
+
+**Round 4. How does competing work resolve?**
+
+- **D21, Q13: Where different clocks meet (2027-01-01), refines processes.7 and processes.8; promoted to case 1569.** A+C; B only where coupling is inseparable. Settle elapsed work at the interaction, resolve competing claims together and resume. Schedule fully specified transfers between independent processes. Use the finest participating clock temporarily only for inseparable coupling.
+
+  Links: area Processes and rules · draws on 1569 · summary Settle elapsed work at the interaction, resolve competing claims together and resume. Schedule fully specified transfers between independent processes. Use the finest participating clock temporarily only for inseparable coupling.
+
+- **D22, Q14: Complete bids for several resources (2027-01-01), refines processes.8; promoted to case 1570.** A+C. Resolve connected claims as complete bids. Require every input together for an indivisible act. Scale work proportionately only if explicitly divisible.
+
+  Links: area Processes and rules · draws on 1570 · summary Resolve connected claims as complete bids. Require every input together for an indivisible act. Scale work proportionately only if explicitly divisible.
+
+- **D23, Q15: What undertakings secure (2027-01-01), refines processes.2 and directing.9 and applies processes.8; promoted to case 1571.** A+C. Reserve only secured resources, occupied time and committed participants. Honor contingent reservations, queues, appointments and priority rights where enforceable.
+
+  Links: area Processes and rules · draws on 1571 · summary Reserve only secured resources, occupied time and committed participants. Honor contingent reservations, queues, appointments and priority rights where enforceable.
+
+- **D24, Q16: Alternatives after failure (2027-01-01), refines directing.4 and applies processes.7 and processes.8; promoted to case 1572.** A+C. Allow preselected conditional alternatives and physically timely reflexes or trained responses. Charge attempts and preserve the decision budget.
+
+  Links: area Directing and play · draws on 1572 · summary Allow preselected conditional alternatives and physically timely reflexes or trained responses. Charge attempts and preserve the decision budget.
+
+**Round 5. How do minds and collective agents work?**
+
+- **D25, Q17: Time spent thinking (2027-01-01), refines schema.6 and directing.4; promoted to case 1573.** A+C. Ordinary thought fits a decision period. Extended reasoning occupies simulated time and attention; equipped minds can overlap it with routine action subject to interference.
+
+  Links: area The sim's schema and saves · draws on 1573 · summary Ordinary thought fits a decision period. Extended reasoning occupies simulated time and attention; equipped minds can overlap it with routine action subject to interference.
+
+- **D26, Q18: Planning through independent choices (2027-01-01), refines directing.7 and directing.9 and applies schema.6; promoted to case 1574.** A+C. Plan conditionally through another's choices using beliefs and alternatives. A shared plan needs real communication and agreement.
+
+  Links: area Directing and play · draws on 1574 · summary Plan conditionally through another's choices using beliefs and alternatives. A shared plan needs real communication and agreement.
+
+- **D27, Q19: Learning from delayed consequences (2027-01-01), refines record.3 and schema.6 and applies directing.4; promoted to case 1575.** A+B+C depending on the mind. According to the mind, use bounded outstanding experiences, decaying traces of recent activity and retrospective reinterpretation from later evidence.
+
+  Links: area Record and history · draws on 1575 · summary According to the mind, use bounded outstanding experiences, decaying traces of recent activity and retrospective reinterpretation from later evidence.
+
+- **D28, Q20: Control in a recursive subject (2027-01-01), refines processes.12 and applies schema.5, schema.6 and mesocosm.7; promoted to case 1576.** A+B+C governed by the subject's organization. Use actual communication paths and one owner per decision. Direct assignment requires legitimate control; shared internal state requires an organization that supports it.
+
+  Links: area Processes and rules · draws on 1576 · summary Use actual communication paths and one owner per decision. Direct assignment requires legitimate control; shared internal state requires an organization that supports it.
+
+**Round 6. How does the world acquire a history?**
+
+- **D29, Q21: Establishing reliance (2027-01-01), refines directing.7 and applies record.2; promoted to case 1577.** A+C. Establish reliance when use, outstanding needs and alternatives show that losing support would impair function. Keep degrees including occasional, partial, seasonal and indispensable support.
+
+  Links: area Directing and play · draws on 1577 · summary Establish reliance when use, outstanding needs and alternatives show that losing support would impair function. Keep degrees including occasional, partial, seasonal and indispensable support.
+
+- **D30, Q22: Practical substitutes (2027-01-01), refines directing.7 and applies processes.6 and processes.8; promoted to case 1578.** A+B+C. Test joint capacity against shared supplies, obligations, access and deadlines. Report physical capacity apart from expected replacement given willingness, reliability and relationships.
+
+  Links: area Directing and play · draws on 1578 · summary Test joint capacity against shared supplies, obligations, access and deadlines. Report physical capacity apart from expected replacement given willingness, reliability and relationships.
+
+- **D31, Q23: Explaining an outcome (2027-01-01), refines record.2 and applies record.4 and schema.12; promoted to case 1579.** A+C. Keep dated roles for contributions: supplied, enabled, constrained, displaced, interrupted or maintained. Compare alternatives on isolated forks of retained states.
+
+  Links: area Record and history · draws on 1579 · summary Keep dated roles for contributions: supplied, enabled, constrained, displaced, interrupted or maintained. Compare alternatives on isolated forks of retained states.
+
+- **D32, Q24: Subjects of a history follow (2027-01-01), refines record.2 and directing.5 and applies directing.7; promoted to case 1580.** A+B+C. Follow actual identities and continuities, functions or relationships across changing participants, and conditions or questions through gaps, recovery and recurrence.
+
+  Links: area Record and history · draws on 1580 · summary Follow actual identities and continuities, functions or relationships across changing participants, and conditions or questions through gaps, recovery and recurrence.
+
+**Round 7. How does the whole thing remain computationally affordable?**
+
+- **D33, Q25: Admitting a process at scale (2027-01-01), refines processes.5 and applies processes.6, processes.7 and schema.8; promoted to case 1581.** A+C. Declare inputs, effects, boundaries and available methods. Derive reductions where applicable, specialize as needed and run finer work selectively where a reduction is missing.
+
+  Links: area Processes and rules · draws on 1581 · summary Declare inputs, effects, boundaries and available methods. Derive reductions where applicable, specialize as needed and run finer work selectively where a reduction is missing.
+
+- **D34, Q26: When to refine estimates (2027-01-01), refines processes.6 and ecology.3 and applies ecology.5; promoted to case 1582.** A+B+C. Refine for consequential uncertainty. Use configurable error limits by estimator family and periodic detailed samples to measure and correct estimates.
+
+  Links: area Processes and rules · draws on 1582 · summary Refine for consequential uncertainty. Use configurable error limits by estimator family and periodic detailed samples to measure and correct estimates.
+
+- **D35, Q27: Retaining expensive detail (2027-01-01), refines directing.5 and applies processes.7; promoted to case 1583.** A+C. Retain representation for a configurable multiple of the relevant period. Extend deterministically while recurrent interactions make reconstruction costlier than retention.
+
+  Links: area Directing and play · draws on 1583 · summary Retain representation for a configurable multiple of the relevant period. Extend deterministically while recurrent interactions make reconstruction costlier than retention.
+
+- **D36, Q28: Units of parallel work (2027-01-01), refines processes.7 and applies stack.13; promoted to case 1584.** A+B+C nested. Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations.
+
+  Links: area Processes and rules · draws on 1584 · summary Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations.
+
 ## One passage through the simulator
 
 **Proposed.** Read this as a loop over world time. Each arrow has an owner. Environments
@@ -178,11 +296,14 @@ Neither needs a global event bus.
 
 ## Implementation and existing work
 
-**Reading, not ruled.** The minute scheduler and the day step already
+The minute scheduler and the day step already
 work on the same population. They still need to resolve competing uses
 of it together. What they must preserve depends on who reads the result:
 a body needs enough detail to act, a mind needs grounds for its next
 choice, and the record needs evidence of what that action sustained.
+
+**Reading, not ruled.** These are proposed connections. The owner plans
+distinguish required behavior from method.
 
 | Decision | Keep and extend | Missing connection |
 | --- | --- | --- |
@@ -196,8 +317,11 @@ plan demands against an opening [frame](../shared/cosmograph/src/schedule/frame.
 for shared work. [Day writeback](../shared/cosmograph/src/population/dynamics/commit.rs)
 can split a span at hosted turns. These are separate paths.
 
-**Proposed.** Where they compete in the same pass, neither path can
-spend the balance first and notify the other later. At that boundary, take
+**Ruled (D21 and D22).** Where they compete in the same pass, neither path can
+spend the balance first and notify the other later. [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together)
+owns the interaction boundary and complete bid.
+
+**Proposed integration.** At that boundary, take
 each due claim from its owning path, replace the competing local debits
 with the one E6c result, and return the grants to those same paths.
 Keep ordered passes separate. Retain the reason for changing detail and
@@ -229,6 +353,18 @@ material accounts, development, capabilities, processes and starting
 distributions. Keep provenance through lowering. Validate units, sources,
 bindings, clock domains, cost and effect branches and supported execution
 forms before offering the resulting world to a game.
+
+**Ruled (D13 to D16).** [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#local-support-at-founding)
+screens support and tests seasons and recruitment on a copy. Preserve
+the original, including its next draw. [Living world](2026-12-26_living_world_plan.md#w5-daily-populations-and-real-lifespans-on-for-new-worlds)
+relates growth, consumption, maturation and environmental cycles in
+world time, including explicit departures. Establish scarce competencies,
+relationships and historical distinctions early; draw ordinary variation
+jointly when needed. Microbial populations cross hosts and ground. A
+concentration and a realized inhabitant can describe the same population,
+not two supplies to draw on.
+
+**Proposed checks and bindings:**
 
 * Compute actual substrate, water, exposure, seasons and passage. Draw
   compatible forms and ranges against [regional inputs and local support](../mesocosm/design_docs/2026-10-28_sim_plan.md#local-support-at-founding).
@@ -292,6 +428,13 @@ work on an admissible finer path where possible. If that path cannot
 honor the world's rules, refuse the combination with the missing operation.
 Switching games cannot silently switch the rules.
 
+**Ruled (D17 and D33).** Give each process its physical network, transfer
+boundaries and available methods. Subdivide where contacts, gradients or
+changes demand it. Declare inputs and effects even for native operators.
+Derive reductions where applicable; allow specialized methods and
+selective finer execution. A missing reduction is different from an
+unrepresentable rule.
+
 **Index overlapping extents, not a containment tree.** The same microbial
 line can occupy bodies and soil; a body spans contacts; a lineage crosses
 habitats; a habitat supports many lines. A catchment, wind path, road,
@@ -307,7 +450,7 @@ linked by actual dependencies. Keep the followed site's minute protection
 and the [seat rule through downtime](2026-12-28_final_shape_plan.md#time-votes-and-full-replicas-d17d20).
 A history follow is still passive. One clock orders the results.
 
-**Proposed.** Make [daily admission](../shared/cosmograph/src/population/dynamics/compile.rs)
+**Proposed implementation of D33.** Make [daily admission](../shared/cosmograph/src/population/dynamics/compile.rs)
 answer for a process, affected share and interval, rather than infer
 support from a world switch. Map each periodic and native operator to
 its inputs, writes, possible boundaries and supported methods. Include
@@ -402,6 +545,13 @@ owner knowing a route to it. Only a mind with the inherited or developed
 faculty can work back from known effects to an untried strategy. Others
 can still learn, associate and act.
 
+**Ruled (D25 to D27).** Extended reasoning competes for world time and
+attention. A capable subject can continue a routine through it or lose
+the thread under interference. Plans can branch on expected responses.
+Only real communication and agreement make a plan shared. [Composition L](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies)
+distinguishes outstanding experiences, decaying credit and reinterpretation.
+The mind determines which apply.
+
 **Proposed.** Use the [subject's model](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action),
 not the full index of possible effects. Bound the search by the faculty
 available now. Keep the desired result, believed means, unmet conditions,
@@ -421,6 +571,10 @@ statistical grouping. The last estimates activity; it acquires neither a
 mind nor a right to speak. A world may have agency under its rules. A
 watershed ordinarily has flows.
 
+* **Ruled (D28).** Use real channels. A component can receive an action
+  assignment within actual control. Internal state can be shared only
+  where the organization supports it. A law neither moves a limb nor
+  gives its author a citizen's observations.
 * For a real composite subject, borrow the bidirectional information
   pattern of [**TAG**](https://arxiv.org/html/2502.15425v4). Local policies report observations,
   deficits, confidence and outcomes over actual connections. The policy
@@ -487,6 +641,20 @@ pass reads one opening state. Ordered passes may see previous commits.
 Minute work at a followed site, hourly rings and distant days are ways to
 do due work in eligible worlds, not independent owners of elapsed time.
 
+**Ruled (D18 and D19).** Require the actual means of displacement, not
+a mobility class or motive. Distinguish a body travelling from a range
+shifting by reproduction or cooperation. Schedule arrivals independently.
+Check current conditions at meaningful stops; a chosen itinerary can
+continue without another deliberation. Preserve transit and exceptional
+journeys in population flows. See [the current daily limit](2026-12-24_daily_settlement_plan.md#open).
+
+**Ruled (D21 and D23).** Settle at the actual interaction and resume the
+remainders. Schedule transfers fixed in advance between otherwise
+independent processes. Only inseparable coupling temporarily takes the
+finest participating clock. Secure only actual reservations, occupied
+time and committed participants; future needs compete. Apply queues,
+appointments and priority rights through their real enforcement.
+
 **Gather.** For each affected interval group claims by overlap on a
 source, occupied space, passage, participant or exclusive time. Include
 earlier reservations and work already under way. A transfer and the time
@@ -499,9 +667,11 @@ settle the whole day and then insert the contact.
 available to another eligible claimant in the same opportunity.
 Expiring access does not destroy unspent matter.
 
-**Proposed.** Resolve the connected claims using the declared contest,
-sharing, yield or trade rules. Require all inputs for an indivisible act;
-reduce a divisible act only where allowed. If a claim fails, return only
+**Ruled (D22).** Resolve connected bids together. Require all inputs for
+an indivisible act; scale only explicitly divisible work proportionately.
+
+**Proposed.** Apply the declared contest, sharing, yield or trade rules.
+If a claim fails, return only
 the unused portion. Where substitution is allowed, reconsider still
 eligible outstanding bids against it while time remains. A failed bid
 leaves contention for that opportunity. This bounds retries by the
@@ -509,6 +679,12 @@ original bids and gives nobody an extra choice. Otherwise close that
 opportunity. Keep the original effort costs and distinct full, partial
 and failed results. Use [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e6c-one-clock-and-one-commit)
 for draw identity, ordering and the opening stock limit.
+
+**Ruled (D24).** An unsuccessful actor can follow an already selected
+branch of the same undertaking or respond with a timely reflex or
+trained contingency. Preserve its decision budget. Charge each actual
+attempt against remaining time and stocks. Passing an unused share to
+another claimant under D4 does not authorize another choice by the loser.
 
 **Post.** Check invariants on the whole candidate. For each stock, closing
 equals opening plus admitted receipts less actual debits, accounting for
@@ -547,6 +723,13 @@ Equal tissue alone cannot certify equal light capture, locomotion or
 reach. See [daily structure and the cap](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
 and [Composition S](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales).
 Changing the model differs from repacking the same state.
+
+**Ruled (D34 and D35).** Refine before consequential uncertainty changes
+a distinction, threshold, allocation or opportunity. Apply estimator-family
+limits and [periodic detailed checks](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+as well. Retain costly representation under [E5](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e5-crossings-and-the-tier-line)
+by relevant period and recurrence. Keeping a body available cannot prolong
+its life, its eligibility or a particular solver's authority.
 
 **Today.** Daily settlement [protects identities](../shared/cosmograph/src/population/dynamics/commit.rs)
 through [`band_identities(true)`](../shared/cosmograph/src/band.rs),
@@ -652,6 +835,10 @@ flows exactly; compare different ecological models as [below](#whole-world-accep
 
 ### Explain an outcome without inventing its causes
 
+**Ruled (D31).** Date actual roles: supplied, enabled, constrained,
+displaced, interrupted or maintained. A counterfactual uses an isolated
+fork of retained state. Its result is not evidence of what happened here.
+
 **At acceptance**, reduce the branch actually taken against opening
 facts and granted claims. Pair the writer and its bound inputs with the
 result before discarding temporary state. Use [actual transfers](../shared/cosmograph/src/flows.rs),
@@ -691,6 +878,13 @@ including autonomous exchanges outside anyone's view. Repetition can
 show a habit without showing dependence. Check real substitutes for
 established support in the running world. Explore potential dependencies
 beyond that only as an analytical query.
+
+**Ruled (D29 and D30).** Establish reliance when actual use, outstanding
+requirements and alternatives show that losing support would impair the
+function. One use may suffice. Preserve partial, seasonal, occasional
+and indispensable reliance. Test capacity jointly. Report what could
+physically replace the support separately from what is likely given
+relationships, reliability and willingness. Neither forecast is consent.
 
 **Proposed: discover from work already done.** At a realized transfer,
 service or exposure, the owner of the receiving process joins the
@@ -783,7 +977,13 @@ secret by a changed badge count, an unavailable button, a hidden causal
 parent or a pause. Expose only the visible exterior on sight; internal
 inspection needs its own grant.
 
-**Ruled (D2), proposed retention path.** To follow a migration,
+**Ruled (D2 and D32).** A follow can track an entity, lineage, place or
+institution through its actual continuity, a function or relationship
+through changing parties, or a condition or question across gaps and
+recurrence. Losing a provider need not end a function. An interruption
+in the function need not end the question.
+
+**Proposed retention path.** To follow a migration,
 relationship, practice or changing forest, bind the reader and permitted
 scope to the current branch and start cut. At each acceptance retain
 references to matching evidence at the detail produced. Share bounded
@@ -841,7 +1041,12 @@ Biomass alone proves neither competence nor entitlement.
 [**Ars Magica**](https://www.atlas-games.com/arsmagica/) changes the spotlight among people while
 their association lasts. Let seasonal undertakings mature across those
 changes of view. Borrow [**Noita**](https://noitagame.com/)'s shared material consequences,
-not its resolution. [Magic](doctrine.md#processes-17-magic) names the
+not its resolution.
+
+**Ruled (D20).** Distinguish ordinary effects, additional world-specific
+conserved quantities, fields and ecological requirements, and temporary
+rule changes. The latter require bounded extent, precedence, upkeep and
+expiry. [Magic](doctrine.md#processes-17-magic) names the
 law, applicable place and time, power cost, affected matter and duration.
 Separate support that must be renewed from changes that now sustain
 themselves. When support ends, remove that contribution and recompute:
@@ -896,7 +1101,14 @@ Exchange batched values and grant-scoped handles at the host boundary
 ([Stack 13](doctrine.md#stack-13-the-contracts-discipline)), not calls
 per organism or references into mutable sim storage.
 
-Batch Rust work by due time, process, form and intersecting extent.
+**Ruled (D36).** Persistent regions provide locality and exchange scheduled
+transfers. Interactions determine what can run independently within a
+pass, even across boundaries. Batch like work within that constraint.
+Require identical accepted results across native threads, browser workers
+and a single resumable worker. Vector or GPU paths qualify only under
+that same contract.
+
+**Proposed.** Batch Rust work by due time, process, form and intersecting extent.
 Use the [Shipyard awake-site index](2026-12-28_final_shape_plan.md#w5-awake-site-shipyard-cast-revision-counted-handoffs-and-resumable-state-snapshots)
 for realized lives, packed columns for active claims and sparse
 lists of exceptional lives. Cache compiled compatibility by relevant
@@ -953,6 +1165,15 @@ the generator produces.
   through the relevant seasonal, reproductive and institutional cycles.
   Report unused capabilities, failed starts, quiet periods and unfinished
   spans. Explain coverage gaps rather than selecting interesting survivors.
+* **Test the interfaces together.** At a contested transfer across regions
+  compare the scheduled and interacting paths where both are valid.
+  Cross a boundary mid-journey, interrupt a conditional plan and let
+  spell support expire during a change of detail. Require the same
+  accepted order, effort, transit and due work across host partitions.
+  Withhold a delayed report: actual deliveries must stay unchanged
+  through the cut, while only informed minds may revise their beliefs.
+  Follow identity, service and condition across the same provider loss.
+  Require distinct answers without changing the underlying run.
 * **Read the history in both directions.** From sampled changes follow
   affected work, actual grants, substitutes and subsequent conditions.
   From sampled dependencies, including sustained ones, recover sources,
@@ -983,6 +1204,21 @@ the generator produces.
   independence. Measure cost on the same active worlds.
 
 ## Findings
+
+**2027-01-01 · Rounds 2 to 7.** The [journey index](../shared/cosmograph/src/journey.rs)
+has scheduled arrivals. [Daily movement](../shared/cosmograph/src/population/dynamics/day/crossing.rs)
+uses mood, due turns and destination choices; it does not implement
+general multi-leg journeys. [Projects](../shared/cosmograph/src/projects/mod.rs)
+support reserved inputs. [Frame](../shared/cosmograph/src/schedule/frame.rs)
+allocates accounts and meals, not arbitrary all-input bids. A selected
+[blocked meal](../shared/cosmograph/src/directing/pass_start_tests/empty.rs)
+does not reopen ordinary choice. That remains a control for D24.
+
+[Learned](../shared/cosmograph/src/schema/learned.rs) holds one optional
+pending act and time. [Session forks](../shared/cosmograph/src/history.rs)
+provide a starting point for comparisons, not a complete causal record.
+Neither these paths nor the existing checks below demonstrate recursive
+control, sustained rule overrides, calibrated estimation or parallel parity.
 
 **2027-01-01 · Implementation boundaries on main.**
 
@@ -1094,6 +1330,10 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-01.** Recorded Q5 to Q28 as D13 to D36 (1561 to 1584).
+  Reconciled the owner plans and checks. Algorithms and numerical
+  settings not specified by those answers remain open. Design only.
 
 - **2027-01-01.** Connected the December 31 implementation rulings (1557 to 1560) to their code paths, existing owners and proposed checks. Design only.
 

@@ -16715,6 +16715,246 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1549, 1550, 1554, 1555, 1556, cosmograph-architecture D1, cosmograph-architecture D12 · plans cosmograph-architecture, everyday-life, composition-and-behavior, sim-execution · summary Discover reliance from actual interactions. Query potential dependencies on demand, separately from live checks of substitutes.
 
+1561. **Testing a founding ecology.**
+      2027-01-01. Round 2, Q5. How does world generation establish that an ecology can sustain itself?
+      A (Recommended). Evaluate the candidate ecology using ordinary simulation processes on a disposable copy, long enough to observe relevant seasonal pressures and recruitment. Preserve the unaged original.
+      B. Calculate sustainable flows analytically from requirements, production, access and competing demand. Cheaper, but potentially blind to behavioral failures.
+      C. Combine analytical screening with simulated evaluation wherever the analytical answer is uncertain.
+      Mark (one approval covering Q5 to Q28): "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."
+      Outcome: refines world.8 and applies ecology.3. Selected combination: A+C. Resolve uncertainty through ordinary competition and renewal. Credible starting conditions do not guarantee stability or preclude collapse.
+
+      Links: area World generation · draws on 1431, cosmograph-simplification D20, cosmograph-architecture D13 · plans cosmograph-architecture, sim, cosmograph-simplification, living-world · summary Screen for support analytically and test the candidate through relevant seasons and recruitment on a disposable simulation. Keep the unaged opening.
+
+1562. **Rates in world time.**
+      2027-01-01. Round 2, Q6. Should biological rates derive from a common physical model?
+      A (Recommended). Express metabolism, development, reproduction and environmental rates in common world-time units. Derive intervals from the relevant physical and biological properties.
+      B. Maintain distinct calibrated ecological rate models, each responsible for its own internally consistent timescales.
+      C. Allow authored departures from the common model, including fantastical life histories.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.7 and ecology.5. Selected combination: A+C. Maturation relates to growth, consumption and environment unless the world changes that relation. This selects neither existing rate profile nor new constants.
+
+      Links: area Processes and rules · draws on 1432, 1557, cosmograph-architecture D14 · plans cosmograph-architecture, living-world, daily-settlement, sim · summary Derive biological and environmental intervals from physical and biological properties in common world time. Allow explicit authored departures.
+
+1563. **An anonymous life before recognition.**
+      2027-01-01. Round 2, Q7. How much of an anonymous creature's life already exists before we distinguish it?
+      A (Recommended). Maintain conditional population distributions. Establish an individual's remaining details when needed, drawing a coherent combination of age, form, health, skills, habits and relationships.
+      B. Generate persistent anonymous individual profiles at birth, retaining their compact developmental states without simulating them individually.
+      C. Establish particular scarce competencies, relationships and historical distinctions early, leaving ordinary variation unresolved.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.6 and applies schema.6 and schema.12. Selected combination: A+C. Respect established facts and the remaining population. A skill does not authorize inventing a teacher or lesson.
+
+      Links: area Processes and rules · draws on 1397, 1508, 1558, cosmograph-architecture D15 · plans cosmograph-architecture, cosmograph-simplification, composition-and-behavior, sim-execution · summary Establish scarce capabilities, ties and historical distinctions early. Draw remaining details together when needed from the conditioned population.
+
+1564. **Microbial communities.**
+      2027-01-01. Round 2, Q8. Are microbial communities populations in their own right?
+      A (Recommended). Represent microbial communities as populations with descent, variation, competition and dispersal. A host is one possible habitat.
+      B. Represent them through concentrations, carrying capacities and effects on their hosts.
+      C. Permit individual realization and internal habitats wherever their distinctions become consequential.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines ecology.6 and applies processes.6 and world.4. Selected combination: A+B+C at different resolutions. A host is one habitat among others. Follow the same living population and matter between hosts and environments across generations.
+
+      Links: area Ecology · draws on 1558, daily-settlement D8, cosmograph-architecture D16 · plans cosmograph-architecture, living-world, daily-settlement, sim · summary Microbes have descent, variation, competition and dispersal. Use concentrations, capacity and host effects at coarse resolution; realize internal habitats and individuals as needed.
+
+1565. **Overlapping environmental networks.**
+      2027-01-01. Round 3, Q9. What geographical units own environmental processes?
+      A (Recommended). Maintain overlapping physical networks appropriate to each process, with explicit transfers between their extents.
+      B. Use one common spatial partition and derive every environmental process over it.
+      C. Allow adaptive subdivisions where gradients, contacts or local changes require greater resolution.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines world.4 and world.7 and applies ecology.2. Selected combination: A+C. A change in cover can change rainfall without moving the atmospheric account to a new biomass region.
+
+      Links: area World generation · draws on 1557, 1564, cosmograph-architecture D17 · plans cosmograph-architecture, sim, cosmograph-simplification · summary Use overlapping networks suited to each process. Account for transfers explicitly and subdivide where gradients, contacts or changes require.
+
+1566. **Means of displacement.**
+      2027-01-01. Round 3, Q10. Is locomotion an intrinsic category of organism or a consequence of its capabilities?
+      A (Recommended). Derive movement from actual means of displacement, attachment, propulsion, transport and expenditure.
+      B. Establish explicit mobile, sessile and conditionally mobile life-history categories.
+      C. Allow collective displacement through growth, redistribution, propagules and cooperation, independently of individual locomotion.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines ecology.4 and applies bodies.3. Selected combination: A+C. A tree can walk if equipped. A forest changing its range need not mean any tree walked.
+
+      Links: area Ecology · draws on 1084, 1548, cosmograph-architecture D18 · plans cosmograph-architecture, living-world, daily-settlement, cosmograph-simplification · summary Derive displacement from actual means, attachment, transport and cost. Distinguish individual locomotion from collective movement by growth, redistribution, propagules or cooperation.
+
+1567. **Travel between decisions.**
+      2027-01-01. Round 3, Q11. How much movement happens between background decisions?
+      A (Recommended). Give journeys independent scheduled arrivals. At each meaningful arrival, reconsider the next leg using current conditions.
+      B. Permit a previously chosen itinerary to continue automatically across several places until interrupted.
+      C. Estimate population movement as flows across a route network, retaining transit times and exceptional journeys.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.16 and ecology.4. Selected combination: A+B+C. An expedition, a herd and a dispersing population need not use the same representation. A settlement window is not a travel limit.
+
+      Links: area Processes and rules · draws on 1407, 1508, 1566, cosmograph-architecture D19 · plans cosmograph-architecture, daily-settlement, cosmograph-simplification, living-world, sim-execution · summary Schedule arrivals independently. Reassess at meaningful stops, continue valid chosen itineraries across legs and use timed network flows for populations with exceptional journeys retained.
+
+1568. **What magic changes.**
+      2027-01-01. Round 3, Q12. What does magic actually modify?
+      A (Recommended). Magic can alter ordinary properties, transfers, forces and conditions through the same effect vocabulary as natural processes.
+      B. Magic can introduce additional conserved quantities, fields and ecological requirements specific to a world.
+      C. Magic can temporarily modify the applicable rules themselves within a bounded extent, with explicit precedence, maintenance and expiry.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.17 and applies processes.4 and world.4. Selected combination: A+B+C. Equivalent exchange still applies. Ending a sustained rule removes its support, not the lasting changes already made.
+
+      Links: area Processes and rules · draws on 1555, 1565, cosmograph-architecture D20 · plans cosmograph-architecture, sim · summary Magic can change ordinary facts, add world-specific conserved quantities, fields and needs, or temporarily change rules within a bounded extent with precedence, upkeep and expiry.
+
+1569. **Where different clocks meet.**
+      2027-01-01. Round 4, Q13. When different simulation timescales interact, what becomes simultaneous?
+      A (Recommended). Interrupt the affected intervals at the actual interaction, settle elapsed activity, resolve competing claims together and resume their remaining intervals.
+      B. Temporarily bring every interacting process onto the finest participating clock.
+      C. Use scheduled transfers between otherwise independent processes when their interaction can be fully specified in advance.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.7 and processes.8. Selected combination: A+C; B only where coupling is inseparable. Refine the interacting work, not its entire region. Preserve accepted pass order.
+
+      Links: area Processes and rules · draws on 1556, 1557, 1567, cosmograph-architecture D21 · plans cosmograph-architecture, sim-execution, daily-settlement · summary Settle elapsed work at the interaction, resolve competing claims together and resume. Schedule fully specified transfers between independent processes. Use the finest participating clock temporarily only for inseparable coupling.
+
+1570. **Complete bids for several resources.**
+      2027-01-01. Round 4, Q14. How are actions competing for several resources resolved?
+      A (Recommended). Resolve connected claims as complete bids. An indivisible action must obtain all its requirements together.
+      B. Allocate each resource independently, then release grants belonging to unsuccessful actions.
+      C. Allow explicitly divisible work to proceed proportionately with fewer resources.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.8. Selected combination: A+C. Avoid stranding complementary inputs with different unsuccessful bidders. The competition rule still governs who wins.
+
+      Links: area Processes and rules · draws on 1552, 1569, cosmograph-architecture D22 · plans cosmograph-architecture, sim-execution, daily-settlement · summary Resolve connected claims as complete bids. Require every input together for an indivisible act. Scale work proportionately only if explicitly divisible.
+
+1571. **What undertakings secure.**
+      2027-01-01. Round 4, Q15. What can an ongoing undertaking reserve?
+      A (Recommended). Reserve only explicitly secured resources, occupied time and committed participants. Future requirements remain exposed to competition.
+      B. Allow an undertaking to reserve its complete projected requirements when initiated.
+      C. Support contingent reservations, queues, appointments and priority rights where the world provides mechanisms for enforcing them.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.2 and directing.9 and applies processes.8. Selected combination: A+C. Future needs still compete. Desire, promise, possession and delivery are distinct.
+
+      Links: area Processes and rules · draws on 1552, 1570, cosmograph-architecture D23 · plans cosmograph-architecture, sim-execution, everyday-life · summary Reserve only secured resources, occupied time and committed participants. Honor contingent reservations, queues, appointments and priority rights where enforceable.
+
+1572. **Alternatives after failure.**
+      2027-01-01. Round 4, Q16. Can a failed action automatically fall back to another action?
+      A (Recommended). Permit alternatives already selected as part of the same conditional undertaking. Charge actual attempts and preserve the original decision budget.
+      B. End the attempt and wait for the next decision opportunity.
+      C. Allow automatic reflexes and trained contingency responses within their physical and temporal limits.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines directing.4 and applies processes.7 and processes.8. Selected combination: A+C. This is not another deliberation. D4 separately governs reassignment of an unused grant.
+
+      Links: area Directing and play · draws on 1552, 1570, 1571, cosmograph-architecture D24 · plans cosmograph-architecture, sim-execution, composition-and-behavior · summary Allow preselected conditional alternatives and physically timely reflexes or trained responses. Charge attempts and preserve the decision budget.
+
+1573. **Time spent thinking.**
+      2027-01-01. Round 5, Q17. Does thinking consume simulated time?
+      A (Recommended). Ordinary deliberation fits within a decision period. Extended reasoning becomes continuing work that consumes time and attention.
+      B. All reasoning completes within a decision, bounded by the mind's computational capacity.
+      C. Allow some minds to reason concurrently with routine physical activity, subject to interference.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines schema.6 and directing.4. Selected combination: A+C. A threat may interrupt thought while a routine continues. Computation time on the host cannot set thought duration.
+
+      Links: area The sim's schema and saves · draws on 1559, 1571, cosmograph-architecture D25 · plans cosmograph-architecture, composition-and-behavior, everyday-life · summary Ordinary thought fits a decision period. Extended reasoning occupies simulated time and attention; equipped minds can overlap it with routine action subject to interference.
+
+1574. **Planning through independent choices.**
+      2027-01-01. Round 5, Q18. How far can someone plan through another person's decisions?
+      A (Recommended). Permit conditional plans based on beliefs about other participants, preserving uncertainty and alternative responses.
+      B. End all planning at the next independent decision.
+      C. Permit coordinated plans shared among participants through actual communication and agreement.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines directing.7 and directing.9 and applies schema.6. Selected combination: A+C. A forecast can extend beyond another's unmade choice. Consent and secured participation cannot be inferred from it.
+
+      Links: area Directing and play · draws on 1345, 1559, 1571, 1573, cosmograph-architecture D26 · plans cosmograph-architecture, everyday-life, composition-and-behavior · summary Plan conditionally through another's choices using beliefs and alternatives. A shared plan needs real communication and agreement.
+
+1575. **Learning from delayed consequences.**
+      2027-01-01. Round 5, Q19. How does a creature learn from consequences that arrive much later?
+      A (Recommended). Maintain a bounded collection of outstanding experiences, each associated with its act, circumstances, expectations and possible feedback.
+      B. Use a continuous, decaying trace of recent activity to distribute credit.
+      C. Allow capable minds to revise their interpretation of older experiences through later evidence, reports and recollection.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines record.3 and schema.6 and applies directing.4. Selected combination: A+B+C depending on the mind. Associative credit differs from later understanding. New evidence can change a belief, never the earlier act or what was known then.
+
+      Links: area Record and history · draws on 1559, 1573, cosmograph-architecture D27 · plans cosmograph-architecture, composition-and-behavior, sim · summary According to the mind, use bounded outstanding experiences, decaying traces of recent activity and retrospective reinterpretation from later evidence.
+
+1576. **Control in a recursive subject.**
+      2027-01-01. Round 5, Q20. What information passes between levels of a recursive agent?
+      A (Recommended). Exchange observations, deficits, priorities, constraints and outcomes through actual communication paths. Each level resolves its own decisions.
+      B. Allow higher-level policies to directly assign actions to components within their legitimate control.
+      C. Allow shared internal state where the actual organization supports it, such as a nervous system or collective mind.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.12 and applies schema.5, schema.6 and mesocosm.7. Selected combination: A+B+C governed by the subject's organization. A nervous system may direct a limb. A polity's law does not give it motor control of a citizen. A faction's drift cannot constitute a polity.
+
+      Links: area Processes and rules · draws on 1508, 1574, cosmograph-architecture D28 · plans cosmograph-architecture, composition-and-behavior, everyday-life · summary Use actual communication paths and one owner per decision. Direct assignment requires legitimate control; shared internal state requires an organization that supports it.
+
+1577. **Establishing reliance.**
+      2027-01-01. Round 6, Q21. When does an observed interaction become an established dependency?
+      A (Recommended). Establish reliance when actual use, outstanding requirements and available alternatives demonstrate that losing the support would impair a function.
+      B. Require repeated successful provision over an appropriate interval before registering reliance.
+      C. Maintain degrees of dependence, including occasional, partial, seasonal and indispensable support.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines directing.7 and applies record.2. Selected combination: A+C. One intervention can establish it. Frequency alone cannot, even after many exchanges.
+
+      Links: area Directing and play · draws on 1549, 1560, cosmograph-architecture D29 · plans cosmograph-architecture, everyday-life, composition-and-behavior · summary Establish reliance when use, outstanding needs and alternatives show that losing support would impair function. Keep degrees including occasional, partial, seasonal and indispensable support.
+
+1578. **Practical substitutes.**
+      2027-01-01. Round 6, Q22. What counts as an available substitute?
+      A (Recommended). Test available capacity jointly, including shared supplies, other obligations, access and deadlines.
+      B. Include predicted willingness, reliability and relationships in the practical estimate of replacement.
+      C. Report physical replaceability and expected actual replacement separately.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines directing.7 and applies processes.6 and processes.8. Selected combination: A+B+C. Count overlapping capabilities once. Predicted willingness is neither consent nor delivery.
+
+      Links: area Directing and play · draws on 1560, 1570, 1571, 1577, cosmograph-architecture D30 · plans cosmograph-architecture, composition-and-behavior, everyday-life, sim-execution · summary Test joint capacity against shared supplies, obligations, access and deadlines. Report physical capacity apart from expected replacement given willingness, reliability and relationships.
+
+1579. **Explaining an outcome.**
+      2027-01-01. Round 6, Q23. What sort of causal explanation should history preserve?
+      A (Recommended). Preserve dated contributions with explicit roles: supplied, enabled, constrained, displaced, interrupted, maintained.
+      B. Store complete execution traces for consequential events, allowing detailed reconstruction.
+      C. Support counterfactual comparison through isolated forks of retained world states, clearly distinguished from historical evidence.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines record.2 and applies record.4 and schema.12. Selected combination: A+C. A comparison cannot supply historical evidence on the original. Explanation does not require a complete execution trace.
+
+      Links: area Record and history · draws on 1553, 1554, 1555, 1556, cosmograph-architecture D31 · plans cosmograph-architecture, sim, everyday-life · summary Keep dated roles for contributions: supplied, enabled, constrained, displaced, interrupted or maintained. Compare alternatives on isolated forks of retained states.
+
+1580. **Subjects of a history follow.**
+      2027-01-01. Round 6, Q24. What exactly can a player follow through history?
+      A (Recommended). Follow an entity, lineage, place or institution through its actual continuity.
+      B. Follow a function or relationship across changing providers and beneficiaries.
+      C. Follow a condition or historical question, including disappearance, interruption, recovery and recurrence.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines record.2 and directing.5 and applies directing.7. Selected combination: A+B+C. These histories differ. D2 applies to each: retain evidence prospectively at produced detail, without changing simulation, knowledge or permission.
+
+      Links: area Record and history · draws on 1550, 1553, 1579, cosmograph-architecture D32 · plans cosmograph-architecture, sim, everyday-life · summary Follow actual identities and continuities, functions or relationships across changing participants, and conditions or questions through gaps, recovery and recurrence.
+
+1581. **Admitting a process at scale.**
+      2027-01-01. Round 7, Q25. What must a new simulation process provide to participate at scale?
+      A (Recommended). Every process declares its inputs, effects, boundaries and available execution methods. Use finer execution selectively wherever a reduced method is unavailable.
+      B. Require a background implementation alongside every process admitted to a large-world configuration.
+      C. Allow applicable reduced methods to be derived automatically from the process definition, with specialized implementations available where necessary.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.5 and applies processes.6, processes.7 and schema.8. Selected combination: A+C. Do not require a separately written background implementation per process. Preserve actual costs and contributions on each supported path.
+
+      Links: area Processes and rules · draws on 1555, 1556, 1557, 1569, cosmograph-architecture D33 · plans cosmograph-architecture, sim-execution, daily-settlement, composition-and-behavior · summary Declare inputs, effects, boundaries and available methods. Derive reductions where applicable, specialize as needed and run finer work selectively where a reduction is missing.
+
+1582. **When to refine estimates.**
+      2027-01-01. Round 7, Q26. When should a statistical approximation be abandoned?
+      A (Recommended). Refine when uncertainty could change an actual consequential distinction, threshold, allocation or opportunity.
+      B. Establish configurable numerical error limits for each family of estimators.
+      C. Use periodic detailed samples to measure and correct background estimates.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.6 and ecology.3 and applies ecology.5. Selected combination: A+B+C. A small average error can still change a decisive threshold. The four ecological measures still apply. No numerical tolerance was selected.
+
+      Links: area Processes and rules · draws on 1494, 1508, 1558, cosmograph-architecture D34 · plans cosmograph-architecture, daily-settlement, composition-and-behavior, sim-execution · summary Refine for consequential uncertainty. Use configurable error limits by estimator family and periodic detailed samples to measure and correct estimates.
+
+1583. **Retaining expensive detail.**
+      2027-01-01. Round 7, Q27. How long does expensive simulation detail persist after it ceases to be needed?
+      A (Recommended). Express the retention period as a configurable multiple of the relevant decision or process period.
+      B. Use a fixed world-wide number of ticks.
+      C. Extend retention while repeated interactions make reconstruction more expensive than keeping the detailed representation.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines directing.5 and applies processes.7. Selected combination: A+C. This governs representation alone. Host timings cannot change facts or dates. The suggested doubling and example tick counts are not defaults.
+
+      Links: area Directing and play · draws on 1550, 1553, 1557, sim-execution D26, cosmograph-architecture D35 · plans cosmograph-architecture, sim-execution, cosmograph-simplification · summary Retain representation for a configurable multiple of the relevant period. Extend deterministically while recurrent interactions make reconstruction costlier than retention.
+
+1584. **Units of parallel work.**
+      2027-01-01. Round 7, Q28. What is the fundamental unit of parallel simulation?
+      A (Recommended). Partition by interacting work: independently evaluate sets of processes and claims that cannot affect one another during the current pass.
+      B. Partition geographically into persistent regions that exchange scheduled transfers.
+      C. Batch homogeneous operations across populations and places for vectorized or GPU-compatible execution where reproducible.
+      Approval: Mark’s answer covering Q5 to Q28 in 1561.
+      Outcome: refines processes.7 and applies stack.13. Selected combination: A+B+C nested. Locality cannot divide a contested claim. Require the same accepted results on native threads, browser workers or one resumable worker. No backend is selected.
+
+      Links: area Processes and rules · draws on 1432, 1556, 1569, 1581, cosmograph-architecture D36 · plans cosmograph-architecture, sim-execution, sim · summary Nest persistent geographical regions and scheduled transfers, independent interaction sets per pass, and reproducible batches of like operations.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

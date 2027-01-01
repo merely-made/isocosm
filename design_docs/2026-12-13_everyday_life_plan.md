@@ -1,6 +1,9 @@
 # Everyday lives: what an act means, and why do it again?
 
-**Status · 2027-01-01:** Cases 1559 and 1560 distinguish [planning](#how-an-ambition-becomes-an-action), lived dependence and a query about possible means. The proposed mechanisms remain open.
+**Status · 2027-01-01:** [Planning](#how-an-ambition-becomes-an-action)
+and actual reliance (1559, 1560) now include 1571, 1573, 1574 and 1576
+to 1580. A forecast may go beyond someone else's unmade decision;
+authority to act does not. Mechanisms remain proposed.
 
 **Status · 2026-12-28:** [How a group acquires authority](#how-a-group-acquires-authority) specifies collective founding, offices, sources of law and disputed succession (D13–16). The [checks](#how-to-check-institutional-continuity) are proposed; [Findings](#findings) separates them from today's institutional operations.
 
@@ -63,6 +66,15 @@ without a request, observer or agreement. Distinguish habit from reliance.
 Checking what can still arrive in time for an existing need is live work.
 An inquiry about potential relationships is analysis. It cannot create
 a history of service or inform the parties.
+
+**Ruled (1577 to 1580).** Actual use, an outstanding requirement and
+insufficient alternatives can establish reliance after one intervention.
+Grade the dependence by what would fail, for whom and when. Test real
+capacity jointly; report expected willingness and reliability separately.
+An observed service can outlive its provider. Distinguish following a
+person, the work or relationship, and the question of whether a need
+stays met. Preserve the [dated roles](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
+of actual contributions. A comparison on a fork is not testimony.
 
 **Proposed joins:**
 
@@ -182,6 +194,12 @@ to it. A mind with inherited or developed planning faculties can reason
 back from known effects within its capacity, combining familiar actions
 into an untried strategy. Other minds can learn by association.
 
+**Ruled (1573, 1574).** Ordinary deliberation fits a decision period.
+Extended reasoning takes simulated time and attention. Some minds can
+continue routine work with interference. A planner can reason conditionally
+through another person's choices. Sharing a plan requires communication
+and agreement.
+
 **Reading, not ruled.** Run the same patterns forward for understanding
 and, for a capable subject, backward for planning. Restrict the search
 to patterns as the person knows them, including things heard rather
@@ -216,7 +234,7 @@ These are hypotheses, not biographies assigned to the founders.
    from the desired change to known processes and unmet prerequisites.
    Bind roles to possibilities as the subject understands them.
    A missing skill can suggest practice; a missing teacher suggests an
-   inquiry. End a plan at another person's unmade choice. Mark cycles,
+   inquiry. Branch on plausible answers, including refusal. Mark cycles,
    uncertain assumptions and missing knowledge. Do not equate failure
    to find a route with proof that the wish is impossible.
 5. **Choose today.** Case 1006 applies to available acts: need × trust
@@ -284,7 +302,7 @@ organizing, waiting, changing the means or leaving it undone. Consider who
 can be reached and trusted, the cost of disclosing the need, their competence
 and likely terms, what the asker can afford or credibly promise, and other
 claims on both parties. Use the actor's evidence and ordinary choice score.
-Stop at another person's unmade choice. The recipient weighs a request against
+Keep the prediction conditional. The recipient weighs a request against
 their own purposes. A player is one possible recipient, never a required one.
 
 | Origin | What can change the choice | What an undertaking could actually require |
@@ -324,9 +342,10 @@ connections, not by giving everyone one quest ID.
 
 **Branching follows the state of play.** For each plausible means identify
 the unsatisfied requirement, the change that would meet it, who can make
-that change and on whose terms. Stop planning across a missing fact or
-another person's choice. Either can generate a request for information or
-cooperation. Wake only dependent plans when the fact, choice or deadline
+that change and on whose terms. Mark missing facts and other people's
+unmade choices as uncertain. Either can prompt a request for information
+or cooperation. A forecast can shape the next question but cannot make
+its expected answer binding. Wake only dependent plans when the fact, choice or deadline
 changes. Detect repeated requirements in a search path. Reuse a standing
 request for the same need and remaining amount instead of asking again
 each tick; a new beneficiary, changed terms or a recurring loss can warrant
@@ -361,6 +380,14 @@ can make a promise where the terms allow credit; a promised payment is not a
 transfer. Report conflicts without disclosing unrelated private commitments.
 
 #### What counts as performance
+
+**Ruled (1571).** Reserve only what is secured, including occupied time
+and committed participants. Apply an appointment, queue, contingent
+reservation or priority right only through the mechanism enforcing it.
+Check its terms before allocating the resource. A later requirement
+still competes. A promise alone is neither custody nor performance.
+See [joint settlement](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together).
+
 
 A clause describes the required **result, act or service**, subject or
 recipient, place, quantity or duration, allowed substitutions or performers,
@@ -460,6 +487,13 @@ custom. A new law can precede any corresponding habit. A group can
 keep a practice alive after losing the means of enforcing it.
 
 ### Factions and polities
+
+**Ruled (1576).** Apply [recursive control](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies)
+according to the subject's actual organization. A polity's decision,
+the delivered order and a member's compliance are distinct. Check the
+decision procedure, legitimate control and actual communication link
+separately. Faction alignment alone establishes none of them.
+
 
 A faction is the relation among people acting together. Members cooperate
 on the basis of actual consent, motives, ties and standing. Where they
@@ -711,6 +745,11 @@ links from the successful outcome.
 
 ## Integration and done-conditions
 
+- **Independent answers.** Hold a requester's beliefs fixed. Compare
+  forecast acceptance, communicated agreement, secured time and actual
+  delivery. Have the other party decline. Require the refusal to change
+  the plans of those who learn it, not to erase an earlier payment or
+  turn a forecast into a broken promise.
 - **Planning and reliance.** Use the [faculty and knowledge controls](2026-12-31_cosmograph_architecture_plan.md#give-a-choice-to-the-right-subject)
   and the [substitution and query controls](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes).
   A true loss can precede discovery. An unchanged belief can support a
@@ -1028,6 +1067,8 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- **2027-01-01.** Applied 1571, 1573, 1574 and 1576 to 1580 to agency, commitments and evidence. Design only.
 
 - **2027-01-01.** Distinguished an ambition from the faculty to devise means and actual dependence from a hypothetical relationship (1559 and 1560).
 

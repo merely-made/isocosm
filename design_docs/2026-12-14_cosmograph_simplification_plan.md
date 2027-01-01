@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2027-01-01:** in progress. [Resolution](#when-detail-can-change) now incorporates cases 1557 and 1558. The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2027-01-01:** in progress. Cases 1561, 1563, 1565 to 1567 and 1583 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -131,6 +131,11 @@ not the units in which they eat. Splitting an address page, changing the
 atlas, or drawing different regional boundaries cannot supply a breeding
 place, grant vision, put two strangers together or change a draw.
 
+**Ruled (1565).** Maintain overlapping process networks with explicit
+transfers. Subdivide at gradients, contacts or local changes as needed.
+A change of subdivision alone must leave downstream totals, outstanding
+deliveries and account ownership unchanged.
+
 **Overlap is a query.** A process specifies what it can cross, how far
 it can act in the available time and what shares of each participant or
 stock it reaches. Find candidates using intersecting extents and the
@@ -188,6 +193,12 @@ one crossing need not speed up all growth in the region. For background
 bodies, D11's joint variation supports statistical estimates by default.
 Keep functional differences as needed. [Day settlement](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
 distinguishes estimating a capability from erasing an established one.
+
+**Ruled (1563, 1583).** Bind scarce competencies, relationships and
+historical distinctions early. Draw remaining traits jointly when needed.
+A capability need not imply a recorded lesson. Retaining expensive detail
+by period and repeated interaction under [E5](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e5-crossings-and-the-tier-line)
+affects representation alone, never the effective dates of events.
 
 Keep three operations distinct. **Reindexing** the same facts must be
 exact. **Establishing** an unresolved detail reads the conditional state
@@ -249,7 +260,9 @@ seed, geography, required kinds and explicit settings. Explain conflicts
 in [New World](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md#what-starts-a-world).
 The [local support check](../mesocosm/design_docs/2026-10-28_sim_plan.md#local-support-at-founding)
 must distinguish renewal from spending the founding grant. Testing a
-copy cannot add elapsed history. Once play begins, the opening mix is
+copy cannot add elapsed history. **Case 1561** requires analytical
+screening plus ordinary simulation on a disposable copy through relevant
+seasonal pressures and recruitment. Preserve the unaged opening. Once play begins, the opening mix is
 neither a target to restore nor a limit on future populations (D19).
 
 **D21, case 1432.** Keep the census, represented activity and actual
@@ -553,6 +566,13 @@ is useful. Losing the ability to find a traveller during it is a defect.
 The scheduled arrival is a prediction. It cannot by itself establish
 where a group is, which passage it has crossed or who can reach it.
 
+**Ruled (1566 and 1567).** Derive displacement from actual means and cost.
+Distinguish attachment, propulsion and carriage from a changing range.
+Schedule arrivals independently. At meaningful stops check the next leg
+under current conditions. Continue an existing itinerary where valid,
+including across settlement windows. Keep transit times and exceptional
+journeys inside estimated population flows.
+
 **Reading, not ruled: representation and scheduling.**
 
 - Separate the physical itinerary from each traveller's and party's
@@ -677,6 +697,8 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2027-01-01.** Cases 1561, 1563, 1565 to 1567 and 1583 clarify founding, physical extents and changes of detail. Design only.
 
 - **2027-01-01.** Applied cases 1557 and 1558 to changes of resolution. Implementation remains with the linked operators.
 

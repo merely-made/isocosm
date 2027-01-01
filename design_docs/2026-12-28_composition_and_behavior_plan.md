@@ -1,6 +1,7 @@
 # How worlds are composed and creatures learn
 
-**Status · 2027-01-01: plan.** Cases 1557 to 1560 clarify L and S.
+**Status · 2027-01-01: plan.** Cases 1557 to 1560, 1563, 1572 to 1578,
+1581 and 1582 clarify G, L and S.
 Four contracts across the games, not a
 report of a running controller. [Findings](#findings) separates the existing
 paths from the gaps. The [vision](vision.md) sets the scope: environments,
@@ -211,6 +212,13 @@ These edges carry different things: a design parameter, a world reading,
 a reservation, an admitted transfer and a perception. They cannot be
 collapsed into one mutable value.
 
+**Ruled (1581).** Each process supplies inputs, effects, boundaries and
+available methods. Use the same definition to derive applicable reductions
+or bind a specialization. Explicitly retain finer execution for unsupported
+reductions. Confirm that a newly composed effect reaches both the
+[scheduler and record](2026-12-31_cosmograph_architecture_plan.md#where-the-information-lives)
+with identical meaning, including its conditional branches.
+
 Keep a contribution's asserted or derived status (Schema 1). For a
 persistent effect, distinguish the definition from each activation:
 source and beneficiary, responsible resolver, actual targets, start,
@@ -363,6 +371,20 @@ the changes allowed to cross a boundary.
 bounded planning from known effects. Other minds can still learn
 associations. A strong learned response need not involve planning.
 
+**Ruled (1573, 1574 and 1576).** Budget ordinary reasoning inside a
+decision. Extended thought takes time and attention; allow routine
+activity concurrently only where the mind supports it, with interference.
+A forecast can branch on another subject's responses. A joint plan needs
+communication and agreement. In a real composite subject exchange
+observations, deficits, priorities, constraints and outcomes over actual
+paths. Assign an action directly only within legitimate control. Share
+state only where organization supports it. Keep one owner per decision.
+
+**Checks.** Sever a report path, revoke authority and divide a shared mind
+independently. Distinguish missing information, forbidden assignment and
+separate memories. Interrupt extended thought while walking; account
+for elapsed time once, retaining actual motion and any surviving intent.
+
 **Reading, not ruled.** Give [reasoning about a purpose](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action)
 the subject's current capacity and believed effects. Return a candidate
 next response to L3. Do not give a planner another choice that tick.
@@ -444,6 +466,13 @@ by stage, short of food, and competing for tissue with repair. Deduct
 shared tissue once even if it supports several functions.
 
 #### L3. Priorities, delegation and choice
+
+**Ruled (1572).** Failure can activate a preselected alternative in
+the same undertaking, a reflex or a trained contingency. Check triggers,
+remaining time, actual bodily means and costs. Keep the decision budget
+and every expense. A failed choice without such a branch cannot simply
+take the next ranked row. Check both with and without a released grant.
+
 
 [Mesocosm M3](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
 owns the deliberative path. Assemble feasible combinations of act,
@@ -827,6 +856,15 @@ response that would be displaced. Rank actions only when an opportunity
 arrives. In explicit mode a better forecast does not silently move a retained row.
 It can change the member's own delegated priorities. Neither
 operation rewrites the player's original sheet, prior deeds or a lock.
+
+**Ruled (1575).** Match credit to the mind. A bounded collection of
+outstanding experiences can coexist with a continuous decaying activity
+trace. A mind capable of retrospective understanding may reinterpret
+older experiences from reports, recollection or later evidence. This goes
+beyond the single pending act in [Learned](../shared/cosmograph/src/schema/learned.rs).
+Test two overlapping attempts with feedback in reverse order. Distinguish
+a faded association, an explicit match and a mistaken interpretation.
+Neither a hidden outcome nor a replay may teach the learner.
 
 **Proposed record of an attempt.** Keep the actor, occasion, intended
 effect and affected party, context known then, alternatives actually
@@ -1235,6 +1273,10 @@ out is not required. A model still needs to represent competition. It
 cannot spend the same hungry animal's entire interval eating *and*
 travelling or send the landlocked share down a waterway.
 
+**Ruled (1563).** Establish scarce competencies, ties and consequential
+history early. Draw remaining traits jointly when needed. Preserve the
+one actual specialist across group changes without inventing a teacher.
+
 **S2. Conditional estimates and exact transactions.** Partition by
 place and reachable opportunity, lineage and branch, form, stage,
 condition, applicable knowledge, habit and outstanding claims *where
@@ -1252,6 +1294,13 @@ A change to water can alter viable habitat, pressure on a food stock,
 movement, exposure to predators, waste and regrowth. Check all of these
 against the same material accounts, including transfers across sites.
 A plausible mean can still hide a broken chain of causes.
+
+**Ruled (1577, 1578).** A single use may reveal indispensable support;
+many uses can be incidental. Assess the loss against the outstanding
+requirement and joint alternatives. Report physical capacity separately
+from expected replacement given willingness, reliability and relationships.
+Check a shared worker on two rosters, an unwilling replacement and an
+alternative arriving out of season.
 
 **Reading, not ruled.** For [undeclared reliance](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
 (1560), pass on the shares that actually provided and received support.
@@ -1300,6 +1349,13 @@ correspondence, revisions and credit in the resumable snapshot. They
 must survive expiry of the bounded log tail.
 
 #### S4. What to compare
+
+**Ruled (1582).** Compare periodic detailed samples to the estimates
+they inform and correct the model under configurable limits per family.
+Refine sooner when uncertainty could change a consequential result,
+even if average error is small. Keep the [canopy controls](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+and the four ecological measures. No tolerance is implied by an old run.
+
 
 | Comparison | Acceptance |
 | --- | --- |
@@ -1424,6 +1480,8 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Connected cases 1563, 1572 to 1578, 1581 and 1582 to composition, learning and statistical estimates. Design only.
 
 - **2027-01-01.** Linked L and S to bounded planning, process-specific resolution, statistical bodies and actual reliance (1557 to 1560). Design only.
 

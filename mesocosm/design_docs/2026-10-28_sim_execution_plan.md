@@ -1,6 +1,9 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
-**Status · 2027-01-01:** [E6c](#what-runs-together) incorporates cases 1557, 1558 and 1560. The mixed-period join is proposed.
+**Status · 2027-01-01:** E3, E5 and [E6c](#what-runs-together) apply
+1557, 1558, 1560, 1563, 1567, 1569 to 1572, 1578 and 1581 to 1584.
+Mixed-period settlement, retention and parallel work are ruled.
+The record layouts and implementation remain proposed.
 
 **Status · 2026-12-26:** D86: realized individuals live in shipyard (case 1463). E9 still waits on whether the record of note wants hand-written stores.
 
@@ -722,6 +725,14 @@ Amount, bite, risk and soma draws keyed by actor, tick and process (D1, decided 
 - From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:128-131`, `:356-360`.
 
 ### E3. Parallel evaluation
+
+**Ruled (1584).** Nest [persistent regions](2026-10-28_sim_plan.md#s6-sharding-and-merge)
+for locality, independent interaction sets for evaluation and batches
+of like operations for throughput. A cross-region contest stays together.
+Vector or GPU methods are eligible only if reproducible. Compare one
+resumable worker, native workers and browser workers with the same
+ordered results. This selects neither a backend nor a thread count.
+
 Evaluate a pass's members concurrently against pass-start state (454) and commit serially in the existing order, so act numbers, child ids, notes, events, record marks and explicit guard failures come out as serial; results never depend on thread count or host allowance (1432). Live reads that break pass-start isolation must move commit-side: `known`, `Record`, commit-time `fits` and merges, nudge answers, spread direction, society checks, terrain revision, geometry readiness. No threads exist in the sim's evaluation today.
 - Done when: "the exact check holds at one, two and all threads."
 - Needs: E2 (act-keyed draws cannot resolve until serial order assigns numbers); D4's order
@@ -740,13 +751,27 @@ not the authored processes or the requirement to conserve matter.
 - Rulings: 75, 113, 207, 219, 261, 266, 440, 1163, 1166, D2, D23, D24
 
 ### E5. Crossings and the tier line
+
+**Ruled (1563, 1583).** Establish scarce competencies, ties and historical
+distinctions early. Draw unresolved traits jointly. Keep an expensive
+representation for a configurable multiple of the relevant decision or
+process period. Extend it deterministically when recurring interactions
+would cost more to reconstruct. D26 sets neither a multiplier nor a fixed
+tick count. The earlier doubling example was not adopted.
+
+**Proposed check.** Replay the same crossings with different wall times
+and memory pressure. For a given rule require identical retention decisions.
+Change only the retention setting: compare actual costs, deaths, transfers
+and arrivals on their true dates. Retention cannot extend a reservation,
+preserve a solver past its authority or promote a passive history follow.
+
 Replace D25's automatic near-view promotion. Directing tracks actual care,
 explicit picks and consequences, not every rendered pose. Lifecycle,
 identity retention and display quality have separate decisions. When an
 act distinguishes one member, draw subject to prior constraints, reserve
 its share once and keep it traceable. When it returns, fold the eligible
 state once; retain bonds and named consequences without retaining every
-body. Apply D26's hysteresis to expensive representation, never to a
+body. Apply D26's retention rule as refined by 1583 to representation, never to a
 debit, death or time of arrival. A camera crossing is not a draw key.
 - Done when: a member lifted and folded back conserves matter and keeps its identity in a unit test (D18).
 - Needs: E4; D25, D26
@@ -910,14 +935,26 @@ require it. The followed site keeps its minute turns. Use statistical
 background capabilities by default, preserving functional differences
 as needed. Neither choice changes the single accepted order.
 
-**Reading, not ruled.** Reconcile the [minute scheduler](../../shared/cosmograph/src/schedule/mod.rs)
+**Ruled ([1569 to 1572](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#decisions)).**
+For a fully specified transfer between otherwise independent processes,
+schedule the debit and delivery, accounting for what travels between them.
+At an actual interaction, close elapsed activity, settle connected claims
+together and resume each remaining interval. Only if the coupling is
+inseparable bring those participants temporarily to their finest clock.
+
+An indivisible bid takes all required inputs together. Scale explicitly
+divisible work proportionately, respecting indivisible requirements.
+Honor secured resources, occupied time and committed participants,
+including contingent rights under enforceable terms. A projected need
+cannot reserve stock. On failure use only preselected branches or
+timely reflexes and trained responses within the original decision budget.
+Charge actual attempts. Reassigning a share (1552) is a separate decision.
+
+**Proposed join.** Connect the [minute scheduler](../../shared/cosmograph/src/schedule/mod.rs)
 and [daily operator](../../shared/cosmograph/src/population/dynamics/commit.rs)
-inside this contract. For each shared interval identify who advances
-each participating share, who owns the opening balance and which work
-contends at the same pass. End both spans at the interaction. Use one
-settlement for the competing claims and resume each remainder from that
-cut. A body estimate contributes eligible shares; it cannot average
-away a particular obligation. Supply actual contributions for [reliance
+at the shared balance and ordered pass. Identify the one owner of each
+share, time interval and payment. A body estimate contributes eligible
+shares; it cannot average away a particular obligation. Supply actual contributions for [reliance
 discovery](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
 (1560) even on an unwatched day. A query about potential providers issues
 neither a claim nor a wake. See [mixed-clock checks](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#implementation-and-existing-work).
@@ -956,6 +993,15 @@ These references do not change grants, draws or the clock.
 If a grant cannot be used, the process states whether another eligible
 pending claim can take that share now or must wait. Reassignment
 creates neither a new credit nor a refund of effort. Compare both outcomes under [the same demands](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#settle-rival-demands-once).
+
+**Checks (including 1578).** At one cut contest two complementary
+inputs. Require the selected complete bid to get both, or the declared
+fraction for divisible work. Remove one mandatory input and require zero
+performance, retaining only incurred costs. Compare a secured appointment
+with an unsupported promise. Vary a trained contingency independently of
+permission to pass a released grant. Reconcile its time and expense once.
+A substitute estimate must count shared supplies and commitments jointly;
+predicted cooperation is not a grant.
 
 A share is a disjoint allocation of members or effort for the interval,
 not necessarily a list of IDs. Joining claims by their supplying account
@@ -1031,7 +1077,15 @@ epoch boundary so a pending callback cannot duplicate an arrival.
 
 #### Work that can disappear
 
-Compile capability once per ruleset and relevant form signature. Cache
+**Ruled (1581 and 1582).** Each process, including native work, declares
+its inputs, effects, boundaries and available methods. Derive reductions
+where possible or use specialized methods. Missing reductions require
+selective finer work, not silent omission. Respect family error limits
+and periodic detailed calibration. Refine before uncertainty can change
+a consequential result, even inside a numerical limit. See [daily
+admission](../../design_docs/2026-12-24_daily_settlement_plan.md#the-model).
+
+**Proposed.** Compile capability once per ruleset and relevant form signature. Cache
 local candidate tables by the ordered set of signatures, not by place
 or full body identity. Keep counts, appetite, physical access and food
 availability out of that key. Index offers by what can use them and
@@ -1055,6 +1109,11 @@ breeding sites. A parent represented separately leaves the group's bid.
 Count deferred attempts, departures, failed claims, young produced and
 young established separately. Changing only the founding share or the
 number of rows must leave each count and every debit unchanged.
+
+**Ruled (1567).** Schedule arrivals separately from decisions. Check
+the next leg at meaningful arrivals. Continue a valid itinerary until
+interrupted. Preserve transit dates and exceptional journeys within
+population flows.
 
 Replace the draft's fixed roster and destination-row requirement. An
 arrival can create a distribution where its form was absent. Test access
@@ -1314,8 +1373,8 @@ Remembered per-part hashes make that proportional to what changed.
 - **The `cargo test` profile.** The played seed 0 runs far slower under the `cargo test` profile than release, and with debug assertions off drops substantially. The likely source is named but "not strictly separated": the journal's full `State` clone verifying each rollback (`journal.rs:66`) and `passed_by`'s population rescan (`schedule/mod.rs:314`). No action decided. From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:350-355`.
 - **Occurrence index in E2's key (conditional).** If the actor, tick and process key collides for a grouped cohort, E2 brings the fork to Mark. From: `archive_docs/2026-10-28/2026-10-19_sim_execution_plan.md:128-131`.
 - **Where near-tier movement lives (raised 2026-10-30).** Ruled 2026-11-02 as case 1084, split by grain (doctrine Stack 12); the round's foreground is E10. As raised: Doctrine Stack 12 says the sim "never pathfinds an individual, checks line of sight or resolves a single blow"; rulings 841 and 842 say chosen native steps are "resolved by a game"; yet food-route search, Places derivation and walking plans run in the sim's tick (`shared/isocosm/src/spatial/`, `foraging`, `embodiment`), and that was most of the head's 12.5 s tick (D30). Options: keep it in the tick (one authority, but cost grows with members times path and the region of case 124 is out of reach); the game layer resolves it (Stack 12 and conatus's "Product profiles conduct. Conatus advances spatial state.", but the sim's choice loses its reachability read); or split by grain. Recommendation (2026-10-31, not ruled): split by grain. The sim chooses the goal at the place graph's grain (which place, which meal, whether a route exists, from `place-graph-engine` PG7's Places); the game and conatus find the path, pose the body and place the feet; the sim commits the arrival it accepts, which replay already records as a command. Route search, walking and foot placement move toward conatus (`bodies`).
-- **The tier band's length (D26's "a world rule").** Options: a fixed number of ticks (simple, blind to pace); a multiple of the member's decision period (tied to D19, kinds differ); a span of play time (moves with the tempo). Recommendation (2026-10-31, not ruled): twice the member's decision period by default (20 ticks for producers, 4 for consumers, 10 for decomposers), so a member decides at least once on each side before it switches.
-- **Threads against shards.** E2 (draws keyed by actor, tick and process) is cheap and unblocks both; E3 (parallel evaluation in a pass) pays where work is per individual but gives nothing on the web's one Worker, and much of that work may leave the tick (above); S6's shards (`sim` S6) serve a played region and the web as separate Workers, but the merge is undesigned. Recommendation (2026-10-31, not ruled): E2 now, with every lane keying new draws that way; E3 after movement's home is settled; S6 when a played world spans a region. Thread count never changes a result (Processes 7); default all cores natively, one on the web.
+- **Tier retention settled:** [E5](#e5-crossings-and-the-tier-line), case 1583.
+- **Threads and shards settled:** [E3](#e3-parallel-evaluation), case 1584. The work partition is ruled; the implementation is open.
 
 ## Findings
 
@@ -1418,6 +1477,8 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2027-01-01.** Applied 1563, 1567, 1569 to 1572, 1578 and 1581 to 1584 to E3, E5 and E6c. Design only.
 
 - **2027-01-01.** Connected the existing minute and daily paths to the E6c proposal under cases 1557, 1558 and 1560. The contract is not yet implemented.
 

@@ -1,6 +1,7 @@
 # New worlds that live on their own
 
-**Status:** 2026-12-28, in progress. W1 passed the census. W8 joined
+**Status:** 2027-01-01, in progress. Cases 1561, 1562, 1564, 1566 and 1567
+extend the targets below, not the scope of past results. W1 passed the census. W8 joined
 the two entrances, bounded the cache and passed entry and replay on both
 clocks. D14–D19 replace the old first-member meal check with
 lineage management, selected residents and one camera. Quick Play
@@ -221,6 +222,13 @@ and Progress describe the runs at the time; D7 and D10 govern new worlds.
 
 ### W1. Every starter world has life in it
 
+**Boundary (1561).** The starter census and the two-fifths producer
+floor on one [draw path](../shared/cosmograph/src/generate/kingdom_draw.rs)
+do not demonstrate renewal. [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#local-support-at-founding)
+owns the analytical screen and trial on a disposable copy. D10 still
+reports losses. Do not tune the opening to avoid later collapse.
+
+
 **The sea is not the fault.** The report was that five of 24 trial worlds
 were all sea. Those are a test fixture's worlds. `Grid { width: 3,
 height: 2, ..Grid::drawn(seed) }` keeps the sea height suggested for the
@@ -355,6 +363,16 @@ sampling error of the minute scheduler's across seeds 1, 3, 5, 7 and 1403.
 
 ### W5. Daily populations and real lifespans on for new worlds
 
+**Ruled (1562), not delivered by the switches.** Express biological and
+environmental rates in common world time. Derive intervals from the
+physical and biological properties involved. Authored departures can
+change those relationships. [Role timing](../shared/cosmograph/src/ecology/world_time.rs)
+and the separate [mutualism refusal](../shared/cosmograph/src/ecology/mutualism.rs)
+for `Rates::WorldTime` remain. Check growth, consumption, maturation
+and reproduction across seasons, including explicit departures. Changing
+host pace alone must leave the dated results identical.
+
+
 Settled by D1. It does not wait for W3 or W4. These worlds thin over a year,
 and without the switch some of them are empty within a day (Findings).
 
@@ -481,6 +499,14 @@ which roles fail and by which account. D10 leaves the ecology alone;
 these comparisons do not decide W10 admission.
 
 ### W3. Microbes die back into the soil
+
+**Boundary (1564).** [Hosted stock](../shared/cosmograph/src/population/dynamics/hosting.rs)
+can represent concentration, capacity and host effects. W3's return to
+soil is not the complete population model. Test descent, variation,
+competition and dispersal between hosts, internal habitats and ground.
+When individuals matter, deduct the realized share once. On death,
+follow returned matter separately from any surviving microbial line.
+
 
 Settled by D6 and D8 of the
 [daily settlement plan](2026-12-24_daily_settlement_plan.md). The rule is its
@@ -641,6 +667,12 @@ across a pause and an otherwise identical uninterrupted run, keeping
 different calendar dates. Check host, guest and replay after resuming.
 
 ### W7. A lineage's movement rule
+
+**Boundary (1566, 1567).** A ranked destination supplies neither the
+physical means nor a completed trip. Test [displacement and transit](2026-12-14_cosmograph_simplification_plan.md#space-movement-and-terrain)
+independently of preference, including carried life, continued itineraries,
+interrupted legs and an advancing range without adult locomotion.
+
 
 Settled by D6 and D7 of Mordial's plan. Build
 [section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule) as written
@@ -990,6 +1022,8 @@ are produced here and the price is not.
   matching distributions when the options differ.
 
 ## Progress
+
+- **2027-01-01.** Cases 1561, 1562, 1564, 1566 and 1567 distinguish current W1, W3, W5 and W7 results from the architecture targets. Design only.
 
 - **2026-12-26.** Written from the two plans above, the code at `968e266` and
   the measurements in Findings. Nothing built.
