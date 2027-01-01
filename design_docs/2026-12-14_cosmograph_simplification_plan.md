@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2027-01-01:** in progress. Cases 1561, 1563, 1565 to 1567 and 1583 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2027-01-01:** in progress. Cases 1561, 1563, 1565 to 1567 and 1583 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. [Cases 1594 to 1596](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent) distinguish emergence, continuity and fusion. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -515,6 +515,17 @@ uncertainty about survival from a proven death. A physical graft may reopen
 transport. It does not erase descent, commitments or establish a shared
 mind by itself. An unresolved claim must not be copied into two rights.
 
+**One mind continuing or forming (1594 to 1596).** Track the organization
+that perceives, decides and commits resources, and the state it supports.
+An inherited disposition can help it form; synchrony is insufficient.
+A temporary outage need not divide it. A form may require a specific
+organ or outlast its last original member. Independent members can form
+another subject while remaining distinct. In a fusion one mind can keep
+supported memories of both predecessors, including conflicting reports
+and their sources. In asymmetric incorporation one persists and takes on
+particular faculties or memories. [Composition and Behavior](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent)
+owns these distinctions. Do not infer a mind transition from a storage edit.
+
 **One mind dividing (D16).** If there really was one decision maker and
 now there are two, both remember what that mind knew at separation,
 including mistaken beliefs. Do not simulate a race to copy knowledge
@@ -536,6 +547,10 @@ A body may remember a skill it can no longer perform.
 before separation. Only one learns it is safe again. Reopen and compare
 each one's choices. Repeat with two allied minds, only one informed, and
 with a mere storage split. Neither operation copies personal experience.
+Compare supported replacement, temporary loss of contact, independent
+membership, fusion and asymmetric incorporation. Check each resulting
+decision-maker, the provenance of competing memories and exactly one
+account of each continuing obligation through save and restore.
 
 **Done when** splitting one physical extent across many storage pages changes
 neither totals nor identities. Cut the root connection instead: count viable
@@ -697,6 +712,9 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2027-01-01.** Applied 1594 to 1596 to identity and memory alongside
+  D16 (division). Design only.
 
 - **2027-01-01.** Cases 1561, 1563, 1565 to 1567 and 1583 clarify founding, physical extents and changes of detail. Design only.
 

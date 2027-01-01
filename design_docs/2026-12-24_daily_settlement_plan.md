@@ -3,7 +3,7 @@
 **Status:** 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
 the targets below from current day behavior. [Physiology between decisions](#physiology-between-decisions)
-applies the permissions in 1585 and 1586. As of 2026-12-28,
+applies [the common instructions and continuity rules](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency) (1585 to 1596). As of 2026-12-28,
 S1, S2, S4 and S5 built and checked; S3 run on five seeds.
 Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
@@ -375,8 +375,14 @@ checks include equal holdings reached by different histories. Separate:
 
 ### Physiology between decisions
 
-**Reading, not ruled.** Use [the same inherited instructions](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
-as the particular life. Compile compatible pathways by effective form.
+**Ruled (1587 to 1596).** The instructions apply to background life too.
+Keep consequential differences in inherited connections, derived products,
+reserves and interpretations. Neither a merge of rows nor a split of a
+population constitutes, fuses or divides a mind. Maintain actual decision
+ownership, supported memories and sources where members change.
+
+**Reading, not ruled.** Compile compatible [pathways](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
+by effective form, including structural changes.
 Bind them to the share's actual composition, contacts and active
 receptors. Preserve the joint distribution where it changes an answer.
 Compare two populations. In each, half are hungry and half exposed. In
@@ -397,7 +403,12 @@ individual evaluation.
 **Done when** the two distributions above give the correct eligible
 counts with the same totals. Insert an exposure and its reversal entirely
 between decisions. Require the proper dated transfers even when final
-concentrations match the opening. Split at the crossing and reload.
+concentrations match the opening. Hold the tissue fixed and exhaust
+only its coating. Merge and extract shares with the same perceived cue
+but different interpretations or learned relief. Check their histories
+and the real deficit separately. Replace members of a composite without
+changing its method, then cut an essential support. Distinguish continued
+identity from the loss of a function. Split at the crossing and reload.
 Compare the same model exactly, and [qualify different methods](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare)
 on generated worlds. Report bytes by shared definition, population and
 realized life, active reactions, forced refinements, wakes and total cost
@@ -621,7 +632,7 @@ mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_archite
   has holdings, mood, learned roads and aggregate gains and losses.
   [Daily exchange](../shared/cosmograph/src/population/dynamics/day/growth.rs)
   distributes gains after a fee. These do not provide the joint exposure
-  and response history in [the proposed physiology](#physiology-between-decisions).
+  and response history required [between decisions](#physiology-between-decisions).
 
 - **2026-12-28.** A whole band can remain resident while only part of it
   can be placed. Keep the site total, mark the unplaced share where
@@ -940,6 +951,9 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-01.** Distinguished row merges from mind transitions and
+  added inherited, material and learning contrasts (1587 to 1596). Design only.
 
 - **2027-01-01.** Added proposed joint exposure, timing and handoff checks
   under 1585 and 1586. Design only.

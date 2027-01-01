@@ -34,28 +34,27 @@ the area is not yet reviewed.*
 
 ### Schema 2. State follows methodology
 
-The sim's nouns are the founding record's five, bodies, space, fields, time
-and provenance, each a ladder of scale whose far rung is what the near rung
-looks like from far enough away; world state is the fields a place carries.
-A thing has its own state exactly when it has its own way of turning a
-situation into an action; everything else is a relation, a record or a field
-over the things that do. The agent kinds are compositions: a creature; a
-faction, a relation acting through its members (one a person defines is a
-party); a polity, factions with a collective methodology and so a state; a
-lineage, kith and kin. Alignment can spontaneously produce a faction.
-Only a group decision or process can establish a polity's own method.
-A settlement is a faction until then; a region is terrain.
-Method goes by tier: reactive creatures, belief-desire-intention denizens,
-normative characters; a creature becomes a denizen when the record keeps
-it, names it or relates it. State is one ledger read more coarsely up the
-levels, the collective providing the coarsening: body needs matter less
-as factions and polities grow.
+Bodies, space, fields, time and provenance each form a ladder of scale.
+The far rung is the near seen from afar. Place fields hold world state.
+A thing has state if and only if it has a way of turning a situation into
+action. Other things are relations, records or fields over those that do.
+Agents compose. A lineage is kith and kin. A faction acts through members;
+one defined by a person is a party. Alignment can produce a faction.
+Agents together can sustain a way to perceive, decide and commit shared
+resources, becoming a subject. Inheritance may predispose them. The method
+can be distributed. Synchrony alone is insufficient. A polity needs factions
+with a collective method established by group decision or process. Until
+then a settlement is a faction. A region is terrain.
+Creatures are reactive; keeping, naming or relating one in the record makes
+a denizen (belief, desire, intention). Characters are normative. Read one
+ledger more coarsely by collective level; body needs matter less as
+factions and polities grow.
 
-*Not each verified:* the tiers' agent methods.
+*Not each verified:* the tiers' methods. Emergent subjects are owed.
 
-Links: draws on 8, 9, 37, 38, 1529 · summary State follows method. Alignment can produce a faction. A polity requires a collective process establishing its method.
+Links: draws on 8, 9, 37, 38, 1529, 1593, 1594 · summary State follows method. A continuing distributed method can make an agent. Alignment can produce a faction; a polity needs a constitutive process.
 
-*Refined 2026-12-28 from case 1529. Mark: "a faction can emerge spontaneously in this manner, but a polity requires group decisions/processes. it cannot emerge from drift; that would just be individuals aligned, a faction"*
+*Refined by case 1594; applied by case 1593 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Schema 3. Provenance and identity
 
@@ -140,20 +139,20 @@ Models met in life, including stories and requests, let a mind combine
 known effects into unprecedented ambitions without knowing how to act.
 Inherited or developed planning faculties permit bounded reasoning from
 known effects to prerequisites and untried strategies. Others can associate.
-Ordinary thought fits a decision period. Extended reasoning takes time
-and attention. Some minds can overlap it with routines subject to interference.
-Learning from later consequences depends on the mind (Record 3).
+Ordinary thought fits a decision period. Extended reasoning costs time and
+attention; some minds can overlap routines subject to interference.
+Relief can reinforce conduct without meeting the need. Pleasure, sensed
+recovery and later understanding can teach independently and disagree (Record 3).
 Abilities are what an entity can do. Skills are practised pursuits accumulating
 experience. A technique is an ability shared by holders of a prerequisite
 skill. Significant dead go to the planes; summoning them back is costly.
 
-*Owed:* planning, extended thought, personality traits, techniques and planes.
-Mood reads needs live; played worlds keep strain as an account. Every entity
-holds its skills and five-factor disposition.
+*Owed:* planning, extended thought, distinct reinforcement paths, personality traits, techniques and planes.
+Live needs inform mood. Played worlds account for strain. Each entity keeps skills and five-factor disposition.
 
-Links: draws on 62, 96, 158, 159, 160, 1345, 1348, 1559, 1563, 1573, 1574, 1575, 1576 · summary Ambition differs from planning. Extended thought occupies time; concurrency and delayed learning depend on the mind.
+Links: draws on 62, 96, 158, 159, 160, 1345, 1348, 1559, 1563, 1573, 1574, 1575, 1576, 1591, 1593 · summary Ambition differs from planning. Thought takes time. Pleasure, sensed recovery and later understanding can teach independently, even misleadingly.
 
-*Refined by cases 1573, 1575; applied by cases 1563, 1574, 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1591; applied by case 1593 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Schema 7. Culture and knowledge
 
@@ -186,17 +185,20 @@ operations are specific to their domains and compile into native rules.
 A definition is not an admitted change. A reading's bound and a
 competition's definition sit in the world's rules. Effects entailed by
 composition and a space scope remain open.
+Inherited biology uses Grow, Produce (including release), React, Respond
+and Wire. Traits are reusable combinations. Add an instruction only for
+an operation these cannot express. Native processes still settle effects.
 
 At founding choose a direction supported by the worldset: the sim leads
 and rulesets calibrate to its background (114), or the ruleset leads
 and the background follows it wherever it specifies behaviour. A table
 defaults to its ruleset leading. Ledger, record and derivation hold either way.
 
-*Owed:* shared composition, per-campaign choice and supported directions.
+*Owed:* shared composition including the five instructions, per-campaign choice and supported directions.
 
-Links: draws on 41, 114, 218, 538, 1014, 1259, 1505, 1581 · summary One composition language, domain-specific native rules. At founding choose which leads, sim or ruleset, within the world's constraints.
+Links: draws on 41, 114, 218, 538, 1014, 1259, 1505, 1581, 1587 · summary One language with native operations. Inherited biology uses Grow, Produce, React, Respond and Wire. A campaign chooses sim or ruleset leadership.
 
-*Applied by case 1581 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1587 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Schema 9. Saves stay readable
 
@@ -535,14 +537,14 @@ Recursive subjects exchange observations, deficits, priorities, constraints
 and outcomes over real channels. Each decision has one owner. Directly
 assign only within legitimate control; share internal state only where
 organization supports it. Law alone cannot control citizens like limbs.
+Autonomous members can have their own aims and reinforcement. Organization
+shapes alignment; rewards can evolve to be shared. Regulators need not be agents.
 
-*Status:* society has constitutions. Founding by preference, rival claims,
-secession, those four conditions, death by loss of support and recursive
-control remain work.
+*Status:* society has constitutions. Founding by preference, rival claims, secession, those four conditions, death by loss of support and recursive control remain work.
 
-Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576 · summary A polity needs a group process. Recursive decision rights and shared state depend on actual organization.
+Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576, 1593, 1594, 1596 · summary A polity needs a group process. Organization shapes decision rights, shared state and alignment. Autonomous members can learn from different outcomes.
 
-*Refined by case 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1593; applied by cases 1594, 1596 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Processes 13. Making and learning
 
@@ -588,9 +590,9 @@ inherited weights, while drift, preferences, credit and remainders stay
 local. Only fresh learning shifts the branch by the cultural share,
 credited once.
 
-Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515, 1523, 1548, composition-and-behavior D23 · summary Subclades scope policy and MovementRule baselines while motor-circuit offsets stay personal; participation, paid teaching and birth shares stay distinct.
+Links: draws on 167, 168, 169, schema.7, 1053, 1058, 1262, 1340, 1354, 1365, 1512, 1515, 1523, 1548, composition-and-behavior D23, 1592 · summary Subclades scope policy and MovementRule baselines while motor-circuit offsets stay personal; participation, paid teaching and birth shares stay distinct.
 
-*Refined 2026-12-29 from case 1548. Mark: "(Recommended) Move MovementRule onto subclade ScopedPolicy (matching cases 1354 and 1365), while keeping M2 motor-circuit phase/recruitment offsets strictly personal and acquired during life"*
+*Applied by case 1592 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Processes 15. Matter moves by declared processes
 
@@ -605,11 +607,12 @@ feeding targets what its port admits. Native declares a terrain operation and
 the game resolves its geometry, the same session admitting the edit; earth a
 carver can't hold is heaped beside the cut.
 
-Links: draws on 271, 287, 294, 342, 344, 357, 358, 416, 829, 830, 832, ecology.6 · summary Matter is conserved; dev placements come from a labelled dev source; conversions are checked; one feeding process per consumer; terrain ops resolve game-side.
+*Built:* the dev source and its label, checked conversions, feeding, port
+feeding and native terrain operations. Heaping the excess (416) is unverified.
 
-*Reviewed 2026-10-22, new. Built: the dev source and its label, checked
-conversions, feeding, port feeding, native terrain operations. Heaping what
-a carver cannot hold (416) is not verified. Mark: "Processes statement".*
+Links: draws on 271, 287, 294, 342, 344, 357, 358, 416, 829, 830, 832, ecology.6, 1589 · summary Matter is conserved; dev placements come from a labelled dev source; conversions are checked; one feeding process per consumer; terrain ops resolve game-side.
+
+*Applied by case 1589 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Processes 16. Journeys
 
@@ -716,9 +719,9 @@ merge; conflicting ones fork. Players can fork to compete or cooperate.
 *Implementation status:* the boundary still scores copies. Older saves
 retain their reducers. Template drift still averages eligible traits.
 
-Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, 1399, 1402, 1404, cosmograph-simplification D7, cosmograph-simplification D10 · summary Reproduction governs inheritance. Play earns review choices. Crosses between subclades use shared defaults.
+Links: draws on 57, 182, 684, 764, 765, 806, 1200, 1203, 1205, 1208, 1219, 1262, 1292, 1353, 1354, 1359, 1372, 1377, 1380, 1381, 1399, 1402, 1404, cosmograph-simplification D7, cosmograph-simplification D10, 1588 · summary Reproduction governs inheritance. Play earns review choices. Crosses between subclades use shared defaults.
 
-*Refined 2026-12-20 from case 1404. Mark: "Neither parent’s special instructions automatically win."*
+*Applied by case 1588 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Ecology 2. Regions follow biomass
 
@@ -814,28 +817,28 @@ Links: draws on 906, 949, 971, 972, 973, 980, 982, 983, 984, 1558, 1562, 1582 ·
 
 ### Ecology 6. Matter
 
-A world's materials are its creatures across all kingdoms: learning the
-ecology is learning what things are made of. The world itself is an entity
-made of stuff, the basic macro kingdom (meso and micro worlds left open), and
-nis is a scale, not a material. A lineage's traits may travel between games as
-what things are made of (Law A, amended). Each declared material keeps a
-distinct native stock, and an edit's mass is credited by material, at a
-density and into an account set at founding. A material's properties are its
-lineage's traits. Payloads may affect one another as well as bodies.
-Effects follow from properties, not a table of pairs. An ordinary coat can
-catch, retain and release pollen. Specialization can improve a relationship
-already possible by accident. What a thing is made of is a note. A sophont with no note
-on a lineage cannot use it; a rare material is a rare critter, and an
-extinction ends a material. Microbes die all the time and leave their matter
-in the ground. Microbial populations descend, vary, compete and disperse
-between hosts and other habitats. Use concentrations, capacities and host
-effects at coarse scales; realize internal habitats and individuals where needed.
+Materials are creatures across kingdoms. The world is made of stuff, the
+basic macro kingdom (meso and micro worlds open); nis is a scale. Traits
+can travel between games as materials (Law A, amended). Keep distinct
+native stocks. Credit edit mass by material at founding density and account.
+Set basic properties and transformation laws at founding. Life can make
+new combinations with derived properties. Keep independent origins even
+when functions converge. A material carries its lineage's traits; inherent
+properties follow it. Separately produced substances can move, accumulate
+and run out. Count matter once. Payloads can affect bodies and each other
+by property, not a table of pairs. A coat can catch, hold and release pollen;
+specialization can improve accidental relationships. Composition is a note:
+a sophont needs one to use a lineage. A rare material is a rare critter;
+extinction ends that lineage's material. Dead microbes leave matter in soil.
+Microbial populations descend, vary, compete and disperse across habitats
+including hosts. Use concentrations, capacities and host effects at scale;
+realize internal habitats and individuals where needed.
 
-*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity and general payload reactions are owed.
+*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity, new products and general reactions are owed.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564, 1586 · summary Material stocks stay distinct. Payloads can interact. Microbial communities persist across hosts and scales as populations.
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564, 1586, 1589, 1590 · summary Life can make new substances under founded laws. Keep origins and distinguish material properties from carried stocks. Payloads interact; microbial populations cross hosts and scales.
 
-*Refined by case 1586 (2027-01-01). Mark, on both restrictions: "When did we set those restrictions? I’m ok with not having those restrictions at all"*
+*Refined by cases 1589, 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Ecology 7. Routes to an ability
 
@@ -863,30 +866,28 @@ Links: draws on 1053, 1058, 1233, 1240, 1241, 1242, 1243, ecology.1, bodies.6, 1
 
 ### Bodies 1. Forms
 
-Kingdoms are playstyles, not taxa. Plant, animal and fungus occupy the middle
-scale; microbe and world-class play the same verbs with different physics.
-A lineage keeps its lifestyle in its recipe. Kingdom bounds operators and
-parts (Bodies 6); trophic role follows actual living. Major transitions cross
-scales: multicellularity or aggregation up from microbe, accreting an ecology
-up to world-class, parasitism or symbiosis down. Body parts form a tree;
-a terrain-body can carry places. A territorial life accounts by place.
-If a split leaves independently viable parts, each has its own life.
-Preserve common descent. Shared agency requires a supporting lineage.
-Micro life in a medium, host or substrate can fork under local selection.
-Territories and surfaces express functions scaled by local matter.
-Plants and other inhabitants may paint terrain, growing and changing its
-character by local trait rules. They can be dormant and reactive, retaining
-real cover and resources. Lineage can determine foliage over living roots.
-Individuals and groups can decide; a collective can share a self. Occupying
-space does not by itself require a decision-maker per cell or per member.
+Kingdoms are playstyles, not taxa. Plant, animal and fungus occupy the
+middle scale. Microbe and world-class play the same verbs with different
+physics. Recipes carry lifestyle. Kingdom bounds operators and parts
+(Bodies 6); trophic role follows actual living. Rise from microbe through
+multicellularity or aggregation, to world-class by accreting an ecology;
+descend by parasitism or symbiosis. Parts form a tree. Terrain-bodies can
+carry places. Territorial lives account by place. Micro life in medium,
+host or substrate can fork under local selection. Territory and surface
+functions scale by local matter. Dormant or reactive inhabitants can paint
+terrain by local traits, retaining cover and resources. Lineage can set
+foliage over living roots. Space does not require a mind per cell or member.
+Independently viable parts after a split each live. Preserve common descent.
+Individuals and groups can decide; a shared self requires lineage support.
+Identity follows continuing organization and supported state even through
+complete replacement, subject to that form's requirements. Some require a
+particular organ. Loss of contact alone does not divide a mind.
 
-*Still due:* kingdom bounds on operators, roles as readings, crossings
-between scales and coupled root and canopy dynamics. Stock ledgers already
-address sites, finer places and hosts. A ledger is not spatial competition.
+*Still due:* kingdom bounds, roles as readings, scale crossings, root and canopy coupling and composite continuity. Stocks address sites, finer places and hosts, not spatial competition.
 
-Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 1218, 1219, 1222, isometer-landscape D3, 1389 · summary Kingdoms are playstyles. Bodies, territories and living surfaces can use local trait rules; individual, group and collective decisions are distinct from spatial extent.
+Links: draws on 39, 58, 467, 480, 488, 497, 499, 500, 1201, 1207, 1209, 1216, 1218, 1219, 1222, isometer-landscape D3, 1389, 1594, 1595, 1596 · summary Kingdoms are playstyles. Living surfaces act locally. A composite self continues through turnover where its organization and supported state persist.
 
-*Refined 2026-12-20 from case 1389. Mark: "Each viable, independently sustained part gets its own life. Preserve common descent and allow a collective self where the lineage actually supports one."*
+*Refined by case 1595; applied by cases 1594, 1596 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 
 ### Bodies 2. Geometry is isometer's, physiology the sim's
@@ -925,9 +926,9 @@ a threshold the body sets spends matter or energy, efficiency raising it.
 *Not yet built:* kingdom weights, the activity threshold and mimicry as a
 skill; the catalogue and its scaling are built.
 
-Links: draws on 273, 277, 278, 338, 339, 407, 461, 466, 492, 493, 1232, 1233, 1234, 1558, 1566 · summary Fifteen functions in one catalogue; no shape or kingdom gates a function; active moves are read off the body; mimicry is a skill; activity past a threshold spends, below it is upkeep.
+Links: draws on 273, 277, 278, 338, 339, 407, 461, 466, 492, 493, 1232, 1233, 1234, 1558, 1566, 1587 · summary Fifteen functions in one catalogue; no shape or kingdom gates a function; active moves are read off the body; mimicry is a skill; activity past a threshold spends, below it is upkeep.
 
-*Applied by case 1566 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by case 1587 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Bodies 4. Shape names
 
@@ -962,35 +963,33 @@ in transit the part carries it to the next resident settlement.
 A bite lands on one part drawn by holdings; an incorporated part keeps
 donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585 · summary Individual composition is permitted. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585, 1590 · summary Individual composition is permitted. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
 
-*Refined by case 1585 (2027-01-01). Mark, on both restrictions: "When did we set those restrictions? I’m ok with not having those restrictions at all"*
+*Applied by case 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Bodies 6. Recipes and growth
 
-A lineage carries a recipe and a placement policy. The recipe is a growth
-grammar whose rules come from one set of operators (repeat, branch,
-differentiate by position, symmetry, fuse, switch on a condition, accrete,
-allocate). Kingdom supplies weights and bounds, not function gates.
-For an unclassified rhythm-game founder read the kingdom from its earned
-grammar and functions. An edited record is marked; a picture never founds.
+A lineage carries a recipe and a placement policy. Grow expresses the
+recipe's growth grammar: repeat, branch, differentiate by position,
+symmetry, fuse, switch on a condition, accrete, allocate. Other instructions
+use what actually grew (Schema 8). Kingdom supplies weights and bounds,
+not function gates. Read an unclassified rhythm-game founder's kingdom
+from its earned grammar and functions. Flag edited records; a picture never founds.
 Subclasses are presets. Ingredients add or tune rules at a growth step.
-The segmented animal preset groups segment templates by tagma, with counts,
+The segmented animal preset groups segment templates by tagma with counts,
 variance and absence odds by kind. A kind is a box with cell functions;
 the lexicon names available kinds. World 8 draws recipes; each child
-draws its soma by seed. A full body grows its next missing part
-toward its branch's effective recipe, nearest the root first, in the order
-its life-history traits set (Bodies 7). The attachment parent funds the
-kingdom-weighted price of expressed cells (Bodies 5). A body not hungry whose
-bite would take a whole part lands it at the first free box, teaching its
-lineage the kind; affinity decides how it lands.
+draws its soma by seed. A full body grows its next missing part toward
+its branch's effective recipe, nearest the root first, in life-history order (Bodies 7).
+The attachment parent pays the kingdom-weighted price of expressed cells
+(Bodies 5). A body not hungry whose bite would take a whole part lands
+it at the first free box, teaching its lineage the kind; affinity decides how.
+Parameter variation moves a newborn's rule one step at inherited odds within
+authored bounds. See Bodies 11 for structural change. General drift is owed.
 
-A newborn varies a rule one step from its parent at the inherited variation
-chance, only within authored parameter bounds. General rule drift is owed.
+Links: draws on 468, 478, 479, 511, 516, 531, 1202, 1206, 1219, world.8, 1232, 1353, 1355, 1356, 1384, 1394, 1587 · summary Grow expresses the shared growth grammar. Attachments fund missing parts. Whole parts land by affinity.
 
-Links: draws on 468, 478, 479, 511, 516, 531, 1202, 1206, 1219, world.8, 1232, 1353, 1355, 1356, 1384, 1394 · summary A shared grammar with branch specializations guides growth. Attachments fund missing parts. Whole parts land by affinity.
-
-*Refined 2026-12-20 from case 1394. Mark: "Mesocosm reads it from the record".*
+*Refined by case 1587 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Bodies 7. Life-history traits
 
@@ -1048,6 +1047,9 @@ systems pair with native processes. Read all systems carrying a function
 as one network. Development supplies the defaults the cells realize.
 Nerves carry signals, not matter. Where a sense reaches both systems it
 joins them by degree; slower non-neural signals join with lag (1079).
+Signals need a physical channel. Senders and receivers can evolve or learn
+meanings. Inherited interpretations can change, specialize and diverge.
+Recognizing a signal does not establish its meaning or reliability.
 On `BodyRules`, `remembered` equals half the sense-reachable `conduct + gate`
 cells (`0` without a connected `sense` cell), and `ready` equals
 `min(remembered, 1 + gate + conduct / 4)`, halved (min 1) on slow paths.
@@ -1055,9 +1057,11 @@ Pay for tissue once, including dormant storage. Each lineage regulates
 practice-induced growth within physical and resource limits. Follow damage:
 a broken route isolates a memory; destroying support erases even locked ones.
 
-Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510, 1547, bodies D3 · summary Sense-reachable conduct and gate cells set remembered and ready response limits on BodyRules; lineages regulate induced growth and damage governs loss.
+*Owed:* evolving and learned conventions.
 
-*Refined 2026-12-29 from case 1547. Mark: "(Recommended) Use existing functions on BodyRules: remembered = reachable (conduct + gate) cells / 2 (requiring at least 1 connected sense cell), and ready = min(remembered, 1 + reachable gate cells + reachable conduct cells / 4), halved (min 1) on non-neural BO21 slow-signaling paths"*
+Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510, 1547, bodies D3, 1592 · summary Real routes limit response and memory. Damage governs loss. Signal meanings can be inherited, evolve, diverge or be learned.
+
+*Refined by case 1592 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Bodies 11. Variation
 
@@ -1071,11 +1075,15 @@ realize; an inherited system the body cannot realize is carried dormant; the
 epoch boundary folds in what prospered (Ecology 1). Any cell may vary, and
 selection decides. Rates are drawn per world and outcomes measured, never
 tuned to earlier medians.
+Linked instructions can pass together and later diverge. Alongside parameter
+variation, allow duplication, deletion, recombination and reconnection.
+Physically possible but dysfunctional combinations can persist or fail.
 
-Links: draws on 491, 563, 568, 571, 576, 577, 578, 579, 580, 583, 584, ecology.1 · summary One cell varies at birth and is inherited; riffs swap or add system roles; dormant systems pass on; selection decides; rates drawn, outcomes measured.
+*Status:* cell variation and role riffs are built. General structural variation is owed.
 
-*Reviewed 2026-10-22, new; checked built. Mark: "As drafted, citing Ecology
-1".*
+Links: draws on 491, 563, 568, 571, 576, 577, 578, 579, 580, 583, 584, ecology.1, 1588 · summary Selection acts on cells, system roles, parameters and linked instructions that can duplicate, disappear, recombine, reconnect and diverge.
+
+*Refined by case 1588 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Bodies 12. Wounds and severing
 
@@ -1125,9 +1133,11 @@ authored native expression over that tissue and its modifiers; plate geometry
 alone makes no armour. Defence compares the final pass-granted bite on the
 protected part, and admission and conserved matter use that same grant.
 
-Links: draws on 872, 873 · summary Defensive tissue is designated with an authored threshold expression; it compares the final granted bite; geometry alone is no armour.
+*Checked built:* the defensive threshold (2026-10-22).
 
-*Reviewed 2026-10-22, new; checked built. Mark: "Its own statement".*
+Links: draws on 872, 873, 1590 · summary Defensive tissue is designated with an authored threshold expression; it compares the final granted bite; geometry alone is no armour.
+
+*Applied by case 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Bodies 15. What is not inert senses
 
@@ -1185,12 +1195,9 @@ or by a free-living stage.
 *Not yet built:* all of it; a candidate kingdom (case 1220). Incorporated
 parts landing by affinity under a graft allowance are built.
 
-Links: draws on 1220, 1236, 1237, 1238, 1239, bodies.3, bodies.10 · summary A parasite or symbiont is a part on its host's tree with its own lineage key; attachment gives access; one dial sets take against give; it changes hosts by eating, contact, offspring or a free stage.
+Links: draws on 1220, 1236, 1237, 1238, 1239, bodies.3, bodies.10, 1596 · summary A parasite or symbiont is a part on its host's tree with its own lineage key; attachment gives access; one dial sets take against give; it changes hosts by eating, contact, offspring or a free stage.
 
-*New 2026-11-09 from cases 1236 to 1239 (Mark: "A part on the host's tree
-(Recommended)", "By where it attaches (Recommended)", "One dial, rent by
-function (Recommended)"), drafted without a card round at his word: "Brief,
-cases, doctrine (Recommended)".*
+*Applied by case 1596 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ## Record and history
 
@@ -1243,35 +1250,34 @@ Issue a fresh checkpoint without the fact; retain the original log under its pol
 
 *Owed:* graded collection, dependency histories, passive follows, switch evidence and merge links.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554, 1560, 1577, 1579, 1580 · summary Keep significant changes with dated roles. Distinguish causal evidence, passive follows and isolated comparisons.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554, 1560, 1577, 1579, 1580, 1595 · summary Keep significant changes with dated roles. Distinguish causal evidence, passive follows and isolated comparisons.
 
-*Refined by cases 1579, 1580; applied by case 1577 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by case 1595 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Record 3. Memory is local and fades
 
 One graded memory over one history, from habit to a sophont's events.
 Knowledge travels by event reach on the place graph. Keep novelty, stakes,
-intensity and recurrence. Memories fade at the mind's rate unless renewed;
-physical notes do not. A thing stays of note while remembered or recorded,
-then returns to the ambient. Players keep through play and pins. Eponym's
-player notes are diegetic; VTT and Mesocosm notes are not. An exported
-character and its original learn separately. Either may travel with those
-habits under the receiving campaign's admission policy (1265).
+intensity and recurrence. Unrenewed memories fade at the mind's rate;
+physical notes do not. The unremembered and unrecorded return to ambient.
+Players keep through play and pins. Eponym player notes are diegetic; VTT and Mesocosm notes are not.
+Exports and originals learn separately; travel with habits by admission (1265).
 Learn routes individually by travel, map, report or observation. Keep source
-and age; accounts can be wrong. Knowing endpoints reveals neither path nor
-condition. When a shared mind divides, each retains the whole experience
-still held, then diverges. Physical connection alone cannot make one mind.
-According to the mind, keep bounded outstanding experiences with act,
-circumstances, expectations and possible feedback; distribute credit by a
-decaying activity trace; reinterpret old experiences from later evidence,
-reports or recollection. A changed reading cannot change the past.
+and age; accounts can err. Endpoints reveal neither path nor condition.
+When a mind divides, each successor keeps all experience still held, then
+diverges. Attachment alone grants neither fusion nor access. Independent
+minds can form a larger agent and remain distinct. A fused mind can retain
+supported memories from both with origins and contradictions. One can also
+persist and assimilate some of another's faculties or memories.
+According to the mind, keep bounded experiences with act, circumstances,
+expectations and possible feedback; spread credit by fading activity;
+reinterpret from later evidence, report or recall. The past does not change.
 
-*Owed (S4):* delayed credit across attempts, selection and fading by mind.
-Note lifetime is fixed by the writing process.
+*Owed:* delayed credit across attempts, selection and fading by mind (S4), and mind transitions. The writing process fixes note lifetime.
 
-Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575 · summary Memory is local. Delayed learning can use bounded experiences, fading activity and later reinterpretation according to the mind.
+Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575, 1591, 1595, 1596 · summary Memory is local. Learning may be delayed. Distinguish division, independent membership, fusion and asymmetric incorporation; preserve supported memories and origins.
 
-*Refined by case 1575 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1596; applied by cases 1591, 1595 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
@@ -1543,9 +1549,9 @@ surfaces, and extentless bodies remain a scale control.
 
 *Owed:* generator web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies) and articulated consumer founding recipes (`final-shape`).
 
-Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2, 1561 · summary Found a locally supportable web. Screen inputs and test renewal on a disposable copy, preserving the unaged opening.
+Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2, 1561, 1589 · summary Found a locally supportable web. Screen inputs and test renewal on a disposable copy, preserving the unaged opening.
 
-*Refined by case 1561 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by case 1589 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### World 9. Places carry quality and alignment
 
@@ -1808,9 +1814,9 @@ Responses need transmission.
 
 *Owed:* contingencies, planning, response bank, delegation, social learning, recurrence and structural learning.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575 · summary One decision budget. Prepared responses can follow failure. Extended thought takes attention.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575, 1591 · summary One decision budget. Prepared responses can follow failure. Extended thought takes attention.
 
-*Refined by cases 1572, 1573; applied by case 1575 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by case 1591 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ### Directing 5. Attention
 
@@ -2497,9 +2503,9 @@ flights found the daughter colonies that carry the lineage.
 
 *Not yet built:* all of it; a colony is a candidate kingdom (case 1220).
 
-Links: draws on 1220, 1228, 1229, 1230, 1231, 1576 · summary A colony is played from its aggregate view or a ridden member; it pools resources and sacrifices members; it is steered by trails, caste shares, expiring calls and its nest; its queen is its germ line.
+Links: draws on 1220, 1228, 1229, 1230, 1231, 1576, 1592, 1595 · summary A colony is played from its aggregate view or a ridden member; it pools resources and sacrifices members; it is steered by trails, caste shares, expiring calls and its nest; its queen is its germ line.
 
-*Applied by case 1576 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by cases 1592, 1595 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 ## Eponym
 

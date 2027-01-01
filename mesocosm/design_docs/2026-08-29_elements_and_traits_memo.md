@@ -4,8 +4,12 @@
 permit individual composition vectors and interactions between payloads.
 The original material scheme paired typed storage with exchange effects.
 Keep provenance and conservation. [S8](2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)
-owns exchange today; [shared physiology](../../design_docs/2026-12-28_composition_and_behavior_plan.md#shared-physiology)
-is proposed. This memo's historical paths, estimates and field limits
+owns exchange today. [Composition and Behavior D24 to D27](../../design_docs/2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency)
+settle the inherited language and qualify the founding boundary below.
+The laws are founded, but new substances with derived properties can
+appear later. Equivalent functions need not share an origin. Distinguish
+an inherent property from a separately carried stock (1589, 1590).
+This memo's historical paths, estimates and field limits
 describe the earlier model checked against `1b08f6c`. See also
 [forms of life](2026-08-29_forms_of_life_brief.md) and
 [traits and perception](2026-08-29_traits_and_perception_brief.md).
