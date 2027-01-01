@@ -1192,6 +1192,10 @@ ready)` response limits is settled in `bodies` D3 (case 1547).
 
 ### S. Behavior across scales
 
+The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md#give-a-choice-to-the-right-subject)
+distinguishes a collective policy from a population estimate. S governs
+what must survive when either acts at a different resolution.
+
 **S1. One account of what happened, different ways of deciding.** A
 change in detail changes the work done to predict an outcome. It does
 not change who is entitled to an act, make an unavailable resource
@@ -1299,6 +1303,12 @@ boundaries in [daily settlement](2026-12-24_daily_settlement_plan.md),
 and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
+
+- **2026-12-31 · Movement after D23.** [Roads](../shared/cosmograph/src/directing/movement/roads.rs)
+  now consult personal movement, then scoped movement (subclade before
+  lineage). This updates the fallback described on 2026-12-28 below.
+  [Daily compilation](../shared/cosmograph/src/population/dynamics/compile.rs)
+  still refuses biological continuity.
 
 - **2026-12-28 · Specialization.** In [choice](../shared/cosmograph/src/directing/choice.rs)
   `wellbeing` reads the actor's pressing needs and held mass.

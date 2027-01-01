@@ -257,6 +257,10 @@ sparser ecology because its preview ran out of frame time.
 
 ## Ecosystem behavior
 
+The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md#how-living-cover-changes-the-future)
+connects these shared quantities to the readers that wake, the times at
+which they can respond and the evidence a change leaves.
+
 **Reading, not ruled.** One set of process definitions. Each active site reads its environment, accessible food, competing demand, routes and the joint distribution of living traits and conditions. Resolve eligible activity, debit finite shared stocks once, transfer actual gains and waste, change condition and survival, and carry births and emigrants into their appropriate population or transit. The changed stocks, descendants and arrivals become inputs to subsequent decisions. Preserve actual process ordering and binding commitments. This describes dependencies, not a new clock.
 
 For each stock the closing amount equals opening plus actual inflows less actual outflows, including matter in transit, held by singled-out members or transferred to remains. For a population the count changes through births, deaths and transfers; identifying a member changes representation, never the total population. Unique promises, kinship and an outstanding journey can require individual outcomes without a permanently realized anatomy. A site's roster, its occupants and a chosen subject are separate queries over that same world.

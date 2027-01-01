@@ -18,7 +18,12 @@ Cases 1494 and 1508 govern acceptance across scales. Living-world D22
 distinguishes known residents and physical stands. Still to ask: how a
 plant's body is carried through its day;
 see [Open](#open).
-The work that turns it on is in the
+
+**2026-12-31 clarification.** [The model](#the-model) distinguishes the
+share available to travel from the movement rule's choice of destination
+or staying. The earlier measurements describe the code they tested.
+
+The work that turns daily settlement on is in the
 [living world plan](2026-12-26_living_world_plan.md); its D1 (2026-12-26)
 puts the switch before the tuning of births and microbes.
 Paths are relative to the Isocosm repository.
@@ -141,11 +146,14 @@ site of the world gives none. The words are made here and no outside list
 or service is used.
 
 **Learned roads.** Among the moves due on a member's turn the day step
-keeps those its body holds the highest learned weight for, its own and
-its line's (`directing/learn.rs`, `acts_known`), and draws the tie among
-them. It reads them only where the scheduler would: the line has a policy
-and the world has learning. Nothing is learned in a settled place; the
-weights reach the young by `inherited` and change there by who lives.
+keeps those with the highest learned act weight where a member policy
+and learning apply (`directing/learn.rs`, `acts_known`). This filter is
+distinct from the movement rule. [Rows](../shared/cosmograph/src/population/dynamics/rows.rs)
+read both. With seeded ties and a movement rule,
+[crossing](../shared/cosmograph/src/population/dynamics/day/crossing.rs)
+samples the remaining roads and staying. The [movement rule lookup](../shared/cosmograph/src/directing/movement/roads.rs)
+checks personal, subclade and lineage rules in that order (1548).
+This uses prior learning, not a new lesson in a settled place (D5).
 
 **Leaving the day.** A settled place that gains a follower is settled for
 the ticks since its last step, then released, so no hour is skipped or
@@ -219,18 +227,16 @@ a shape was first compiled.
    pay rest upkeep and wake by chance while the place stands below the
    crowding gate.
 6. *Rot, crossing, ground.* The dead rot at the rule's rate per firing.
-   The rules' moves (`move:` choices) are taken as the minute scheduler
-   offers them (`day/crossing.rs`): on a member's own turn, while its
-   mood by the rules' needs is below the moves' motive at the tissue it
-   holds then, by a move that is due at its age; an eater only on a turn
-   that found no food. Moves due together tie, and the tie is the
-   scheduler's own draw by member and tick (`directing/choice.rs`,
-   `directing:movement-tie`), so a member alone takes the road it would
-   by the minute; more than 64 leavers on one turn are shared evenly. What it
-   holds at the turn counts its upkeep on its own clock, as the
-   scheduler takes it, and spreads the rest of the window's change
-   evenly. A member
-   crosses once in a window and stands in the neighbouring place at
+   Check the moves due at a member's age on its own turn, while its
+   estimated mood is below the moves' motive. Where feeding competes,
+   the fraction of unfed turns estimates how many may go. It does not
+   identify who ate. Apply the movement rule above where enabled.
+   Without one, seeded ties draw by member and tick
+   (`directing:movement-tie`); above 64 leavers they share the roads
+   evenly with a keyed remainder. Estimate holdings at that turn by
+   applying upkeep on its own clock and spreading the rest of the
+   window's change evenly. A member crosses at most once in a window
+   and stands in the neighbouring place at
    once with what it holds. Dung rots, nutrients sort, light is capped.
 
 Neighbouring places touch only through those two rules of the world's
@@ -397,36 +403,34 @@ To rule:
   window's events in their order and write it back: a body per row and
   holding in place of a curve, and rows that part where their bodies
   do. The other course keeps a curve and its bias.
-- **Learning in a settled place** (answered, D5): a settled row reads
-  what its bodies have learned and changes none of it. A line's own way
-  of moving, learned from play and carried by its unfollowed members, is
-  [Mordial's section F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule);
-  it would take the place of the tie draw, and a line without one keeps
-  the draw.
+- **Learning in a settled place** (answered, D5): see learned roads
+  above and [Mordial F](2026-12-20_mordial_plan.md#f-a-lineages-movement-rule).
 - **Plants cross between places** under the rules as founded: any living
   body in a low mood may take a `move:` choice. The day step copies it.
-- **Mordial** (answered, D2): the shared part is not built. What is
-  built is `directing/rhythm`, over single lives: each trait's meter on
-  one world pulse (`pulse.rs`), reach read once all have moved
+- **Mordial** (answered, D2): the shared movement rule above does not
+  unify pulse and population settlement. `directing/rhythm` works over
+  single lives: each trait's meter on one world pulse (`pulse.rs`),
+  reach read once all have moved
   (`performance.rs`, `Beat::after_movement`), and a contest for limited
   room that admits by strength (`passage.rs`, `Passage::contest`). The
   day step already steps as the second does (`commit.rs`, `step_span`),
   and gives the world's last room for bodies out in place order
   (`day/fates.rs`), where the third would share it.
 
-Known differences from the minute scheduler, none ruled:
+Differences recorded against the minute scheduler. For what differences
+mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_architecture_plan.md#whole-world-acceptance).
 
-- **Remembered places and policy.** A member's memory of places and an
-  advised choice are not read: every member the motive allows crosses,
-  and a body bitten within the hour does not leave for that. By the
-  minute, in two days of seeds 7 and 42, a remembered bite sends 7 and 1
-  members the motive would have kept (Findings, roads). A group reads the
-  learned weights of the one body it shares; bodies that learned
-  differently are different groups until the cap joins them.
-- **What a neighbour offers.** A body that senses scores a move by the
-  needs its end would meet (`directing/offers.rs`, `elsewhere`). The day
-  step does not read it. None of 337 departures by the minute turned on
-  it (Findings, roads).
+- **Remembered places and policy.** In the earlier comparison the day
+  step did not read place memory or advice. By the minute, in two days
+  of seeds 7 and 42, a remembered bite sent 7 and 1 members the motive
+  would have kept (Findings, roads). A group reads the learned weights
+  of its shared body; the cap can merge unlike groups.
+- **What a neighbour offers.** None of 337 departures by the minute
+  turned on the needs met at the destination (Findings, roads).
+  With [W7](2026-12-26_living_world_plan.md#w7-a-lineages-movement-rule),
+  the day step can now read those offers through `movement_roads`:
+  a sighted member's rule can use `Input::Need`. That does not make
+  its departure decision the minute chooser's.
 - **One crossing a window.** A member crosses once between two steps of
   its place and stands in the next place as the step ends: once a day,
   or once between two turns of a hosted stock in a stirred place. A kind

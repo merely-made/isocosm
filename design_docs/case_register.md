@@ -90,7 +90,7 @@ three design docs that cite it. The record holds the words.
 | 1462 | Track the maker's basis for the analogy. Function, appearance and learned meanings can lead to different work. | [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1491 | Save resumable state snapshots with a bounded log tail, verify digests at save and sync boundaries, and index awake-site individuals in Shipyard. | [living world](2026-12-26_living_world_plan.md), [final shape](2026-12-28_final_shape_plan.md) |
 | 1493 | Rewrite Schema 9 around resumable state snapshots and a configurable log tail (default 1,440 ticks / 4,096 records), dropping v1..v5 readers. | [final shape](2026-12-28_final_shape_plan.md) |
-| 1505 | Use the same reusable definitions for authored and generated content. Each domain compiles its own operations. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1505 | Use the same reusable definitions for authored and generated content. Each domain compiles its own operations. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1523 | Members can sustain a custom by learning complementary responses from each other, even within one subclade and without anyone knowing the whole. | [biological continuity](2026-12-13_biological_continuity_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1524 | Valuing a practice differs from predicting it. Some members learn to approve, object or spend effort correcting others without acquiring authority over them. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 | 1526 | A capable reader can revive what a surviving record conveys. Reconstruction from traces, continuous practice and independent invention have distinct histories. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md), [DOC README](../mesocosm/design_docs/DOC_README.md) |
@@ -264,7 +264,7 @@ three design docs that cite it. The record holds the words.
 | 1398 | Personal commitments and priorities belong to managed individuals. Populations act without a prescribed job system. | [one product](2026-11-28_one_product_plan.md), [everyday life](2026-12-13_everyday_life_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1407 | A blocked group stops where it can actually be reached and can interact there while reconsidering its route. | [vtt overlay](2026-11-02_vtt_overlay_plan.md), [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md) |
 | 1432 | Count lives separately from work. A busy moment takes longer to finish. Publish once and keep explicit runaway guards. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [sim execution](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md) |
-| 1494 | Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed. | [daily settlement](2026-12-24_daily_settlement_plan.md), [final shape](2026-12-28_final_shape_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
+| 1494 | Qualify populations by conservation, multi-seed survival, and draw-out/fold-back invariance; route minute foraging over Places clearance and Froude speed. | [daily settlement](2026-12-24_daily_settlement_plan.md), [final shape](2026-12-28_final_shape_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1508 | Allow different decision models by scale. Require ecological outcomes and preserved histories rather than matching choice distributions. | [mordial](2026-12-20_mordial_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md), [living world](2026-12-26_living_world_plan.md) |
 | 1512 | A lesson can carry a construction pattern. The recipient pays for its own realization. The result remains acquired. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1515 | Compatible learners can be taught construction patterns across lineages, not the teacher's weights. Otherwise imitate the act. Watching alone still cannot convey an organ. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
@@ -272,7 +272,7 @@ three design docs that cite it. The record holds the words.
 | 1525 | Members can initiate and transmit a way of training successors. Learning the work and learning to train others have separate costs and outcomes. | [everyday life](2026-12-13_everyday_life_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 | 1529 | Alignment can produce a faction. A polity requires a group decision or process establishing its constitution. Ranking methods cannot substitute for founding. | [everyday life](2026-12-13_everyday_life_plan.md) |
 | 1532 | Record rival claims, their recognition and disputed acts. A polity can resolve the contest by its own methods or leave it unsettled. | [everyday life](2026-12-13_everyday_life_plan.md) |
-| 1548 | Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1548 | Scope MovementRule to subclade ScopedPolicy while keeping M2 motor-circuit offsets personal during life and reset to the grown motif recipe at birth. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 
 ## Ecology
 
@@ -558,7 +558,7 @@ three design docs that cite it. The record holds the words.
 | 1509 | Development controls whether, when and how much tissue practice can induce. Actual growth and upkeep need local resources. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1510 | Trace support and access separately. Damage can make a memory inaccessible or destroy it despite a lock. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1545 | Bound per-leg bearing by 125 body-voxels per limb cross-section voxel^2 and 180 per dry pad cell (weighted by contract+support share), adding unplaced inventory mass at doc.root. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
-| 1547 | Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
+| 1547 | Derive remembered and ready response slots on BodyRules from sense-reachable conduct and gate cells, halving readiness (min 1) on non-neural slow paths. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [creature world](2026-12-28_creature_world_brief.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 
 ## Record and history
 
@@ -990,7 +990,7 @@ three design docs that cite it. The record holds the words.
 | 1467 | Merged coplanar far faces rasterize a depth and hit bound for grazing rays while near, edited and sub-cell pages trace classed bricks hierarchically. | [isometer landscape](2026-12-20_isometer_landscape_plan.md), [DOC README](DOC_README.md) |
 | 1492 | Delete duplicate hosts, legacy body modes, floating raw VTT card drawers, duplicate fight boards, Bayer terrain quantization, and dense BrickMap wrappers. | [final shape](2026-12-28_final_shape_plan.md) |
 | 1496 | Merge all product and shared crates into the root Cargo workspace, embed module seat modes in isocosm-genet over .cosm saves, and keep a slim mesocosm-genet CLI harness. | [final shape](2026-12-28_final_shape_plan.md) |
-| 1546 | Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
+| 1546 | Keep Handback pose admission matter-neutral and settle an optional bounded Exertion witness once through native upkeep within the single-tick metabolic cap. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [bodies](../mesocosm/design_docs/2026-10-28_bodies_plan.md) |
 
 ## Host and network
 

@@ -33,6 +33,10 @@ life is a unit of attention here. It does not define the player's whole
 lineage or the extent of an expedition. Party direction, succession and
 ability bindings belong to the [Mesocosm game plan](../mesocosm/design_docs/2026-12-16_mesocosm_game_plan.md).
 
+The [whole-world checks](2026-12-31_cosmograph_architecture_plan.md#whole-world-acceptance)
+connect these measurements to histories across the generated catalogue.
+W1–W10 keep their own acceptance conditions.
+
 **Outside this plan:** the store for realized individuals (case 1463,
 sim-execution D86), saved state in place of replay, the tabletop's
 generated pieces, Mordial's epoch conversion (its section D) and Eponym,

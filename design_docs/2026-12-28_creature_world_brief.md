@@ -346,6 +346,10 @@ from following a standing priority or discovering a good route independently.
 
 ## The runtime
 
+The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md)
+connects this account of play to generation, process scheduling,
+settlement and the histories a participant can recover.
+
 In runtime terms this is a **persistent simulation with indirect control**.
 The player changes priorities, attention and conditions. Local choices
 and contested actions produce the outcome. What the player can observe,
@@ -668,9 +672,10 @@ Cases 1481–1487 separate editing a trigger, keeping a memory, having it
 ready, acting on it and passing it on. The examples illustrate limits,
 not fixed slot counts or biome lists. [Composition and behavior](2026-12-28_composition_and_behavior_plan.md)
 settles the ownership of ranking and teaching, with distinct checks for
-the motor, chooser and unattended decisions. Conversion from functions
-to capacity and the numerical learning rules remain open. The existing
-movement scorer is not a response bank.
+the motor, chooser and unattended decisions. Case 1547 settles the
+[body's conversion to remembered and ready capacity](../shared/cosmograph/src/rules/body.rs).
+Numerical learning rules remain open. The existing movement scorer
+is not a response bank.
 
 **Completion test for the whole design.** Found a world from the chosen
 rules; trace a changed habitat into a changed opportunity; account for

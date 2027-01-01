@@ -52,6 +52,10 @@ behaviour. Additional rows specify proposed readings.
 outcome, which processes could cause it? Given a particular act, which
 meanings are warranted by what it actually changed?
 
+Use the same [evidence of change](2026-12-31_cosmograph_architecture_plan.md#explain-an-outcome-without-inventing-its-causes)
+for an act, an accumulated exposure and a dependency that fails before
+anyone acts. The interpretation of that evidence belongs here.
+
 - At load, index `rules::Process` by the effects it can produce, roles it
   can bind, required queries, costs, possible branches and rule edition.
   This is a list of possible means. Keep conditional and risk paths distinct.
