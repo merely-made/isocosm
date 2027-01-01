@@ -1,5 +1,9 @@
 # A campaign on all of a person's devices
 
+**Status, 2027-01-01:** Personal shelves are selectable in the native app.
+Local shelf isolation, recall, deferred file actions and the separate
+community declaration have automated coverage.
+
 **Status · 2026-12-25:** built (O1 to O5). Two devices were tested as two residents in one process; two computers have not been tried.
 
 **For:** a person who runs or plays in a campaign of their own on one device and goes on with it on another. This is Isocosm's row of mere's domain adoption plan (`mere/design_docs/mere_docs/implementation_strategy/2026-11-05_domain_adoption_plan.md`): personal saves in the shared `worlds` domain.
@@ -69,7 +73,30 @@ The start screen lists campaigns from other devices, says when one is open elsew
 - **Friends after a fork.** Guests follow the branch they played. If the person goes on with the other, a guest's copy is ahead of the host and is refused as it is today; they join again.
 - **Two windows on one device.** The file's lock already refuses the second.
 
+## Personal workspace (2027-01-01)
+
+Applies the home and disclosure rules in
+`mere/design_docs/mere_docs/implementation_strategy/2026-10-28_reservoir_plan.md`
+(D5–D14) and the application decisions in
+`graphshell/design_docs/graphshell_docs/implementation_strategy/2027-01-01_personal_meres_plan.md`.
+Owner controls retain permissions and sync.
+
+**Done when:** Select the personal shelf when opening or founding a campaign. Recall
+the shelf and isolate its files, sharing choices and device records. Show
+the shared graph from the campaign when its reference is known. Verify
+shelf isolation and that community recognition still uses its own route.
+
 ## Findings
+
+- 2027-01-01. `crates/isocosm-genet/src/devices/places.rs` opens the
+  shelf and the device's sharing settings at the same address. An
+  offline launch recalls both; a missing or damaged address cannot
+  redirect an existing shelf. The original personal shelf keeps its
+  location. On an empty installation, a named campaign and hosting wait
+  for the selected shelf. Invitations use their existing authority.
+  Choose **Meres** to browse the current campaign, or return to
+  **Campaigns** to switch shelves. `campaign_communities.rs` uses
+  the prior community declaration without the personal shelf wildcard.
 
 - 2026-12-25. `isocosm-genet` keeps a campaign in one `.cosm` ledger: a checkpoint line, then one line for each accepted record, with older lines moved to `.cosm.history` at 4,096 records or a quarter of 64 MB (`crates/isonetry/src/family/ledger.rs`).
 - 2026-12-25. The host-private store in `isonetry` that retirement plan F3 keeps is not called by the application, so it does not stand in the way.

@@ -15,6 +15,18 @@ enum Command {
         base: u64,
         target: u64,
     },
+    Share {
+        base: u64,
+        start: usize,
+        end: usize,
+        label: String,
+    },
+    Poll,
+    Confirm {
+        request: u64,
+        allow: bool,
+    },
+    StopSharing,
     Check,
     Inspect,
     ProposeLockPreset {
@@ -68,8 +80,21 @@ fn structural(
     result["state"] = state(session, false);
     Ok(result)
 }
-fn execute(session: &mut Session, command: Command) -> Result<serde_json::Value, String> {
+fn execute(
+    session: &mut Session,
+    live: &mut live::Offers,
+    command: Command,
+) -> Result<serde_json::Value, String> {
     Ok(match command {
+        Command::Share {
+            base,
+            start,
+            end,
+            label,
+        } => live.share(session, base, start..end, label)?,
+        Command::Poll => live.poll(session)?,
+        Command::Confirm { request, allow } => live.confirm(session, request, allow)?,
+        Command::StopSharing => live.stop(),
         Command::Read { text } => state(session, text),
         Command::Edit { base, edits } => {
             serde_json::json!({"receipt":session.edit(base, edits)?,"state":state(session,false)})
@@ -142,8 +167,9 @@ pub(crate) fn run() -> Result<(), String> {
     }
     let policy = history::Policy::new(mode, history::Policy::DEFAULT_LIMIT);
     let mut session = Session::open_with(std::path::Path::new(&root), policy)?;
+    let mut live = live::Offers::default();
     if check_only {
-        println!("{}", execute(&mut session, Command::Check)?);
+        println!("{}", execute(&mut session, &mut live, Command::Check)?);
         return Ok(());
     }
     let mut out = std::io::stdout().lock();
@@ -163,7 +189,9 @@ pub(crate) fn run() -> Result<(), String> {
         if matches!(command, Ok(Command::Quit)) {
             break;
         }
-        let response = match command.and_then(|c| execute(&mut session, c)) {
+        let result = command.and_then(|c| execute(&mut session, &mut live, c));
+        live.expire_if_changed(&session);
+        let response = match result {
             Ok(value) => serde_json::json!({"ok":true,"result":value}),
             Err(error) => serde_json::json!({"ok":false,"error":error}),
         };

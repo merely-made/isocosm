@@ -324,6 +324,7 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
     };
     top.extend(crate::vtt_page::tabs(ui));
     if ui.net_mode == crate::NetMode::Remote && !ui.invited_table {
+        top.push(button("Meres", false, |ui| ui.request_mere = true));
         top.push(button("Campaigns", false, |ui| ui.leave_requested = true));
     }
     let mut screen: Vec<UiChild> = vec![Box::new(el("div", top).attr("class", "map-top"))];

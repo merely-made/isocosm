@@ -39,11 +39,6 @@ fn parse_net_intent() -> Option<NetIntent> {
     }
 }
 
-pub(crate) fn family_path(name: &str) -> PathBuf {
-    use isocosm_core::table_files::{WORLD_FILE, file_stem};
-    campaign_folder().join(format!("{}.{WORLD_FILE}", file_stem(name)))
-}
-
 fn absolute(name: &str) -> Option<PathBuf> {
     std::env::var_os(name)
         .map(PathBuf::from)

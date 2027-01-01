@@ -14,6 +14,13 @@ use domain_store::DomainUse;
 use ostiary::declaration::AppDeclaration;
 
 pub use worker::Sharing;
+pub use campaign_records::campaign_node;
+
+/// An existing personal shelf already knows its owner. A new address
+/// may not silently change which persona the device's campaigns belong to.
+pub fn known_owner(settings: &Path) -> Result<Option<String>, String> {
+    Ok(settings::Settings::read(settings)?.persona)
+}
 
 /// A campaign's file as the application keeps it.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -12,10 +12,9 @@ use crate::family_table::FamilyTable;
 use crate::start::{AWAY, campaigns_in, since};
 use crate::{App, Ctx};
 
-const SETTINGS: &str = "devices.json";
-const UNREADY: &str = "Djinn is not ready to keep campaigns level with your other devices. \
-     Open it, unlock it, and say yes if it asks about Isocosm. Play goes on here meanwhile.";
+mod places;
 
+const SETTINGS: &str = "devices.json";
 type Wake = Arc<dyn Fn() + Send + Sync>;
 
 pub(crate) struct Folder(pub PathBuf);
@@ -63,6 +62,8 @@ impl Shelf for Folder {
 /// A person's campaigns on their other devices, as the application holds it.
 #[derive(Default)]
 pub(crate) struct Devices {
+    home: places::Home,
+    shelf: Option<PathBuf>,
     sharing: Option<Sharing>,
     told: View,
     open: Option<PathBuf>,
@@ -75,32 +76,6 @@ fn device_name() -> String {
 }
 
 impl Devices {
-    pub(crate) fn start(&mut self, wake: Wake) {
-        let folder = campaign_folder();
-        let settings = device_folder().join(SETTINGS);
-        #[cfg(feature = "rehearsal")]
-        let open = || Ok((crate::scenario::elsewhere::mere(), "rehearsal".to_owned()));
-        #[cfg(not(feature = "rehearsal"))]
-        let open = || {
-            let declared = crate::peer_session::custody::for_devices();
-            let used = campaign_sharing::used("isocosm", declared);
-            let endpoint = domain_store::Resident::configured().endpoint;
-            let mere = domain_store::Attached::open(&used, endpoint, None, None);
-            let mere = mere.map_err(|error| {
-                eprintln!("[isocosm] campaigns on other devices: {error}");
-                UNREADY.to_owned()
-            })?;
-            let persona = mere.persona().to_owned();
-            Ok((mere, persona))
-        };
-        match Sharing::start(settings, device_name(), Folder(folder), wake, open) {
-            Ok(sharing) => self.sharing = Some(sharing),
-            Err(error) => {
-                self.failed = Some(format!("Campaigns stay on this device: {error}."));
-            },
-        }
-    }
-
     pub(crate) fn stop(&mut self) {
         self.sharing = None;
     }
@@ -236,7 +211,7 @@ impl App {
         self.devices.told = self.devices.view();
         ctx.runner.update(|ui| {
             if let Some(start) = &mut ui.start {
-                start.campaigns = crate::start::saved_campaigns();
+                start.campaigns = self.devices.saved();
                 self.devices.tell(start);
             }
         });

@@ -1,6 +1,7 @@
 mod authoring;
 mod cli;
 mod history;
+mod live;
 mod lease;
 #[cfg(test)]
 mod meter;

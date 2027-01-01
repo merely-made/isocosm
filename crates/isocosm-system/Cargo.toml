@@ -27,11 +27,22 @@ isometer-space = { workspace = true, features = ["fixtures"] }
 [features]
 pack-authoring = [
     "dep:taplo",
+    "dep:domain-store",
+    "dep:ostiary",
     "dep:sha2",
     "dep:logos",
     "dep:mere-edit",
     "dep:libc",
 ]
+
+[dependencies.domain-store]
+git = "https://github.com/merely-made/graphshell.git"
+branch = "main"
+optional = true
+
+[dependencies.ostiary]
+version = "0.0.1"
+optional = true
 
 [dependencies.mere-edit]
 git = "https://github.com/merely-made/eidetic.git"

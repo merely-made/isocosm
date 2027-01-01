@@ -136,6 +136,12 @@ pub fn open_on(records: &Records, session: &str) -> Result<Vec<(String, Open)>, 
     held.collect()
 }
 
+/// Identity of exactly the campaign record, not its mutable file name.
+pub fn campaign_node(session: &str) -> String {
+    let iri = format!("{}{CAMPAIGN}/{session}", VOCABULARY.prefix);
+    mere::model::ResourceNode::for_term(&iri).id().to_string()
+}
+
 pub fn put_campaign(records: &mut Records, session: &str, held: &Campaign) -> Result<(), String> {
     write(records, format!("{CAMPAIGN}/{session}"), held)
 }

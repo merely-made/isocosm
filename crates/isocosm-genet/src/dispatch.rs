@@ -3,6 +3,14 @@ use cambium::Clipboard;
 
 impl App {
     pub(crate) fn after_dispatch(&mut self, ctx: &mut Ctx<'_>) {
+        if self.pump_places(ctx) {
+            // A host browsing a personal graph must still service its seats.
+            if self.family_table.is_some() {
+                self.pump_tables(ctx);
+                self.pump_devices(ctx);
+            }
+            return;
+        }
         self.pump_files(ctx);
         if let Some(address) = ctx.runner.state().address_to_copy() {
             let copied = ctx.clipboard.get_or_insert_with(cambium_genet_winit_host::system_clipboard)

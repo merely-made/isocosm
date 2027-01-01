@@ -193,3 +193,31 @@ fn structural_commands_edit_by_id_without_caller_offsets() {
         )
         .unwrap();
 }
+
+#[test]
+fn local_handoff_refuses_stale_or_escaped_windows_before_contacting_the_owner() {
+    let f = Fixture::new();
+    let path = f.0.join(GeneratorPack::MANIFEST_FILE);
+    let original = fs::read(&path).unwrap();
+    let r = run(
+        &f.0,
+        vec![
+            json!({"op":"share","base":0,"start":0,"end":1,"label":"Stale"}),
+            json!({"op":"share","base":1,"start":0,"end":original.len()+1,"label":"Escaped"}),
+            json!({"op":"confirm","request":99,"allow":true}),
+            json!({"op":"poll"}),
+            json!({"op":"stop_sharing"}),
+            json!({"op":"read","text":false}),
+            json!({"op":"quit"}),
+        ],
+    );
+    for (i, reason) in [(1, "stale"), (2, "UTF-8"), (3, "No active offer")] {
+        assert!(r[i]["error"].as_str().unwrap().contains(reason), "{}", r[i]);
+    }
+    for response in &r[4..6] {
+        assert_eq!(response["result"]["sharing"], false);
+    }
+    assert_eq!(r[6]["result"]["revision"], 1);
+    assert_eq!(r[6]["result"]["dirty"], false);
+    assert_eq!(fs::read(path).unwrap(), original);
+}

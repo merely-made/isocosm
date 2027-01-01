@@ -13,6 +13,7 @@ default = []
 cubecl = ["isometer/cubecl"]
 
 [dependencies]
+mere-places = { git = "https://github.com/merely-made/graphshell.git", branch = "main" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 isocosm-core = { workspace = true }

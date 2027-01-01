@@ -279,7 +279,17 @@ impl crate::App {
         {
             return;
         }
-        let folder = &crate::boot::campaign_folder();
+        let root = match self.devices.folder() {
+            Ok(folder) => folder,
+            Err(error) => {
+                ctx.runner.update(|ui| {
+                    ui.files.take_request();
+                    ui.status = error;
+                });
+                return;
+            }
+        };
+        let folder = &root;
         ctx.runner.update(|ui| {
             ui.files.campaign = campaign;
             if let Some((name, bytes)) = ui.take_saved_file() {

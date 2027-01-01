@@ -6,9 +6,15 @@ fn reviewed_pack_edits_reject_reopened_sessions_and_replay() {
     let mut first = fixture.session();
     let mut reopened = fixture.session();
     let plan = Proposal::prepare(
-        first.source_stamp(), &first.current.text,
-        vec![Edit { start: 0, end: 0, text: "# a\n".into() }],
-    ).unwrap();
+        first.source_stamp(),
+        &first.current.text,
+        vec![Edit {
+            start: 0,
+            end: 0,
+            text: "# a\n".into(),
+        }],
+    )
+    .unwrap();
     assert!(reopened.apply_reviewed(plan.clone(), "edit").is_err());
     assert_eq!(reopened.current.revision, 1);
     first.apply_reviewed(plan.clone(), "edit").unwrap();
@@ -175,4 +181,123 @@ fn undo_uses_shared_ranges_and_revision_without_implicit_save() {
     assert_eq!(s.undo(3, 3).unwrap().result, 4);
     assert_eq!(s.current.text, original.text);
     assert_eq!(s.saved_revision, 1);
+}
+
+#[test]
+fn live_window_is_relative_rechecked_and_undoable_without_saving() {
+    use domain_store::live::{Edits, TextEdit};
+    let fixture = Fixture::new();
+    let mut session = fixture.session();
+    let old = session.current.text.clone();
+    session
+        .edit(
+            1,
+            vec![Edit {
+                start: 0,
+                end: 0,
+                text: "# café   \n".into(),
+            }],
+        )
+        .unwrap();
+    let grant = live::Grant::new(&session, 2..10).unwrap();
+    let change = Edits::Text(vec![TextEdit::Replace {
+        window: 0,
+        start: 5,
+        end: 8,
+        value: String::new(),
+    }]);
+    let proposal = grant.lower(&session, &change).unwrap();
+    assert_eq!(
+        proposal.preview(),
+        format!("# café\n{old}")
+    );
+    assert!(grant.lower(&fixture.session(), &change).is_err());
+    let receipt = session.apply_reviewed(proposal.clone(), "handoff").unwrap();
+    assert_eq!(receipt.operation, "handoff");
+    assert!(grant.lower(&session, &change).is_err());
+    assert!(session.apply_reviewed(proposal, "handoff").is_err());
+    assert_eq!(session.saved_revision, 1);
+    session.undo(3, 2).unwrap();
+    assert_eq!(
+        session.current.text.as_ref(),
+        format!("# café   \n{old}")
+    );
+    assert_eq!(fixture.session().current.text, old);
+}
+
+#[test]
+fn live_window_rejects_mixed_domain_split_unicode_overlap_and_escape() {
+    use domain_store::live::{Edits, TextEdit};
+    let fixture = Fixture::new();
+    let mut session = fixture.session();
+    session
+        .edit(
+            1,
+            vec![Edit {
+                start: 0,
+                end: 0,
+                text: "# café\n".into(),
+            }],
+        )
+        .unwrap();
+    assert!(live::Grant::new(&session, 2..6).is_err());
+    let grant = live::Grant::new(&session, 2..7).unwrap();
+    let replace = |window, start, end| TextEdit::Replace {
+        window,
+        start,
+        end,
+        value: "tea".into(),
+    };
+    for edits in [
+        Edits::Bytes(vec![]),
+        Edits::Text(vec![replace(0, 0, 4)]),
+        Edits::Text(vec![replace(1, 0, 1)]),
+        Edits::Text(vec![replace(0, 0, 6)]),
+        Edits::Text(vec![replace(0, 0, 2), replace(0, 1, 3)]),
+        Edits::Text(vec![TextEdit::Move {
+            window: 0,
+            start: 1,
+            end: 5,
+            to_window: 0,
+            offset: 2,
+        }]),
+        Edits::Text(vec![TextEdit::Copy {
+            window: 0,
+            start: 0,
+            end: 1,
+            to_window: 1,
+            offset: 0,
+        }]),
+    ] {
+        assert!(grant.lower(&session, &edits).is_err());
+    }
+    let copy = Edits::Text(vec![TextEdit::Copy {
+        window: 0,
+        start: 3,
+        end: 5,
+        to_window: 0,
+        offset: 0,
+    }]);
+    assert!(
+        grant
+            .lower(&session, &copy)
+            .unwrap()
+            .preview()
+            .starts_with("# écafé")
+    );
+    let moved = Edits::Text(vec![TextEdit::Move {
+        window: 0,
+        start: 3,
+        end: 5,
+        to_window: 0,
+        offset: 0,
+    }]);
+    assert!(
+        grant
+            .lower(&session, &moved)
+            .unwrap()
+            .preview()
+            .starts_with("# écaf")
+    );
+    assert_eq!(session.current.revision, 2);
 }

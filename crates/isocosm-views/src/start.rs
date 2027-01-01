@@ -55,12 +55,22 @@ pub enum StartRequest {
         living: bool,
     },
     Open(String),
-    Rename { file: String, name: String },
+    Rename {
+        file: String,
+        name: String,
+    },
     PutAway(String),
     BringBack(String),
     KeepEverywhere(String),
-    GoOnWith { session: String, version: Version },
-    KeepApart { session: String, name: String, version: Version },
+    GoOnWith {
+        session: String,
+        version: Version,
+    },
+    KeepApart {
+        session: String,
+        name: String,
+        version: Version,
+    },
     /// Whether this device takes part in keeping campaigns level.
     Devices(bool),
     Join,
@@ -94,7 +104,12 @@ impl StartScreen {
         editions: Vec<(String, String)>,
         lands: Vec<String>,
     ) -> Self {
-        Self { campaigns, editions, lands, ..Self::default() }
+        Self {
+            campaigns,
+            editions,
+            lands,
+            ..Self::default()
+        }
     }
 
     pub fn with_worlds(mut self, worlds: Vec<String>) -> Self {
@@ -103,14 +118,19 @@ impl StartScreen {
     }
 
     fn made(&self) -> Option<usize> {
-        self.land.checked_sub(self.lands.len()).filter(|index| *index < self.worlds.len())
+        self.land
+            .checked_sub(self.lands.len())
+            .filter(|index| *index < self.worlds.len())
     }
 
     fn problem_with(&self, name: &str) -> Option<String> {
         if !name.chars().any(char::is_alphanumeric) {
             return Some("Give the campaign a name first.".into());
         }
-        let taken = self.campaigns.iter().any(|held| held.name.eq_ignore_ascii_case(name));
+        let taken = self
+            .campaigns
+            .iter()
+            .any(|held| held.name.eq_ignore_ascii_case(name));
         taken.then(|| format!("You already have a campaign called {name}."))
     }
 }
@@ -148,7 +168,11 @@ fn choices<'a>(
         .enumerate()
         .map(|(index, label)| {
             let on = index == chosen;
-            let class = if on { "start-choice start-choice-on" } else { "start-choice" };
+            let class = if on {
+                "start-choice start-choice-on"
+            } else {
+                "start-choice"
+            };
             Box::new(clickable(
                 el("button", text(label.to_owned()))
                     .attr("type", "button")
@@ -185,8 +209,13 @@ impl UiState {
     pub(crate) fn rename_campaign(&mut self) {
         let name = self.fields.text(RENAME).trim().to_owned();
         let Some(start) = &mut self.start else { return };
-        let Some(file) = start.renaming.clone() else { return };
-        let kept = start.campaigns.iter().any(|held| held.file == file && held.name == name);
+        let Some(file) = start.renaming.clone() else {
+            return;
+        };
+        let kept = start
+            .campaigns
+            .iter()
+            .any(|held| held.file == file && held.name == name);
         if !kept {
             if let Some(problem) = start.problem_with(&name) {
                 self.status = problem;
@@ -224,15 +253,25 @@ fn manage(start: &StartScreen, campaign: &SavedCampaign) -> Vec<UiChild> {
     }
     if start.renaming.as_ref() == Some(&campaign.file) {
         let buttons = vec![
-            small("Save name", format!("Save the new name of {name}"), UiState::rename_campaign),
-            small("Cancel", format!("Keep the name {name}"), UiState::stop_rename),
+            small(
+                "Save name",
+                format!("Save the new name of {name}"),
+                UiState::rename_campaign,
+            ),
+            small(
+                "Cancel",
+                format!("Keep the name {name}"),
+                UiState::stop_rename,
+            ),
         ];
         return vec![crate::fields::field(RENAME, "New name"), row(buttons)];
     }
     let held = campaign.clone();
     let keep = campaign.shared.is_none().then(|| devices::keep(campaign));
     let mut buttons = vec![
-        small("Rename", format!("Rename {name}"), move |ui| ui.begin_rename(&held)),
+        small("Rename", format!("Rename {name}"), move |ui| {
+            ui.begin_rename(&held)
+        }),
         small("Put away", format!("Put away {name}"), move |ui| {
             ui.ask_start(StartRequest::PutAway(file.clone()));
         }),
@@ -276,7 +315,10 @@ fn choice(label: &'static str, request: StartRequest) -> UiChild {
 fn saved(campaign: &SavedCampaign) -> UiChild {
     let file = campaign.file.clone();
     let name = campaign.name.clone();
-    let warning = campaign.shared.as_ref().and_then(|shared| shared.warning.clone());
+    let warning = campaign
+        .shared
+        .as_ref()
+        .and_then(|shared| shared.warning.clone());
     Box::new(clickable(
         el(
             "button",
@@ -298,12 +340,25 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
     let start = ui.start.as_ref()?;
     let mut held = vec![
         line("start-title", "Isocosm"),
-        line("start-sub", "Build a world with friends, then play in it together."),
+        line(
+            "start-sub",
+            "Build a world with friends, then play in it together.",
+        ),
         line("start-head", "Your campaigns"),
+        row(vec![small(
+            "Meres",
+            "Choose a campaign shelf or browse its graph".into(),
+            |ui| {
+                ui.request_mere = true;
+            },
+        )]),
     ];
     let (away, near): (Vec<_>, Vec<_>) = start.campaigns.iter().partition(|held| held.away);
     if near.is_empty() {
-        held.push(line("start-sub", "None yet. Make your first one on the right."));
+        held.push(line(
+            "start-sub",
+            "None yet. Make your first one on the right.",
+        ));
     }
     for campaign in near {
         held.push(saved(campaign));
@@ -328,7 +383,10 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         }
     }
     held.push(line("start-head start-join", "Join a friend's table"));
-    held.push(line("start-sub", "A friend is hosting. You will need the invitation they sent you."));
+    held.push(line(
+        "start-sub",
+        "A friend is hosting. You will need the invitation they sent you.",
+    ));
     held.push(choice("Join a friend's table", StartRequest::Join));
     let name = el(
         "div",
@@ -347,32 +405,56 @@ pub(crate) fn root(ui: &UiState) -> Option<UiChild> {
         line("start-label", "Name"),
         Box::new(name),
         line("start-label", "Rules"),
-        choices(editions, start.edition, |start, index| start.edition = index),
+        choices(editions, start.edition, |start, index| {
+            start.edition = index
+        }),
         line("start-label", "Empty land to build on"),
         choices(lands, start.land, |start, index| start.land = index),
     ];
     if !start.worlds.is_empty() {
-        make.push(line("start-label", "Or a place with people already living there"));
-        make.push(choices(worlds, made.unwrap_or(usize::MAX), |start, index| {
-            start.land = start.lands.len() + index;
-        }));
+        make.push(line(
+            "start-label",
+            "Or a place with people already living there",
+        ));
+        make.push(choices(
+            worlds,
+            made.unwrap_or(usize::MAX),
+            |start, index| {
+                start.land = start.lands.len() + index;
+            },
+        ));
     }
     if made.is_none() {
         make.push(line("start-label", "Size"));
-        make.push(choices(SIZES.iter().map(|(label, _)| *label), start.size, |start, index| {
-            start.size = index;
-        }));
+        make.push(choices(
+            SIZES.iter().map(|(label, _)| *label),
+            start.size,
+            |start, index| {
+                start.size = index;
+            },
+        ));
         make.push(line("start-label", "Living world"));
-        make.push(choices(["Off", "On"].into_iter(), usize::from(start.living), |start, index| {
-            start.living = index == 1;
-        }));
-        make.push(line("start-saved", "Plants and creatures live, move and die as time passes at the table."));
+        make.push(choices(
+            ["Off", "On"].into_iter(),
+            usize::from(start.living),
+            |start, index| {
+                start.living = index == 1;
+            },
+        ));
+        make.push(line(
+            "start-saved",
+            "Plants and creatures live, move and die as time passes at the table.",
+        ));
     }
     make.push(line("start-label", "Where to keep it"));
     let places = ["This device only", "All my devices"].into_iter();
-    make.push(choices(places, usize::from(start.keeps_everywhere()), |start, index| {
-        start.everywhere = Some(index == 1);
-    }));
+    make.push(choices(
+        places,
+        usize::from(start.keeps_everywhere()),
+        |start, index| {
+            start.everywhere = Some(index == 1);
+        },
+    ));
     make.push(go("Make campaign", UiState::create_campaign));
     make.push(line("start-status", ui.status.clone()));
     let columns = (
@@ -392,7 +474,9 @@ impl UiState {
     }
 
     pub fn start_name(&self) -> &TextInput {
-        self.start.as_ref().map_or(&self.vtt_action_payload, |start| &start.name)
+        self.start
+            .as_ref()
+            .map_or(&self.vtt_action_payload, |start| &start.name)
     }
 
     pub fn start_name_mut(&mut self) -> &mut TextInput {
@@ -414,7 +498,11 @@ mod tests {
             file: format!("{name}.cosm"),
             ..Default::default()
         });
-        ui.start = Some(StartScreen::offering(campaigns.collect(), Vec::new(), Vec::new()));
+        ui.start = Some(StartScreen::offering(
+            campaigns.collect(),
+            Vec::new(),
+            Vec::new(),
+        ));
         ui
     }
 
@@ -436,7 +524,10 @@ mod tests {
         ui.fields.set(RENAME, " Harrow Vale ");
         ui.field_entered(RENAME);
         let start = ui.start.as_ref().unwrap();
-        let wanted = StartRequest::Rename { file: "Vale.cosm".into(), name: "Harrow Vale".into() };
+        let wanted = StartRequest::Rename {
+            file: "Vale.cosm".into(),
+            name: "Harrow Vale".into(),
+        };
         assert_eq!(start.request, Some(wanted));
         assert!(start.renaming.is_none());
         assert_eq!(ui.fields.text(RENAME), "");

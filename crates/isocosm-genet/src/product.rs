@@ -55,7 +55,7 @@ impl Product for Isocosm {
     fn after_wake(&mut self, ctx: &mut Ctx<'_>) {
         let mut app = self.0.borrow_mut();
         let shown = app.family_table.is_some() || app.family_guest.is_some();
-        if shown || app.devices.changed() {
+        if shown || app.devices.changed() || app.devices.waiting() || ctx.runner.state().mere.visible() {
             app.after_dispatch(ctx);
         }
     }

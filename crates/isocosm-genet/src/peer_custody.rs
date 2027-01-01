@@ -49,13 +49,15 @@ fn declaration(hosting: bool, records: bool) -> AppDeclaration {
 pub(crate) fn for_devices() -> AppDeclaration {
     let mut declared = declaration(true, false);
     declared.routes.extend(["reservoir", "mere/worlds"].map(NamePattern::exact));
+    declared.routes.push(NamePattern::prefix("mere/worlds/"));
     declared
 }
 
 /// What listing a campaign's community asks of Djinn, with what this
 /// application asks already.
 pub(crate) fn for_communities() -> AppDeclaration {
-    let mut declared = for_devices();
+    let mut declared = declaration(true, false);
+    declared.routes.extend(["reservoir", "mere/worlds"].map(NamePattern::exact));
     declared.routes.push(NamePattern::exact("mere/communities"));
     declared
 }
@@ -155,6 +157,19 @@ mod tests {
         let mine = owned(held(), None).unwrap().signer.master_public_key().to_bytes();
         assert!(owned(held(), Some(mine)).is_ok());
         assert_eq!(owned(held(), Some([7; 32])).err().unwrap(), ANOTHER);
+    }
+
+    #[test]
+    fn personal_shelves_do_not_grant_community_access_or_the_converse() {
+        let can = |app: AppDeclaration, route: &str| {
+            app.routes.iter().any(|pattern| pattern.matches(route))
+        };
+        let shelf = "mere/worlds/585c9031-d33c-4a23-920f-7b1ebd2dc8c0";
+        assert!(can(for_devices(), shelf));
+        assert!(!can(for_devices(), "mere/communities"));
+        assert!(can(for_communities(), "mere/communities"));
+        assert!(!can(for_communities(), shelf));
+        assert!(!can(for_communities(), "mere/communities/private"));
     }
 
     #[test]

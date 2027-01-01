@@ -15,6 +15,9 @@ fn named(press: &KeyPress, want: NamedKey) -> bool {
 }
 
 pub(crate) fn key_intercept(runner: &mut Runner, press: &KeyPress) -> bool {
+    if runner.state().mere.visible() || runner.state().mere_confirm || runner.state().mere_waiting {
+        return false;
+    }
     if let Some((_, lane)) = focused_lane(runner) {
         if named(press, NamedKey::Escape) {
             match lane {
@@ -68,21 +71,17 @@ pub(crate) fn init(
     app.devices.start(wake.callback());
     let mut ui = UiState::default();
     ui.appearance = app.pack_appearance.clone();
-    let hosting = matches!(app.net_intent, None | Some(NetIntent::Host));
-    if let Some(name) = app.campaign_arg.take().filter(|_| hosting) {
-        app.open_named(&mut ui, &name);
-    }
     let invited = matches!(app.net_intent, Some(NetIntent::Join(_) | NetIntent::ResumeHandoff(_)));
-    if app.family_table.is_none() && ui.start.is_none() && !invited {
-        app.offer_start(&mut ui);
-    }
+    ui.mere_waiting = app.devices.waiting() && !invited;
     let (width, height) = window.inner_size();
     let device = window.scale_factor() as f32;
     let available = (width as f32 / device, height as f32 / device);
     let zoom = cambium_genet_winit_host::fit_zoom(WINDOW_DESIGN_SIZE, available);
     ui.viewport = board_viewport((available.0 / zoom, available.1 / zoom), Some(window), zoom);
     app.last_viewport = ui.viewport;
-    crate::peer_session::start(&mut app, &mut ui);
+    if !ui.mere_waiting {
+        app.launch_table(&mut ui);
+    }
 
     Init {
         state: ui,
@@ -97,6 +96,19 @@ pub(crate) fn init(
 }
 
 impl App {
+    /// A personal --campaign and a hosted table must wait for the same
+    /// address as the shelf. An invitation has its own authority.
+    pub(crate) fn launch_table(&mut self, ui: &mut UiState) {
+        let hosting = matches!(self.net_intent, None | Some(NetIntent::Host));
+        if let Some(name) = self.campaign_arg.take().filter(|_| hosting) {
+            self.open_named(ui, &name);
+        }
+        if self.family_table.is_none() && ui.start.is_none() && hosting {
+            self.offer_start(ui);
+        }
+        crate::peer_session::start(self, ui);
+    }
+
     pub(crate) fn sync_viewport(&mut self, ctx: &mut Ctx<'_>) {
         let viewport = board_viewport(ctx.logical_size, ctx.window, ctx.ui_zoom);
         if self.last_viewport == viewport {
