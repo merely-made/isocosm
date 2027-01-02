@@ -17254,9 +17254,10 @@ the later sections derive from, not rules; new rules are numbered by Mark.
       C. Let minds develop different expectations about silence, uncertainty and the reliability of their information.
       Recommendation: 7A+C and 8A+C.
       Mark: "Merge 7 and 8 into one rule: learn from the gap between what was expected and what was actually observed. 7A is already ruled (case 1605), so only 7C is open, and I'd say yes to it. Today a creature marks down any walk that hasn't paid off within 12 ticks, which teaches it not to travel."
-      Outcome: refines record.3. Q7 and Q8 merged; 7A applies under 1605, 7C added. Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure. Bound shared credit as already ruled, including the option to defer. A learner can notice a missing reply where it could have heard one. Losing contact leaves the outcome unknown. A sequence is not an extra copy of the reward. This is one answer, not a separate vote on Q8.
+      Mark clarified: "7C and 8AC as one rule: learn from the gap between expected and observed (7A is case 1605)."
+      Outcome: refines record.3. Q7 and Q8 share one rule. 7A applies under 1605. Under 7C, learn a strategy and its steps within the same bounded credit, including the option to defer. Under 8A+C, penalize a missed expectation the learner could observe. Otherwise leave it unresolved or let it fade. Minds can differ in what silence, uncertainty and the reliability of a source lead them to expect. Elapsed time alone is not evidence of failure.
 
-      Links: area Record and history · draws on 1575, 1591, 1593, 1605, schema.6, composition-and-behavior D40 · plans composition-and-behavior, sim, daily-settlement, cosmograph-architecture, cosmograph-simplification · summary Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
+      Links: area Record and history · draws on 1575, 1591, 1593, 1605, schema.6, composition-and-behavior D40 · plans composition-and-behavior, sim, daily-settlement, cosmograph-architecture, cosmograph-simplification · summary Learn strategies and steps from expected versus observed outcomes. Penalize an observable miss, not a timeout. Minds may interpret silence differently.
 
 1615. **When a composite begins.**
       2027-01-02. Genetic instructions and recursive agency, implementation round 3, Q9. When is a new composite individual born?

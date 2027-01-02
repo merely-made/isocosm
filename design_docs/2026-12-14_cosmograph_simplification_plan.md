@@ -542,7 +542,13 @@ fragmentation without a mind, or communication among separate members.
 Distinguish the split itself from [physical loss of a memory](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies).
 Both successors receive what was still remembered at division, including
 dormant responses and open expectations. [Current division](../shared/cosmograph/src/knowing/division.rs)
-carries the pending act to the new fragment. Distinguish what the act led the
+carries skills, places, held notes, learned preferences and the pending
+act. [Divided vitals](../shared/cosmograph/src/genome/vitals.rs) carry
+learned smells and unresolved tastes only for a shared mind. The
+locally tested repair covers direct, staged and daily injury splits.
+Only the original still contributes prior practice to the cultural
+pool (1340). Do not infer a subject from two similar bodies.
+Distinguish what the act led the
 mind to expect from authority to continue acting. The former travels
 to both successors under 1411; a selected journey or claim does not
 duplicate. Track subsequent evidence, access, damage and learning separately.
@@ -662,6 +668,12 @@ Owners: `execute.rs`, `stage/`, `journal.rs`, `history.rs`, `simulation/witness.
 
 ## Findings
 
+- **2027-01-02.** Local additions to the [direct cut tests](../shared/cosmograph/tests/harm/division.rs)
+  check credit alongside separate reports and failed publication.
+  Staged and daily checks distinguish a sibling from an ordinary newborn in one action and
+  preserve a pending taste across a save. The daily test supplies the
+  later sensation to one successor, not a general model of expectations.
+
 **2026-12-22 · D20–D21.** In the [inhabited geography runs](../mesocosm/design_docs/2026-09-18_sim_prior_art_brief.md#inhabited-geography),
 70.4 million of 1.61 billion members remained after 512 advances in the
 mixed stress run. This measures attrition in that fixture. It supplies
@@ -726,9 +738,9 @@ rule or evidence that arbitrary processes can share one grouping.
 
 ## Progress
 
-- **2027-01-02.** Applied 1411 to unfinished learning and 1614 to 1617 to
-  continuing subjects. Design only, except that division now carries
-  the act waiting on its result to both halves.
+- **2027-01-02.** Tested 1411 and 1340 in isolation on all three injury paths.
+  Formation, recognition, reciprocal integration and fusion under 1614
+  to 1617 remain [work for Composition](2026-12-28_composition_and_behavior_plan.md#a-subject-made-of-subjects).
 
 - **2027-01-01.** Applied 1597, 1600 and 1606 to establishing detail,
   returning members and retaining evidence. Design only.

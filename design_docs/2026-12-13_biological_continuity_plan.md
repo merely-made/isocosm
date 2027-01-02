@@ -1,8 +1,9 @@
 # Biological continuity across bodies, lineages and regions
 
 **Status · 2027-01-02:** [Inherited instructions](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
-reuse A2, A4 and P1 (1609, 1610). Scoped movement is partly built; general structural
-variation is a target. B1–B4 implemented (1338–1342). B5–B6 have
+reuse A2, A4 and P1 (1609, 1610). [Genome rows](2026-12-28_composition_and_behavior_plan.md#the-genome-as-built)
+can already vary. Scoped movement is partly built; recombination and
+general structural variation across Grow and the other rows remain targets. B1–B4 implemented (1338–1342). B5–B6 have
 [implementation briefs](#implementation-plan-and-agent-briefs) for
 cases 1353–1365 and 1372–1387. I0 and row 1 implement evidence, scoped
 practice and shared transport in opt-in worlds. See [Progress](#progress)
@@ -523,6 +524,15 @@ Account for each instruction copied, even one that remains dormant.
 Separately charge what is expressed and limit the influence of repeated
 inputs. A2 can share the compiled recipe; it cannot share a birth's payment.
 
+**Current boundary.** [Mutation](../shared/cosmograph/src/genome/mutate.rs)
+already varies rates, steadiness and linked rows. Keep those draws with
+the birth. [Newborn vitals](../shared/cosmograph/src/genome/vitals.rs)
+inherit the effective program and owe a copying charge. [Collection](2026-12-28_composition_and_behavior_plan.md#implementation-decisions-against-main-2027-01-02)
+and the link to a particular developed use remain incomplete. At division
+preserve the learner's experience on both sides but do not add the
+pre-cut practice twice to [P1's input](../shared/cosmograph/src/lineage/drift/pool.rs)
+(1340, 1411). New practice can earn credit independently.
+
 **Proposed integration with Composition D24, D25, D35 and D36.** The same stable
 addresses below must identify an inherited use, including both ends of a
 connection. Carry linked sets and their source through crosses. Distinguish
@@ -990,7 +1000,9 @@ checks that adding a trait alone does not install a work process.
 
 ## Progress
 
-- **2027-01-02.** Applied 1609 and 1610 to A2 and A4. Design only.
+- **2027-01-02.** Applied 1609 and 1610 to A2 and A4. Distinguished
+  inherited genome variation from integration still owed. Linked the
+  pending division fix to single credit for prior practice (1340).
 
 - **2027-01-01.** Connected A2, A4 and P1 to instruction inheritance
   and corrected the movement baseline. The pause on rows 2 to 4 stands.

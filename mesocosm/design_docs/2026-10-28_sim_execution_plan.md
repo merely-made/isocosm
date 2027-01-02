@@ -1003,6 +1003,19 @@ An urgent signal can bring forward an equipped mind's next deliberation,
 consuming it. Charge recovery and preserve the benefits and costs of
 vigilance on the minute, ring and daily paths.
 
+**Implementation boundary, 2027-01-02.** [Minute responses](../../shared/cosmograph/src/genome/minute.rs)
+and [daily bodies](../../shared/cosmograph/src/population/dynamics/day/bodies.rs)
+already share a genome step. The former attempts processes; the latter
+samples contacts after awards. Neither displaces a scheduled deliberation.
+At an affected contact keep the elapsed work and resolve or interrupt
+the outstanding claim. Carry the accepted debit and next eligible time
+across a change of method. Contrast a refused debit with a paid one;
+the fraction left by `Vitals::due` alone cannot distinguish them.
+At [division](../../shared/cosmograph/src/knowing/division.rs) copy the
+shared experience to both learners, not the right to act or a second
+payment. This needs [changes to the callers](../../design_docs/2026-12-28_composition_and_behavior_plan.md#where-the-implementation-rulings-stand),
+not a fifth execution record.
+
 **Proposed fields.** Within the existing order of effects reconcile
 arrivals and settle old rates up to the boundary before changing them.
 
@@ -1579,7 +1592,8 @@ Remembered per-part hashes make that proportional to what changed.
 ## Progress
 
 - **2027-01-02.** Applied 1612 and 1613 to E6c gates and displaced decisions.
-  The four proposed records remain here. Design only.
+  Reconciled the shared genome step with actual payment and contact
+  timing. The four execution records remain proposals here.
 
 - **2027-01-01.** Applied 1597 to 1599, 1603 and 1607 to E6c. Specified
   bid order, contingency boundaries and timing controls. Design only.

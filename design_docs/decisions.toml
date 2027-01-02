@@ -9535,7 +9535,7 @@ plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlemen
 title = "Learning from expectation and observation"
 source = "design_docs/2026-09-18_wing_design_plan.md"
 area = "Record and history"
-summary = "Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure."
+summary = "Learn strategies and steps from expected versus observed outcomes. Penalize an observable miss, not a timeout. Minds may interpret silence differently."
 draws_on = ["1575", "1591", "1593", "1605", "composition-and-behavior D40", "schema.6"]
 plans = ["composition-and-behavior", "cosmograph-architecture", "cosmograph-simplification", "daily-settlement", "sim"]
 
@@ -10118,7 +10118,7 @@ draws_on = ["1613"]
 title = "Q7 and Q8: Learning from expectation and observation (2027-01-02), refines record.3; promoted to case 1614"
 source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
 area = "Record and history"
-summary = "Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure."
+summary = "Learn strategies and steps from expected versus observed outcomes. Penalize an observable miss, not a timeout. Minds may interpret silence differently."
 draws_on = ["1614"]
 
 [decisions."composition-and-behavior D41"]

@@ -1,6 +1,6 @@
 # How worlds are composed and creatures learn
 
-**Status · 2027-01-02: plan, with the genome built.** Cases 1557 to 1560, 1563, 1572 to 1578,
+**Status · 2027-01-02: in progress.** Cases 1557 to 1560, 1563, 1572 to 1578,
 1581 and 1582 clarify G, L and S. Cases 1585 and 1586 permit
 individual composition and interacting payloads. [D24 to D33](#genetic-instructions-and-recursive-agency)
 settle the [five instructions](#five-genetic-instructions), what can evolve,
@@ -11,9 +11,10 @@ falls under 1411. The [implementation plan](#implementing-the-instructions-and-r
 maps them to code, [catalogue translation](#translating-the-catalogue)
 and [removals](#what-can-go). Its proposed mechanisms also apply
 [Cosmograph rounds 8 to 10](2026-12-31_cosmograph_architecture_plan.md#implementation-rulings-for-rounds-8-to-10).
-The rulings are not claims of delivery. As of 2027-01-02
-[the genome](#the-genome-as-built) is built and on in new starter worlds
-(D44, D45; cases 1618 and 1619), with D34, D35, D36 and D38 in it.
+[The genome](#the-genome-as-built) runs in new starters (D44 and D45,
+1618 and 1619). See [the implementation audit](#where-the-implementation-rulings-stand)
+for the parts of D34 to D43 that run today and the remaining obligations.
+The repair under 1411 passed local tests and awaits integration.
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -208,8 +209,12 @@ Mark's answer:
 >
 > The genome build already follows A on 1, 2, 3 and 5, so agreeing there costs little rework.
 
-The outcomes below apply that answer. The last sentence reports a build,
-not a finding about the checked-in simulator.
+Mark's clarification of that answer, including the options on silence:
+
+> 1A. 2AC with a small copying cost per instruction. 3AC with a ceiling on duplicated inputs into a choice. 4AC, with B for particles. 5AC. 6AC, where an early decision uses up the next one and vigilance pays off in places run by the day. 7C and 8AC as one rule: learn from the gap between expected and observed (7A is case 1605). 9A, dated from the first report in and decision out, recognized once it lasts. 10AC, where two systems are one subject when each is bound by the other's commitments and can draw on its memory. 11 is covered by case 1411, so fix the code. 12AC.
+
+This clarifies D40 and applies 1411. [Build status](#where-the-implementation-rulings-stand)
+is a separate question from which choices govern.
 
 **Round 1. From genome to organism.**
 
@@ -239,9 +244,9 @@ not a finding about the checked-in simulator.
 
   Links: area Directing and play · draws on 1613 · summary An equipped mind can use its next deliberation early on an urgent signal. Charge recovery. Costly vigilance must retain its opportunity to help under daily settlement too.
 
-- **D40, Q7 and Q8: Learning from expectation and observation (2027-01-02), refines record.3; promoted to case 1614.** Q7 and Q8 merged; 7A applies under 1605, 7C added. Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
+- **D40, Q7 and Q8: Learning from expectation and observation (2027-01-02), refines record.3; promoted to case 1614.** Q7 and Q8 merged; 7A applies under 1605, 7C and 8A+C together. Penalize an observable miss. Otherwise leave it unresolved or let it fade. Minds can differ in what silence, uncertainty and source reliability lead them to expect. Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
 
-  Links: area Record and history · draws on 1614 · summary Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
+  Links: area Record and history · draws on 1614 · summary Learn strategies and steps from expected versus observed outcomes. Penalize an observable miss, not a timeout. Minds may interpret silence differently.
 
 **Round 3. How agents compose.**
 
@@ -255,8 +260,7 @@ not a finding about the checked-in simulator.
 
 **Q11 dropped.** [Case 1411](2026-12-14_cosmograph_simplification_plan.md#decisions)
 already covers the shared past, including unfinished expectations.
-[Division](../shared/cosmograph/src/knowing/division.rs) carries the act still
-waiting on its result to both, as of 2027-01-02. It used to clear the copy's.
+The [implementation audit](#where-the-implementation-rulings-stand) distinguishes the three cut paths.
 
 - **D43, Q12: Conflicting habits at fusion (2027-01-02), refines record.3; promoted to case 1617.** A+C. Retain supported habits separately at fusion. Context, strength, reliability and current circumstances shape one decision. Experience can reconcile, specialize or suppress the responses.
 
@@ -274,21 +278,21 @@ waiting on its result to both, as of 2027-01-02. It used to clear the copy's.
 
 ## Implementing the instructions and recursive agency
 
-**2027-01-02 · Proposed implementation of D24 to D43.**
-Change what a recipe produces. Today a part can reach the simulator as
-a box of working cells with a food port. That is useful for a bite. It
-cannot tell a mind which sense noticed the meal, or whether the next
-bite would deliver the same thing. Preserve the connections that were
-used to build the part. Compile them for the existing world processes,
-body and chooser. Do the same for connections *between* subjects.
+**2027-01-02 · Implementation map.** The starter now runs the genome.
+The main gap is the connection between **where an instruction came
+from, what still supports it and who can use its result**. A line can
+give a body a bite dose. Removing the part that supplied the row
+doesn't remove that dose from the compiled program. The same distinction
+matters one level up: losing a messenger can cut off a report without
+dissolving the subject that would have acted on it.
 
-| Responsibility | Reuse on main | Change or supply | Insufficient by itself |
+| Responsibility | Reuse now | Change in that owner | Missing across owners |
 | --- | --- | --- | --- |
-| [Definition and variation](#from-catalogue-to-working-body) · D24, D25, D34 to D36 | Catalogue, development grammar, lineage and subclade, form parameters, birth cache | Inheritable instruction connections, source correspondence and validation of every use | A template, one port or a tag as the entire trait |
-| [Material and sensing](#one-contact-several-results) · D26, D27, D29, D37, D38 | Ledgers, transfers, conversions, physical routes, readings, event reach | Derived products and where they are, exposure, receptors and delayed signals | A matching good, defence score or smell radius as proof of delivery |
-| [Choice and learning](#one-contact-several-results) · D28 to D30, D39, D40 | Existing choices, bounded policies, movement, learning, motor control | Bind a perceived cue to an attempt, a learner and independently arriving feedback | A better mood or larger holding as the only teaching signal |
-| [A subject made of subjects](#a-subject-made-of-subjects) · D30 to D33, D41 to D43, case 1411 | Individuals, agreements, procedures, held knowledge, division | Continuing distributed decisions, scoped support, transfer of faculties and continuity | A cohort, a lineage key, common motion or common reward as a mind |
-| [Execution and recovery](#one-implementation-at-several-resolutions) · all | Scheduler, minute and daily operators, journal, save and witness | Shared compiled methods, live exceptions, transition and resumption of work | Independently defined background biology and learning |
+| [Grow and descent](#from-catalogue-to-working-body) | Catalogue, grammar, form parameters, lineage genome, per-body variant, birth cache | Keep each use, not just a set of trait and effect keys. Bind expansion paths to living parts. | Correspondence through injury, repair, stage changes and recombination; one support check for generation, authors, evolution and preview. |
+| [Produce and React](#one-contact-several-results) | Compiled rows, levels, gut and carried doses, place emissions, material ledgers | Distinguish a reusable dose profile from an exhaustible amount. Charge actual copies and expression against real resources. | Conserved mixtures, sampled particles, located deposits, interdependent transfers and operating conditions. |
+| [Respond and Wire](#one-contact-several-results) | Triggers, urges, bounded taste credit, existing choices and motor circuit | Bind a cue to a receptor, a decision owner, a dated attempt and what that learner observed. | Paid early deliberation across clocks, comparison with expectations, strategy credit and correction. |
+| [Subjects composed of subjects](#a-subject-made-of-subjects) | Personal knowledge, relations, agreements, institutions and the specific division path | Bind each decision to its working contributors, obligations and authority. | Detect continuing organization, route reports and returns, distinguish overlap from integration, carry state through turnover and fusion. |
+| [Execution and recovery](#one-implementation-at-several-resolutions) | Shared program and step, counted bodies, scheduler, journal and save | Reconcile contacts, interrupted work and exceptional members at their actual dates. | Selective refinement, jointly settled claims and continuation of duties and learning across changes of detail. |
 
 These are changes to [composition](#g-procedural-composition),
 [developmental control](#m-developmental-control),
@@ -300,64 +304,22 @@ approved Rust types or save formats.
 
 ### The genome as built
 
-**Reading, not ruled**, except D44 and D45. Every living line in a new
-starter world has a genome, and every body carries vitals
-([module](../shared/cosmograph/src/genome/mod.rs)). A founding with
-`genome: None` has neither, and old saves keep their rules.
+**In code, 2027-01-02.** [Founding](../shared/cosmograph/src/genome/found.rs)
+installs the genome for new starters with ecology and bodies. A founding
+with `genome: None` still uses the older rules. D44 sets sixteen levels
+per body with eight shared; D45 establishes whole numbers of members
+per representative body. Particular numbers below describe the current
+settings, not further rulings.
 
-| Piece | Where | What it holds or does |
-| --- | --- | --- |
-| Chemicals | [chemicals.toml](../shared/cosmograph/datasheets/genome/chemicals.toml), copied into `rules.genome` | The eight shared levels: fuel, water, nutrient, scarce, hurt, alarm, calm, growth. Twelve kinds a line can draw from, each with how it passes, clears, fades outside, and which level it moves. Four the world puts about: aged, fibre, carrion, dung. A world may rename or renumber any of it. |
-| Rows | [rows.toml](../shared/cosmograph/datasheets/genome/rows.toml) | One entry for each of the 148 catalogue traits and effects and for the founding's other genes, parts and processes. An entry gives its rows, or names what carries it out (`by`), or names what the world lacks (`wants`). |
-| Genome | `Lineage::genome`, `Vitals::own` | The line's rows and the chemicals it drew, shared by every body. A body whose rows changed at birth holds its own; its young inherit it, and a new lineage founded by it takes it. |
-| Program | `genome/compile.rs` | The rows resolved to indices once per genome. |
-| Vitals | `Cohort::vitals` | Sixteen levels, doses in the gut and in the body, up to eight memories, what the body is doing. |
-| Step | `genome/step.rs` | One pass of Produce, React, the chemicals' own fading, and Respond, every `step` ticks: ten, or `quick` (one) where real lifespans are off. The minute scheduler and the day step call the same function. The day step skips ahead over stretches in which nothing changes. |
-
-**Grow** stays the development grammar and [FormGenome](../shared/cosmograph/src/lineage/form.rs).
-The four other instructions are the rows. Fuel, water, nutrient and scarce
-are readings of the ledger and the place. A row that would write one is
-refused, so chemistry cannot make matter. What a chemical costs is owed
-in matter and paid through `genome:keep-N`, body to soil.
-
-**What the rows now decide.**
-
-- *Poison and toughness.* Flesh, skin and bite carry doses. The old
-  comparison of a toxin's strength with a gut's tolerance, and the fixed
-  wounds for tough and spoiled food, give way where the genome is on.
-  Spines and armour stay as they were.
-- *Harm, healing, breeding, sleep, shedding, shutting down.* `Respond`
-  asks for them. The existing processes carry them out, and the breeding,
-  healing and production processes wait until the body is ready.
-- *Choice.* `Wire` adds to the score of eating, resting, moving and
-  giving, scaled to the needs already there. A way out of a place scores
-  by how it smells next to here.
-- *Taste.* A body remembers what it ate by sixteen bits of smell, from
-  the chemicals in it and a mark of the line's own. Relief and hurt are
-  credited over its last four meals, bounded (1591, 1605). A bad memory
-  spreads to what smells alike. A hungry body refuses less. Young take a
-  third of each memory. A piece split from a body keeps its levels, and
-  every memory where the line carries `mind:shared` (1411).
-- *Air and ground.* What bodies give off stays in the place, fades, and
-  reaches the next place at a quarter strength. Stunters in the ground
-  hold back the growth of whatever takes them up, except their maker.
-
-**Change between generations.** Twenty births in a thousand change a
-founding line: a number, a copy, a loss, a new connection, a control, a
-stage, how steady a row is, how often the line changes, or the chemical
-itself. The rate and the costs are settings. A change that is malformed is redrawn. One that
-is merely bad is kept (D25).
-
-**By the day.** A body standing for many is one body: it ate or it did
-not, and it was bitten or it was not. Refusals and hiding weigh on who
-eats whom. Past the cap the two bodies closest in age, levels and memory
-join, and a changed genome joins last (D7 of
-[daily settlement](2026-12-24_daily_settlement_plan.md#decisions) still
-draws the survivor by head count). Bodies nobody follows do remember what
-made them ill. That reads
-[daily-settlement D5](2026-12-24_daily_settlement_plan.md#decisions) as
-ruling out a stand-in for the player's teaching, not a bad meal.
-`learns_by_the_day: false` turns it off.
+| What runs | Ownership and limits |
+| --- | --- |
+| [Grow](../shared/cosmograph/src/lineage/form.rs) | Development and form still build the parts. Grow is **not** a fifth variant in [Gene](../shared/cosmograph/src/genome/row.rs). The other four instructions run alongside that grammar. |
+| [Assembly](../shared/cosmograph/src/genome/sheet.rs) | Five base entries plus founding and repertoire keys feed `Draft`. [Rows](../shared/cosmograph/datasheets/genome/rows.toml) supply executable instructions. `by` describes another implementation; `wants` names a missing operation. Neither generates code. |
+| [Chemistry](../shared/cosmograph/datasheets/genome/chemicals.toml) | Fuel, water, nutrient, scarce, hurt, alarm, calm and growth are shared. The first four read existing holdings or conditions; rows cannot write these readings. Lines draw particular chemicals; the world also names aged, fibre, carrion and dung. |
+| [Inheritance and state](../shared/cosmograph/src/genome/vitals.rs) | `Lineage::genome` is shared. `Vitals::own` can override it and descend. `Cohort::vitals` carries levels, gut and carried doses, traces, memories, activity and debt. The [program](../shared/cosmograph/src/genome/compile.rs) resolves rows to local indices on demand. Save the facts, rebuild the program. |
+| [Produce, React and Respond](../shared/cosmograph/src/genome/step.rs) | One step updates chemistry, decay and responses. [Minute](../shared/cosmograph/src/genome/minute.rs) and [day](../shared/cosmograph/src/genome/day.rs) both call it. Day can skip steady stretches. A response requests work through existing operations or affects readiness. It is not a grant. |
+| [Contact](../shared/cosmograph/src/stage/staged/meal/taste.rs) | With the genome enabled, flesh, skin and bite supply doses; tough or spoiled food can expose the eater. Spines and armour remain physical. Air and ground emissions can affect neighbours. A chemical profile is not an inventory of matter. |
+| [Wire](../shared/cosmograph/src/genome/choice.rs) and [taste](../shared/cosmograph/src/genome/memory.rs) | Urges modify existing choices. Routes can differ by smell. Relief and hurt distribute credit across up to four **distinct recent smells**; repeats refresh a trace. Up to eight learned values influence similar smells. A newborn receives attenuated preferences, not pending tastes. |
 
 **Seeing it.** Mesocosm's side panel shows the
 [insides](../mesocosm/crates/mesocosm-views/src/insides.rs) of the creature
@@ -368,32 +330,52 @@ by smell and which rows are at work. A button hides it, and so does
 by a passing event, such as a meal, shows only through what the body is
 doing.
 
-**Still open.** Recombination: births have one parent. A row keeps
-working when the part it came with is lost. A host's own chemistry does
-not yet reach the stock living in it. Digging, soil depth, fire, far
-winds, riding on another body and a chase still have no world operation;
-their entries say so under `wants`.
+**What the reading establishes.** Use the program's row index for
+inspection. It identifies an instruction in this compiled genome, not
+a lasting address for a particular organ. A current reading is not
+evidence that a transfer was granted, a mind noticed it or a different
+subject may see it.
 
-**What is in it.** How the build stands against
-[D34 to D43](#implementation-rulings-for-the-five-instructions-and-recursive-agency):
+### Where the implementation rulings stand
 
-| Ruling | In the build |
-| --- | --- |
-| D34, pairing limits | Any entries combine. Only a row that makes matter, names a chemical the world lacks or overruns the sixteen levels is refused. |
-| D35, chances to change | A genome carries how often it changes, and that changes too. A row has a steadiness from -3 to 3, shared by the rows that came together: each step halves or doubles its chance. Linked rows copy, go and steady as a group. `copying` is owed for each row at every birth, so idle rows are not free cover. |
-| D36, copied rows | Each copy acts and is paid for. All rows that put one chemical in one place share an `outlet`. A row may be `lifted` or `held` by any level a body carries. Copied senses sway a choice no further than `pull`, the most one can. |
-| D37, mixing | No running code draws from a mixed holding yet. Flesh, skin and bite are separate deposits. |
-| D38, conditions | Read at each step. What a body already took goes on acting, and a row set off by taste or smell always pays. |
-| D39, early decisions | Not built. Urges wait for the next decision. |
-| D40, credit | Food memory splits one bounded credit over the last four meals, and learns only from relief or hurt it felt. Expectation is not built. |
-| D41 to D43 | Not built here. |
-| 1411, division | Both halves of a shared mind keep every food memory, the meals not yet judged and the act still waiting on its result. Each judges them by what happens to its own body. |
+**Built** means the named path exists. **Still owed** describes work or
+a test of the ruling, not an additional decision. The detailed contracts
+below are implementation proposals except where marked ruled.
 
-**Done when** every catalogue entry has an entry here, every starter line
-founds a valid genome, matter is conserved by the minute and by the day,
-a save resumes the same world, and the steps a day skips equal the steps
-taken singly. These are tests in
-[`genome/tests`](../shared/cosmograph/src/genome/tests/mod.rs).
+| Question | Built | Still owed and how to tell |
+| --- | --- | --- |
+| 1A · D34 | Generator pairing preferences are separate from catalogue references. The genome can combine entries outside those preferences. | Validate the supported **use**. An off-list combination with a working outlet should function; an on-list name without that outlet should fail explicitly. Entries alone do not demonstrate either result. |
+| 2AC · D35 | [Mutation](../shared/cosmograph/src/genome/mutate.rs) draws from an inherited rate per birth and weights the target by steadiness. Related rows can copy or disappear together. Newborn debt includes every copied row, silent or active. | Retain the bill through refusal and short payment, including a counted birth. Extend correspondence beyond contiguous row groups to Grow and recombination. Test silent filler against the same inherited budget. |
+| 3AC · D36 | Independent copies, level controls and an outlet limit exist. Wire bounds repeated reader-to-urge contributions with `pull`. | Bind limits to the actual shared outlet and sensory origin. Test two paths to one input against truly independent observations. Charge what was expressed. |
+| 4AC + B for particles · D37 | Separate dose locations and a [stock withdrawal](../shared/cosmograph/src/matter/stock.rs) primitive. | Carry mixed fractions across withdrawals, sample actual particles and debit the contacted deposit. Repeated small draws, a single draw and an interrupted transfer must account for every unit. |
+| 5AC · D38 | Stage, event, level and control checks exist; a swallowed dose can act later. Some contact profiles are fixed at compilation. | Bind catalogue conditions to delivery, reaction and continuation separately. Change a condition after initiation; only work still requiring it stops. |
+| 6AC · D39 | Readiness, hiding and movement responses exist on current clocks. | Move a real decision forward, spend the next opening once and charge vigilance and recovery. Compare a timely and a late alarm in both clocks, including a switch between them. |
+| 7C + 8AC · D40, 7A under 1605 | Bounded taste associations coexist with the older single pending act. | Compare expected and observed outcomes, including observable absence. Learn a sequence and its steps within the same credit. Silence outside coverage cannot punish travel. |
+| 9A · D41 | Entities and procedures can persist and receive information. | Retain the first report that elicited a decision, including deliberate inaction. Recognize only after persistence; save and restore between those dates. |
+| 10AC · D42 | Agreements and institutions already express particular obligations and authority. | Test memory access **and** binding commitments in both directions. One-way reporting, shared members or a common genome cannot merge two subjects. |
+| 11 · existing 1411 | [Direct wounds](../shared/cosmograph/src/harm.rs) and [staged cuts](../shared/cosmograph/src/stage/staged/harm.rs) pass pending acts and tastes to a living shared-mind fragment. One flag covers a whole action. [Daily hazards](../shared/cosmograph/src/population/dynamics/day/harm.rs) omit the handoff. | Integrate the locally tested repair: identify each birth at the cut, preserve both daily successors and offer past practice to culture once (1340). Extend the same rule to richer expectations and distributed subjects. |
+| 12AC · D43 | Individual habits and learned values exist. | Genuine fusion must preserve opposed habits with context, source, reliability and strength for one decision. Population merging is not mental fusion. |
+
+**Scale check.** The two clocks share a step, not a decision history.
+The [daily solver](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
+estimates meals and apportions outcomes to counted bodies. Disabling
+`learns_by_the_day` suppresses new daily tastes, not inherited preferences.
+[Grouping](../shared/cosmograph/src/population/dynamics/merge.rs)
+compares adjacent eligible candidates using age and vitals, penalizes
+different personal genomes and draws a representative by head count.
+A finite penalty does not protect an irreplaceable variant or a mind.
+Keep exact obligations separate from this sampling (D45, 1508).
+
+**Evidence boundary.** The [genome tests](../shared/cosmograph/src/genome/tests/mod.rs)
+exercise entry coverage, founding, mutation, limits, body responses,
+matter under both clocks and a steady skip. The [world comparison](../shared/cosmograph/src/genome/tests/world.rs)
+round-trips state into a clone; it is not full command replay.
+The local repair extends the [division tests](../shared/cosmograph/tests/harm/division.rs)
+to daily and mixed-action checks. Ordinary offspring, dead tissue and
+unshared fragments are controls. [Cultural absorption across
+save](#implementation-audit-2027-01-01) still fails its independent
+comparison. Use [the joint checks](#one-implementation-at-several-resolutions)
+for delivery of the whole plan.
 
 ### From catalogue to working body
 
@@ -415,11 +397,14 @@ Count shared construction once; distinct uses can share the same sensor.
 | Descent → Grow | Extend [effective development](../shared/cosmograph/src/lineage/continuity.rs) and [A2/A4](2026-12-13_biological_continuity_plan.md#plan-a-descent-and-effective-development) with linked instructions. Apply the actual scope, stage, inherited changes and field bounds before unfolding. Keep [form parameters](../shared/cosmograph/src/lineage/form.rs) for typed values, not the contents of a life. | Reordering leaves targets intact. Copying establishes a distinct origin. Recombining cannot redirect a local override by accident. An intact but useless pathway can be inherited. |
 | Grow → live occurrences | Use [development](../shared/cosmograph/src/development.rs), [ordinary births](../shared/cosmograph/src/meaning/births.rs), [provisioned births](../shared/cosmograph/src/stage/staged/births.rs) and M1. Associate each origin and expansion path with the realized part and its support. Resolve again after growth, injury, repair, graft or a stage switch. | A reused part address cannot revive an old state. Removing one path leaves other users of the part working. Transfer actual provisions once. A newborn inherits neither an unfinished thought nor personal motor compensation. |
 
-**What crosses the compiler boundary.** Extend `Lowered` with a table
-of operations indexed by kind and use. Derive each `Entry` and `Template`
-from it. Update `Lowered::validate`, which currently rejects kinds without
-a port. Move the test for live support out of the port-only path so a
-sense with no food port still requires working tissue.
+**What crosses the compiler boundary (proposal).** Extend `Lowered`
+with a table of operations indexed by kind and use. Derive each `Entry`
+and `Template` from it. Feed [Draft](../shared/cosmograph/src/genome/sheet.rs)
+the bound uses. Keep shared row **definitions** once, but attach each
+distinct use to its operation and source. Resolve a `by` reference to a
+real provider or report it as unbound. Keep `wants` diagnostic only.
+Update `Lowered::validate`, which currently rejects kinds without a
+port. A sense with no food port still requires working tissue.
 
 Keep the source address (definition revision, origin, site, use) for
 diagnostics and descent. At expression add the expansion path and the
@@ -455,7 +440,10 @@ groups under their inherited variability. Preserve [A4's bounded parameter chang
 Charge the birth for each instruction actually copied, including silent
 ones. Compare otherwise identical births with and without inert copies.
 Extra copies incur cost even with a warm cache. Splitting the same birth
-work across rows neither repeats the budget nor changes the bill.
+work across rows neither repeats the budget nor changes the bill. Keep the fractional
+remainder. Book a whole unit only against an accepted debit; if refused,
+keep the unpaid obligation or refuse the dependent work under its terms.
+Test empty reserves, retry, a cohort split and a save before collection.
 
 At expression, regulate each copy's demand before competing for live
 support. Two copies requesting three each from one outlet of capacity
@@ -553,7 +541,11 @@ If it deliberates early, mark the next ordinary opportunity spent on
 that subject or share. A second report cannot spend it again. Preserve
 this through [a change of clock](2026-12-24_daily_settlement_plan.md#physiology-between-decisions).
 Keep reflexes, already selected branches, ongoing effort and new
-deliberation distinct in [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together).
+deliberation distinct in [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together). In a
+daily span retain the exposed share, next due opportunity, readiness
+interval, debit and recovery end. Resolve the signal before an affected
+contest. Compare vigilant and unwarned shares under the same exposure:
+an early warning must be able to help before the day's losses are fixed.
 
 **Ruled (D40, 1605, 1607).** For one perceived improvement, bound the credit
 shared among plausible experiences by this learner's evidence. Some
@@ -567,10 +559,14 @@ or interruption can respond sooner at real cost, not by taking another turn.
 Compare the expected result with **what the learner could observe**.
 A missed call can count if it listened through the expected interval.
 Loss of contact is not an observed failure. Leave the association
-unresolved or let it fade. An equipped mind can learn the whole strategy
-and particular steps from that comparison, within the same credit limit.
+unresolved or let it fade. Vary the mind's expectations about silence
+with uncertainty and the reliability it attributes to a source. An
+equipped mind can learn the whole strategy and particular steps from
+that comparison, within the same credit limit.
 
-**Proposed.** Extend [Learned](../shared/cosmograph/src/schema/learned.rs) at the
+**Proposed.** Keep [taste traces](../shared/cosmograph/src/genome/memory.rs)
+as one fast association, not an independent award for the same relief.
+Extend [Learned](../shared/cosmograph/src/schema/learned.rs) at the
 [crediting point](../shared/cosmograph/src/directing/learn.rs). Index
 outstanding experience by learner and attempt, with the perceived cue,
 target features, expected outcome and interval, means of observation,
@@ -605,6 +601,16 @@ Add the missing link between the subject and what implements its
 decisions. Use [the same interface](#when-agents-make-another-agent)
 whether the implementation is one organ, cooperating members or an
 authorized office.
+
+**Proposed connection to Wire.** The genome can supply a receptor,
+a report route or a controller. It cannot identify the speaker, give
+consent or bind another life by itself. Resolve the actual participants
+and their working paths in state. Wire reads delivered observations
+and prior state. Send a request or exercise a granted control through
+the same process admission as an individual. Return the accepted result
+only to reachable learners. Repeat that interface between any adjacent
+levels; a subject can contribute to several others without pooling
+their memories. This is where recursion belongs, not in a population row.
 
 | Work to implement | Where it belongs | Boundary that must hold |
 | --- | --- | --- |
@@ -762,8 +768,9 @@ from dropping a required connection, rare life or obligation fails.
 draw algorithm, accounting units and size of the small copying charge,
 way to group duplicate inputs and value of the ceiling. Measure estimator
 error, processing and recovery times and the persistence interval for
-each kind of organization. D34 to D43 set the behavior, not these values
-or a universal chemical count, controller size or grouping threshold.
+each kind of organization. D44 sets sixteen levels with eight shared;
+that does not fix their meanings, the number of instructions, controller
+size or the grouping threshold.
 
 ## Phases
 
@@ -1132,7 +1139,11 @@ each as a *source of behavior* only when its replacement covers the uses
 on the right. This is a deletion test, not a claim that the proposed
 compiler runs.
 
-**Remove the duplicate decision, not its consumers.** In particular,
+**Remove the duplicate decision, not its consumers.** In particular, The genome
+already replaces some meal harm and supplies taste, urges and readiness.
+Keep those paths. Remove the second explanation for a particular effect
+only after its supported routes, consumers and inactive-genome rules
+are accounted for.
 [port activation](../shared/cosmograph/src/mosaic/ports.rs) checks live
 support, [nearby offers](../shared/cosmograph/src/directing/offers.rs)
 also use `serves_need`, and [guard](../shared/cosmograph/src/ecology/guard/read.rs)
@@ -1150,7 +1161,7 @@ letting both systems post changes.
 | Hand-listed good names in `exchange` and independent biological rules for each partnership | Compile offers, intake, conditions and costs from the same bindings. Keep [`supplies` and `bargain`](../shared/cosmograph/src/ecology/mutualism/partners.rs) as possible matchers, real carriers, simultaneous terms, physical transport, settlement, actual partners and reliance. The [16-good mask](../shared/cosmograph/src/process/port.rs) is not a body inventory limit. |
 | [`serves_need`](../shared/cosmograph/src/directing/choice.rs) guessing biological benefit from effect shape and a catch-all matter case | Compile the physical maintenance requirement, felt pressure via Respond and believed relief via Wire separately. Keep named needs, explicit account and campaign goals, welfare readings and actual conditions of survival. Hunger can be suppressed in a starving body. |
 | A fixed eight-input scorer as the only neural shape; one [pending act](../shared/cosmograph/src/schema/learned.rs) as the whole explanation of delayed learning | Express the small scorer as one motif. Keep cheap direct weights and act biases when sufficient. Replace blanket expiry penalties with D40. Bind to perceived features, attempt, expectation and observed result under L2. Retain [learned differences](../shared/cosmograph/src/directing/learn.rs), [route knowledge and scoped movement](../shared/cosmograph/src/directing/movement/roads.rs), practice, teaching and authorized transmission. |
-| The lineage marker as the sole test for mind division | Preserve its existing meaning for historical records. Resolve actual organization through the same transition logic on both wound paths. Keep the checks for living successors, memory capacity and source identity. |
+| The lineage marker as the sole test for mind division | Preserve its existing meaning for historical records. Resolve actual organization through the same transition logic on direct, staged and daily cuts. Keep the checks for living successors, memory capacity and source identity. |
 | Separate handwritten definitions of what the same creature can do at different scales | Derive the inputs and limits for [daily methods](../shared/cosmograph/src/population/dynamics/compile.rs) from the same rows. Keep specialized kernels, correlated distributions and exceptions. Refine where a threshold, joint obligation or particular history is at risk. A reduced method is still work to implement and qualify. |
 
 **Behavior is not another trait switch.** For each actual opportunity,
@@ -2386,7 +2397,7 @@ The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md#gi
 distinguishes a collective policy from a population estimate. S governs
 what must survive when either acts at a different resolution.
 
-**D24 to D43 across scales.** A common inherited bundle does not make
+**D24 to D45 across scales.** A common inherited bundle does not make
 members interchangeable. Keep consequential variations, exposed shares,
 different interpretations and conflicting interests through changes of
 detail. [Daily settlement](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
@@ -2546,11 +2557,31 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   `spine-prick`, enzyme film with `scavenge-aged`. [Validation](../shared/cosmograph/src/catalog/validate.rs)
   checks references. Seven effects have both timing and gates across
   twenty authored uses. These are checks for D34 and D38, not proof of execution.
-* [Variation](../shared/cosmograph/src/systems/vary.rs) changes a cell
-  or a role. The reported genome build's alignment on Q1, Q2, Q3 and Q5
-  is separate from what these paths establish on main. A shared layout
-  or a bounded [policy score](../shared/cosmograph/src/directing/policy.rs)
-  does not demonstrate a copying charge or a cap on duplicate influence.
+* [Founding](../shared/cosmograph/src/genome/found.rs) collects a set
+  of recipe kinds and flattens each part's effects. [Draft::add](../shared/cosmograph/src/genome/sheet.rs)
+  skips already emitted sources and reads rows, not `by` or `wants`.
+  Of 148 catalogue keys, all are listed, 55 emit 89 rows and 93 emit
+  none (82 name an owner only, 11 also name a gap). Eighteen mention
+  a gap, including seven that also emit rows. These are overlapping
+  classifications, not counts of unsupported features. For example
+  `effect:spine-prick` referring to `trait:spine` does not install a
+  spine on big frame. Judge the 635 uses, not the 148 labels.
+* Across the [whole sheet](../shared/cosmograph/datasheets/genome/rows.toml)
+  70 of 241 entries emit 114 rows (52 Produce, 11 React, 36 Respond,
+  15 Wire). [Compilation](../shared/cosmograph/src/genome/compile.rs)
+  groups outlets by destination and product. Flesh, bite and skin
+  profiles do not carry a realized part binding. Host output in
+  [step](../shared/cosmograph/src/genome/step.rs) has no corresponding
+  delivery to hosted stock. Soil depth, fire, digging, far winds,
+  transport on another body and pursuit still need world operations.
+* [Newborns](../shared/cosmograph/src/genome/vitals.rs) accrue a copying
+  charge. `due` removes whole units before [minute payment](../shared/cosmograph/src/genome/minute.rs)
+  attempts `genome:keep-` processes without checking their receipts.
+  [Day payment](../shared/cosmograph/src/population/dynamics/day/bodies.rs)
+  takes at most available mass. Counting debt proves neither collection
+  nor retention of a shortfall. The tests of controls and length in
+  [change](../shared/cosmograph/src/genome/tests/change.rs) do not test
+  an insolvent birth.
 * [`Stock::take`](../shared/cosmograph/src/matter/stock.rs) rounds by largest
   remainder per withdrawal. From (9, 1), taking six leaves (4, 0);
   taking one six times leaves (3, 1). D37 needs continuity beyond one call.
@@ -2559,12 +2590,21 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   is twelve ticks. The [tests](../shared/cosmograph/src/directing/learning_tests/credit.rs)
   read a move at 10 as pending at 22 and −4 at 23, or give both move
   and meal +4 if fed at 22. These expose the timing problem, not a
-  measurement of population-wide travel avoidance. [Division](../shared/cosmograph/src/knowing/division.rs)
-  cleared the fragment's pending act. Both paths need the contrasts above.
-
-These readings predate the genome landing and the fix to division. The copying charge, controls
-and cap on duplicated inputs are in `genome/`, described under
-[The genome as built](#the-genome-as-built).
+  measurement of population-wide travel avoidance.
+* **Division, 2027-01-02.** The genome landing already kept
+  [the pending act](../shared/cosmograph/src/knowing/division.rs).
+  The missing paths were different: one flag covered all births in
+  [a staged action](../shared/cosmograph/src/stage/continuity.rs),
+  [daily injury](../shared/cosmograph/src/population/dynamics/day/harm.rs)
+  inserted a fragment without its experience, and copying all of
+  `Learned` offered old practice twice to [the cultural pool](../shared/cosmograph/src/lineage/drift/pool.rs).
+  In the isolated repair, each birth has its own origin and cut date.
+  Both successors keep the history. Only the original still offers
+  prior practice (1340).
+  The daily hazard is an admitted path, not a default starter hazard.
+  Daily `Shed` still estimates tissue loss, not a new mind. The solver
+  prices injury separately from the day's meal and response estimates;
+  this fix does not reconstruct their chronological interleaving.
 
 ### The genome in founded worlds
 
@@ -2592,7 +2632,12 @@ and cap on duplicated inputs are in `genome/`, described under
   keys and weights in its evidence and [saving](../shared/cosmograph/src/history/snapshot.rs)
   restricts the population. Check both sides of regrouping. This is a
   failed continuation check, not proof of the cause or a reason to drop
-  evidence from the comparison.
+  evidence from the comparison. **Rechecked 2027-01-02:** the two
+  proposals still differ only in that field. This check does not divide
+  a mind. Keeping prior credit with one successor fixes duplication at
+  division, not the identity of the evidence after storage regrouping.
+  Require the same proposal across a pure save and reload, while a
+  genuinely changed contribution must still invalidate a stale one.
 * **The unit of coverage is a use.** Count [part records](../shared/cosmograph/src/catalog/types.rs)
   as declared, with each entry in a trait list and each effect at each
   site counted once per occurrence. Across 272 parts there are 296 trait
@@ -2803,12 +2848,19 @@ and cap on duplicated inputs are in `genome/`, described under
   Combined Q7 and Q8, applied 1411 to Q11 and aligned the handoffs and
   checks with the owning plans. Design and current gaps, not runtime changes.
 
-- **2027-01-02.** Built D34, D35, D36 and D38 into [the genome](#the-genome-as-built),
-  and 1411 for food memories and the act waiting on its result. D37 and D39 to D43 are not built in it.
+- **2027-01-02.** Landed the first implementations of D34 to D36 and D38
+  in [the genome](#the-genome-as-built), plus taste and pending-act
+  continuity. [Coverage and limits](#where-the-implementation-rulings-stand).
 
 - **2027-01-02.** Built [the genome](#the-genome-as-built) in Cosmograph
   and turned it on in new starter worlds (D44, D45). Recombination, host
   chemistry on hosted stock and the mechanics listed under `wants` remain.
+
+- **2027-01-02.** Reconciled the five instructions, recursive agency
+  and the twelve question numbers with the built genome. Tested a repair
+  under 1411 and 1340 in isolation: separate shared experience from new
+  credit, distinguish births within one action and preserve living
+  divisions at a daily cut.
 
 - **2027-01-01.** Applied 1597 to 1600, 1602, 1604, 1605 and 1607 to
   realization, bids, inquiry and learning. Recorded the existing

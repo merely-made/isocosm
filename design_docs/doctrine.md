@@ -419,8 +419,6 @@ expected disturbance responses and personal histories without invented teaching.
 
 Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582, 1597, 1600, 1601, 1602, 1619 · summary A population is bodies that each count for many. Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories.
 
-*Refined by cases 1597, 1600; applied by cases 1601, 1602 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
-
 *Refined by case 1619 (2027-01-02). Mark: "Yeah, it should just be bodies."*
 
 ### Processes 7. Time
@@ -965,10 +963,9 @@ Links: draws on 276, 360, 494, 1263, 1490, bodies.3, final-shape D2 · summary S
 
 An organism may carry its own composition vector. Count each stock once.
 Every body also carries sixteen chemical levels, eight common to all life.
-Tissue lives in parts, reserve in stores up to their cell capacity. Parts
-keep ledgers; totals are readings. Cells and cell mass derive from extents;
-cells have identity (tracts and intake ports), authored cells entering by
-Command::Express. Meals land by hunger (full stores count as fed). Meals,
+Tissue lives in parts, reserve in stores up to cell capacity. Parts hold ledgers;
+totals are readings. Cells and cell mass derive from extents. Cells have identity
+(tracts and intake ports); author via Command::Express. Meals follow hunger (full stores count as fed). Meals,
 tissue fill and rent reach parts in proportion. With local reserves, fused
 parts share directly. Nutrients reach other parts through connected tissue
 at limited rates (Bodies 10). Shortage weakens the part, then costs tissue.
@@ -984,8 +981,6 @@ settlement. A bite lands on one part drawn by holdings; an incorporated part
 keeps donor matter the eater cannot spend.
 
 Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585, 1590, 1618 · summary Individual composition is permitted. Every body carries sixteen chemical levels, eight common to all life. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
-
-*Applied by case 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
 *Refined by case 1618 (2027-01-02). Mark: "everybody should carry 16 chemical levels, 8 of them come into all life."*
 
@@ -1296,17 +1291,17 @@ nor access. Members can stay independent in a larger subject. One mind can assim
 another's faculties or memories. Fusion can keep memories with origins and contradictions.
 Keep supported habits distinct by context, strength and reliability; experience can
 reconcile, specialize or suppress them. Learn from expected versus observed outcomes.
-Timeout alone is not failure. Capable minds can learn a strategy and its steps.
-By mind, keep bounded experiences with act, circumstances, expectations and possible
-feedback; spread credit by fading activity. Share bounded credit among plausible acts
-by perceived evidence. Some mechanisms defer attribution. Evidence, reports or recall
-can correct mistaken associations without erasing habits or changing the past.
+Penalize observable misses, not timeouts. Unknowns can fade or stay open. Minds
+can differ over silence, uncertainty and reliability. Capable minds learn strategies
+and steps. Bound experiences by mind: act, context, expectation and possible feedback.
+Share bounded credit among plausible experiences by perceived evidence, including fading traces. Some minds defer.
+Evidence, reports or recall can correct mistakes without erasing habits or changing the past.
 
 *Owed:* delayed credit across attempts, selection and fading by mind (S4), and mind transitions. The writing process fixes note lifetime.
 
 Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575, 1591, 1595, 1596, 1605, 1614, 1617 · summary Compare expectation with observation. Bound ambiguous credit. Share the retained past at division; preserve distinct supported habits at fusion.
 
-*Refined by cases 1614, 1617 (2027-01-02). Mark: "Merge 7 and 8 into one rule: learn from the gap between what was expected and what was actually observed." "12AC"*
+*Refined by cases 1614, 1617 (2027-01-02). Mark: "7C and 8AC as one rule: learn from the gap between expected and observed (7A is case 1605)." "12AC"*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 

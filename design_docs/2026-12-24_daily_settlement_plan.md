@@ -1,7 +1,7 @@
 # Places settle by the day
 
 **Status:** 2027-01-02. Settled rows are [bodies that count for many](#bodies-that-count-for-many)
-(1619), sixty-four to a place. 2027-01-02, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
+(1619), with a default target of sixty-four per place. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
 the targets below from current day behavior. [Search](#search-before-a-meal)
 and [population structure](#structure-through-the-day) apply 1597 to
@@ -425,25 +425,38 @@ checks include equal holdings reached by different histories. Separate:
 **Ruled (1619).** A settled population is bodies, each counting for a
 whole number of members. Not an average, and not one body for the line.
 
-**Reading, not ruled.** `Daily::groups` is sixty-four. Each row carries
-the sixteen levels, doses, memories and genome of
-[the genome as built](2026-12-28_composition_and_behavior_plan.md#the-genome-as-built).
-After meals and losses are awarded, `Place::bodies` takes the row through
-its ten-minute steps. Its meals are drawn from what its form was awarded,
-each from one particular body of the prey, so a row eats poison or does
-not. What memories refuse and what hides lower the weights and the turns
-of the next window's search. What the chemistry costs and its wounds take
-go to the soil in the same fate that pays upkeep. A birth draws its
-changes by head count, and up to three changed sorts from one row in a
-window stand as rows of their own. At the cap the closest pair joins:
-closeness is the gap in age, over 96 ticks, plus the difference in levels
-and memories, with a different genome furthest. The body kept is drawn by
-head count (D7).
+**In code, 2027-01-02.** `Daily::groups` defaults to 64; protected
+bodies can keep a place over that target. A [row](../shared/cosmograph/src/population/dynamics/rows.rs)
+carries the genome and vitals of [a counted body](2026-12-28_composition_and_behavior_plan.md#the-genome-as-built).
+[Place::bodies](../shared/cosmograph/src/population/dynamics/day/bodies.rs)
+runs the [shared step](../shared/cosmograph/src/genome/day.rs) at the world's
+interval after meal awards and losses. It samples mouthfuls from awarded
+bids and prey rows by member count. Search uses the first available genome
+for a form's smell. For wounds the largest successful live attacker bid
+supplies a form, then its first available genome supplies the bite.
+Those are estimates, not a record of which individual touched which.
 
-With `learns_by_the_day` (the default) a body's own meals teach it. D5
-ruled that nobody stands in for a player's teaching; case 1600 asks for
-what a population actually went through. Turn it off for the narrower
-reading of D5.
+With `learns_by_the_day` (default) tasted meals can teach the eater.
+Turning it off suppresses new taste traces, not earlier associations.
+Hiding and learned refusal affect subsequent search. They do not
+implement early deliberation. [Litter generation](../shared/cosmograph/src/population/dynamics/bodies.rs)
+can represent up to three changed sorts from a row in one window.
+[At the target](../shared/cosmograph/src/population/dynamics/merge.rs)
+only eligible neighbours in the sorted list compete to join. Age and
+[vitals distance](../shared/cosmograph/src/genome/vitals.rs) include a
+finite penalty for different overrides and a comparison of **summed**
+memory values. Opposite preferences can have equal totals. The survivor
+is drawn by head count (D7), with pooled differences and a combined
+birth date. Protect consequential distinctions before sampling.
+
+**At division (1411).** A [daily hazard](../shared/cosmograph/src/population/dynamics/day/harm.rs)
+can create a living fragment without passing on the shared mind's
+experience. The locally tested repair uses the physical cut date,
+carries that experience and protects both successors in the current
+pass and through their relations. This is distinct from `paid` estimating
+lost mass for `Shed`. Where the loss would create an independent life,
+resolve that contact and any earlier work before approximating the rest
+of the span. Do not turn a body-count split into a mind division.
 
 ### Physiology between decisions
 
@@ -458,7 +471,10 @@ estimate feeding opportunities. They are not an account of who heard a
 warning or spent a decision. Keep the real opportunity to respond within
 the day as well as the cost of readiness. Under [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together)
 an early deliberation consumes the next ordinary one. Do not grant a
-second choice at the original date or suppress unrelated periodic work.
+second choice at the original date or suppress unrelated periodic work. The current
+award precedes the chemistry pass. A warning that can change a bid must
+interrupt the affected estimate **before** that award. Keep the spent
+opening and recovery with the alerted share, not the form template.
 
 **Proposed check.** End a brief hazard before the ordinary decision.
 Compare equipped attentive and unready shares with and without a timely
@@ -727,6 +743,12 @@ mean under case 1508, see [whole-world acceptance](2026-12-31_cosmograph_archite
   clock, light costs and body-development ages.
 
 ## Findings
+
+- **2027-01-02.** An isolated regression test reproduced the loss under
+  an admitted daily hazard and checked the repair at the window end after
+  the injury. [The day kernel](../shared/cosmograph/src/population/dynamics/day/bodies.rs)
+  caps payment by remaining mass. It does not demonstrate recovery of
+  unpaid copying costs or the chronological order of all contacts.
 
 - **2027-01-01.** [FormKey](../shared/cosmograph/src/population/dynamics/compile.rs)
   includes lineage, traits, a plate and part data including material keys.
@@ -1058,6 +1080,10 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-02.** Tested the pending fix for shared-mind division at a
+  daily injury. Distinguished the running body estimates from timing, spending
+  and refinement still required across clocks.
 
 - **2027-01-02.** Applied the instruction and agency rulings to daily
   physiology, decision budgets and cross-clock checks. Design only.
