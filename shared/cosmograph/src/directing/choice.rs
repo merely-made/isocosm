@@ -270,6 +270,9 @@ impl Simulation {
             } else {
                 self.choose_target(actor, process)
             };
+            if !c.explicit_target && self.turns_away(actor, target, process) {
+                return Deliberated::Foregone;
+            }
             let place = self
                 .body_at_start(actor)
                 .map_or(super::PLACELESS, |e| e.place);
@@ -409,6 +412,7 @@ impl Simulation {
         let waiting = self.foraging_wait_score(actor);
         let policy = self.expressed(actor, directing.policy.expression);
         let learnt = if policy.is_some() && directing.learning.is_some() { self.act_bonuses(actor) } else { Default::default() };
+        let urges = self.urges(actor);
         let mut written = BTreeMap::new();
         let mut best = Choice::default();
         let mut best_served = Vec::new();
@@ -455,9 +459,10 @@ impl Simulation {
                 .sum();
             let direction = guidance.score(self, p, place, &mut answers);
             let sway = ordinary_sway + direction;
-            let hand = needs + sway + i64::from(p.priority);
+            let urged = urges.as_ref().map_or(0, |urges| self.urged(actor, p, urges, place, standing));
+            let hand = needs + sway + urged + i64::from(p.priority);
             let score = match &policy {
-                Some(policy) => policy.score(&terms(rules, &offered, p, mood, &pressing, target)) + sway + learnt.get(&p.id).copied().unwrap_or(0),
+                Some(policy) => policy.score(&terms(rules, &offered, p, mood, &pressing, target)) + sway + urged + learnt.get(&p.id).copied().unwrap_or(0),
                 None => hand,
             };
             if policy.is_some() && !(waiting > 0 && movement_only(p) && hand < waiting) {

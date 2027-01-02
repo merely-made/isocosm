@@ -118,7 +118,8 @@ impl Simulation {
             for id in groups {
                 residents.insert(id);
                 let g = &self.state.population.groups[&id];
-                if plan.rest && g.entity.parts.values().any(|part| !part.losses.is_empty()) {
+                let rests = plan.rest && rules.processes.get(body::rest::ID).is_some_and(|p| !self.withheld(p, id, &g.entity));
+                if rests && g.entity.parts.values().any(|part| !part.losses.is_empty()) {
                     let heals = self.state.lineages[&g.entity.lineage].traits.contains(body::HEAL);
                     self.log(id);
                     let g = self.state.population.groups.get_mut(&id).unwrap();

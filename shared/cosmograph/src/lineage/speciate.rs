@@ -32,8 +32,10 @@ impl Simulation {
             .get(&parent)
             .filter(|l| l.kingdom != "kingdom:world")
             .ok_or("the founder's line cannot split")?;
+        let own = self.vitals_of(founder).and_then(|v| v.own.clone());
         let mut fork = Lineage {
             parent: Some(parent),
+            genome: own.or_else(|| line.genome.clone()),
             ..line.clone()
         };
         match self.genesis.rules.directing().regard {
@@ -59,7 +61,11 @@ impl Simulation {
                 &std::collections::BTreeMap::from([(made.clone(), fork.clone())]),
             )?;
         }
-        self.state.population.lift(founder)?.lineage = made.clone();
+        let cohort = self.state.population.lift_shared(founder)?;
+        cohort.entity_mut().lineage = made.clone();
+        if let Some(vitals) = &mut cohort.vitals {
+            vitals.own = None;
+        }
         self.state.lineages.insert(made.clone(), fork);
         Ok(made)
     }

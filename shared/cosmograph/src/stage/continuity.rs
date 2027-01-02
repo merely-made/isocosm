@@ -19,6 +19,13 @@ impl Stage {
             });
         }
         self.births.push(child);
+        self.parents.push(id);
+    }
+
+    pub(super) fn made(&mut self, id: Id, output: Entity) {
+        self.births.push(output);
+        self.parents.push(id);
+        self.made = true;
     }
 
     pub(super) fn paid_before(&self, id: Id) -> Option<&Arc<Entity>> {

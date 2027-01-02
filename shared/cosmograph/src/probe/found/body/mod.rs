@@ -177,7 +177,7 @@ impl BodyFounding {
         traits.insert(CANDIDATE.into());
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
-            Lineage { registry: None,
+            Lineage { registry: None, genome: None,
                 form: None,
                 policy: None, movement: None,
                 parent: None,
@@ -214,7 +214,7 @@ impl BodyFounding {
             carried.extend(history.iter().map(|t| t.to_string()));
             lineages.insert(
                 lineage,
-                Lineage { registry: None,
+                Lineage { registry: None, genome: None,
                     form: None,
                     policy: None, movement: None,
                     parent: None,
@@ -246,7 +246,8 @@ impl BodyFounding {
             dormancy: None,
             spoilage: None,
             repertoire: None,
-            categories: None, guard: None, mutualism: None, detritus: None, nutrients: None, daily: None, site_hazards: None,
+            categories: None, genome: None,
+            guard: None, mutualism: None, detritus: None, nutrients: None, daily: None, site_hazards: None,
             inherit: false,
             inherited_variation: 0,
             cohort_births: false,

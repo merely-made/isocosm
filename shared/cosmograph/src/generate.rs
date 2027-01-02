@@ -54,6 +54,8 @@ pub struct Founding {
     pub categories: Option<crate::ecology::Categories>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guard: Option<crate::ecology::Guard>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub genome: Option<crate::genome::Genetics>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub inherit: bool,
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_u8")]
@@ -118,7 +120,7 @@ impl Founding {
         let random = |domain: &str, i| crate::draw(self.seed, domain, &[i]);
         let mut lineages = BTreeMap::from([(
             "world:ground".into(),
-            Lineage { registry: None,
+            Lineage { registry: None, genome: None,
                 form: None,
                 policy: None, movement: None,
                 parent: None,
@@ -157,7 +159,7 @@ impl Founding {
             traits.insert(ability.clone());
             lineages.insert(
                 lineage.clone(),
-                Lineage { registry: None,
+                Lineage { registry: None, genome: None,
                     form: None,
                     policy: None, movement: None,
                     parent: None,
@@ -226,6 +228,7 @@ impl Founding {
             repertoire: None,
             categories: None,
             guard: None,
+            genome: None,
             inherit: false,
             inherited_variation: 0,
             mutualism: None,
@@ -505,6 +508,7 @@ impl Founding {
         if self.site_hazards && self.daily.is_some() {
             genesis.rules.site_hazards = crate::harm::hazard::Exposure::of(&genesis);
         }
+        crate::genome::apply(self, &mut genesis)?;
         drop(finish);
         let poses=crate::profile::Span::new("founding:templates");
         crate::spatial::Templates::declare(&mut genesis)?;

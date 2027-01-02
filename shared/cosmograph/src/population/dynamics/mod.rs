@@ -15,6 +15,7 @@ use std::{
 
 mod allocate;
 mod bands;
+mod bodies;
 mod clock;
 mod commit;
 mod compile;
@@ -44,7 +45,7 @@ pub struct Daily {
 
 impl Default for Daily {
     fn default() -> Self {
-        Self { day: 1440, groups: 48, refuge: 0, search: 0, rings: vec![Ring { hops: 2, step: 60 }] }
+        Self { day: 1440, groups: 64, refuge: 0, search: 0, rings: vec![Ring { hops: 2, step: 60 }] }
     }
 }
 
@@ -152,6 +153,8 @@ pub(super) struct Biology {
     leaves_dung: bool,
     rot: Tick,
     decides: Tick,
+    cells: u64,
+    limb: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -203,6 +206,7 @@ pub(super) struct Plan {
     index: BTreeMap<compile::FormKey, usize>,
     links: BTreeMap<(usize, usize), [u64; 2]>,
     partners: BTreeMap<(usize, usize), bool>,
+    harms: BTreeMap<(usize, usize), [Option<crate::mosaic::ports::admission::Cause>; 2]>,
     motive: Option<i64>,
     moves: Vec<compile::Move>,
     canopies: BTreeMap<compile::Laid, Arc<Canopy>>,

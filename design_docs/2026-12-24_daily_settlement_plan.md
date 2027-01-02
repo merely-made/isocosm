@@ -1,6 +1,7 @@
 # Places settle by the day
 
-**Status:** 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
+**Status:** 2027-01-02. Settled rows are [bodies that count for many](#bodies-that-count-for-many)
+(1609), sixty-four to a place. 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
 the targets below from current day behavior. [Search](#search-before-a-meal)
 and [population structure](#structure-through-the-day) apply 1597 to
@@ -96,6 +97,7 @@ back, so a save, a rollback and the witness hash see one population.
 | Addresses | `map/patch.rs` | `Genesis::address(site)` and `site_at(address)`. |
 | Plan | `Cache.plan` | Site rules (sunlight, weather clocks, dung rot, sorting, rot rate) and one `Biology` per body shape, compiled from the processes that body qualifies for. Derived, never saved. |
 | Row | `rows::Row` | One cohort across one window: members, tissue, body clock, the tick it has stood unstepped since, what its body says of it (bite, canopy curve, mood), and the window's parts (stayed, crossed by place, woke, died, young, scattered by place). |
+| Body | `dynamics/bodies.rs`, `day/bodies.rs` | Each row's levels, memories and genome, stepped after meals and losses ([below](#bodies-that-count-for-many)). Saved on the cohort as `Cohort::vitals`. |
 | Window | `day::Place::settle` | Turns, meals, growth, fates, rot, crossing, ground, over the ticks after `from` up to now. |
 | Commit | `commit.rs` | Splits each changed cohort by identity offset into its parts, bears newborn cohorts, writes the ground, then holds the place to its cap. |
 | Hosted stocks | `hosting.rs` | A surface lineage's turn at a settled place: rot, entry into bodies, feeding, release from the dead, worked on cohorts. A cohort divides where a stock enters only its first members. |
@@ -415,6 +417,31 @@ checks include equal holdings reached by different histories. Separate:
   a correction. Carry the new basis only forward, including through merges.
   Change a relevant capability within one lineage and test comparability
   separately from a matching structure in another lineage.
+
+### Bodies that count for many
+
+**Ruled (1609).** A settled population is bodies, each counting for a
+whole number of members. Not an average, and not one body for the line.
+
+**Reading, not ruled.** `Daily::groups` is sixty-four. Each row carries
+the sixteen levels, doses, memories and genome of
+[the genome as built](2026-12-28_composition_and_behavior_plan.md#the-genome-as-built).
+After meals and losses are awarded, `Place::bodies` takes the row through
+its ten-minute steps. Its meals are drawn from what its form was awarded,
+each from one particular body of the prey, so a row eats poison or does
+not. What memories refuse and what hides lower the weights and the turns
+of the next window's search. What the chemistry costs and its wounds take
+go to the soil in the same fate that pays upkeep. A birth draws its
+changes by head count, and up to three changed sorts from one row in a
+window stand as rows of their own. At the cap the closest pair joins:
+closeness is the gap in age, over 96 ticks, plus the difference in levels
+and memories, with a different genome furthest. The body kept is drawn by
+head count (D7).
+
+With `learns_by_the_day` (the default) a body's own meals teach it. D5
+ruled that nobody stands in for a player's teaching; case 1600 asks for
+what a population actually went through. Turn it off for the narrower
+reading of D5.
 
 ### Physiology between decisions
 
@@ -1010,6 +1037,10 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-02.** Rows became bodies that count for many (1609), with
+  levels, memories and genomes stepped in the window. Cap raised from 48
+  to 64.
 
 - **2027-01-01.** Separated search turns, encounters and awards. Applied
   stable extraction, ranked competition and dated calibration (1597 to

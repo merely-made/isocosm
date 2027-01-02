@@ -72,6 +72,7 @@ pub(crate) struct Journal {
     settled: BTreeSet<Id>,
     daily_clock: Option<crate::population::dynamics::Clock>,
     through: BTreeMap<Id, Tick>,
+    haze: BTreeMap<Id, Option<crate::genome::Surroundings>>,
     #[cfg(debug_assertions)]
     before: Box<State>,
 }
@@ -103,6 +104,7 @@ impl Journal {
             settled: state.settled.clone(),
             daily_clock: state.daily_clock,
             through: state.through.clone(),
+            haze: BTreeMap::new(),
             #[cfg(debug_assertions)]
             before: Box::new(state.clone()),
         }
@@ -117,6 +119,9 @@ impl Journal {
         for &first in firsts {
             self.group(first, population.groups.get(&first));
         }
+    }
+    pub(crate) fn haze(&mut self, id: Id, was: Option<&crate::genome::Surroundings>) {
+        self.haze.entry(id).or_insert_with(|| was.cloned());
     }
     pub(crate) fn lineage(&mut self, key: &str, was: &Lineage) {
         self.lineages.entry(key.into()).or_insert_with(|| was.clone());
@@ -178,6 +183,12 @@ impl Journal {
             match previous {
                 Some(site) => s.sites.insert(id, site),
                 None => s.sites.remove(&id),
+            };
+        }
+        for (id, was) in self.haze {
+            match was {
+                Some(haze) => s.haze.insert(id, haze),
+                None => s.haze.remove(&id),
             };
         }
         s.lineages.extend(self.lineages);

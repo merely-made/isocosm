@@ -1,4 +1,5 @@
 use super::{day::{Place, Way}, hosting::{Guest, span}, rows::Row, *};
+use crate::genome::Vitals;
 use crate::meaning::{credit, debit, mass, matter};
 
 pub(super) fn pool_tissue(pool: &mut Pool, tissue: &str, total: u64, count: u64, held: u64) {
@@ -104,6 +105,7 @@ impl Simulation {
         let mut at = rows::residents(self);
         let every = plan.sun_every.max(1);
         let mut credits: Vec<(Tick, u64)> = Vec::new();
+        let mut nights = BTreeMap::new();
         for &site in places {
             if !self.state.settled.contains(&site) {
                 continue;
@@ -143,6 +145,8 @@ impl Simulation {
                 s.routes.iter().filter(|r| self.state.sites.contains_key(&r.to)).cloned().collect();
             let key = crate::draw(seed, "daily", &[now, site]);
             let ways: Vec<Way> = plan.moves.iter().filter_map(|m| m.way(s)).filter(|w| self.state.sites.contains_key(&w.to)).collect();
+            let around = self.around(site, from, now);
+            let lit = around.as_ref().map_or_else(|| Arc::from([]), |_| self.lit_steps(from, now, &mut nights));
             let place = Place {
                 plan,
                 rules,
@@ -156,8 +160,11 @@ impl Simulation {
                 ways: &ways,
                 seed,
                 credit,
+                around: around.as_ref(),
+                lit: &lit,
             };
             place.settle(&mut ground, &mut rows, room, tally)?;
+            self.exhale(site, &rows, lit.len() as u64);
             let (standing, husks) = self.write_rows(&rows, plan, guests)?;
             ground.soil[0] = ground.soil[0].checked_add(husks).ok_or("soil overflow")?;
             tally.recycled += husks;
@@ -265,6 +272,12 @@ impl Simulation {
         let mut husks = 0u128;
         for r in rows {
             if !r.changed() {
+                if r.vitals.is_some() && self.state.population.groups.get(&r.first).is_some_and(|g| g.vitals != r.vitals) {
+                    self.log(r.first);
+                    if let Some(g) = self.state.population.groups.get_mut(&r.first) {
+                        g.vitals.clone_from(&r.vitals);
+                    }
+                }
                 standing.push(r.first);
                 continue;
             }
@@ -310,10 +323,14 @@ impl Simulation {
                 pool_tissue(&mut pool, &b.tissue, total, count, r.held);
                 let first = next;
                 next += count;
-                sim.put(first, Cohort { count, entity, pool, offspring: offspring.take() });
+                sim.put(first, Cohort { count, entity, pool, offspring: offspring.take(), vitals: r.vitals.clone() });
                 Some(first)
             };
-            standing.extend(part(self, r.count, r.matter, Arc::clone(&was.entity)));
+            let mut body = Arc::clone(&was.entity);
+            if let (true, Some(d)) = (r.lived.sleeps, &rules.dormancy) {
+                Arc::make_mut(&mut body).traits.insert(d.key.clone());
+            }
+            standing.extend(part(self, r.count, r.matter, body));
             for &(to, members, matter) in &r.left {
                 let mut e = (*was.entity).clone();
                 if r.movement.is_some() {
@@ -345,19 +362,23 @@ impl Simulation {
             debug_assert_eq!(next - r.first, was.count, "a row's parts are its members");
             let sown: u64 = r.sown.iter().map(|(_, young)| young).sum();
             if r.young > sown {
-                standing.push(self.bear(&was.entity, b, r.young - sown, None)?);
+                for (young, vitals) in self.litters(r, r.young - sown, 0) {
+                    standing.push(self.bear(&was.entity, b, young, None, vitals)?);
+                }
             }
             for &(to, young) in &r.sown {
-                let first = self.bear(&was.entity, b, young, Some(to))?;
-                if !self.state.settled.contains(&to) {
-                    self.realise(first)?;
+                for (young, vitals) in self.litters(r, young, to) {
+                    let first = self.bear(&was.entity, b, young, Some(to), vitals)?;
+                    if !self.state.settled.contains(&to) {
+                        self.realise(first)?;
+                    }
                 }
             }
         }
         Ok((standing, u64::try_from(husks).map_err(|_| "husk overflow")?))
     }
 
-    fn bear(&mut self, parent: &Entity, b: &Biology, young: u64, to: Option<Id>) -> Result<Id> {
+    fn bear(&mut self, parent: &Entity, b: &Biology, young: u64, to: Option<Id>, vitals: Option<Box<Vitals>>) -> Result<Id> {
         let genesis = Arc::clone(&self.genesis);
         let rules = &genesis.rules;
         let now = self.state.tick;
@@ -404,7 +425,8 @@ impl Simulation {
         if let Some(j) = &mut self.journal {
             j.group(first, None);
         }
-        self.state.population.groups.get_mut(&first).expect("inserted above").pool = pool;
+        let group = self.state.population.groups.get_mut(&first).expect("inserted above");
+        (group.pool, group.vitals) = (pool, vitals);
         Ok(first)
     }
 
@@ -491,9 +513,9 @@ impl Simulation {
         self.log(first);
         self.state.population.groups.remove(&first);
         let mut at = first;
-        let mut offspring = was.offspring;
+        let (mut offspring, vitals) = (was.offspring, was.vitals);
         for (count, entity, pool) in pieces {
-            self.put(at, Cohort { count, entity, pool, offspring: offspring.take() });
+            self.put(at, Cohort { count, entity, pool, offspring: offspring.take(), vitals: vitals.clone() });
             at += count;
         }
         Ok(())

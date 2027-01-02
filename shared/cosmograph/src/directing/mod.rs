@@ -20,7 +20,7 @@ pub mod rhythm;
 pub use crate::lineage::revise;
 pub mod tier;
 
-pub(crate) use choice::{Chosen, Deliberated};
+pub(crate) use choice::{Chosen, Deliberated, destinations, hunts, moves};
 pub(crate) use learn::inherited;
 pub use found::Played;
 pub use tier::{Tier, TierLine};

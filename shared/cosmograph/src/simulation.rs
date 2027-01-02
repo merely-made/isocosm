@@ -98,6 +98,8 @@ pub struct State {
     pub settled: BTreeSet<Id>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub through: BTreeMap<Id, Tick>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub haze: BTreeMap<Id, crate::genome::Surroundings>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub daily_clock: Option<crate::population::dynamics::Clock>,
 }
@@ -185,6 +187,7 @@ pub struct Simulation {
     pub(crate) birth_bodies: crate::inherit::Cache,
     pub(crate) calendar_offset: Tick,
     pub(crate) daily: crate::population::dynamics::Cache,
+    pub(crate) felt: Vec<crate::genome::Felt>,
 }
 
 impl Simulation {
@@ -233,6 +236,7 @@ impl Simulation {
             },
             settled: BTreeSet::new(),
             through: BTreeMap::new(),
+            haze: BTreeMap::new(),
             daily_clock: None,
         };
         if let Some(rule) = &genesis.rules.continuity {
@@ -272,6 +276,7 @@ impl Simulation {
             birth_bodies: Default::default(),
             calendar_offset: 0,
             daily: Default::default(),
+            felt: Vec::new(),
         })
     }
     pub fn state(&self) -> &State {

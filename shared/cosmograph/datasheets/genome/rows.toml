@@ -1,0 +1,1314 @@
+# What each catalogue entry adds to a genome.
+#
+# rows are the instructions a line gains with the entry. by names what else
+# carries the entry out: another entry, "body" for its shape, ports and parts, or a
+# process that moves matter. wants names a mechanism the world still lacks.
+#
+# produce: amount is per body step, or per event; into flesh or skin it is the
+#   level kept there, and into bite, flesh and skin it passes on with the meal or touch.
+# react: rate is a share of 256 of the scarcer input each step.
+# respond: a level over or under a threshold, or an event, sets off an act.
+# wire: a sense adds weight to a choice.
+# $name is a chemical the line draws for itself. any:kind is every chemical of a kind.
+
+[[entry]]
+key = "trait:alkaloid"
+rows = [
+    { produce = "$poison", when = "always", into = "flesh", amount = 36 },
+]
+
+[[entry]]
+key = "trait:tannin"
+rows = [
+    { produce = "$poison", when = "always", into = "flesh", amount = 24 },
+    { produce = "$bitter", when = "always", into = "flesh", amount = 60 },
+]
+
+[[entry]]
+key = "trait:cyanogenic"
+rows = [
+    { produce = "$halfA", when = "always", into = "flesh", amount = 60 },
+    { produce = "$halfB", when = "always", into = "flesh", amount = 60 },
+    { react = ["$halfA", "$halfB"], gives = ["$poison"], rate = 200, at = "bitten" },
+]
+
+[[entry]]
+key = "trait:venom"
+rows = [
+    { produce = "$poison", when = "biting", into = "bite", amount = 48 },
+    { produce = "$poison", when = "touched", into = "skin", amount = 24 },
+]
+
+[[entry]]
+key = "trait:sting-cell"
+rows = [
+    { produce = "$poison", when = "touched", into = "skin", amount = 36 },
+]
+
+[[entry]]
+key = "trait:allelochemical"
+why = "the world table lets a stunter use up growth in whatever takes it in, and a line is proof against its own"
+rows = [
+    { produce = "$stunter", when = "always", into = "ground", amount = 6 },
+]
+
+[[entry]]
+key = "trait:antibiotic"
+why = "the world table lets a stunter use up growth in whatever takes it in, and a line is proof against its own"
+rows = [
+    { produce = "$stunter", when = "always", into = "ground", amount = 6 },
+    { produce = "$stunter", when = "touched", into = "skin", amount = 36 },
+]
+
+[[entry]]
+key = "trait:decomposer-toxin"
+rows = [
+    { produce = "$poison", when = "always", into = "flesh", amount = 48 },
+]
+
+[[entry]]
+key = "trait:digestive-enzyme"
+by = ["body"]
+rows = [
+    { produce = "$enzyme", when = "eating", into = "gut", amount = 60 },
+    { react = ["$enzyme", "aged"], gives = [], rate = 120, at = "gut" },
+]
+
+[[entry]]
+key = "trait:cellulase"
+by = ["body"]
+rows = [
+    { produce = "$enzyme", when = "eating", into = "gut", amount = 60 },
+    { react = ["$enzyme", "fibre"], gives = [], rate = 120, at = "gut" },
+]
+
+[[entry]]
+key = "trait:lignin-breaker"
+by = ["body"]
+rows = [
+    { produce = "$enzyme", when = "eating", into = "gut", amount = 80 },
+    { react = ["$enzyme", "fibre"], gives = [], rate = 160, at = "gut" },
+]
+
+[[entry]]
+key = "trait:detox-tolerance"
+by = ["body"]
+rows = [
+    { react = ["any:poison"], gives = [], rate = 220, at = "gut" },
+]
+
+[[entry]]
+key = "trait:nectar-gland"
+rows = [
+    { produce = "$nectar", when = "light", into = "skin", amount = 20, from = "fuel" },
+    { produce = "$scent", when = "light", into = "air", amount = 20, from = "fuel" },
+]
+
+[[entry]]
+key = "trait:exudate-gland"
+by = ["body", "process:mutualism:exchange"]
+
+[[entry]]
+key = "trait:alarm-signal"
+rows = [
+    { produce = "$cry", when = "wounded", into = "air", amount = 80 },
+    { produce = "alarm", when = "smell:$cry", into = "body", amount = 60 },
+]
+
+[[entry]]
+key = "trait:anti-parasite-chemistry"
+rows = [
+    { produce = "$remedy", when = "always", into = "skin", amount = 36 },
+    { produce = "$remedy", when = "touched", into = "body", amount = 24 },
+    { react = ["$remedy", "any:mark"], gives = [], rate = 60, at = "body" },
+]
+
+[[entry]]
+key = "trait:wind-seed"
+by = ["body"]
+rows = [
+    { respond = "growth", over = 200, act = "breed" },
+]
+
+[[entry]]
+key = "trait:floating-seed"
+by = ["body"]
+wants = ["currents and high wind that reach past the neighbouring place"]
+rows = [
+    { respond = "growth", over = 200, act = "breed" },
+]
+
+[[entry]]
+key = "trait:burr-seed"
+by = ["body"]
+wants = ["a seed riding on another life until it drops"]
+rows = [
+    { respond = "touched", act = "breed" },
+]
+
+[[entry]]
+key = "trait:fleshy-fruit"
+by = ["body"]
+wants = ["a seed riding in a gut until it drops"]
+rows = [
+    { produce = "$scent", when = "ripe", into = "air", amount = 40 },
+    { respond = "bitten", act = "breed" },
+]
+
+[[entry]]
+key = "trait:seed-bank"
+rows = [
+    { produce = "calm", when = "dark", into = "body", amount = 60 },
+    { produce = "calm", when = "dry", into = "body", amount = 60 },
+    { respond = "calm", over = 150, act = "sleep" },
+]
+
+[[entry]]
+key = "trait:fire-resistant-bark"
+by = ["body"]
+wants = ["fire as an event in a place"]
+
+[[entry]]
+key = "trait:resprouting"
+by = ["body"]
+rows = [
+    { produce = "growth", when = "wounded", into = "body", amount = 80, from = "fuel" },
+    { respond = "growth", over = 100, act = "mend" },
+]
+
+[[entry]]
+key = "trait:runner"
+by = ["body"]
+rows = [
+    { respond = "growth", over = 160, act = "breed" },
+]
+
+[[entry]]
+key = "trait:semelparous-burst"
+rows = [
+    { respond = "growth", over = 240, act = "breed" },
+    { produce = "$ending", when = "released", into = "body", amount = 255 },
+    { react = ["$ending"], gives = ["hurt"], rate = 80, at = "body" },
+]
+
+[[entry]]
+key = "trait:brood-care"
+by = ["body"]
+rows = [
+    { produce = "$kinship", when = "released", into = "body", amount = 200 },
+    { respond = "$kinship", over = 60, act = "tend" },
+    { wire = "inside:$kinship", to = "tend", weight = 6 },
+]
+
+[[entry]]
+key = "trait:spore-cloud"
+by = ["body"]
+rows = [
+    { respond = "touched", act = "breed" },
+    { respond = "growth", over = 200, act = "breed" },
+]
+
+[[entry]]
+key = "trait:pollen-load"
+by = ["body"]
+wants = ["pollen riding on another life until it drops"]
+rows = [
+    { wire = "smell:any:scent", to = "approach", weight = 3 },
+]
+
+[[entry]]
+key = "trait:mycorrhizal-sheath"
+by = ["body", "process:mutualism:exchange"]
+
+[[entry]]
+key = "trait:gut-symbiont-chamber"
+by = ["body"]
+rows = [
+    { produce = "$enzyme", when = "housed", into = "gut", amount = 60 },
+    { react = ["$enzyme", "fibre"], gives = [], rate = 120, at = "gut" },
+]
+
+[[entry]]
+key = "trait:host-entry"
+why = "the point holds on and the hosting rule opens the skin"
+by = ["body"]
+
+[[entry]]
+key = "trait:host-feeding"
+by = ["body"]
+rows = [
+    { produce = "$mark", when = "housed", into = "host", amount = 20 },
+    { respond = "fuel", under = 200, act = "feed" },
+]
+
+[[entry]]
+key = "trait:host-aid"
+by = ["body"]
+rows = [
+    { produce = "$mark", when = "housed", into = "host", amount = 20 },
+]
+
+[[entry]]
+key = "trait:vector-bite"
+by = ["body"]
+wants = ["a germ riding in a biter until it bites"]
+rows = [
+    { produce = "$numbing", when = "biting", into = "bite", amount = 24 },
+    { respond = "fuel", under = 120, act = "feed" },
+]
+
+[[entry]]
+key = "trait:immune-response"
+by = ["body"]
+rows = [
+    { produce = "$guard", when = "taste:any:mark", into = "body", amount = 4 },
+    { react = ["$guard", "any:mark"], gives = ["$guard"], rate = 120, at = "body" },
+    { respond = "any:mark", over = 20, act = "mark" },
+]
+
+[[entry]]
+key = "trait:pathogen-load"
+rows = [
+    { produce = "$mark", when = "housed", into = "host", amount = 20 },
+    { produce = "$poison", when = "housed", into = "host", amount = 12 },
+    { respond = "growth", over = 160, act = "breed" },
+]
+
+[[entry]]
+key = "trait:c4-fixation"
+by = ["body", "process:ecology:produce"]
+
+[[entry]]
+key = "trait:shade-tolerance"
+by = ["body", "process:ecology:produce"]
+
+[[entry]]
+key = "trait:drought-tolerance"
+by = ["body"]
+rows = [
+    { respond = "water", under = 60, act = "shut" },
+]
+
+[[entry]]
+key = "trait:cold-tolerance"
+by = ["body"]
+rows = [
+    { produce = "$warmth", when = "cold", into = "body", amount = 40, from = "fuel" },
+    { react = ["$warmth", "calm"], gives = [], rate = 40, at = "body" },
+]
+
+[[entry]]
+key = "trait:nitrogen-fixation"
+by = ["body", "process:nutrients:tuned"]
+
+[[entry]]
+key = "trait:scarce-nutrient-uptake"
+by = ["body", "process:nutrients:tuned"]
+
+[[entry]]
+key = "trait:dormant"
+rows = [
+    { produce = "calm", when = "cold", into = "body", amount = 60 },
+    { produce = "calm", when = "dry", into = "body", amount = 60 },
+    { respond = "calm", over = 150, act = "sleep" },
+]
+
+[[entry]]
+key = "trait:fast-growth"
+rows = [
+    { produce = "growth", when = "fed", into = "body", amount = 60, from = "fuel" },
+]
+
+[[entry]]
+key = "trait:high-fecundity"
+rows = [
+    { respond = "growth", over = 120, act = "breed" },
+]
+
+[[entry]]
+key = "trait:fast-legs"
+by = ["body"]
+rows = [
+    { react = ["alarm", "fuel"], gives = ["$sprint"], rate = 250, at = "body" },
+    { respond = "$sprint", over = 40, act = "dash" },
+]
+
+[[entry]]
+key = "trait:ambush"
+by = ["body"]
+rows = [
+    { wire = "near:moving", to = "strike", weight = 6 },
+    { wire = "inside:fuel", to = "wait", weight = 3 },
+    { respond = "calm", over = 60, act = "still" },
+]
+
+[[entry]]
+key = "trait:keen-sense"
+by = ["body"]
+
+[[entry]]
+key = "trait:scent-tracking"
+by = ["body"]
+rows = [
+    { wire = "smell:any:scent", to = "approach", weight = 5 },
+]
+
+[[entry]]
+key = "trait:burrowing"
+by = ["body"]
+wants = ["holes that a body can be inside"]
+rows = [
+    { wire = "inside:alarm", to = "hide", weight = 5 },
+]
+
+[[entry]]
+key = "trait:camouflage"
+by = ["body"]
+rows = [
+    { respond = "alarm", over = 60, act = "still" },
+]
+
+[[entry]]
+key = "trait:warning-colour"
+by = ["body"]
+rows = [
+    { produce = "$bright", when = "always", into = "skin", amount = 60 },
+]
+
+[[entry]]
+key = "trait:large-body"
+by = ["body"]
+
+[[entry]]
+key = "trait:breakaway-limb"
+by = ["body"]
+rows = [
+    { respond = "hurt", over = 100, act = "shed" },
+]
+
+[[entry]]
+key = "trait:scavenging"
+by = ["body"]
+rows = [
+    { wire = "smell:carrion", to = "approach", weight = 5 },
+]
+
+[[entry]]
+key = "trait:coprophagy"
+by = ["body"]
+rows = [
+    { wire = "smell:dung", to = "approach", weight = 5 },
+]
+
+[[entry]]
+key = "trait:litter-feeding"
+by = ["body"]
+
+[[entry]]
+key = "trait:decomposer-eating"
+by = ["body"]
+
+[[entry]]
+key = "trait:lure"
+by = ["body"]
+rows = [
+    { produce = "$scent", when = "light", into = "air", amount = 40, from = "fuel" },
+]
+
+[[entry]]
+key = "trait:broad-leaf"
+by = ["body", "process:ecology:produce"]
+
+[[entry]]
+key = "trait:needle-leaf"
+by = ["body", "process:ecology:produce"]
+
+[[entry]]
+key = "trait:deep-root"
+by = ["body"]
+wants = ["soil with more than one depth"]
+
+[[entry]]
+key = "trait:broad-root"
+by = ["body"]
+
+[[entry]]
+key = "trait:storage-body"
+by = ["body", "process:ecology:birth"]
+
+[[entry]]
+key = "trait:rigid-stem"
+by = ["body"]
+
+[[entry]]
+key = "trait:woody-tissue"
+by = ["body"]
+rows = [
+    { produce = "fibre", when = "always", into = "flesh", amount = 90 },
+]
+
+[[entry]]
+key = "trait:plated-armour"
+by = ["body"]
+
+[[entry]]
+key = "trait:thick-hide"
+by = ["body"]
+
+[[entry]]
+key = "trait:chitin-shell"
+by = ["body"]
+
+[[entry]]
+key = "trait:spine"
+by = ["body"]
+
+[[entry]]
+key = "trait:cell-wall-fibre"
+by = ["body"]
+rows = [
+    { produce = "fibre", when = "always", into = "flesh", amount = 60 },
+]
+
+[[entry]]
+key = "trait:silica-grit"
+by = ["body"]
+rows = [
+    { produce = "fibre", when = "always", into = "flesh", amount = 30 },
+]
+
+[[entry]]
+key = "trait:hollow-conduit"
+by = ["body"]
+
+[[entry]]
+key = "trait:hyphal-net"
+by = ["body", "process:mutualism:exchange"]
+
+[[entry]]
+key = "trait:gripping-limb"
+by = ["body"]
+
+[[entry]]
+key = "trait:jaw"
+by = ["body"]
+
+[[entry]]
+key = "trait:grinding"
+by = ["body"]
+
+[[entry]]
+key = "trait:piercing"
+by = ["body"]
+
+[[entry]]
+key = "trait:broad-mouth"
+by = ["body"]
+
+[[entry]]
+key = "trait:dead-stock-mouth"
+by = ["body"]
+
+[[entry]]
+key = "effect:shade-cast"
+why = "a wide sheet stands between the light and whatever is under it"
+by = ["trait:broad-leaf"]
+
+[[entry]]
+key = "effect:smother-mat"
+why = "ground already covered has no room"
+by = ["trait:runner", "trait:needle-leaf", "trait:c4-fixation"]
+
+[[entry]]
+key = "effect:spine-prick"
+why = "an edge on the outside cuts what presses on it"
+by = ["trait:spine"]
+
+[[entry]]
+key = "effect:sting"
+why = "the skin amount passes on touch"
+by = ["trait:sting-cell", "trait:venom"]
+
+[[entry]]
+key = "effect:camouflage-hide"
+why = "a look close to the ground's look scores low in the watcher's sight"
+by = ["trait:camouflage"]
+
+[[entry]]
+key = "effect:warning-display"
+why = "a bright look is easy to learn from"
+by = ["trait:warning-colour"]
+
+[[entry]]
+key = "effect:flee-burst"
+why = "alarm turns fuel into speed until the fuel is gone"
+by = ["trait:fast-legs"]
+wants = ["a chase worked out from two speeds and a distance"]
+rows = [
+    { wire = "inside:alarm", to = "flee", weight = 6 },
+]
+
+[[entry]]
+key = "effect:burrow-refuge"
+why = "hiding is a choice once there is a hole"
+by = ["trait:burrowing"]
+wants = ["holes that a body can be inside"]
+
+[[entry]]
+key = "effect:enter-host"
+why = "the point holds on and opens the skin"
+by = ["trait:host-entry"]
+
+[[entry]]
+key = "effect:pollen-pickup"
+why = "the visitor comes for the nectar and leaves with pollen"
+by = ["trait:pollen-load", "trait:nectar-gland"]
+wants = ["pollen riding on another life until it drops"]
+
+[[entry]]
+key = "effect:seed-attach"
+why = "the sheet holds on to what touches it"
+by = ["trait:burr-seed"]
+wants = ["a seed riding on another life until it drops"]
+
+[[entry]]
+key = "effect:nurse-young"
+why = "tending is a choice and feeding is its payment"
+by = ["trait:brood-care"]
+
+[[entry]]
+key = "effect:grip-hold"
+why = "hold is compared with the other body's strength"
+by = ["trait:gripping-limb"]
+
+[[entry]]
+key = "effect:host-aid-gift"
+why = "fuel made into the host"
+by = ["trait:host-aid"]
+
+[[entry]]
+key = "effect:nutrient-for-sugar-swap"
+why = "each side gives while it tastes the other's gift"
+by = ["trait:mycorrhizal-sheath", "trait:exudate-gland"]
+
+[[entry]]
+key = "effect:alarm-signal"
+why = "a wound makes the cry and the cry makes alarm in whoever has the second row"
+by = ["trait:alarm-signal"]
+
+[[entry]]
+key = "effect:lure-bait"
+why = "the scent and look of food bring whatever has learned them"
+by = ["trait:lure"]
+
+[[entry]]
+key = "effect:transmit-pathogen"
+why = "the germ moves where the bite or touch goes"
+by = ["trait:vector-bite", "trait:pathogen-load", "trait:host-entry"]
+wants = ["a germ riding in a biter until it bites"]
+
+[[entry]]
+key = "effect:resist-infection"
+why = "the guard uses up the germ"
+by = ["trait:immune-response", "trait:anti-parasite-chemistry", "trait:antibiotic"]
+
+[[entry]]
+key = "effect:toxin-bite"
+why = "the flesh amount goes into the eater"
+by = ["trait:alkaloid", "trait:tannin", "trait:cyanogenic", "trait:decomposer-toxin"]
+
+[[entry]]
+key = "effect:category-harm"
+why = "rot flesh carries a poison, so a gut that clears it can eat it"
+by = ["trait:decomposer-toxin"]
+
+[[entry]]
+key = "effect:tough-matter"
+why = "the fibre in the flesh hurts a gut with no enzyme for it"
+by = ["trait:woody-tissue", "trait:cell-wall-fibre"]
+
+[[entry]]
+key = "effect:armour-threshold"
+why = "force under hard does nothing"
+by = ["trait:plated-armour", "trait:thick-hide", "trait:chitin-shell"]
+
+[[entry]]
+key = "effect:nutrient-rich-flesh"
+why = "fuel held in flesh goes to the eater"
+by = ["trait:storage-body"]
+
+[[entry]]
+key = "effect:sugar-reward"
+why = "the eater is paid in fuel and learns the scent"
+by = ["trait:fleshy-fruit"]
+wants = ["a seed riding in a gut until it drops"]
+
+[[entry]]
+key = "effect:nectar-reward"
+why = "fuel on the skin and a scent to learn"
+by = ["trait:nectar-gland"]
+
+[[entry]]
+key = "effect:shed-part"
+why = "hurt drops the part"
+by = ["trait:breakaway-limb"]
+
+[[entry]]
+key = "effect:regrow-after-bite"
+why = "a wound makes growth"
+by = ["trait:resprouting"]
+
+[[entry]]
+key = "effect:bulk-immunity"
+why = "the same bite is a smaller share of a larger body"
+by = ["trait:large-body", "trait:thick-hide"]
+
+[[entry]]
+key = "effect:trophic-transmission"
+why = "the germ is in the flesh that is eaten"
+by = ["trait:pathogen-load"]
+wants = ["a germ riding in flesh until it is eaten"]
+
+[[entry]]
+key = "effect:fresh-carrion"
+why = "a dead body is flesh with its chemicals still in it"
+by = ["body:death"]
+
+[[entry]]
+key = "effect:flesh-ageing"
+why = "the world table turns fresh into aged, and aged carries its own poison"
+by = ["body:death"]
+
+[[entry]]
+key = "effect:toxic-litter"
+why = "the flesh amount is still there after death, and fades"
+by = ["body:death", "trait:alkaloid", "trait:decomposer-toxin"]
+
+[[entry]]
+key = "effect:slow-litter"
+why = "fibre turns to nutrient slowly in the world table"
+by = ["body:death", "trait:woody-tissue", "trait:cell-wall-fibre"]
+
+[[entry]]
+key = "effect:rot-to-soil"
+why = "the world table turns aged into nutrient"
+by = ["body:death"]
+
+[[entry]]
+key = "effect:spore-burst"
+by = ["trait:spore-cloud", "trait:semelparous-burst"]
+rows = [
+    { respond = "hurt", over = 250, act = "breed" },
+]
+
+[[entry]]
+key = "effect:seed-release"
+by = ["trait:semelparous-burst"]
+rows = [
+    { respond = "hurt", over = 250, act = "breed" },
+]
+
+[[entry]]
+key = "effect:fire-seed-release"
+by = ["body"]
+wants = ["fire as an event in a place"]
+
+[[entry]]
+key = "effect:release-pathogen"
+why = "the germ leaves when the host's fuel stops"
+by = ["body:death", "trait:pathogen-load"]
+rows = [
+    { respond = "fuel", under = 10, act = "breed" },
+]
+
+[[entry]]
+key = "effect:soil-draw"
+why = "a root opens to what the ground holds"
+by = ["trait:broad-root"]
+
+[[entry]]
+key = "effect:deep-draw"
+by = ["trait:deep-root"]
+wants = ["soil with more than one depth"]
+
+[[entry]]
+key = "effect:scarce-draw"
+why = "a root that takes scarce"
+by = ["trait:scarce-nutrient-uptake"]
+
+[[entry]]
+key = "effect:nitrogen-deposit"
+why = "scarce made into the ground"
+by = ["trait:nitrogen-fixation"]
+
+[[entry]]
+key = "effect:exudate-trade"
+why = "fuel made into the ground at the root"
+by = ["trait:exudate-gland", "trait:mycorrhizal-sheath"]
+
+[[entry]]
+key = "effect:nutrient-handout"
+why = "nutrient made into the partner"
+by = ["trait:hyphal-net", "trait:mycorrhizal-sheath"]
+
+[[entry]]
+key = "effect:allelopathic-inhibit"
+why = "the stunter uses up growth in roots that take it in"
+by = ["trait:allelochemical", "trait:antibiotic"]
+
+[[entry]]
+key = "effect:root-turnover"
+rows = [
+    { respond = "fuel", under = 40, act = "shed" },
+]
+
+[[entry]]
+key = "effect:dung-deposit"
+why = "what the gut cannot react leaves as dung"
+by = ["body:gut"]
+
+[[entry]]
+key = "effect:scatter-propagule"
+why = "release, with how far set by what carries it"
+by = ["trait:wind-seed", "trait:runner", "trait:floating-seed"]
+
+[[entry]]
+key = "effect:bank-germination"
+why = "light and water run the calm down and the seed wakes"
+by = ["trait:seed-bank"]
+
+[[entry]]
+key = "effect:aerate-soil"
+by = ["trait:burrowing"]
+wants = ["soil with more than one depth"]
+
+[[entry]]
+key = "effect:grind-tough"
+why = "force over hard opens fibre"
+by = ["trait:grinding"]
+
+[[entry]]
+key = "effect:pierce-armour"
+why = "edge over proof goes through"
+by = ["trait:piercing", "trait:jaw"]
+
+[[entry]]
+key = "effect:detoxify"
+why = "the poison is cleared in the gut before it reaches the body"
+by = ["trait:detox-tolerance"]
+
+[[entry]]
+key = "effect:digest-wood"
+by = ["trait:cellulase", "trait:lignin-breaker", "trait:digestive-enzyme"]
+
+[[entry]]
+key = "effect:gut-unlock"
+why = "the lodger makes the enzyme"
+by = ["trait:gut-symbiont-chamber"]
+
+[[entry]]
+key = "effect:scavenge-fresh"
+why = "the mouth takes it"
+by = ["trait:jaw", "trait:scavenging", "trait:dead-stock-mouth"]
+
+[[entry]]
+key = "effect:scavenge-aged"
+why = "the mouth takes it, and aged flesh's poison comes too"
+by = ["trait:scavenging", "trait:dead-stock-mouth"]
+
+[[entry]]
+key = "effect:eat-decomposer"
+why = "the mouth takes it"
+by = ["trait:decomposer-eating"]
+
+[[entry]]
+key = "effect:graze-producer"
+why = "the mouth takes it"
+by = ["trait:broad-mouth", "trait:grinding", "trait:piercing"]
+
+[[entry]]
+key = "effect:take-prey"
+why = "the mouth takes it"
+by = ["trait:jaw"]
+
+[[entry]]
+key = "effect:eat-dung"
+why = "the mouth takes it"
+by = ["trait:coprophagy"]
+
+[[entry]]
+key = "effect:eat-litter"
+why = "the mouth takes it"
+by = ["trait:litter-feeding"]
+
+[[entry]]
+key = "effect:ambush-strike"
+why = "near movement starts the strike"
+by = ["trait:ambush", "trait:gripping-limb"]
+
+[[entry]]
+key = "effect:track-prey"
+why = "a sense wired to approach"
+by = ["trait:scent-tracking", "trait:keen-sense"]
+
+[[entry]]
+key = "effect:inject-venom"
+why = "the bite amount goes past the gut, into the body"
+by = ["trait:venom"]
+
+[[entry]]
+key = "effect:host-feed"
+why = "fuel from the host's fuel"
+by = ["trait:host-feeding"]
+
+[[entry]]
+key = "effect:suck-sap"
+why = "a tube with an edge takes fuel and leaves the tissue"
+by = ["trait:piercing"]
+
+[[entry]]
+key = "need:hunger"
+why = "starving tissue is taken by upkeep"
+by = ["process:ecology:upkeep"]
+rows = [
+    { wire = "lack:fuel", to = "eat", weight = 6 },
+]
+
+[[entry]]
+key = "need:wound"
+rows = [
+    { produce = "hurt", when = "wounded", into = "body", amount = 60 },
+    { produce = "alarm", when = "wounded", into = "body", amount = 80 },
+    { respond = "hurt", over = 200, act = "wound" },
+    { respond = "hurt", over = 25, act = "shun" },
+    { respond = "fed", act = "seek" },
+    { respond = "relieved", act = "seek" },
+    { respond = "hurt", under = 40, act = "mend" },
+    { wire = "inside:hurt", to = "rest", weight = 4 },
+]
+
+[[entry]]
+key = "good:sugar"
+why = "matter in the ledger"
+by = ["body"]
+
+[[entry]]
+key = "good:exudate"
+why = "matter in the ledger"
+by = ["body"]
+
+[[entry]]
+key = "good:nectar"
+why = "matter in the ledger"
+by = ["body"]
+
+[[entry]]
+key = "good:soil:nutrient"
+why = "matter in the ledger"
+by = ["body"]
+
+[[entry]]
+key = "good:soil:scarce"
+why = "matter in the ledger"
+by = ["body"]
+
+[[entry]]
+key = "body:death"
+why = "the world table takes over from the genome"
+by = ["process:ecology:death"]
+
+[[entry]]
+key = "body:gut"
+why = "the meal is matter and moves in the ledger; only the chemicals in it pass through the gut"
+by = ["process:ecology:feed"]
+
+[[entry]]
+key = "rule:Repeat"
+by = ["body"]
+
+[[entry]]
+key = "rule:Branch"
+by = ["body"]
+
+[[entry]]
+key = "rule:Differentiate"
+by = ["body"]
+
+[[entry]]
+key = "rule:Accrete"
+by = ["body"]
+
+[[entry]]
+key = "rule:Radiate"
+by = ["body"]
+
+[[entry]]
+key = "rule:Partner"
+by = ["body"]
+
+[[entry]]
+key = "rule:Fuse"
+by = ["body"]
+
+[[entry]]
+key = "rule:Deposit"
+by = ["body"]
+
+[[entry]]
+key = "rule:Symmetry"
+by = ["body"]
+
+[[entry]]
+key = "rule:Switch"
+by = ["body"]
+
+[[entry]]
+key = "rule:Allocate"
+by = ["body"]
+
+[[entry]]
+key = "rule:Partition"
+by = ["body"]
+
+[[entry]]
+key = "when:Age"
+why = "the growth program switches on this by itself"
+by = ["body"]
+
+[[entry]]
+key = "when:FullReserves"
+why = "the growth program switches on this by itself"
+by = ["body"]
+
+[[entry]]
+key = "when:Crowding"
+why = "the growth program switches on this by itself"
+by = ["body"]
+
+[[entry]]
+key = "when:Season"
+why = "the growth program switches on this by itself"
+by = ["body"]
+
+[[entry]]
+key = "life:producer"
+why = "whatever makes fuel from light"
+by = ["trait:broad-leaf"]
+
+[[entry]]
+key = "life:consumer"
+why = "whatever takes the living"
+by = ["trait:jaw"]
+
+[[entry]]
+key = "life:decomposer"
+why = "whatever takes the dead"
+by = ["trait:dead-stock-mouth"]
+
+[[entry]]
+key = "life:semelparous"
+by = ["trait:semelparous-burst"]
+
+[[entry]]
+key = "ability:cycle"
+rows = [
+    { produce = "$season", when = "light", into = "body", amount = 2, daily = true },
+    { respond = "$season", over = 120, act = "turn" },
+]
+
+[[entry]]
+key = "breeding:capital"
+rows = [
+    { respond = "fuel", over = 190, act = "stock" },
+]
+
+[[entry]]
+key = "breeding:income"
+rows = [
+    { produce = "growth", when = "fed", into = "body", amount = 60, from = "fuel" },
+]
+
+[[entry]]
+key = "care:milk"
+by = ["process:ecology:birth"]
+
+[[entry]]
+key = "care:mouthfuls"
+rows = [
+    { produce = "$kinship", when = "released", into = "body", amount = 120 },
+    { wire = "inside:$kinship", to = "tend", weight = 4 },
+]
+
+[[entry]]
+key = "exchange:air"
+by = ["body"]
+
+[[entry]]
+key = "exchange:water"
+by = ["body"]
+
+[[entry]]
+key = "growth:fragment"
+why = "a wound that cuts a part free starts a new life from it"
+by = ["body"]
+
+[[entry]]
+key = "growth:heal"
+by = ["need:wound"]
+
+[[entry]]
+key = "growth:provision-first"
+rows = [
+    { produce = "growth", when = "fed", into = "body", amount = 10, from = "fuel" },
+]
+
+[[entry]]
+key = "stage:dormant"
+by = ["trait:dormant"]
+
+[[entry]]
+key = "strategy:brood"
+rows = [
+    { respond = "growth", over = 200, act = "breed" },
+]
+
+[[entry]]
+key = "strategy:bud"
+rows = [
+    { respond = "growth", over = 160, act = "breed" },
+]
+
+[[entry]]
+key = "strategy:egg"
+by = ["process:ecology:birth"]
+rows = [
+    { respond = "growth", over = 160, act = "breed" },
+]
+
+[[entry]]
+key = "support:buoyancy"
+by = ["body"]
+
+[[entry]]
+key = "tolerance:immersion"
+by = ["body"]
+
+[[entry]]
+key = "process:ecology:upkeep"
+why = "a transfer in the ledger"
+by = ["body"]
+
+[[entry]]
+key = "process:ecology:death"
+by = ["body:death"]
+
+[[entry]]
+key = "process:ecology:age"
+why = "the lifespan of the body plan"
+by = ["body"]
+
+[[entry]]
+key = "process:ecology:hazard"
+wants = ["losses whose cause isn't drawn yet: falls, storms, lightning"]
+
+[[entry]]
+key = "process:ecology:birth"
+by = ["trait:fast-growth", "strategy:bud", "strategy:brood", "strategy:egg"]
+rows = [
+    { produce = "growth", when = "fed", into = "body", amount = 30 },
+]
+
+[[entry]]
+key = "process:ecology:produce"
+by = ["trait:broad-leaf", "trait:c4-fixation"]
+
+[[entry]]
+key = "process:ecology:feed"
+why = "one rule for any mouth and any flesh"
+by = ["body:gut", "trait:jaw"]
+
+[[entry]]
+key = "process:ecology:dormant"
+by = ["trait:dormant"]
+
+[[entry]]
+key = "process:ecology:wake"
+by = ["trait:seed-bank"]
+
+[[entry]]
+key = "process:ecology:rot"
+by = ["body:death"]
+
+[[entry]]
+key = "process:ecology:sunlight"
+wants = ["light reaching a place"]
+
+[[entry]]
+key = "process:guard:rent"
+why = "a making row's cost in fuel"
+by = ["process:ecology:upkeep"]
+
+[[entry]]
+key = "process:detritus:eat"
+by = ["body:gut"]
+
+[[entry]]
+key = "process:detritus:rot"
+by = ["body:death"]
+
+[[entry]]
+key = "process:nutrients:tuned"
+by = ["trait:broad-root"]
+
+[[entry]]
+key = "process:nutrients:sort"
+wants = ["soil kept as two balances in a place"]
+
+[[entry]]
+key = "process:mutualism:exchange"
+by = ["trait:mycorrhizal-sheath", "trait:exudate-gland"]
+
+[[entry]]
+key = "process:mutualism:assimilate"
+by = ["body:gut"]
+
+[[entry]]
+key = "process:body:rest"
+rows = [
+    { wire = "inside:calm", to = "rest", weight = 4 },
+]
+
+[[entry]]
+key = "process:move:side"
+rows = [
+    { wire = "smell:any:scent", to = "approach", weight = 3 },
+    { wire = "inside:alarm", to = "flee", weight = 6 },
+]
+
+[[entry]]
+key = "process:sim:people"
+wants = ["people's own doings: birth and death records, polities, gifts, reckoning, memory"]
+
+[[entry]]
+key = "process:world:weather"
+wants = ["weather in a place"]
+
+[[entry]]
+key = "mechanic:venom-injection"
+by = ["trait:venom"]
+
+[[entry]]
+key = "mechanic:dung-stock"
+by = ["body:gut"]
+wants = ["dung as a stock in a place"]
+
+[[entry]]
+key = "mechanic:bite-mode"
+why = "edge, force and tube are on the mouth's grow row"
+by = ["trait:piercing", "trait:silica-grit"]
+
+[[entry]]
+key = "mechanic:refuge"
+by = ["trait:burrowing", "trait:large-body"]
+wants = ["holes that a body can be inside"]
+
+[[entry]]
+key = "mechanic:flight"
+by = ["trait:fast-legs"]
+wants = ["a chase worked out from two speeds and a distance"]
+
+[[entry]]
+key = "mechanic:concealment"
+by = ["trait:camouflage", "trait:keen-sense"]
+
+[[entry]]
+key = "mechanic:signal-reading"
+by = ["trait:alarm-signal", "trait:warning-colour", "trait:lure"]
+
+[[entry]]
+key = "mechanic:nutrient-axes"
+by = ["trait:nitrogen-fixation", "trait:scarce-nutrient-uptake"]
+
+[[entry]]
+key = "mechanic:soil-depth-layers"
+wants = ["soil with more than one depth"]
+
+[[entry]]
+key = "mechanic:allelopathy"
+by = ["trait:allelochemical", "trait:antibiotic"]
+
+[[entry]]
+key = "mechanic:nutrient-sugar-trade"
+by = ["trait:mycorrhizal-sheath", "trait:exudate-gland"]
+
+[[entry]]
+key = "mechanic:gut-symbiont"
+by = ["trait:gut-symbiont-chamber"]
+
+[[entry]]
+key = "mechanic:pollination"
+by = ["trait:nectar-gland", "trait:pollen-load"]
+wants = ["pollen riding on another life until it drops"]
+
+[[entry]]
+key = "mechanic:seed-carriage"
+by = ["trait:burr-seed", "trait:fleshy-fruit"]
+wants = ["a seed riding on another life until it drops"]
+
+[[entry]]
+key = "mechanic:host-transmission"
+by = ["trait:host-entry", "trait:vector-bite", "trait:pathogen-load"]
+wants = ["a germ riding in a biter until it bites"]
+
+[[entry]]
+key = "mechanic:host-immunity"
+by = ["trait:immune-response", "trait:anti-parasite-chemistry"]
+
+[[entry]]
+key = "mechanic:host-manipulation"
+rows = [
+    { produce = "calm", when = "housed", into = "host", amount = 30, from = "fuel" },
+]
+
+[[entry]]
+key = "mechanic:disturbance-event"
+by = ["effect:fire-seed-release", "trait:fire-resistant-bark"]
+wants = ["fire as an event in a place"]
+
+[[entry]]
+key = "mechanic:long-range-dispersal"
+by = ["trait:floating-seed"]
+wants = ["currents and high wind that reach past the neighbouring place"]
+
+[[entry]]
+key = "process:dig"
+by = ["trait:burrowing"]
+wants = ["holes that a body can be inside"]
+
+[[entry]]
+key = "process:conceal"
+by = ["trait:camouflage"]
+
+[[entry]]
+key = "process:display"
+by = ["trait:warning-colour"]
+
+[[entry]]
+key = "process:fix-nutrient"
+by = ["trait:nitrogen-fixation"]
+
+[[entry]]
+key = "process:lure"
+by = ["trait:lure"]
+
+[[entry]]
+key = "process:infect"
+by = ["trait:host-entry", "trait:pathogen-load"]
+
+[[entry]]
+key = "body:gland"
+why = "a secreting organ the catalogue does not name"
+rows = [
+    { produce = "$poison", when = "always", into = "flesh", amount = 24 },
+]
+

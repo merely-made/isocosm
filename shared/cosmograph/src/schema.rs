@@ -217,6 +217,8 @@ pub struct Lineage {
     pub movement: Option<crate::directing::movement::MovementRule>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub form: Option<crate::lineage::form::FormGenome>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub genome: Option<std::sync::Arc<crate::genome::Genome>>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub meals: BTreeMap<Key, Eaten>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

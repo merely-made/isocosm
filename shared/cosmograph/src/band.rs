@@ -162,7 +162,7 @@ impl Simulation {
 
     fn fold(&mut self, firsts: &[Id]) {
         let population = &self.state.population;
-        let representative = population.groups[&firsts[0]].entity.clone();
+        let (representative, vitals) = (population.groups[&firsts[0]].entity.clone(), population.groups[&firsts[0]].vitals.clone());
         let own = books(&representative);
         let mut pool = Pool::new();
         let mut offspring = None;
@@ -200,6 +200,7 @@ impl Simulation {
         let group = population.groups.get_mut(&band).expect("inserted above");
         group.pool = pool;
         group.offspring = offspring;
+        group.vitals = vitals;
     }
 }
 

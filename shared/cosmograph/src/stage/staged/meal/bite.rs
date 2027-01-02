@@ -10,6 +10,7 @@ pub(super) type Harmed = (Flesh, Key, Cause);
 pub(super) struct Harms {
     pub eater: Option<Harmed>,
     pub wards: Vec<super::guard::Warded>,
+    pub ate: bool,
 }
 
 const WOUND_SLOT: u8 = 250;
@@ -35,7 +36,11 @@ impl Staged<'_> {
         of: &[Key],
         whole: bool,
     ) -> Result<()> {
+        if self.slips(from)? {
+            return Err("the prey slipped the bite".into());
+        }
         let harms = self.eat(from, amount, into, of, whole)?;
+        self.savour(from, &harms)?;
         if let Some(harmed) = harms.eater {
             self.hurt_eater(from, harmed)?;
         }
@@ -79,6 +84,7 @@ impl Staged<'_> {
         let sim = self.sim;
         let rules = &sim.genesis.rules;
         let cells = match cause {
+            _ if rules.genome.is_some() => Some(0),
             Cause::Flesh => rules.spoilage.map(|rule| rule.harm),
             Cause::Tough => rules.categories.map(|rule| rule.harm),
         };
@@ -88,7 +94,9 @@ impl Staged<'_> {
         if crate::harm::cells(self.body(Binding::Actor)?) == 0 {
             return Ok(());
         }
-        self.wound(Binding::Actor, u64::from(cells), WOUND_SLOT)?;
+        if cells > 0 {
+            self.wound(Binding::Actor, u64::from(cells), WOUND_SLOT)?;
+        }
         let prey = sim.bound(self.stage.actor, self.stage.target, from)?;
         self.stage.harms.push(crate::flows::Harm {
             tick: sim.state.tick,

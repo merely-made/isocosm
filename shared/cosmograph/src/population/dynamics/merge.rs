@@ -1,7 +1,9 @@
 use super::{hosting::{Guest, held}, *};
-use crate::anatomy::books;
+use crate::{anatomy::books, genome::Vitals};
 
-struct Stand {
+const YOUNGER: Tick = 96;
+
+struct Stand<'a> {
     firsts: Vec<(Id, u64)>,
     bare: Arc<Entity>,
     life: Life,
@@ -10,9 +12,10 @@ struct Stand {
     lead: u64,
     pinned: bool,
     carries: Vec<usize>,
+    vitals: Option<&'a Vitals>,
 }
 
-impl Stand {
+impl Stand<'_> {
     fn joins(&self, other: &Self) -> bool {
         let (a, b) = (&self.bare, &other.bare);
         !self.pinned && !other.pinned && self.life == other.life && a.lineage == b.lineage && a.branch() == b.branch()
@@ -20,6 +23,18 @@ impl Stand {
 
     fn alike(&self, other: &Self) -> bool {
         self.joins(other) && self.carries == other.carries && (Arc::ptr_eq(&self.bare, &other.bare) || self.bare == other.bare)
+    }
+
+    fn same(&self, other: &Self) -> bool {
+        self.alike(other) && self.born == other.born && self.vitals == other.vitals
+    }
+
+    fn gap(&self, other: &Self) -> u64 {
+        let born = self.born.abs_diff(other.born);
+        match (self.vitals, other.vitals) {
+            (Some(a), Some(b)) => (born / YOUNGER).saturating_add(a.distance(b)),
+            _ => born,
+        }
     }
 
     fn order(&self, other: &Self, rest: impl Fn(&Self, &Self) -> std::cmp::Ordering) -> std::cmp::Ordering {
@@ -31,26 +46,36 @@ impl Stand {
             .then_with(|| (self.born, self.firsts[0].0).cmp(&(other.born, other.firsts[0].0)))
     }
 
-    fn absorb(&mut self, other: Stand) {
+    fn absorb(&mut self, other: Self) {
         let all = u128::from(self.count) + u128::from(other.count);
         let born = (u128::from(self.born) * u128::from(self.count) + u128::from(other.born) * u128::from(other.count)) / all.max(1);
         self.born = born as Tick;
         if other.lead > self.lead {
-            (self.bare, self.lead) = (other.bare, other.lead);
+            (self.bare, self.lead, self.vitals) = (other.bare, other.lead, other.vitals);
         }
         self.count += other.count;
         self.firsts.extend(other.firsts);
     }
 }
 
-fn close(stands: &mut Vec<Stand>, cap: usize, may: impl Fn(&Stand, &Stand) -> bool) -> bool {
+fn close<'a>(stands: &mut Vec<Stand<'a>>, cap: usize, may: impl Fn(&Stand<'a>, &Stand<'a>) -> bool) -> bool {
+    if stands.len() <= cap {
+        return true;
+    }
+    let gap = |all: &[Stand<'a>], i: usize| may(&all[i - 1], &all[i]).then(|| all[i - 1].gap(&all[i]));
+    let mut gaps: Vec<Option<u64>> = (1..stands.len()).map(|i| gap(stands, i)).collect();
     while stands.len() > cap {
-        let closest = (1..stands.len())
-            .filter(|&i| may(&stands[i - 1], &stands[i]))
-            .min_by_key(|&i| (stands[i].born.abs_diff(stands[i - 1].born), i));
-        let Some(i) = closest else { return false };
-        let other = stands.remove(i);
-        stands[i - 1].absorb(other);
+        let closest = gaps.iter().enumerate().filter_map(|(k, gap)| Some(((*gap)?, k))).min();
+        let Some((_, k)) = closest else { return false };
+        let other = stands.remove(k + 1);
+        stands[k].absorb(other);
+        gaps.remove(k);
+        if k > 0 {
+            gaps[k - 1] = gap(stands, k);
+        }
+        if k < gaps.len() {
+            gaps[k] = gap(stands, k + 1);
+        }
     }
     true
 }
@@ -69,11 +94,12 @@ impl Simulation {
         tally: &mut Tally,
     ) -> Result<()> {
         let genesis = Arc::clone(&self.genesis);
-        let mut stands: Vec<Stand> = Vec::with_capacity(standing.len());
+        let mut stands: Vec<Stand<'_>> = Vec::with_capacity(standing.len());
         for first in standing {
             let group = &self.state.population.groups[&first];
             let Some(s) = plan.see(seen, &genesis.rules, &self.state.lineages, group)? else { continue };
             stands.push(Stand {
+                vitals: group.vitals.as_deref(),
                 firsts: vec![(first, group.count)],
                 bare: s.bare,
                 life: s.life,
@@ -85,10 +111,10 @@ impl Simulation {
             });
         }
         stands.sort_by(|a, b| a.order(b, |a, b| a.bare.cmp(&b.bare).then_with(|| a.carries.cmp(&b.carries))));
-        let mut merged: Vec<Stand> = Vec::with_capacity(stands.len());
+        let mut merged: Vec<Stand<'_>> = Vec::with_capacity(stands.len());
         for s in stands {
             match merged.last_mut() {
-                Some(last) if last.alike(&s) && last.born == s.born => last.absorb(s),
+                Some(last) if last.same(&s) => last.absorb(s),
                 _ => merged.push(s),
             }
         }
@@ -99,10 +125,10 @@ impl Simulation {
                 tally.over_cap += (merged.len() - cap) as u64;
             }
         }
-        for s in merged.into_iter().filter(|s| s.firsts.len() > 1) {
-            let mut pick = mix(key ^ s.firsts[0].0) % s.count.max(1);
-            let lead = s
-                .firsts
+        let merged: Vec<_> = merged.into_iter().filter(|s| s.firsts.len() > 1).map(|s| (s.firsts, s.born, s.count)).collect();
+        for (firsts, born, count) in merged {
+            let mut pick = mix(key ^ firsts[0].0) % count.max(1);
+            let lead = firsts
                 .iter()
                 .position(|(_, n)| {
                     let here = pick < *n;
@@ -110,15 +136,16 @@ impl Simulation {
                     here
                 })
                 .unwrap_or(0);
-            tally.merged += s.firsts.len() as u64 - 1;
-            self.fuse(&s.firsts, lead, s.born)?;
+            tally.merged += firsts.len() as u64 - 1;
+            self.fuse(&firsts, lead, born)?;
         }
         Ok(())
     }
 
     fn fuse(&mut self, firsts: &[(Id, u64)], lead: usize, born: Tick) -> Result<()> {
         let population = &self.state.population;
-        let mut body = Arc::clone(&population.groups[&firsts[lead].0].entity);
+        let kept = &population.groups[&firsts[lead].0];
+        let (mut body, vitals) = (Arc::clone(&kept.entity), kept.vitals.clone());
         if body.born != born {
             Arc::make_mut(&mut body).born = born;
         }
@@ -157,6 +184,7 @@ impl Simulation {
         let group = population.groups.get_mut(&band).expect("inserted above");
         group.pool = pool;
         group.offspring = offspring;
+        group.vitals = vitals;
         Ok(())
     }
 }

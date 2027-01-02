@@ -1,6 +1,8 @@
 # Elements and Traits: How a Generated Vocabulary Becomes Real (2026-08-29)
 
-**Status · 2027-01-01.** [Cases 1585 and 1586](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#individual-composition-and-interacting-payloads)
+**Status · 2027-01-02.** Every body carries sixteen chemical levels (case 1608),
+built in [the genome](../../design_docs/2026-12-28_composition_and_behavior_plan.md#the-genome-as-built).
+2027-01-01: [Cases 1585 and 1586](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#individual-composition-and-interacting-payloads)
 permit individual composition vectors and interactions between payloads.
 The original material scheme paired typed storage with exchange effects.
 Keep provenance and conservation. [S8](2026-10-28_sim_plan.md#s8-the-trophic-grammar-on-native)

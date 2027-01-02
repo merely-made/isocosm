@@ -1,6 +1,6 @@
 # How worlds are composed and creatures learn
 
-**Status · 2027-01-01: plan.** Cases 1557 to 1560, 1563, 1572 to 1578,
+**Status · 2027-01-02: plan, with the genome built.** Cases 1557 to 1560, 1563, 1572 to 1578,
 1581 and 1582 clarify G, L and S. Cases 1585 and 1586 permit
 individual composition and interacting payloads. [D24 to D33](#genetic-instructions-and-recursive-agency)
 settle the [five instructions](#five-genetic-instructions), what can evolve,
@@ -10,6 +10,8 @@ maps those decisions to code, [catalogue translation](#translating-the-catalogue
 and [removals](#what-can-go). These are proposals. [Cosmograph rounds 8 to 10](2026-12-31_cosmograph_architecture_plan.md#implementation-rulings-for-rounds-8-to-10)
 apply to realization, settlement, inquiry, estimation and learning below.
 They do not adopt a further set of genetic instructions or mechanisms.
+As of 2027-01-02 [the genome](#the-genome-as-built) is built and on in new
+starter worlds (D34, D35; cases 1608 and 1609).
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -180,6 +182,16 @@ a particular controller, numerical settings or removal of code.
 
   Links: area Record and history · draws on 1596 · summary Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
 
+**The genome as built**
+
+- **D34, sixteen chemical levels in every body (2027-01-02), refines bodies.5 and applies schema.8 and ecology.6; promoted to case 1608.** Mark: "it seems we can modify those 16 basic chemicals. That's a good place to start. So yeah, everybody should carry 16 chemical levels, 8 of them come into all life." Which eight are shared, and their numbers, are readings. A world keeps its own copy of the table and may change it.
+
+  Links: area Bodies and anatomy · draws on 1608 · governs cosmograph::genome · summary Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them.
+
+- **D35, a big population is bodies (2027-01-02), refines processes.6; promoted to case 1609.** Mark: "Probably the bodies, but it kind of, I guess that is, I don't know, I mean, something weird about, referring to, an aggregate as one entire body. [...] Number 2. Yeah, it should just be bodies." A body counts for a whole number of members and is stepped as one body. Sixty-four to a place is the default of `Daily::groups`.
+
+  Links: area Processes and rules · draws on 1609 · governs cosmograph::population::dynamics · summary A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome.
+
 ## Implementing the instructions and recursive agency
 
 **2027-01-01 · Implementation proposal for [D24 to D33](#genetic-instructions-and-recursive-agency).**
@@ -205,6 +217,91 @@ specifies inputs and outputs, the [catalogue mapping](#translating-the-catalogue
 accounts for the vocabulary, and the [removal tests](#what-can-go) say
 when the old answers can go. Names below describe responsibilities, not
 approved Rust types or save formats.
+
+### The genome as built
+
+**Reading, not ruled**, except D34 and D35. Every living line in a new
+starter world has a genome, and every body carries vitals
+([module](../shared/cosmograph/src/genome/mod.rs)). A founding with
+`genome: None` has neither, and old saves keep their rules.
+
+| Piece | Where | What it holds or does |
+| --- | --- | --- |
+| Chemicals | [chemicals.toml](../shared/cosmograph/datasheets/genome/chemicals.toml), copied into `rules.genome` | The eight shared levels: fuel, water, nutrient, scarce, hurt, alarm, calm, growth. Twelve kinds a line can draw from, each with how it passes, clears, fades outside, and which level it moves. Four the world puts about: aged, fibre, carrion, dung. A world may rename or renumber any of it. |
+| Rows | [rows.toml](../shared/cosmograph/datasheets/genome/rows.toml) | One entry for each of the 148 catalogue traits and effects and for the founding's other genes, parts and processes. An entry gives its rows, or names what carries it out (`by`), or names what the world lacks (`wants`). |
+| Genome | `Lineage::genome`, `Vitals::own` | The line's rows and the chemicals it drew, shared by every body. A body whose rows changed at birth holds its own; its young inherit it, and a new lineage founded by it takes it. |
+| Program | `genome/compile.rs` | The rows resolved to indices once per genome. |
+| Vitals | `Cohort::vitals` | Sixteen levels, doses in the gut and in the body, up to eight memories, what the body is doing. |
+| Step | `genome/step.rs` | One pass of Produce, React, the chemicals' own fading, and Respond, every `step` ticks: ten, or `quick` (one) where real lifespans are off. The minute scheduler and the day step call the same function. The day step skips ahead over stretches in which nothing changes. |
+
+**Grow** stays the development grammar and [FormGenome](../shared/cosmograph/src/lineage/form.rs).
+The four other instructions are the rows. Fuel, water, nutrient and scarce
+are readings of the ledger and the place. A row that would write one is
+refused, so chemistry cannot make matter. What a chemical costs is owed
+in matter and paid through `genome:keep-N`, body to soil.
+
+**What the rows now decide.**
+
+- *Poison and toughness.* Flesh, skin and bite carry doses. The old
+  comparison of a toxin's strength with a gut's tolerance, and the fixed
+  wounds for tough and spoiled food, give way where the genome is on.
+  Spines and armour stay as they were.
+- *Harm, healing, breeding, sleep, shedding, shutting down.* `Respond`
+  asks for them. The existing processes carry them out, and the breeding,
+  healing and production processes wait until the body is ready.
+- *Choice.* `Wire` adds to the score of eating, resting, moving and
+  giving, scaled to the needs already there. A way out of a place scores
+  by how it smells next to here.
+- *Taste.* A body remembers what it ate by sixteen bits of smell, from
+  the chemicals in it and a mark of the line's own. Relief and hurt are
+  credited over its last four meals, bounded (1591, 1605). A bad memory
+  spreads to what smells alike. A hungry body refuses less. Young take a
+  third of each memory. A piece split from a body keeps its levels, and
+  every memory where the line carries `mind:shared` (1411).
+- *Air and ground.* What bodies give off stays in the place, fades, and
+  reaches the next place at a quarter strength. Stunters in the ground
+  hold back the growth of whatever takes them up, except their maker.
+
+**Change between generations.** Twenty births in a thousand change one
+row: a number, a copy, a loss, a new connection, a stage, or the chemical
+itself. All are settings. A change that is malformed is redrawn. One that
+is merely bad is kept (D25).
+
+**By the day.** A body standing for many is one body: it ate or it did
+not, and it was bitten or it was not. Refusals and hiding weigh on who
+eats whom. Past the cap the two bodies closest in age, levels and memory
+join, and a changed genome joins last (D7 of
+[daily settlement](2026-12-24_daily_settlement_plan.md#decisions) still
+draws the survivor by head count). Bodies nobody follows do remember what
+made them ill. That reads
+[daily-settlement D5](2026-12-24_daily_settlement_plan.md#decisions) as
+ruling out a stand-in for the player's teaching, not a bad meal.
+`learns_by_the_day: false` turns it off.
+
+**Still open.** Recombination: births have one parent. A row keeps
+working when the part it came with is lost. A host's own chemistry does
+not yet reach the stock living in it. Digging, soil depth, fire, far
+winds, riding on another body and a chase still have no world operation;
+their entries say so under `wants`.
+
+**Before the twelve questions of 2027-01-02.** Mark is weighing twelve
+implementation questions. None is settled. What the build does now, and
+where to change it:
+
+| Question | Now | Change it in |
+| --- | --- | --- |
+| Catalogue pairing limits | Any entries combine. Only malformed rows are refused. | `Genome::validate` |
+| Chances to change | One chance a birth, whatever the length (`mutation`). | `genome/mutate.rs` |
+| Copied rows | Each copy acts and is paid for. | `genome/compile.rs`, `Vitals::produce` |
+| When conditions are read | Each step. Doses already taken go on acting. | `genome/step.rs` |
+| Early decisions | None. Urges wait for the next decision. | `genome/choice.rs`, `schedule` |
+| Shared credit | Split over the last four meals by recency. | `genome/memory.rs` |
+
+**Done when** every catalogue entry has an entry here, every starter line
+founds a valid genome, matter is conserved by the minute and by the day,
+a save resumes the same world, and the steps a day skips equal the steps
+taken singly. These are tests in
+[`genome/tests`](../shared/cosmograph/src/genome/tests/mod.rs).
 
 ### From catalogue to working body
 
@@ -2262,6 +2359,21 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+### The genome in founded worlds
+
+- **2027-01-02 · By the day.** Starters 1, 3 and 1403, genome on, twenty
+  days. Breeding waits for growth: on day five 15 to 42 percent of the
+  living were ready. At day twenty 3, 25 and 23 percent held a memory of
+  some food, mostly bad in starter 3. One, one and nine living members
+  carried a changed genome. Sixty days ended at 288, 414 and 919 living,
+  against 295, 433 and 847 without it.
+- **2027-01-02 · By the minute.** Starters 1 and 3 with real lifespans
+  off. At ten ticks a step bodies took longer to ripen than these worlds
+  give them, and starter 1 stood at 271 after 200 ticks against 1146
+  without the genome. At one tick a step it stands at 999. By then 40 and
+  54 percent of the living had learned from a meal, and `Shun` was firing
+  in 112 and 175 bodies at once.
+
 ### Implementation audit, 2027-01-01
 
 * **Learning evidence across save.** In [the absorption check](../shared/cosmograph/src/directing/learning_tests/culture.rs)
@@ -2474,6 +2586,10 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-02.** Built [the genome](#the-genome-as-built) in Cosmograph
+  and turned it on in new starter worlds (D34, D35). Recombination, host
+  chemistry on hosted stock and the mechanics listed under `wants` remain.
 
 - **2027-01-01.** Applied 1597 to 1600, 1602, 1604, 1605 and 1607 to
   realization, bids, inquiry and learning. Recorded the existing

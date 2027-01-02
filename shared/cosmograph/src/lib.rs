@@ -52,6 +52,7 @@ pub mod goals;
 pub mod graft;
 pub mod institutions;
 mod genesis;
+pub mod genome;
 pub mod geometry;
 pub mod growth;
 pub mod pooling;

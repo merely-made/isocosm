@@ -28,8 +28,10 @@ impl Place<'_> {
             let mut alive = r.count.min(m);
             let due = alive.saturating_mul(self.clock(r, b.upkeep_period)).saturating_mul(b.upkeep).min(m);
             m -= due;
-            tally.upkeep += due;
-            ground.soil[0] += due;
+            let (toll, slain) = self.paid(b, r, m);
+            m -= toll;
+            tally.upkeep += due + toll;
+            ground.soil[0] += due + toll;
             alive = alive.min(m);
             tally.starved += r.count - alive;
             let age = self.now.saturating_sub(r.born);
@@ -44,13 +46,14 @@ impl Place<'_> {
             } else {
                 0
             }
+            .max(slain)
             .min(alive);
             let mut left_behind = share(m, old, alive);
             alive -= old;
             m -= left_behind;
             let mut here = standing.get(&b.lineage).copied().unwrap_or(0).saturating_sub(r.count - alive);
             standing.insert(b.lineage.clone(), here);
-            if b.child > 0 && age >= b.maturity && alive > 0 {
+            if b.child > 0 && age >= b.maturity && alive > 0 && (r.genome.is_none() || r.lived.ready) {
                 let parents = holding(alive, m, b.gate);
                 let open = Self::headroom(&b.breeds_below, standing);
                 let firings = self.clock(r, b.birth_period).min(open.div_ceil(parents.max(1)));
@@ -79,6 +82,9 @@ impl Place<'_> {
                 tally.provisioned += young * b.child;
                 m -= young * b.child;
                 r.young = young;
+                if let (Some(vitals), Some(g), true) = (&mut r.vitals, &self.rules.genome, young > 0) {
+                    vitals.spend(g);
+                }
                 *room -= young;
                 tally.births += young;
                 let sown = self.scatter(b, r, key ^ 3);

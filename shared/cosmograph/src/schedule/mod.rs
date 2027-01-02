@@ -111,7 +111,13 @@ impl Simulation {
             if let Some(day) = self.next_settlement(now) {
                 stop = stop.min(day);
             }
+            if let Some(step) = self.next_step(now).filter(|_| !quiet) {
+                stop = stop.min(step);
+            }
             settle_next = self.advance_span(stop, settle_next, quiet, &turns, &mut work)?;
+            if !quiet {
+                self.live_bodies()?;
+            }
             self.settle_day()?;
             if self.state.tick == end {
                 return Ok(work);
@@ -182,6 +188,7 @@ impl Simulation {
         self.chosen.clear();
         drop(prepare);
         let done = self.scheduled(queue, turns, end, work);
+        self.feel_all();
         let settle = crate::profile::Span::new("schedule.settle");
         self.targets = None;
         self.far_food = None;
@@ -197,14 +204,7 @@ impl Simulation {
         self.state.tick = end;
         self.refresh_attention();
         if (self.mode == Execution::Grouped || self.genesis.rules.cohort_births) && !quiet {
-            let roots = self.kept_after_refresh();
-            let population = &mut self.state.population;
-            match &mut self.journal {
-                Some(j) => {
-                    population.restrict_logged(&roots, &mut |first, was| j.group(first, was))
-                },
-                None => population.restrict(&roots),
-            }
+            self.join_alike();
         }
         drop(settle);
         { let _s = crate::profile::Span::new("spatial.arrive"); self.arrive_travellers(); }
@@ -452,6 +452,9 @@ impl Simulation {
         if process.need_account.as_ref().is_some_and(|a| {
             crate::anatomy::held(entity, &self.genesis.rules, a) >= process.need_below
         }) {
+            return None;
+        }
+        if self.withheld(process, first, entity) {
             return None;
         }
         let bulk = self.mode == Execution::Grouped && (process.bulk_safe() || process.uniform_exchange())

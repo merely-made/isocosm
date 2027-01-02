@@ -118,6 +118,7 @@ impl Simulation {
             legs.extend(fragment.legs(entity, id));
             hit.wounded.fragment = Some(id);
             self.state.notes.extend(memories);
+            self.feel(id, 1, crate::genome::Feeling::Split(entity));
             if living {
                 for relation in parentage(entity, id) {
                     self.state.relations.insert(relation);
@@ -133,6 +134,8 @@ impl Simulation {
                 }]);
             }
         }
+        self.feel(entity, 1, crate::genome::Feeling::Event(crate::genome::Event::Wounded));
+        self.feel_all();
         self.flowed(crate::flows::MadeBy::Command("Wound".into()), legs, 1);
         self.unlay_parts()?;
         Ok(hit.wounded)
@@ -178,6 +181,19 @@ pub(crate) fn part_at(e: &Entity, mut at: u64) -> Option<PartId> {
         at -= n;
     }
     None
+}
+
+pub(crate) fn least_limb(e: &Entity) -> Option<PartId> {
+    e.living()
+        .filter(|(id, _)| e.parent_of(*id).is_some())
+        .map(|(id, p)| (anatomy::living_cells(e.extent(id), p), id))
+        .filter(|(cells, _)| *cells > 0)
+        .min()
+        .map(|(_, id)| id)
+}
+
+pub(crate) fn part_cells(e: &Entity, part: PartId) -> u64 {
+    e.parts.get(&part).map_or(0, |p| u64::from(anatomy::living_cells(e.extent(part), p)))
 }
 
 pub(crate) fn hurt(

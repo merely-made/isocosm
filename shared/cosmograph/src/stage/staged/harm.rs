@@ -21,13 +21,19 @@ impl Staged<'_> {
         }
         let at = self.compute(|_, draw, _| draw(total, slot))?;
         let wounded = sim.bound(self.stage.actor, self.stage.target, who)?;
+        let sheds = self.stage.process == crate::genome::SHED;
         let e = self.body(who)?;
-        let part = harm::part_at(e, at).ok_or("a wound outside the body")?;
+        let shed = if sheds { harm::least_limb(e) } else { None };
+        let part = shed.or_else(|| harm::part_at(e, at)).ok_or("a wound outside the body")?;
         let regrows = sim
             .state
             .lineages
             .get(&e.lineage)
             .is_some_and(|l| l.traits.contains(harm::FRAGMENT));
+        let cells = match shed {
+            Some(limb) => harm::part_cells(e, limb),
+            None => cells,
+        };
         let cells = u32::try_from(cells).map_err(|_| "wound exceeds cell range")?;
         let before = crate::anatomy::books(e);
         let laid = sim.laid(wounded, e, part);
@@ -36,6 +42,14 @@ impl Staged<'_> {
         self.stage.hazard_death |= hit.wounded.died;
         self.guard_owned_body_change(who,&before)?;
         let parent = sim.bound(self.stage.actor, self.stage.target, who)?;
+        if !self.stage.process.starts_with("genome:") {
+            self.stage.felt.push(crate::genome::Felt {
+                first: parent,
+                count: 1,
+                feeling: crate::genome::Feeling::Event(crate::genome::Event::Wounded),
+            });
+        }
+        self.stage.split |= hit.fragment.is_some();
         for (key, n) in &hit.wounded.spilled {
             credit(&mut self.site()?.accounts, key, *n)?;
         }

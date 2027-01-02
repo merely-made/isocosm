@@ -4,6 +4,7 @@ mod bite;
 mod guard;
 mod partition;
 mod resprout;
+mod taste;
 
 impl Staged<'_> {
     pub(super) fn asked(&self, amount: &Amount) -> Result<u64> {
@@ -230,7 +231,7 @@ impl Staged<'_> {
                 if holdings.values().any(|&amount| amount > 0) {
                     self.remember_bite(from)?;
                 }
-                return Ok(bite::Harms { eater, wards: Self::wards(guarded, 0) });
+                return Ok(bite::Harms { eater, wards: Self::wards(guarded, 0), ate: true });
             }
         }
         let mut taken: Ledger = match portion {
@@ -245,7 +246,7 @@ impl Staged<'_> {
             None => meaning::share(&offered, rules, asked_amount),
         };
         let withheld = crate::ecology::Guard::withhold(&mut taken, resisted, draw);
-        let harmed = bite::Harms { eater: self.untolerated(from, taken.keys())?, wards: Self::wards(guarded, withheld) };
+        let mut harmed = bite::Harms { ate: false, eater: self.untolerated(from, taken.keys())?, wards: Self::wards(guarded, withheld) };
         sim.diagnostic_stage("meal.transfer");
         let prey = self.holder(from);
         let mut total = 0u64;
@@ -271,6 +272,7 @@ impl Staged<'_> {
             self.resprout(from, id, part, &taken)?;
         }
         if total > 0 {
+            harmed.ate = true;
             self.remember_bite(from)?;
         }
         sim.diagnostic_meal_update(None, None, Some(&taken));

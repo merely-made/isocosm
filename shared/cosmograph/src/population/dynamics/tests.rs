@@ -95,6 +95,9 @@ fn row(first: Id, form: usize, life: Life, count: u64, matter: u64) -> Row {
         sown: Vec::new(),
         husk: false,
         was: (count, matter),
+        vitals: None,
+        genome: None,
+        lived: Default::default(),
     }
 }
 
@@ -124,7 +127,7 @@ fn settle_under(daily: Daily, plan: &Plan, key: u64, routes: &[crate::schema::Ro
 
 fn settle_in(conditions: &BTreeMap<Key, i64>, daily: Daily, plan: &Plan, key: u64, routes: &[crate::schema::Route], rows: &mut [Row]) -> (Tally, Ground) {
     let ways: Vec<Way> = routes.iter().enumerate().map(|(side, r)| Way { name: format!("move:side-{side}"), to: r.to, every: r.travel }).collect();
-    let place = Place { plan, rules: rules(), daily: &daily, key: mix(key), from: NOW - DAY, now: NOW, habitable: true, conditions, routes, ways: &ways, seed: 0, credit: 0 };
+    let place = Place { plan, rules: rules(), daily: &daily, key: mix(key), from: NOW - DAY, now: NOW, habitable: true, conditions, routes, ways: &ways, seed: 0, credit: 0, around: None, lit: &[] };
     let (mut ground, mut tally, mut room) = (ground(), Tally::default(), u64::MAX);
     let before = held(&ground, rows, plan);
     place.settle(&mut ground, rows, &mut room, &mut tally).unwrap();

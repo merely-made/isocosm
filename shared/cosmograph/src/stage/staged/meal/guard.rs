@@ -30,7 +30,7 @@ impl Staged<'_> {
         Ok(Some(Guarded {
             resisted: part.map_or(0, |part| rule.resisted(prey, part, attack)),
             spined: part.map_or(0, |part| rule.spined(prey, part, attack, body)),
-            toxic: rule.toxic(prey, body),
+            toxic: if self.sim.genesis.rules.genome.is_some() { 0 } else { rule.toxic(prey, body) },
         }))
     }
 

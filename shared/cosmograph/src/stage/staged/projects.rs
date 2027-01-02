@@ -151,7 +151,8 @@ impl Staged<'_> {
                 held.at = LotAt::Output(next);
                 self.stage.projects.ownership.insert(key.clone(),held);
             }
-            self.stage.births.push(output);
+            let actor = self.stage.actor;
+            self.stage.made(actor, output);
         }
         self.stage.projects.records.insert(id, project);
         Ok(())

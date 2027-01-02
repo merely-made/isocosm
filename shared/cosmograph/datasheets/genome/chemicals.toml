@@ -1,0 +1,195 @@
+# The chemistry every genome draws on. A founding copies this table into its
+# rules, so a world keeps the numbers it was founded with and may edit its own.
+#
+# fade, clear and pass are shares of 256 lost in one body step.
+# reads: the level follows the ledger or the place, and no row can write it.
+# role: what the simulator itself looks for. Exactly one chemical holds each.
+
+[[shared]]
+name = "fuel"
+reads = "fuel"
+role = "fuel"
+smell = 0x0001
+
+[[shared]]
+name = "water"
+reads = "water"
+smell = 0x0000
+
+[[shared]]
+name = "nutrient"
+reads = "nutrient"
+smell = 0x0002
+
+[[shared]]
+name = "scarce"
+reads = "scarce"
+smell = 0x0004
+
+[[shared]]
+name = "hurt"
+role = "hurt"
+fade = 59
+smell = 0x0000
+
+[[shared]]
+name = "alarm"
+fade = 77
+smell = 0x0000
+
+[[shared]]
+name = "calm"
+fade = 51
+smell = 0x0000
+
+[[shared]]
+name = "growth"
+role = "growth"
+smell = 0x0000
+
+# Kinds of chemical a line can draw. clear is the share a body breaks down in a
+# step, and onto moves a shared level by gain for each unit broken down. pass is
+# the share of the gut's holding that leaves it in a step; absorbs sends that
+# share into the body, and otherwise it goes out with the dung, moving onto as it
+# goes. outside is the fade in air and ground. taken is the share of a ground
+# level a rooted body takes up in a step.
+
+[[kind]]
+name = "poison"
+pass = 64
+absorbs = true
+clear = 77
+onto = "hurt"
+gain = 3
+outside = 13
+bits = 3
+
+[[kind]]
+name = "coarse"
+pass = 31
+clear = 64
+onto = "hurt"
+gain = 1
+outside = 2
+bits = 1
+
+[[kind]]
+name = "stunter"
+pass = 64
+absorbs = true
+clear = 20
+onto = "growth"
+gain = -4
+outside = 26
+taken = 32
+bits = 2
+
+[[kind]]
+name = "numbing"
+pass = 64
+absorbs = true
+clear = 60
+onto = "hurt"
+gain = -2
+outside = 26
+bits = 1
+
+[[kind]]
+name = "enzyme"
+pass = 13
+clear = 13
+outside = 26
+bits = 0
+
+[[kind]]
+name = "precursor"
+pass = 64
+absorbs = true
+clear = 26
+outside = 26
+bits = 1
+
+[[kind]]
+name = "remedy"
+pass = 64
+absorbs = true
+clear = 13
+outside = 26
+bits = 2
+
+[[kind]]
+name = "scent"
+pass = 64
+clear = 26
+outside = 40
+bits = 4
+
+[[kind]]
+name = "cry"
+pass = 128
+clear = 64
+outside = 128
+bits = 2
+
+[[kind]]
+name = "mark"
+pass = 64
+absorbs = true
+clear = 5
+outside = 26
+bits = 2
+
+[[kind]]
+name = "signal"
+pass = 128
+clear = 5
+outside = 128
+bits = 1
+
+[[kind]]
+name = "tally"
+pass = 128
+outside = 128
+bits = 0
+
+# Chemicals the world itself puts about: the rot in old flesh, the fibre in tough
+# flesh, and what bodies and dung give off.
+
+[[world]]
+name = "aged"
+kind = "poison"
+
+[[world]]
+name = "fibre"
+kind = "coarse"
+
+[[world]]
+name = "carrion"
+kind = "scent"
+
+[[world]]
+name = "dung"
+kind = "scent"
+
+# What a $name in rows.toml is when a line draws it.
+
+[names]
+poison = "poison"
+stunter = "stunter"
+numbing = "numbing"
+enzyme = "enzyme"
+halfA = "precursor"
+halfB = "precursor"
+remedy = "remedy"
+guard = "remedy"
+bitter = "scent"
+nectar = "scent"
+scent = "scent"
+cry = "cry"
+mark = "mark"
+ending = "signal"
+kinship = "signal"
+warmth = "signal"
+sprint = "signal"
+season = "tally"
+bright = "scent"

@@ -284,6 +284,8 @@ pub struct Rules {
     pub categories: Option<crate::ecology::Categories>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guard: Option<crate::ecology::Guard>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub genome: Option<crate::genome::Genetics>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub inherit: bool,
     #[serde(default, skip_serializing_if = "crate::schema::is_zero_u8")]
@@ -357,6 +359,7 @@ impl Rules {
         if let Some(spoilage) = &self.spoilage { spoilage.validate()?; }
         if let Some(categories) = &self.categories { categories.validate()?; }
         if let Some(guard) = &self.guard { guard.validate()?; }
+        if let Some(genome) = &self.genome { genome.validate()?; }
         if let Some(m) = &self.mutualism { m.validate()?; }
         if let Some(d) = &self.detritus {
             d.validate()?;

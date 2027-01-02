@@ -33,6 +33,7 @@ impl Default for Founding {
             repertoire: None,
             categories: None,
             guard: None,
+            genome: None,
             inherit: false,
             inherited_variation: 0,
             local_reserve: None,

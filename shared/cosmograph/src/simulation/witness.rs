@@ -73,6 +73,7 @@ impl Simulation {
         if !s.emitters.is_empty() { put(&mut w, "emitters", &s.emitters); }
         if !s.pushes.is_empty() { put(&mut w, "pushes", &s.pushes); }
         if !s.cells.is_empty() { put(&mut w, "cells", &s.cells); }
+        if !s.haze.is_empty() { put(&mut w, "haze", &s.haze); }
         w
     }
     pub fn entity_witness(&self) -> Witness {
@@ -91,6 +92,12 @@ impl Simulation {
         for (&first, cohort) in &s.population.groups {
             if let Some(offspring) = &cohort.offspring {
                 put(&mut w, label("offspring", [first]), offspring);
+            }
+            if let Some(vitals) = &cohort.vitals {
+                let digest = hash_value(vitals).expect("sim schema encodes");
+                for id in first..first + cohort.count {
+                    put(&mut w, label("vitals", [id]), &digest);
+                }
             }
             let digest =
                 hash_value(&preimage::Entity::from(cohort.entity.as_ref())).expect("sim schema encodes");
@@ -183,6 +190,7 @@ impl Simulation {
         if !s.pushes.is_empty() { put(&mut w, "pushes", &s.pushes); }
         for (id, cells) in &s.cells.sites { put(&mut w, label("cells", [id]), cells); }
         if !s.cells.is_empty() { put(&mut w, "cells_stepped", &s.cells.stepped); }
+        for (id, haze) in &s.haze { put(&mut w, label("haze", [id]), haze); }
         w
     }
 }

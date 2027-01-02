@@ -432,7 +432,7 @@ fn tips_world() -> (Rules, Development) {
 }
 
 fn lines(d: &Development) -> BTreeMap<String, Lineage> {
-    let line = Lineage { registry: None,
+    let line = Lineage { registry: None, genome: None,
         form: None,
         parent: None,
         revision: 1,

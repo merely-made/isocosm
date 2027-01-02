@@ -130,6 +130,10 @@ impl Simulation {
 
     pub(crate) fn protect_attention(&mut self) {
         if self.state.attention.is_empty() { return; }
+        self.join_alike();
+    }
+
+    pub(crate) fn join_alike(&mut self) {
         let roots = self.kept_after_refresh();
         let population = &mut self.state.population;
         match &mut self.journal {

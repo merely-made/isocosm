@@ -45,6 +45,7 @@ impl Founding {
             }),
             inherit: true,
             guard: Some(ecology::Guard { rent_cells: 32, ..Default::default() }),
+            genome: Some(Default::default()),
             categories: Some(Default::default()),
             nutrients: Some(Default::default()),
             mutualism: Some(Default::default()),

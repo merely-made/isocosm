@@ -53,6 +53,10 @@ pub(crate) struct Stage {
     bodies: BTreeMap<Id, Arc<Entity>>,
     site: Option<Site>,
     births: Vec<Entity>,
+    parents: Vec<Id>,
+    made: bool,
+    split: bool,
+    felt: Vec<crate::genome::Felt>,
     family: Vec<continuity::Birth>,
     paid_base: Option<Arc<Entity>>,
     lessons: Vec<(Key, Key, Key)>,
@@ -127,6 +131,10 @@ impl Simulation {
             bodies,
             site: None,
             births: vec![],
+            parents: vec![],
+            made: false,
+            split: false,
+            felt: vec![],
             family: vec![],
             paid_base,
             lessons: vec![],
@@ -441,10 +449,16 @@ impl Simulation {
             let parent = s.population.groups.get_mut(&stage.actor).expect("staged parent exists");
             crate::lineage::offspring::record(&mut parent.offspring, s.tick);
         }
-        for child in stage.births {
-            s.population
+        let mut felt = stage.felt;
+        for (child, parent) in stage.births.into_iter().zip(stage.parents) {
+            let first = s.population
                 .insert(child, 1)
                 .expect("staging reserved the identity");
+            let feeling = if stage.split { crate::genome::Feeling::Split(parent) } else { crate::genome::Feeling::Born(parent) };
+            felt.push(crate::genome::Felt { first, count: 1, feeling });
+            if !stage.made && !stage.split {
+                felt.push(crate::genome::Felt { first: parent, count: 1, feeling: crate::genome::Feeling::Spend });
+            }
         }
         if let Some(site) = stage.site {
             let live = s.sites.get_mut(&stage.place).expect("staged sites exist");
@@ -485,5 +499,11 @@ impl Simulation {
             s.events.insert(event.id.clone(), event);
         }
         s.next_action = next_action;
+        if genesis.rules.genome.is_some() {
+            self.felt.extend(felt);
+            if self.pass.is_none() {
+                self.feel_all();
+            }
+        }
     }
 }

@@ -18,7 +18,7 @@ impl Place<'_> {
                 _ => 0,
             };
             for r in &rows[f.start..f.dormant] {
-                let acts = self.grows(b, r, draws);
+                let acts = self.worked(r, self.grows(b, r, draws));
                 let acts = acts.min(r.limit().saturating_sub(r.matter) / unit);
                 wants[i].push(acts);
                 light += u128::from(acts) * u128::from(b.production.light);

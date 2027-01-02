@@ -315,7 +315,7 @@ impl Simulation {
                 let [mut mine, odd, rest] = offspring::split(births.as_ref(), count, left - count, left);
                 offspring::merge(&mut mine, odd.as_ref());
                 (births, left) = (rest, left - count);
-                self.put(origin + p.from, Cohort { count, entity, pool, offspring: mine });
+                self.put(origin + p.from, Cohort { count, entity, pool, offspring: mine, vitals: was.vitals.clone() });
             }
             i = j;
         }

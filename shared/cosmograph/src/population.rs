@@ -12,6 +12,8 @@ pub struct Cohort {
     pub pool: Pool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) offspring: Option<crate::lineage::offspring::Counts>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vitals: Option<Box<crate::genome::Vitals>>,
 }
 
 pub type Pool = BTreeMap<Key, i128>;
@@ -64,7 +66,7 @@ impl Population {
         }
         let first = self.next_id;
         self.next_id = first.checked_add(count).ok_or("identity exhausted")?;
-        self.groups.insert(first, Cohort { count, entity: entity.into(), pool: Pool::new(), offspring: None });
+        self.groups.insert(first, Cohort { count, entity: entity.into(), pool: Pool::new(), offspring: None, vitals: None });
         Ok(first)
     }
     pub(crate) fn ground(&self, id: Id, started: Tick) -> Result<Cohort> {
@@ -112,6 +114,7 @@ impl Population {
             entity: Arc::new(ground),
             pool: Pool::new(),
             offspring: None,
+            vitals: None,
         })
     }
     pub fn lift(&mut self, id: Id) -> Result<&mut Entity> {
@@ -146,6 +149,7 @@ impl Population {
                     entity: group.entity.clone(),
                     pool: pool_before,
                     offspring: births_before,
+                    vitals: group.vitals.clone(),
                 },
             );
         }
@@ -157,6 +161,7 @@ impl Population {
                     entity: group.entity.clone(),
                     pool: pool_after,
                     offspring: births_after,
+                    vitals: group.vitals.clone(),
                 },
             );
         }
@@ -167,6 +172,7 @@ impl Population {
                 entity: group.entity,
                 pool: own,
                 offspring: births_own,
+                vitals: group.vitals,
             },
         );
         Ok(self.groups.get_mut(&id).unwrap())
@@ -197,6 +203,7 @@ impl Population {
                 && group.pool.is_empty()
                 && !protected.contains(previous)
                 && !protected.contains(&first)
+                && head.vitals == group.vitals
                 && head.entity == group.entity
             {
                 joins.push((*previous, first));

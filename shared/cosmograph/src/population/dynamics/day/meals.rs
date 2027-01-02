@@ -1,10 +1,11 @@
 use super::*;
 
-struct Bid {
-    eater: usize,
-    target: usize,
-    carrion: bool,
+pub(super) struct Bid {
+    pub eater: usize,
+    pub target: usize,
+    pub carrion: bool,
     quantity: u64,
+    pub earned: u64,
 }
 
 impl Place<'_> {
@@ -43,7 +44,7 @@ impl Place<'_> {
         all
     }
 
-    pub(super) fn meals(&self, at: &mut [Form], rows: &mut [Row], tally: &mut Tally) -> Result<()> {
+    pub(super) fn meals(&self, at: &mut [Form], rows: &mut [Row], tally: &mut Tally) -> Result<Vec<Bid>> {
         let mut lines: BTreeMap<&str, u64> = BTreeMap::new();
         for f in at.iter() {
             *lines.entry(self.plan.forms[f.form].lineage.as_str()).or_default() += f.members;
@@ -54,6 +55,7 @@ impl Place<'_> {
         }
         let mut bids: Vec<Bid> = Vec::new();
         let mut means = vec![0u64; at.len()];
+        let likes = self.likes(at, rows);
         for i in 0..at.len() {
             let b = &self.plan.forms[at[i].form];
             if b.meal == 0 || b.feed_period == 0 || at[i].members == 0 {
@@ -61,7 +63,7 @@ impl Place<'_> {
             }
             let start = bids.len();
             let (mut weights, mut bites): (Vec<u128>, Vec<u64>) = (Vec::new(), Vec::new());
-            let mut found = 0u128;
+            let (mut found, mut taken) = (0u128, 0u128);
             for (j, t) in at.iter().enumerate() {
                 let Some(&[live, dead]) = self.plan.links.get(&(at[i].form, t.form)) else { continue };
                 let held = u128::from(self.plan.forms[t.form].held.max(1));
@@ -71,10 +73,13 @@ impl Place<'_> {
                         continue;
                     }
                     let w = if weight == 1 { u128::from(there) } else { (u128::from(there) * u128::from(weight) / held).max(1) };
+                    let whole = w;
+                    let w = likes.as_ref().map_or(w, |likes| (w * u128::from(self.takes(&at[i], rows, likes[j], carrion))).div_ceil(256));
+                    taken += whole;
                     weights.push(w);
                     bites.push(bite.min(b.meal.saturating_mul(1000)).max(1));
                     found += u128::from(there);
-                    bids.push(Bid { eater: i, target: j, carrion, quantity: 0 });
+                    bids.push(Bid { eater: i, target: j, carrion, quantity: 0, earned: 0 });
                 }
             }
             let total: u128 = weights.iter().sum();
@@ -95,6 +100,7 @@ impl Place<'_> {
             }
             let half = u128::from(self.daily.search) * u128::from(ask) / 1000;
             let got = wide(u128::from(turns) * found / (found + half).max(1)).max(1).min(turns);
+            let got = wide((u128::from(got) * total).div_ceil(taken.max(1))).min(got);
             let pivot = self.draw(b, 3, 0) as usize % weights.len();
             let (mut through, mut prior) = (0u128, 0u64);
             for k in (pivot..weights.len()).chain(0..pivot) {
@@ -110,17 +116,19 @@ impl Place<'_> {
                 if bid.carrion { t.gone.ask(bid.quantity)? } else { t.live.ask(bid.quantity)? }
             }
         }
-        for bid in bids.iter().filter(|b| b.quantity > 0) {
+        for bid in bids.iter_mut().filter(|b| b.quantity > 0) {
             let t = &mut at[bid.target];
             let (reach, carrion) = (t.reach, t.carrion);
             let earned = if bid.carrion { t.gone.award(bid.quantity, carrion) } else { t.live.award(bid.quantity, reach) };
             at[bid.eater].food += earned;
+            bid.earned = earned;
             tally.eaten += earned;
         }
         for (f, mean) in at.iter_mut().zip(means) {
             let met = wide(u128::from(f.food) * 1000 / u128::from(mean.max(1)));
             f.unfed = f.turns.saturating_sub(met);
+            f.mean = mean;
         }
-        Ok(())
+        Ok(bids)
     }
 }

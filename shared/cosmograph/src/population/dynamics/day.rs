@@ -1,5 +1,6 @@
 use super::{rows::{Row, holding}, *};
 
+mod bodies;
 mod crossing;
 mod fates;
 mod growth;
@@ -20,6 +21,8 @@ pub(super) struct Place<'a> {
     pub ways: &'a [Way],
     pub seed: u64,
     pub credit: u64,
+    pub around: Option<&'a crate::genome::Around>,
+    pub lit: &'a [bool],
 }
 
 pub(super) struct Way {
@@ -43,6 +46,7 @@ struct Form {
     turns: u64,
     unfed: u64,
     food: u64,
+    mean: u64,
     live: Claims,
     gone: Claims,
 }
@@ -235,9 +239,10 @@ impl Place<'_> {
         ground.light = ground.light.saturating_add(self.credit);
         let mut at = forms(rows);
         tally.groups += rows.len() as u64;
-        self.meals(&mut at, rows, tally)?;
+        let bids = self.meals(&mut at, rows, tally)?;
         self.losses(&at, rows);
         self.served(&at, rows);
+        self.bodies(&at, &bids, rows);
         self.growth(&mut at, rows, ground, tally);
         let mut standing: BTreeMap<Key, u64> = BTreeMap::new();
         for f in at.iter().filter(|f| f.members > 0) {

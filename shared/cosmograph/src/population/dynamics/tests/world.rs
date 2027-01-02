@@ -129,6 +129,10 @@ fn like_bodies_born_together_join_under_any_cap() {
     let mut elder = (*body).clone();
     elder.born = body.born.saturating_sub(5 * DAY);
     let elder = sim.state.population.insert(elder, 4).unwrap();
+    let vitals = sim.state.population.groups[&first].vitals.clone();
+    for like in [twin, elder] {
+        sim.state.population.groups.get_mut(&like).unwrap().vitals.clone_from(&vitals);
+    }
     let before = census(&sim, site);
     let standing = rows::residents(&sim).remove(&site).unwrap();
     let mut cache = std::mem::take(&mut sim.daily);
@@ -205,7 +209,7 @@ fn a_line_split_from_its_parent_keeps_its_own_group() {
     sim.speciate(first, "split").unwrap();
     sim.release(first);
     let held = sim.matter();
-    sim.advance(600).unwrap();
+    sim.advance(10 * DAY).unwrap();
     assert_eq!(sim.matter(), held);
     let split: u64 = sim.state.population.groups.values().filter(|g| g.entity.lineage == "lineage:split").map(|g| g.count).sum();
     assert!(split >= 1, "a cap of one group still leaves the new line its own");

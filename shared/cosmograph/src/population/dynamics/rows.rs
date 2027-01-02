@@ -1,4 +1,5 @@
 use super::*;
+use crate::genome::{Genome, Lived, Vitals};
 
 #[derive(Clone, Debug)]
 pub(super) struct Row {
@@ -30,6 +31,9 @@ pub(super) struct Row {
     pub sown: Vec<(Id, u64)>,
     pub husk: bool,
     pub was: (u64, u64),
+    pub vitals: Option<Box<Vitals>>,
+    pub genome: Option<Arc<Genome>>,
+    pub lived: Lived,
 }
 
 impl Row {
@@ -56,7 +60,7 @@ impl Row {
     }
 
     pub(super) fn changed(&self) -> bool {
-        (self.count, self.matter) != self.was || self.dead + self.woke + self.young > 0 || !self.left.is_empty() || self.husk
+        (self.count, self.matter) != self.was || self.dead + self.woke + self.young > 0 || !self.left.is_empty() || self.husk || self.lived.sleeps
     }
 }
 
@@ -102,6 +106,8 @@ pub(super) fn read(
         let pooled = group.pool.get(tissue).copied().unwrap_or(0);
         let total = i128::from(group.count) * i128::from(seen.held) + pooled;
         let matter = u64::try_from(total).map_err(|_| format!("cohort {first} holds no whole tissue"))?;
+        let genome = sim.genome_of(first, &group.entity).filter(|_| rules.genome.is_some()).cloned();
+        let vitals = genome.as_ref().map(|_| group.vitals.clone().unwrap_or_default());
         rows.push(Row {
             first,
             count: group.count,
@@ -131,6 +137,9 @@ pub(super) fn read(
             sown: Vec::new(),
             husk: false,
             was: (group.count, matter),
+            vitals,
+            genome,
+            lived: Lived::default(),
         });
     }
     let mut lead: BTreeMap<usize, Id> = BTreeMap::new();

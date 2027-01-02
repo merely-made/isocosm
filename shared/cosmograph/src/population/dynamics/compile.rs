@@ -183,6 +183,7 @@ pub(super) fn plan(g: &Genesis) -> std::result::Result<Plan, String> {
         index: BTreeMap::new(),
         links: BTreeMap::new(),
         partners: BTreeMap::new(),
+        harms: BTreeMap::new(),
         motive: None,
         moves: Vec::new(),
         canopies: BTreeMap::new(),
@@ -261,6 +262,7 @@ impl Plan {
         self.index.clear();
         self.links.clear();
         self.partners.clear();
+        self.harms.clear();
     }
 
     pub(super) fn see(
@@ -343,6 +345,10 @@ impl Plan {
                 if self.forms[a].meal > 0 && !self.links.contains_key(&(a, b)) {
                     let weights = traits::links(rules, lineages, &self.samples[a], &self.samples[b])?;
                     self.links.insert((a, b), weights);
+                    if rules.genome.is_some() && weights != [0, 0] {
+                        let harms = traits::harms(rules, lineages, &self.samples[a], &self.samples[b])?;
+                        self.harms.insert((a, b), harms);
+                    }
                 }
                 if self.forms[a].exchange > 0 && a != b && !self.partners.contains_key(&(a, b)) {
                     let pair = ecology::bargain(rules, &self.samples[a], &self.samples[b]).is_some();

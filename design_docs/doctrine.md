@@ -389,8 +389,8 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265, 1581 · summary Choice, field and tr
 
 ### Processes 6. Similitude and the crowd
 
-Populations need neither a representative body nor an ID per member.
-Track joint variation by habitat, lineage, subclade, form, stage and stocks.
+A population is bodies that each count for a whole number of members. Each
+has its own form, stage, chemical levels, memories and genome, not averages.
 Establish scarce skills, ties and historical distinctions early. At the
 same state, reveal the same seeded joint allocation of traits and substances
 in any order. Condition experience on real access and history (World 8).
@@ -410,9 +410,11 @@ expected disturbance responses and personal histories without invented teaching.
 
 *Owed:* indexing, calibrated estimates, order-independent realization, selective refinement and merge links.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582, 1597, 1600, 1601, 1602 · summary Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582, 1597, 1600, 1601, 1602, 1609 · summary A population is bodies that each count for many. Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories.
 
 *Refined by cases 1597, 1600; applied by cases 1601, 1602 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
+
+*Refined by case 1609 (2027-01-02). Mark: "Yeah, it should just be bodies."*
 
 ### Processes 7. Time
 
@@ -841,7 +843,7 @@ Microbial populations descend, vary, compete and disperse across habitats
 including hosts. Use concentrations, capacities and host effects at scale;
 realize internal habitats and individuals where needed.
 
-*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity, new products and general reactions are owed.
+*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity is owed. Drawn and changed chemicals act in bodies, air and ground (`cosmograph::genome`, 2027-01-02); reactions are rows a line carries.
 
 Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564, 1586, 1589, 1590 · summary Life can make new substances under founded laws. Keep origins and distinguish material properties from carried stocks. Payloads interact; microbial populations cross hosts and scales.
 
@@ -952,27 +954,30 @@ Links: draws on 276, 360, 494, 1263, 1490, bodies.3, final-shape D2 · summary S
 ### Bodies 5. Matter in the body
 
 An organism may carry its own composition vector. Count each stock once.
-Tissue lives in parts, reserve in stores up to their cell capacity.
-Parts keep ledgers; totals are readings. Cells and cell mass
-derive from extents; cells have identity (tracts and intake ports), authored
-cells entering by Command::Express. Meals land by hunger (full stores count
-as fed). Meals, tissue fill and rent reach parts in proportion. With local
-reserves, fused parts share directly. Nutrients reach other parts through
-connected tissue at limited rates (Bodies 10). Shortage weakens the part,
-then costs tissue. Rent draws reserve before tissue. Keep existing anatomy:
-a body without stores pays directly from tissue. A body starves when it
-cannot pay. Growth and repair take reachable reserves, then tissue only
-from the work site. Bills share remaining capacity in due-tick process
-order; unused capacity expires. A meal repairs before growing. Hold payments once in the part ledger
-even across severing. Finish only at full price. On permanent loss return
-to reachable stores, queuing transport. Spill only excess over reachable room;
-in transit the part carries it to the next resident settlement.
-A bite lands on one part drawn by holdings; an incorporated part keeps
-donor matter the eater cannot spend.
+Every body also carries sixteen chemical levels, eight common to all life.
+Tissue lives in parts, reserve in stores up to their cell capacity. Parts
+keep ledgers; totals are readings. Cells and cell mass derive from extents;
+cells have identity (tracts and intake ports), authored cells entering by
+Command::Express. Meals land by hunger (full stores count as fed). Meals,
+tissue fill and rent reach parts in proportion. With local reserves, fused
+parts share directly. Nutrients reach other parts through connected tissue
+at limited rates (Bodies 10). Shortage weakens the part, then costs tissue.
+Rent draws reserve before tissue. Keep existing anatomy: a body without
+stores pays directly from tissue. A body starves when it cannot pay. Growth
+and repair take reachable reserves, then tissue only from the work site.
+Bills share remaining capacity in due-tick process order; unused capacity
+expires. A meal repairs before growing. Hold payments once in the part
+ledger even across severing. Finish only at full price. On permanent loss
+return to reachable stores, queuing transport. Spill only excess over
+reachable room; in transit the part carries it to the next resident
+settlement. A bite lands on one part drawn by holdings; an incorporated part
+keeps donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585, 1590 · summary Individual composition is permitted. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585, 1590, 1608 · summary Individual composition is permitted. Every body carries sixteen chemical levels, eight common to all life. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
 
 *Applied by case 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+
+*Refined by case 1608 (2027-01-02). Mark: "everybody should carry 16 chemical levels, 8 of them come into all life."*
 
 ### Bodies 6. Recipes and growth
 

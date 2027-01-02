@@ -1,5 +1,12 @@
 use super::*;
-use crate::{meaning::mass, process::DeadClass, rules::Amount, trophic};
+use crate::{
+    ecology::Flesh,
+    meaning::mass,
+    mosaic::ports::admission::{Cause, Eaten, Source},
+    process::DeadClass,
+    rules::Amount,
+    trophic,
+};
 use audit::Family;
 
 const FIX: &str = "function:fix";
@@ -275,6 +282,8 @@ pub(super) fn biology(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Enti
         leaves_dung: e.kingdom == "kingdom:fauna",
         rot: r.processes.get(&format!("ecology:rot-{id}")).filter(|_| e.lineage.strip_prefix("lineage:") == Some(id)).map_or(0, period),
         decides: lineage.decides.unwrap_or(1).max(1),
+        cells: crate::harm::cells(e),
+        limb: crate::harm::least_limb(e).map_or(0, |limb| crate::harm::part_cells(e, limb)),
     })
 }
 
@@ -362,6 +371,25 @@ pub(super) fn links(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Entity
         };
         if weight > 0 {
             *slot = if selector.weighted { u64::try_from(weight).map_err(|_| "diet weight overflow")? } else { 1 };
+        }
+    }
+    Ok(out)
+}
+
+pub(super) fn harms(rules: &Rules, lineages: &BTreeMap<Key, Lineage>, e: &Entity, target: &Entity) -> Result<[Option<Cause>; 2]> {
+    let mut out = [None; 2];
+    let Some(feed) = rules.processes.get(&format!("ecology:feed-{}", index(e)?)) else { return Ok(out) };
+    let intake = feed.feeding_part(e)?.and_then(|id| e.parts.get(&id)).and_then(|p| crate::mosaic::ports::active(p));
+    let (Some(port), true) = (intake, feed.port_feeding.is_some()) else { return Ok(out) };
+    let port = port.with_tolerance_bits(crate::mosaic::ports::ports(e).tolerance_bits());
+    for (slot, (alive, flesh)) in out.iter_mut().zip([(true, Flesh::Fresh), (false, Flesh::Aged)]) {
+        let mut prey = target.clone();
+        prey.alive = alive;
+        for part in feed.food_offerings(e, &prey, rules, lineages)? {
+            let eaten = Eaten::part(&prey, part.part, rules);
+            for key in part.offered.keys() {
+                *slot = slot.or(Source::of(key, eaten, rules, lineages)?.harms(port, flesh));
+            }
         }
     }
     Ok(out)
