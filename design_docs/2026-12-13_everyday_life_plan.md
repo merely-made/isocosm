@@ -1,8 +1,8 @@
 # Everyday lives: what an act means, and why do it again?
 
 **Status · 2027-01-01:** [Planning](#how-an-ambition-becomes-an-action)
-and actual reliance (1559, 1560) now include 1571, 1573, 1574 and 1576
-to 1580. A forecast may go beyond someone else's unmade decision;
+and actual reliance (1559, 1560) now include 1571, 1573, 1574, 1576
+to 1580, 1604 and 1607. A forecast may go beyond someone else's unmade decision;
 authority to act does not. Mechanisms remain proposed.
 
 **Status · 2026-12-28:** [How a group acquires authority](#how-a-group-acquires-authority) specifies collective founding, offices, sources of law and disputed succession (D13–16). The [checks](#how-to-check-institutional-continuity) are proposed; [Findings](#findings) separates them from today's institutional operations.
@@ -64,8 +64,9 @@ anyone acts. The interpretation of that evidence belongs here.
 **Ruled (1560).** Discover reliance through actual exchanges, even
 without a request, observer or agreement. Distinguish habit from reliance.
 Checking what can still arrive in time for an existing need is live work.
-An inquiry about potential relationships is analysis. It cannot create
-a history of service or inform the parties.
+An analyst's query about potential relationships cannot create a history
+of service or inform the parties. A subject's own investigation is different:
+it occupies the investigator and can yield evidence (1604).
 
 **Ruled (1577 to 1580).** Actual use, an outstanding requirement and
 insufficient alternatives can establish reliance after one intervention.
@@ -200,6 +201,14 @@ continue routine work with interference. A planner can reason conditionally
 through another person's choices. Sharing a plan requires communication
 and agreement.
 
+**Ruled (1604, 1607).** An equipped mind can want to find something out,
+experiment or satisfy curiosity without another goal. It can spend effort
+on a false lead. Admit the search against real means and access; distinguish
+failure to find something from a refused action. Only the admitted attempt
+can teach. A reply can inform the next eligible decision pass once received
+and processed. Earlier reflexes or interruptions require actual support
+and cost; a report does not retract a decision.
+
 **Reading, not ruled.** Run the same patterns forward for understanding
 and, for a capable subject, backward for planning. Restrict the search
 to patterns as the person knows them, including things heard rather
@@ -239,8 +248,9 @@ These are hypotheses, not biographies assigned to the founders.
    to find a route with proof that the wish is impossible.
 5. **Choose today.** Case 1006 applies to available acts: need × trust
    that this means can deliver the effect × approval of the means and
-   outcome. Derive need for a prerequisite from an actual blocked purpose.
-   Credit its marginal help once, not once per path that mentions it.
+   outcome. Derive the value of a prerequisite from its blocked purpose.
+   An inquiry can instead have its own value. Credit marginal help once,
+   not once per path that mentions it.
    Compare with rest, ordinary routines and existing obligations. Trust
    in a technique differs from trust in a neighbour. A person can believe
    an act will work and disapprove of doing it. The simulation resolves
@@ -745,6 +755,12 @@ links from the successful outcome.
 
 ## Integration and done-conditions
 
+- **Inquiry.** Remove the practical reward while preserving curiosity.
+  Compare otherwise equipped and unequipped subjects. Hold beliefs fixed
+  while changing a hidden target; the offer must not reveal the difference.
+  Compare the cost and evidence of fruitless effort with a refused request.
+  Delay a report past eligibility. Require the same committed choice and
+  check influence only once processing and a new opportunity permit it.
 - **Independent answers.** Hold a requester's beliefs fixed. Compare
   forecast acceptance, communicated agreement, secured time and actual
   delivery. Have the other party decline. Require the refusal to change
@@ -1067,6 +1083,9 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- **2027-01-01.** Applied inquiry as an aim and the timing of usable
+  information (1604, 1607). Design only.
 
 - **2027-01-01.** Applied 1571, 1573, 1574 and 1576 to 1580 to agency, commitments and evidence. Design only.
 

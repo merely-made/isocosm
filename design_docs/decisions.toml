@@ -9395,6 +9395,94 @@ summary = "Minds can fuse, retaining supported memories from both with origins a
 draws_on = ["1236", "1389", "1410", "1411", "1576", "1594", "1595", "composition-and-behavior D33"]
 plans = ["composition-and-behavior", "cosmograph-architecture", "cosmograph-simplification", "daily-settlement", "sim"]
 
+[cases."1597"]
+title = "Stable realization of a life"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "At an unchanged world state, distinguishing members in any order reveals the same joint allocation, including correlated traits and carried substances."
+draws_on = ["1550", "1553", "1554", "1563", "1585", "cosmograph-architecture D39"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "cosmograph-simplification", "daily-settlement", "sim-execution"]
+
+[cases."1598"]
+title = "Competition for complete bids"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Rank complete bids by opportunity, traits, condition and seeded variation. Admit compatible winners in order. Only an actual coordinator can optimize what it controls."
+draws_on = ["1570", "1571", "1576", "cosmograph-architecture D40"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlement", "sim-execution"]
+
+[cases."1599"]
+title = "When contingencies compete"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Processes and rules"
+summary = "Primaries precede contingencies. Use only remaining and properly released resources. Established cooperation can allocate its own conditional work jointly."
+draws_on = ["1552", "1570", "1571", "1572", "1598", "cosmograph-architecture D41"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlement", "sim-execution"]
+
+[cases."1600"]
+title = "Where an adult's experience comes from"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "World generation"
+summary = "Distinguish comparable developmental histories, supplied starting distributions and accumulated population experience. Condition inferred proficiency on actual access and history."
+draws_on = ["1561", "1563", "1587", "1597", "cosmograph-architecture D42"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "cosmograph-simplification", "sim"]
+
+[cases."1601"]
+title = "Encounters at low abundance"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Search can fail at positive abundance. Base encounters on actual exposure and search conditions; allow protection through refuges, traits and changing preferences."
+draws_on = ["1508", "1558", "1561", "1582", "cosmograph-architecture D43"]
+plans = ["cosmograph-architecture", "daily-settlement", "sim"]
+
+[cases."1602"]
+title = "Learning better population estimates"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Ecology"
+summary = "Founding may select versioned profiles. Allow deterministic calibration within each world across comparable structures and circumstances. Date consequential corrections."
+draws_on = ["1558", "1582", "1600", "cosmograph-architecture D44"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlement", "sim"]
+
+[cases."1603"]
+title = "Historical epochs and computational intervals"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Historical epochs can lengthen greatly. Worldsets and periods can set their length and end conditions. Adapt computational intervals within them."
+draws_on = ["1199", "1250", "1390", "1557", "1569", "1582", "cosmograph-architecture D45"]
+plans = ["cosmograph-architecture", "sim", "sim-execution"]
+
+[cases."1604"]
+title = "Inquiry as an aim"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "The sim's schema and saves"
+summary = "Equipped subjects can seek knowledge for its own sake. Beliefs can motivate costly uncertain attempts; only actual access and observation support discovery."
+draws_on = ["1345", "1559", "1573", "1574", "cosmograph-architecture D46"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "everyday-life"]
+
+[cases."1605"]
+title = "Learning from ambiguous evidence"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Share bounded credit among plausible experiences. Some mechanisms may withhold attribution. Allow error and later correction."
+draws_on = ["1575", "1591", "1593", "cosmograph-architecture D47"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "sim"]
+
+[cases."1606"]
+title = "Follows while a reader is away"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Record and history"
+summary = "Campaigns retain authorized matches while readers are away. Keep personal follows private and archive permissions independent. Recheck disclosure at each read."
+draws_on = ["1550", "1553", "1580", "1595", "1596", "cosmograph-architecture D48"]
+plans = ["cosmograph-architecture", "cosmograph-simplification", "sim"]
+
+[cases."1607"]
+title = "When a decision can use information"
+source = "design_docs/2026-09-18_wing_design_plan.md"
+area = "Directing and play"
+summary = "New information informs the next eligible decision pass after transmission and processing. Supported reflexes and interruptions can act sooner at real cost."
+draws_on = ["813", "1569", "1572", "1573", "1576", "1605", "cosmograph-architecture D49"]
+plans = ["composition-and-behavior", "cosmograph-architecture", "everyday-life", "sim-execution"]
+
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -10153,6 +10241,83 @@ source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
 area = "Ecology"
 summary = "Payloads may act on one another as well as on bodies. Effects follow from interacting properties."
 draws_on = ["1586"]
+
+[decisions."cosmograph-architecture D39"]
+title = "Q29: Stable realization of a life (2027-01-01), refines processes.6 and applies directing.5; promoted to case 1597"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "At an unchanged world state, distinguishing members in any order reveals the same joint allocation, including correlated traits and carried substances."
+draws_on = ["1597"]
+
+[decisions."cosmograph-architecture D40"]
+title = "Q30: Competition for complete bids (2027-01-01), refines processes.8 and applies processes.12; promoted to case 1598"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "Rank complete bids by opportunity, traits, condition and seeded variation. Admit compatible winners in order. Only an actual coordinator can optimize what it controls."
+draws_on = ["1598"]
+
+[decisions."cosmograph-architecture D41"]
+title = "Q31: When contingencies compete (2027-01-01), refines processes.8 and applies processes.2 and directing.4; promoted to case 1599"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Processes and rules"
+summary = "Primaries precede contingencies. Use only remaining and properly released resources. Established cooperation can allocate its own conditional work jointly."
+draws_on = ["1599"]
+
+[decisions."cosmograph-architecture D42"]
+title = "Q33: Where an adult's experience comes from (2027-01-01), refines world.8 and processes.6 and applies schema.6; promoted to case 1600"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "World generation"
+summary = "Distinguish comparable developmental histories, supplied starting distributions and accumulated population experience. Condition inferred proficiency on actual access and history."
+draws_on = ["1600"]
+
+[decisions."cosmograph-architecture D43"]
+title = "Q34: Encounters at low abundance (2027-01-01), refines ecology.4 and applies processes.6; promoted to case 1601"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Ecology"
+summary = "Search can fail at positive abundance. Base encounters on actual exposure and search conditions; allow protection through refuges, traits and changing preferences."
+draws_on = ["1601"]
+
+[decisions."cosmograph-architecture D44"]
+title = "Q35: Learning better population estimates (2027-01-01), refines ecology.3 and applies processes.6; promoted to case 1602"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Ecology"
+summary = "Founding may select versioned profiles. Allow deterministic calibration within each world across comparable structures and circumstances. Date consequential corrections."
+draws_on = ["1602"]
+
+[decisions."cosmograph-architecture D45"]
+title = "Q36: Historical epochs and computational intervals (2027-01-01), refines record.7 and applies processes.7; promoted to case 1603"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Record and history"
+summary = "Historical epochs can lengthen greatly. Worldsets and periods can set their length and end conditions. Adapt computational intervals within them."
+draws_on = ["1603"]
+
+[decisions."cosmograph-architecture D46"]
+title = "Q37: Inquiry as an aim (2027-01-01), refines schema.6 and applies directing.7; promoted to case 1604"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "The sim's schema and saves"
+summary = "Equipped subjects can seek knowledge for its own sake. Beliefs can motivate costly uncertain attempts; only actual access and observation support discovery."
+draws_on = ["1604"]
+
+[decisions."cosmograph-architecture D47"]
+title = "Q38: Learning from ambiguous evidence (2027-01-01), refines record.3 and applies schema.6; promoted to case 1605"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Record and history"
+summary = "Share bounded credit among plausible experiences. Some mechanisms may withhold attribution. Allow error and later correction."
+draws_on = ["1605"]
+
+[decisions."cosmograph-architecture D48"]
+title = "Q40: Follows while a reader is away (2027-01-01), refines record.2 and directing.5; promoted to case 1606"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Record and history"
+summary = "Campaigns retain authorized matches while readers are away. Keep personal follows private and archive permissions independent. Recheck disclosure at each read."
+draws_on = ["1606"]
+
+[decisions."cosmograph-architecture D49"]
+title = "Q41: When a decision can use information (2027-01-01), refines directing.4 and applies processes.7; promoted to case 1607"
+source = "design_docs/2026-12-31_cosmograph_architecture_plan.md"
+area = "Directing and play"
+summary = "New information informs the next eligible decision pass after transmission and processing. Supported reflexes and interruptions can act sooner at real cost."
+draws_on = ["1607"]
 
 [decisions."cosmograph-simplification D1"]
 title = "populations exist before individual bodies (2026-12-14), refines processes.6"
@@ -13222,15 +13387,15 @@ draws_on = ["59", "60", "152", "153", "671", "679", "779", "1055", "1056", "1058
 title = "The chooser and the bond"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "One decision budget. Prepared responses can follow failure. Extended thought takes attention."
-draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "1517", "1518", "1519", "1521", "1522", "1559", "1572", "1573", "1575", "1591", "sim-execution D6"]
+summary = "Use information at the next eligible decision pass. Charge faster responses without granting extra choices."
+draws_on = ["683", "685", "686", "688", "690", "813", "861", "862", "1051", "1400", "1401", "1421", "1472", "1476", "1481", "1482", "1484", "1485", "1486", "1487", "1507", "1510", "1511", "1513", "1517", "1518", "1519", "1521", "1522", "1559", "1572", "1573", "1575", "1591", "1599", "1607", "sim-execution D6"]
 
 [statements."directing.5"]
 title = "Attention"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
-summary = "Follow identities, functions or questions passively. Retain detail by period and recurrence, without changing historical dates."
-draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "1550", "1553", "1580", "1583", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
+summary = "Follows retain evidence without changing simulation work or permissions. Active attention can change detail."
+draws_on = ["210", "212", "213", "691", "742", "876", "1167", "1168", "1550", "1553", "1580", "1583", "1597", "1606", "cosmograph-simplification D2", "sim-execution D3", "sim-execution D23", "sim-execution D25", "sim-execution D26"]
 
 [statements."directing.6"]
 title = "Death and new lives"
@@ -13244,7 +13409,7 @@ title = "Arcs and goals"
 source = "design_docs/doctrine.md"
 area = "Directing and play"
 summary = "Plans can anticipate others conditionally. Discover reliance by impairment and distinguish joint capacity from expected replacement."
-draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "1549", "1559", "1560", "1574", "1577", "1578", "1580", "vtt.4"]
+draws_on = ["103", "866", "1010", "1343", "1346", "1347", "1349", "1350", "1549", "1559", "1560", "1574", "1577", "1578", "1580", "1604", "vtt.4"]
 
 [statements."directing.8"]
 title = "Imitating a rhythm"
@@ -13278,15 +13443,15 @@ draws_on = ["225", "226", "687", "689", "754", "878", "1338", "1357", "1358", "1
 title = "The web's health"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Keep the four measures of web health. Calibrate estimates by family limits and periodic detailed samples."
-draws_on = ["267", "283", "383", "879", "1561", "1582"]
+summary = "Keep the four measures of web health. Calibrate by comparable structure, dated corrections and independent detailed samples."
+draws_on = ["267", "283", "383", "879", "1561", "1582", "1602"]
 
 [statements."ecology.4"]
 title = "Spread and migration along routes"
 source = "design_docs/doctrine.md"
 area = "Ecology"
-summary = "Displacement needs actual means. Distinguish locomotion, collective spread and population flows with transit."
-draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1111", "1193", "1194", "1195", "1196", "1430", "1566", "1567", "cosmograph-simplification D6"]
+summary = "Displacement needs actual means and transit. Search can fail at positive abundance; derive encounters from exposure and behavior."
+draws_on = ["498", "590", "718", "827", "828", "831", "1089", "1091", "1092", "1093", "1111", "1193", "1194", "1195", "1196", "1430", "1566", "1567", "1601", "cosmograph-simplification D6"]
 
 [statements."ecology.5"]
 title = "Light and life"
@@ -13644,7 +13809,7 @@ title = "Property is explicit, by lots"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "Ownership names exact lots. Reserve only explicitly secured inputs, occupied time and committed participants."
-draws_on = ["53", "54", "837", "838", "839", "840", "843", "844", "845", "846", "849", "850", "863", "1571"]
+draws_on = ["53", "54", "837", "838", "839", "840", "843", "844", "845", "846", "849", "850", "863", "1571", "1599"]
 
 [statements."processes.3"]
 title = "Other genres adapt a ruleset"
@@ -13671,22 +13836,22 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265", "1581"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Estimate joint variation, establish scarce distinctions early, refine consequential uncertainty and conserve accounts and personal history."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "1557", "1558", "1560", "1563", "1564", "1578", "1581", "1582", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
+summary = "Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "1557", "1558", "1560", "1563", "1564", "1578", "1581", "1582", "1597", "1600", "1601", "1602", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
 
 [statements."processes.7"]
 title = "Time"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "One accepted order across periods. Settle at interactions, schedule known transfers and refine inseparable work. Nest parallel work reproducibly."
-draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "1555", "1557", "1562", "1569", "1572", "1581", "1583", "1584", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
+draws_on = ["149", "256", "257", "258", "259", "284", "285", "286", "293", "605", "958", "1366", "1432", "1491", "1555", "1557", "1562", "1569", "1572", "1581", "1583", "1584", "1603", "1607", "final-shape D3", "sim-execution D1", "sim-execution D4", "sim-execution D15", "sim-execution D16", "record.7"]
 
 [statements."processes.8"]
 title = "Competition"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "Resolve complete bids together at the interaction. Only explicitly divisible work scales. Each process controls reuse of failed grants."
-draws_on = ["115", "206", "236", "240", "269", "454", "1552", "1569", "1570", "1571", "1572", "1578", "cosmograph-simplification D9"]
+summary = "Rank complete bids. Settle primaries before contingencies under secured rights and process-specific release. Joint allocation requires actual control."
+draws_on = ["115", "206", "236", "240", "269", "454", "1552", "1569", "1570", "1571", "1572", "1578", "1598", "1599", "cosmograph-simplification D9"]
 
 [statements."processes.9"]
 title = "Fights"
@@ -13714,7 +13879,7 @@ title = "Collective action"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
 summary = "A polity needs a group process. Organization shapes decision rights, shared state and alignment. Autonomous members can learn from different outcomes."
-draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "986", "987", "990", "1529", "1532", "1576", "1593", "1594", "1596", "schema.5"]
+draws_on = ["63", "65", "66", "133", "134", "135", "136", "137", "138", "985", "986", "987", "990", "1529", "1532", "1576", "1593", "1594", "1596", "1598", "schema.5"]
 
 [statements."processes.13"]
 title = "Making and learning"
@@ -13776,15 +13941,15 @@ draws_on = ["104", "105", "910", "956", "960", "1323", "1324", "1328", "1329", "
 title = "Three tiers of keeping"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Keep significant changes with dated roles. Distinguish causal evidence, passive follows and isolated comparisons."
-draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "1549", "1550", "1553", "1554", "1560", "1577", "1579", "1580", "1595", "cosmograph-simplification D3"]
+summary = "Keep significant changes with dated roles. Retain authorized matches during absence and recheck disclosure independently."
+draws_on = ["4", "69", "70", "71", "80", "125", "993", "994", "1318", "1321", "1549", "1550", "1553", "1554", "1560", "1577", "1579", "1580", "1595", "1606", "cosmograph-simplification D3"]
 
 [statements."record.3"]
 title = "Memory is local and fades"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "Memory is local. Learning may be delayed. Distinguish division, independent membership, fusion and asymmetric incorporation; preserve supported memories and origins."
-draws_on = ["5", "55", "127", "129", "130", "131", "1265", "1286", "1410", "1411", "1575", "1591", "1595", "1596"]
+summary = "Memory is local. Bound ambiguous credit by the learner's evidence. Preserve origins through division, coexistence and fusion."
+draws_on = ["5", "55", "127", "129", "130", "131", "1265", "1286", "1410", "1411", "1575", "1591", "1595", "1596", "1605"]
 
 [statements."record.4"]
 title = "Worlds fork and campaign sessions can branch"
@@ -13811,8 +13976,8 @@ draws_on = ["172"]
 title = "Epochs and deep time"
 source = "design_docs/doctrine.md"
 area = "Record and history"
-summary = "An epoch ends by a timed (a year by default), gated or player-called rule; unplayed deep time steps on epochs that lengthen with distance from play, to millions of years, over an ecological span in which lineages remake the world."
-draws_on = ["451", "452", "1199", "1212", "1246", "1250", "1390", "1392"]
+summary = "Historical epochs can lengthen. Adaptive computational subdivisions add no review, adaptation or checkpoint."
+draws_on = ["451", "452", "1199", "1212", "1246", "1250", "1390", "1392", "1603"]
 
 [statements."schema.1"]
 title = "Authored content is native"
@@ -13853,8 +14018,8 @@ draws_on = ["64", "67", "68", "81", "988", "989", "991", "992", "1024", "1531", 
 title = "Minds"
 source = "design_docs/doctrine.md"
 area = "The sim's schema and saves"
-summary = "Ambition differs from planning. Thought takes time. Pleasure, sensed recovery and later understanding can teach independently, even misleadingly."
-draws_on = ["62", "96", "158", "159", "160", "1345", "1348", "1559", "1563", "1573", "1574", "1575", "1576", "1591", "1593"]
+summary = "Curiosity can motivate uncertain action. Planning and thought need faculties and time. Relief and later judgment can disagree."
+draws_on = ["62", "96", "158", "159", "160", "1345", "1348", "1559", "1563", "1573", "1574", "1575", "1576", "1591", "1593", "1600", "1604", "1605"]
 
 [statements."schema.7"]
 title = "Culture and knowledge"
@@ -14099,8 +14264,8 @@ draws_on = ["412", "413", "414", "415", "1312", "1316", "1427", "1565"]
 title = "Founded lineages are drawn within what bodies allow"
 source = "design_docs/doctrine.md"
 area = "World generation"
-summary = "Found a locally supportable web. Screen inputs and test renewal on a disposable copy, preserving the unaged opening."
-draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "1431", "1490", "1561", "1589", "final-shape D2", "sim-execution D46"]
+summary = "Test renewal without aging the opening. Distinguish sources of conditional experience from a personal past."
+draws_on = ["512", "525", "547", "548", "549", "550", "573", "905", "1090", "1138", "1414", "1417", "1419", "1422", "1425", "1431", "1490", "1561", "1589", "1600", "final-shape D2", "sim-execution D46"]
 
 [statements."world.9"]
 title = "Places carry quality and alignment"

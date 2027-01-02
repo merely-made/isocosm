@@ -1,8 +1,9 @@
 # The sim's execution model: speed, waking, parallel evaluation, near and far
 
 **Status · 2027-01-01:** E3, E5 and [E6c](#what-runs-together) apply
-1557, 1558, 1560, 1563, 1567, 1569 to 1572, 1578 and 1581 to 1584.
-Mixed-period settlement, retention and parallel work are ruled.
+1557, 1558, 1560, 1563, 1567, 1569 to 1572, 1578, 1581 to 1584,
+1597 to 1599, 1603 and 1607. Mixed-period settlement, competitive
+order, retention, decision timing and parallel work are ruled.
 [Minute and daily integration](#joining-minute-and-daily-work) maps the running paths to E6c.
 The record layouts and implementation remain proposed.
 
@@ -956,6 +957,20 @@ cannot reserve stock. On failure use only preselected branches or
 timely reflexes and trained responses within the original decision budget.
 Charge actual attempts. Reassigning a share (1552) is a separate decision.
 
+**Ruled (1598, 1599).** Apply prior rights, including enforceable
+conditional ones. Where complete bids conflict, rank the primary bids
+by opportunity, competitive traits, condition and seeded variation.
+Settle compatible winners in that order. Retain existing rules for
+divisibility, yield, sharing and trade. Neither identity order nor
+the number of storage rows determines chances. After primary settlement
+rank eligible contingencies against what remains, including only permitted
+releases (1552). They cannot displace prior awards or extend a deadline.
+
+An actual coordinating subject may optimize within its control. An
+established cooperative undertaking may allocate conditional work jointly
+within its grants. It still bids for outside inputs under the common rule.
+A solver finding a more productive allocation is not such a subject.
+
 **Proposed join.** [Joining minute and daily work](#joining-minute-and-daily-work)
 uses this contract. An estimate of eligible shares cannot average away
 a particular obligation. Supply actual contributions for [reliance
@@ -975,16 +990,21 @@ constant change can settle by elapsed time up to that boundary. A true per-tick 
 tick until an equivalent calculation is established. A distant wetland
 can require more frequent work than a dry slope in the foreground.
 
-Within the existing order of effects, reconcile arrivals and settle
-old rates up to the boundary before changing them. For each simultaneous
-pass, read its opening facts once. Proposed information across functions:
+**Ruled (1607).** After transmission and processing, information enters
+the next eligible decision pass. Read its opening facts once. A delivery
+during a pass cannot revise a committed act. Account for supported
+shorter-clock reflexes and interruptions separately, within the existing
+budget. A wake can invalidate an estimate without buying a choice.
+
+**Proposed fields.** Within the existing order of effects reconcile
+arrivals and settle old rates up to the boundary before changing them.
 
 | Record | Required fields |
 | --- | --- |
 | Opportunity | Process and branch, subject or eligible share, target, means and path, earliest and last useful start, duration, costs, reachable portions, limiting passages, conditional access and inputs at the opening cut |
-| Claim | Opportunity, participant and share, exclusive interval, source account, requested units, destination, priority, costs of trying, link to any ongoing obligation, joint requirements and the process's rule for unused shares |
-| Settlement | Actual participants by outcome, amounts granted, released, reassigned and paid, retained, shed and carried quantities, injury or other changed state, departure and arrival if applicable, reference to the method and interval |
-| Wake | Reader, trigger (rare change, arrival or threshold crossing), affected extent, due boundary and last settled instant |
+| Claim | Opportunity, participant and share, exclusive interval, source account, requested units, destination, primary or prepared branch, trigger, competition inputs, secured rights, scope of joint control, costs of trying, link to any ongoing obligation, joint requirements and the process's rule for unused shares |
+| Settlement | Actual participants, branch and outcome, amounts granted, released, reassigned and paid, retained, shed and carried quantities, injury or other changed state, departure and arrival if applicable, reference to the method and interval |
+| Wake | Reader, trigger (rare change, arrival or threshold crossing), affected extent, due boundary, processing readiness and last settled instant |
 
 **Evidence at the boundary (1553, 1554).** Connect the actual execution
 interval to protected evidence of a solver switch where relevant. Before
@@ -1007,6 +1027,21 @@ permission to pass a released grant. Reconcile its time and expense once.
 A substitute estimate must count shared supplies and commitments jointly;
 predicted cooperation is not a grant.
 
+**Contest checks.** Give three otherwise equal primary claimants distinct
+needs: X, Y and both. With one unit of each, enumerate all six bid orders.
+Under uniform ranking the joint claimant wins in two of six (1/3).
+Choosing uniformly between the two maximal sets of winners would give
+it 1/2. This illustrates the rule, not a fixed probability. Reverse row
+order and split the joint claimant across storage. Preserve the original
+chances and winners for each draw. Vary one condition or grant separately.
+
+Make a losing primary's prepared fallback require Y. With Y already won,
+the fallback fails. Free it in time under 1552, then forbid reuse or let
+the deadline pass. Check charges and remaining claims after each result.
+Repeat under an enforceable right, then with two parties authorizing joint
+allocation. Withdraw the authority and require ordinary competition.
+Distinguish preserving one grant from spending it twice.
+
 A share is a disjoint allocation of members or effort for the interval,
 not necessarily a list of IDs. Joining claims by their supplying account
 prevents an animal in two ranges from becoming two meals. Joining them
@@ -1026,7 +1061,9 @@ row number, worker, chunk or scan order is an unstable address. Use a
 canonical order for discrete remainders. When a storage split bisects
 one opportunity, draw once for that opportunity and allocate its results,
 not once per piece. A rejected step leaves the opening state and due work
-intact.
+intact. Distinguish these action draws from [discovering an existing
+allocation](../../design_docs/2026-12-31_cosmograph_architecture_plan.md#carry-lives-and-work-through-changing-places)
+(1597). Compare member outcomes under permutations at one unchanged cut.
 
 #### Joining minute and daily work
 
@@ -1055,7 +1092,9 @@ two source accounts, and put its competitors on different paths. Reverse
 enumeration and vary callback budgets. Fail if the paths award separately,
 if equal dates erase a priority boundary or if a local refusal recharges
 the prefix. Repeat with a fully specified transfer and an inseparable
-coupling; report exactly which work changed clock.
+coupling; report exactly which work changed clock. Deliver a report just before, during and
+after an eligible pass. Delay processing alone past the opening. Check
+which choice can use it, including after reload and with an interruption.
 
 #### Pacing and runaway protection
 
@@ -1106,7 +1145,9 @@ and one new revision at completion. Increase membership at fixed work,
 then increase contested work at fixed membership. Neither alone is a
 refusal. Force a runaway under both schedules; require the same error
 and an unchanged opening state. Repeat with a due journey and an
-epoch boundary so a pending callback cannot duplicate an arrival.
+epoch boundary so a pending callback cannot duplicate an arrival. Nor may internal subdivisions
+create a [historical epoch](2026-10-28_sim_plan.md#s51-adaptation-in-unattended-deep-time)
+(1603).
 
 #### Work that can disappear
 
@@ -1518,6 +1559,9 @@ Remembered per-part hashes make that proportional to what changed.
 - 2026-11-01: A1's three-epoch gate did not run on main: each draw is recorded in Individuals and replayed in both modes, and the Grouped replay refused a take-up ("only a living deliberative critter or sophont is taken up") because the heir had died in it. Pacing keyed a group's choice tick on its first identity (`decides`), so a cohort's members chose together in Grouped and apart in Individuals; on A1 seed 0 the two modes first differ at tick 4 (`next_action`). Exposed by D41 (`2df3a180`), whose per-tick regrouping made the split visible; fixed by case 1076. The matrix arms also stop at the compact receipt cap of the shared receipt directory.
 
 ## Progress
+
+- **2027-01-01.** Applied 1597 to 1599, 1603 and 1607 to E6c. Specified
+  bid order, contingency boundaries and timing controls. Design only.
 
 - **2027-01-01.** Mapped E6c to the running minute and day operators, their writeback and mixed-interval checks. Design only.
 

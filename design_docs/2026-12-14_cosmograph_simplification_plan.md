@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2027-01-01:** in progress. Cases 1561, 1563, 1565 to 1567 and 1583 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. [Cases 1594 to 1596](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent) distinguish emergence, continuity and fusion. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2027-01-01:** in progress. Cases 1561, 1563, 1565 to 1567, 1583, 1597, 1600 and 1606 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. [Cases 1594 to 1596](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent) distinguish emergence, continuity and fusion. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -194,11 +194,14 @@ bodies, D11's joint variation supports statistical estimates by default.
 Keep functional differences as needed. [Day settlement](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
 distinguishes estimating a capability from erasing an established one.
 
-**Ruled (1563, 1583).** Bind scarce competencies, relationships and
-historical distinctions early. Draw remaining traits jointly when needed.
-A capability need not imply a recorded lesson. Retaining expensive detail
-by period and repeated interaction under [E5](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e5-crossings-and-the-tier-line)
-affects representation alone, never the effective dates of events.
+**Ruled (1563, 1583, 1597, 1600, 1606).** Bind scarce competencies, ties
+and consequential history early. At one unchanged cut distinguish members
+in any order and require the [same joint answers](2026-12-31_cosmograph_architecture_plan.md#carry-lives-and-work-through-changing-places).
+Use [conditional sources](../mesocosm/design_docs/2026-10-28_sim_plan.md#from-trial-to-play)
+for an adult's experience, not invented lessons. Keeping expensive detail
+by period and interaction under [E5](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e5-crossings-and-the-tier-line)
+changes representation, never event dates. Retaining [authorized evidence](../mesocosm/design_docs/2026-10-28_sim_plan.md#s4-keeping-collection-and-memory)
+for an absent reader does not require keeping a life at finer detail.
 
 Keep three operations distinct. **Reindexing** the same facts must be
 exact. **Establishing** an unresolved detail reads the conditional state
@@ -376,9 +379,10 @@ choices** under D8. Sampling may compress the residual distribution, never
 the number of living members, a stock balance, a named obligation or a
 settled event. If mandatory distinctions exceed the sample allowance, keep
 them separately and report that cost. Fold a departing player back only
-where the facts permit. When another player takes up the lineage, condition
-the draw on everything already established. When players share a lineage,
-union their distinct contributions by admitted act, not by number of seats.
+where the facts permit. Preserve the allocation basis across extraction
+and return. Repeated inspection cannot move an indivisible holding to a
+different member. When players share a lineage, union their distinct
+contributions by admitted act, not by number of seats.
 A camera, audience or reload cannot create another contribution.
 
 **What a played life contributes (1399–1402).** Reproduction determines
@@ -712,6 +716,9 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2027-01-01.** Applied 1597, 1600 and 1606 to establishing detail,
+  returning members and retaining evidence. Design only.
 
 - **2027-01-01.** Applied 1594 to 1596 to identity and memory alongside
   D16 (division). Design only.

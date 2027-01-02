@@ -17066,6 +17066,116 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Record and history · draws on 1236, 1389, 1410, 1411, 1576, 1594, 1595, composition-and-behavior D33 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
 
+1597. **Stable realization of a life.**
+      2027-01-01. Cosmograph implementation, round 8, Q29. Does distinguishing an individual discover or determine its unresolved characteristics?
+      A (Recommended). Discover a stable seeded conditional allocation, establishing scarce and consequential distinctions early.
+      B. Let each extraction determine the allocation from the remaining pool in inspection order.
+      C. Establish consequential differences early but assign ordinary variation sequentially.
+      Mark, approving the eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly." Questions and alternatives summarized here and through 1607. Q32 and Q39 were retired.
+      Outcome: refines processes.6 and applies directing.5. Selected option: A. Stronger than replaying the same command sequence. Avoid realizing everyone. Interactions and genuine interventions can still change what is there to find.
+
+      Links: area Processes and rules · draws on 1550, 1553, 1554, 1563, 1585, cosmograph-architecture D39 · plans cosmograph-architecture, cosmograph-simplification, daily-settlement, composition-and-behavior, sim-execution · summary At an unchanged world state, distinguishing members in any order reveals the same joint allocation, including correlated traits and carried substances.
+
+1598. **Competition for complete bids.**
+      2027-01-01. Cosmograph implementation, round 8, Q30. What constitutes a fair contest between incompatible complete bids?
+      A (Recommended). Rank complete bids by competitive opportunity, traits, condition and seeded variation. Accept compatible winners in that order.
+      B. Weight and select compatible combinations of bids together.
+      C. Allow a coordinating subject to optimize allocation of resources it controls.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines processes.8 and applies processes.12. Selected combination: A+C. Honor secured rights and declared divisibility. Neither identity order nor splitting a storage row buys priority. There is no world optimizer.
+
+      Links: area Processes and rules · draws on 1570, 1571, 1576, cosmograph-architecture D40 · plans cosmograph-architecture, sim-execution, daily-settlement, composition-and-behavior · summary Rank complete bids by opportunity, traits, condition and seeded variation. Admit compatible winners in order. Only an actual coordinator can optimize what it controls.
+
+1599. **When contingencies compete.**
+      2027-01-01. Cosmograph implementation, round 8, Q31. When does a contingency enter competition?
+      A (Recommended). Settle primary claims first. Eligible contingencies compete for remaining and legitimately released resources.
+      B. Resolve primary and contingent alternatives jointly in one contest.
+      C. Allow joint conditional allocation within an established cooperative undertaking.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines processes.8 and applies processes.2 and directing.4. Selected combination: A+C. Keep enforceable contingent rights and prior grants. The process controls release; the actor retains its original time and decision budget and pays for actual attempts. Failure buys no reroll.
+
+      Links: area Processes and rules · draws on 1552, 1570, 1571, 1572, 1598, cosmograph-architecture D41 · plans cosmograph-architecture, sim-execution, daily-settlement, composition-and-behavior · summary Primaries precede contingencies. Use only remaining and properly released resources. Established cooperation can allocate its own conditional work jointly.
+
+1600. **Where an adult's experience comes from.**
+      2027-01-01. Cosmograph implementation, round 9, Q33. Where does a generated adult's accumulated experience come from?
+      A (Recommended). Estimate from representative development under comparable inherited programs, bodies, environments and opportunities.
+      B. Let worldsets and lineages supply conditional starting distributions, particularly for unfamiliar forms.
+      C. Update distributions from experience actually accumulated by populations.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines world.8 and processes.6 and applies schema.6. Selected combination: A+B+C. New faculties do not confer proficiency. Sampling a skill creates neither memories nor a teacher or dated lesson. A disposable trial cannot supply the opening population's past or spend its next draw.
+
+      Links: area World generation · draws on 1561, 1563, 1587, 1597, cosmograph-architecture D42 · plans cosmograph-architecture, sim, cosmograph-simplification, composition-and-behavior · summary Distinguish comparable developmental histories, supplied starting distributions and accumulated population experience. Condition inferred proficiency on actual access and history.
+
+1601. **Encounters at low abundance.**
+      2027-01-01. Cosmograph implementation, round 9, Q34. What happens at the low end of encounter probability?
+      A (Recommended). Allow genuine misses. Derive encounter chances from exposure, effort, access, senses, activity, abundance and seeded outcomes or corresponding population estimates.
+      B. Accumulate fractional success until an encounter is guaranteed.
+      C. Allow physical refuges, defences, concealment and changes in predator preference to matter more at low abundance.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines ecology.4 and applies processes.6. Selected combination: A+C. Actual effort can accumulate without guaranteeing a meeting. Rarity alone confers no immunity. Preserve explicit world rules and historical saves. SC1's response curves and calibration remain open.
+
+      Links: area Ecology · draws on 1508, 1558, 1561, 1582, cosmograph-architecture D43 · plans cosmograph-architecture, sim, daily-settlement · summary Search can fail at positive abundance. Base encounters on actual exposure and search conditions; allow protection through refuges, traits and changing preferences.
+
+1602. **Learning better population estimates.**
+      2027-01-01. Cosmograph implementation, round 9, Q35. Can the simulator improve its population estimates during a world's lifetime?
+      A (Recommended). Calibrate deterministically within the world across comparable forms and circumstances. Retain consequential corrections and effective dates.
+      B. Keep estimators fixed; check, select or refine without learning corrections.
+      C. Allow reusable versioned profiles derived from representative worlds and chosen at founding.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines ecology.3 and applies processes.6. Selected combination: A+C. Player curiosity must not select the samples. A correction changes future estimates, not accepted history. Refine before consequential awards even during calibration. Numerical limits remain to be measured.
+
+      Links: area Ecology · draws on 1558, 1582, 1600, cosmograph-architecture D44 · plans cosmograph-architecture, sim, daily-settlement, composition-and-behavior · summary Founding may select versioned profiles. Allow deterministic calibration within each world across comparable structures and circumstances. Date consequential corrections.
+
+1603. **Historical epochs and computational intervals.**
+      2027-01-01. Cosmograph implementation, round 9, Q36. What determines the length of deep-time epochs?
+      A (Recommended). Shorten computational intervals adaptively for turnover, evolutionary change, pending transitions and uncertainty.
+      B. Use predetermined, increasingly long intervals and handle exceptional events within them.
+      C. Let worldsets and historical periods set epoch lengths and meaningful ending conditions.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines record.7 and applies processes.7. Selected combination: A+C. Internal subdivisions alone confer no additional evolutionary review, opportunity to adapt or checkpoint. Keep timed, gated and player-called boundaries distinct from computational work.
+
+      Links: area Record and history · draws on 1199, 1250, 1390, 1557, 1569, 1582, cosmograph-architecture D45 · plans cosmograph-architecture, sim, sim-execution · summary Historical epochs can lengthen greatly. Worldsets and periods can set their length and end conditions. Adapt computational intervals within them.
+
+1604. **Inquiry as an aim.**
+      2027-01-01. Cosmograph implementation, round 10, Q37. Can acquiring information be an end in itself?
+      A (Recommended). Allow uncertain attempts based on beliefs, with real costs and discoveries.
+      B. Make investigation exclusively a means to another end.
+      C. Allow curiosity, experimentation and inquiry as independent drives or ambitions in equipped subjects.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines schema.6 and applies directing.7. Selected combination: A+C. An admitted failed search can teach. A refused validation cannot. Hidden facts do not supply the chooser with results or privileged options.
+
+      Links: area The sim's schema and saves · draws on 1345, 1559, 1573, 1574, cosmograph-architecture D46 · plans cosmograph-architecture, everyday-life, composition-and-behavior · summary Equipped subjects can seek knowledge for its own sake. Beliefs can motivate costly uncertain attempts; only actual access and observation support discovery.
+
+1605. **Learning from ambiguous evidence.**
+      2027-01-01. Cosmograph implementation, round 10, Q38. How should ambiguous evidence change learned associations?
+      A (Recommended). Distribute bounded reinforcement among plausible contributing experiences using evidence available to the learner.
+      B. Withhold specific reinforcement until the learner can discriminate candidates.
+      C. Allow mistaken associations and later correction through further experience or retrospective reasoning.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines record.3 and applies schema.6. Selected combination: A+C, with B available to particular learning mechanisms. One perceived improvement cannot fully reward every predecessor just for preceding it. Preserve separate learners, pleasure, sensed recovery and later judgment. An explanation need not erase a habit. This does not decide recognition of whole strategies or learning from silence.
+
+      Links: area Record and history · draws on 1575, 1591, 1593, cosmograph-architecture D47 · plans cosmograph-architecture, composition-and-behavior, sim · summary Share bounded credit among plausible experiences. Some mechanisms may withhold attribution. Allow error and later correction.
+
+1606. **Follows while a reader is away.**
+      2027-01-01. Cosmograph implementation, round 10, Q40. Where does a history follow live when its reader is absent?
+      A (Recommended). Have the campaign retain matching evidence under authorized subscriptions during absence.
+      B. Retain matches only on the reader's device while connected.
+      C. Support private personal follows alongside shared institutional or campaign archives with independent permissions.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines record.2 and directing.5. Selected combination: A+C. Campaign custody is not publication. Follow identity, function or relationship, and condition or question separately. Retaining evidence changes neither simulation work nor detail, knowledge or authority.
+
+      Links: area Record and history · draws on 1550, 1553, 1580, 1595, 1596, cosmograph-architecture D48 · plans cosmograph-architecture, sim, cosmograph-simplification · summary Campaigns retain authorized matches while readers are away. Keep personal follows private and archive permissions independent. Recheck disclosure at each read.
+
+1607. **When a decision can use information.**
+      2027-01-01. Cosmograph implementation, round 10, Q41. When does newly acquired information become available to a decision?
+      A (Recommended). Use received information at the next eligible decision pass after actual transmission and processing delays.
+      B. Freeze influences and decision inputs for the whole period.
+      C. Allow supported reflexes and interruptible undertakings to respond on shorter clocks, charging time and costs.
+      Approval: Mark’s answer covering the eleven recommendations in 1597.
+      Outcome: refines directing.4 and applies processes.7. Selected combination: A+C. Receipt is not a turn. Preserve committed acts and the decision budget. This decides neither spending a future deliberation early nor the cost or availability of heightened vigilance.
+
+      Links: area Directing and play · draws on 813, 1569, 1572, 1573, 1576, 1605, cosmograph-architecture D49 · plans cosmograph-architecture, sim-execution, composition-and-behavior, everyday-life · summary New information informs the next eligible decision pass after transmission and processing. Supported reflexes and interruptions can act sooner at real cost.
+
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance
 (engine clause, narrowed 2026-08-05), and the place-graph plan's "adjacency

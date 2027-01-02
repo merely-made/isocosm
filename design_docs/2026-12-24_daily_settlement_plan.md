@@ -2,7 +2,9 @@
 
 **Status:** 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
-the targets below from current day behavior. [Physiology between decisions](#physiology-between-decisions)
+the targets below from current day behavior. [Search](#search-before-a-meal)
+and [population structure](#structure-through-the-day) apply 1597 to
+1599, 1601 and 1602. [Physiology between decisions](#physiology-between-decisions)
 applies [the common instructions and continuity rules](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency) (1585 to 1596). As of 2026-12-28,
 S1, S2, S4 and S5 built and checked; S3 run on five seeds.
 Cosmograph steps every place nobody is following on the world's own
@@ -204,6 +206,13 @@ competing bids at the interaction. Only explicitly divisible work scales
 down. Schedule fully specified independent transfers; use the finest clock
 temporarily only for inseparable coupling.
 
+**Ruled (1598, 1599).** Hand off complete bids, protected rights and
+prepared alternatives to [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together)
+before any local award. Do not use [proportional arithmetic](../shared/cosmograph/src/population/dynamics/allocate.rs)
+alone to decide incompatible complete bids. Keep it where the declared
+sharing rule applies. Repartition a row without adding chances or letting
+a fallback defeat a primary claim. Test already secured access separately.
+
 **Reading, not ruled.** Distinguish the world refusals above from a
 local unreadable body. Have `compile::read_process` report the supported
 methods and limits of the process it reads. Cover native turns as well.
@@ -254,11 +263,10 @@ a shape was first compiled.
    eater's meal at most; a fauna eater leaves the detritus rule's share
    as dung. Bites spread over prey and carrion by the diet's weights;
    each food is shared among its bidders with the remainder carried,
-   never created. `refuge` and `search` are nought, as the rules have
-   it: every turn bites while food stands. A world may set them: the
-   last `refuge` members of a line at a place cannot be found, and an
-   eater's turns are met in the share `found / (found + search * ask /
-   1000)`.
+   never created. [Daily defaults](../shared/cosmograph/src/population/dynamics/mod.rs)
+   set `refuge` and `search` to zero. A world may hide the last `refuge`
+   members at a place. Before competition, the turn calculation uses
+   `found / (found + search * ask / 1000)`, with [integer limits below](#search-before-a-meal).
 4. *Growth.* A producer is followed through the window by its own clock
    (`day::Place::grows`): growth turns, the scarce draw and upkeep in
    the order they fall, growth first on a shared tick, what it eats and
@@ -296,9 +304,9 @@ Neighbouring places touch only through those two rules of the world's
 own: a crossing and a scattered birth. The day step adds no rate of its
 own between places.
 
-Every division's remainder is settled by a draw keyed by world seed,
-tick, place, line and first identity, so one member lives or dies at the
-rule's rate and never by rounding.
+For population draws the current keys include world seed, tick, place,
+line and first identity. Do not generalize the rounding rule to search
+or to how a pooled stock is assigned at extraction.
 
 **The cap today.** Groups of one line and branch in one state of life may join.
 Like bodies born the same tick always join. Past `groups`, the closest in
@@ -318,6 +326,27 @@ protected identities and [necessary functional distinctions](#structure-through-
 still take precedence over the cap. Today `fuse` replaces the old intervals and pools their
 balances without preserving those links.
 
+### Search before a meal
+
+**Today.** [Meals](../shared/cosmograph/src/population/dynamics/day/meals.rs)
+skip absent supply or zero turns. Otherwise `got` is clamped to at least
+one turn, even if the search term would yield zero. That is a floor on
+turns offered to the bid calculation, not a guaranteed unit of food.
+A fractional bite can round to zero and rivals can take the stock.
+
+**Ruled (1601).** Follow [SC1](../mesocosm/design_docs/2026-10-28_sim_plan.md#sc1-the-consumers-functional-response-soil-m1).
+Allow zero encounters with positive reachable supply. Retain the distinction
+between explicit worldset protections and protection derived from actual
+conditions. Keep historical rules for saves that used them.
+
+**Proposed.** Reduce actual searches over exposed, co-active shares, with
+effort, reach, preferences and senses. Pass only contacts to the contest.
+Keep spent search time on a miss. Test a single rare target, concealed
+versus exposed, and a successful contact denied food by a prior claim.
+Compare the distribution of misses across seeds and report each reason
+separately. Splitting the calculation must not turn earned effort into a
+guaranteed contact or purchase another chance for the same search.
+
 ### Structure through the day
 
 **Ruled (1558 refining 1551, [architecture D10](2026-12-31_cosmograph_architecture_plan.md#decisions)).**
@@ -328,6 +357,12 @@ Keep established distinctions, material accounts and personal histories.
 [Case 1508](2026-12-28_composition_and_behavior_plan.md#s-behavior-across-scales)
 still requires qualification across models.
 
+**Ruled (1597).** [Lifting](2026-12-31_cosmograph_architecture_plan.md#carry-lives-and-work-through-changing-places)
+must expose the same correlated traits and substances at an unchanged
+cut in any order. Compare sequential and simultaneous extractions,
+including across save and regrouping. Reconcile by member and residual
+share, not just total matter. Actual interactions can change either.
+
 **Today.** Tissue gain fills parts with room and loss draws from parts
 with the most. The order matters. At identical holdings on day six of
 seed 42, line 5 had 115,456 lit canopy units as grown against 68,800
@@ -337,11 +372,14 @@ recover the missing structure. [Capping](../shared/cosmograph/src/population/dyn
 uses `Stand::alike` but can fall back to `Stand::joins`, which checks
 protection, life state, lineage and branch, not the capability in question.
 
-**Ruled (1582).** Keep statistical estimates as the default. Refine when
-uncertainty could change a consequential distinction, threshold, allocation
-or opportunity, even inside a family error limit. Configure those limits
-per estimator family and use periodic detailed samples to measure and
-correct estimates. The measured discrepancy is not a chosen tolerance.
+**Ruled (1582, 1602).** Refine before uncertainty can change a threshold,
+allocation, opportunity or other consequential distinction, even inside
+a family limit. Keep configurable limits by estimator family and periodic
+detailed samples. A world can
+start with a versioned profile from representative worlds, then calibrate
+deterministically for comparable structures and circumstances. Keep
+corrections and effective dates when consequential. The discrepancy above
+is not a chosen tolerance.
 
 **Reading, not ruled.** The [row](../shared/cosmograph/src/population/dynamics/rows.rs)
 needs an answer about exposed tissue at its next growth turn. Estimate
@@ -372,6 +410,11 @@ checks include equal holdings reached by different histories. Separate:
   errors away from it. Detect the former before allocation, the latter
   through calibration. Check future correction without changing prior
   accepted grants or replay. Retain all four measures of web health.
+  Hold inputs fixed and change only passive interest. Require identical
+  samples, effective revisions and next world draws. Save before and after
+  a correction. Carry the new basis only forward, including through merges.
+  Change a relevant capability within one lineage and test comparability
+  separately from a matching structure in another lineage.
 
 ### Physiology between decisions
 
@@ -967,6 +1010,10 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-01.** Separated search turns, encounters and awards. Applied
+  stable extraction, ranked competition and dated calibration (1597 to
+  1599, 1601, 1602). Design only.
 
 - **2027-01-01.** Mapped inherited instructions to form keys, mutable
   shares and the two grouping paths. No change to solver eligibility.

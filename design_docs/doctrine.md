@@ -139,6 +139,8 @@ Models met in life, including stories and requests, let a mind combine
 known effects into unprecedented ambitions without knowing how to act.
 Inherited or developed planning faculties permit bounded reasoning from
 known effects to prerequisites and untried strategies. Others can associate.
+Equipped minds can seek knowledge for itself. Beliefs can prompt costly
+uncertain experiments. An attempted search can teach; refused validation cannot.
 Ordinary thought fits a decision period. Extended reasoning costs time and
 attention; some minds can overlap routines subject to interference.
 Relief can reinforce conduct without meeting the need. Pleasure, sensed
@@ -147,12 +149,12 @@ Abilities are what an entity can do. Skills are practised pursuits accumulating
 experience. A technique is an ability shared by holders of a prerequisite
 skill. Significant dead go to the planes; summoning them back is costly.
 
-*Owed:* planning, extended thought, distinct reinforcement paths, personality traits, techniques and planes.
+*Owed:* inquiry, planning, extended thought, distinct reinforcement paths, personality traits, techniques and planes.
 Live needs inform mood. Played worlds account for strain. Each entity keeps skills and five-factor disposition.
 
-Links: draws on 62, 96, 158, 159, 160, 1345, 1348, 1559, 1563, 1573, 1574, 1575, 1576, 1591, 1593 · summary Ambition differs from planning. Thought takes time. Pleasure, sensed recovery and later understanding can teach independently, even misleadingly.
+Links: draws on 62, 96, 158, 159, 160, 1345, 1348, 1559, 1563, 1573, 1574, 1575, 1576, 1591, 1593, 1600, 1604, 1605 · summary Curiosity can motivate uncertain action. Planning and thought need faculties and time. Relief and later judgment can disagree.
 
-*Refined by case 1591; applied by case 1593 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1604; applied by cases 1600, 1605 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Schema 7. Culture and knowledge
 
@@ -315,9 +317,9 @@ the reserved inputs together grant access; a polity grants by its authored
 strategy (decision, unanimity or representatives); any eligible, authorized
 subject may resume. A help action is a separate pathway, not yet designed.
 
-Links: draws on 53, 54, 837, 838, 839, 840, 843, 844, 845, 846, 849, 850, 863, 1571 · summary Ownership names exact lots. Reserve only explicitly secured inputs, occupied time and committed participants.
+Links: draws on 53, 54, 837, 838, 839, 840, 843, 844, 845, 846, 849, 850, 863, 1571, 1599 · summary Ownership names exact lots. Reserve only explicitly secured inputs, occupied time and committed participants.
 
-*Refined by case 1571 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by case 1599 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Processes 3. Other genres adapt a ruleset
 
@@ -389,8 +391,9 @@ Links: draws on 2, 10, 14, 28, 32, 93, 265, 1581 · summary Choice, field and tr
 
 Populations need neither a representative body nor an ID per member.
 Track joint variation by habitat, lineage, subclade, form, stage and stocks.
-Establish scarce skills, ties and historical distinctions early. Draw the
-remaining traits together when needed, never inventing a biography.
+Establish scarce skills, ties and historical distinctions early. At the
+same state, reveal the same seeded joint allocation of traits and substances
+in any order. Condition experience on real access and history (World 8).
 Estimate background capabilities statistically by default. Keep functional
 differences down to anatomy as needed. Refine if uncertainty can change a
 consequence, threshold, allocation or opportunity. Calibrate under Ecology 3.
@@ -405,11 +408,11 @@ differ; distribution matching is diagnostic. Compare the same act (Processes 1).
 Require conservation through lift and return, persistence across seeds,
 expected disturbance responses and personal histories without invented teaching.
 
-*Owed:* indexing, calibrated estimates, conditional realization, selective refinement and merge links.
+*Owed:* indexing, calibrated estimates, order-independent realization, selective refinement and merge links.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582 · summary Estimate joint variation, establish scarce distinctions early, refine consequential uncertainty and conserve accounts and personal history.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582, 1597, 1600, 1601, 1602 · summary Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories.
 
-*Refined by cases 1563, 1582; applied by cases 1564, 1578, 1581 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by cases 1597, 1600; applied by cases 1601, 1602 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Processes 7. Time
 
@@ -434,34 +437,34 @@ across worker and shard counts.
 
 *Owed:* awake indexing, cross-domain wakes, mixed clocks, parallel batches, shards and crossing sync.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555, 1557, 1562, 1569, 1572, 1581, 1583, 1584 · summary One accepted order across periods. Settle at interactions, schedule known transfers and refine inseparable work. Nest parallel work reproducibly.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555, 1557, 1562, 1569, 1572, 1581, 1583, 1584, 1603, 1607 · summary One accepted order across periods. Settle at interactions, schedule known transfers and refine inseparable work. Nest parallel work reproducibly.
 
-*Refined by cases 1562, 1569, 1584; applied by cases 1572, 1581, 1583 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by cases 1603, 1607 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Processes 8. Competition
 
 When supply is short, each side's method chooses contest, yield, share or
 trade, and the sim resolves the choices; a lineage's leaning is a trait.
-Competitions are keyed by what is contested. A member enters every one
-it needs in a tick against that tick's start. Resolve connected claims as
-complete bids. Require all inputs together for an indivisible action. Scale
-only explicitly divisible work proportionately. Sum costs at the tick's end.
-Shared ground is capped at the pass's opening stock;
-identity order decides nothing. When access is contested, opportunity,
-condition and competitive traits determine full, partial and failed access.
-Carry those outcomes into reserves, preserving their distribution and any
-individual consequences. Equal opportunity need not mean equal intake.
-If a claimant cannot use its share, the process states whether another
-eligible claimant can take it in the same opportunity or must wait.
-Only unused amounts are released. Costs already incurred stand.
+Key contests by what is contested. Enter every required contest against
+tick start. Cap shared ground at pass opening. Rank incompatible complete
+bids by opportunity, traits, condition and seeded variation. Admit compatible
+winners in order. Neither identity order nor splitting rows buys chances.
+An indivisible act needs every input; only declared divisible work scales
+proportionately. A coordinator may optimize what it controls (Processes 12),
+including conditional work within an established cooperative undertaking.
+Honor secured rights. Settle primaries before eligible contingencies on
+the remainder. Only unused amounts can return; each process says whether
+another eligible claimant can use them now or must wait. Sum costs at tick
+end; sunk costs stand. Preserve full, partial and failed outcomes, their
+distribution in reserves and individual effects. Equal chances need not
+mean equal intake.
 
-*Implementation status:* the account allocator still uses proportional
-shares; meals are separate. Joint bids, population distributions and
-process-specific reuse of failed claims are owed.
+*Status:* proportional accounts and separate meals. Ranked joint bids,
+population distributions, contingencies and process-specific reuse are owed.
 
-Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9, 1552, 1569, 1570, 1571, 1572, 1578 · summary Resolve complete bids together at the interaction. Only explicitly divisible work scales. Each process controls reuse of failed grants.
+Links: draws on 115, 206, 236, 240, 269, 454, cosmograph-simplification D9, 1552, 1569, 1570, 1571, 1572, 1578, 1598, 1599 · summary Rank complete bids. Settle primaries before contingencies under secured rights and process-specific release. Joint allocation requires actual control.
 
-*Refined by cases 1569, 1570; applied by cases 1571, 1572, 1578 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by cases 1598, 1599 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Processes 9. Fights
 
@@ -542,9 +545,9 @@ shapes alignment; rewards can evolve to be shared. Regulators need not be agents
 
 *Status:* society has constitutions. Founding by preference, rival claims, secession, those four conditions, death by loss of support and recursive control remain work.
 
-Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576, 1593, 1594, 1596 · summary A polity needs a group process. Organization shapes decision rights, shared state and alignment. Autonomous members can learn from different outcomes.
+Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576, 1593, 1594, 1596, 1598 · summary A polity needs a group process. Organization shapes decision rights, shared state and alignment. Autonomous members can learn from different outcomes.
 
-*Refined by case 1593; applied by cases 1594, 1596 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Applied by case 1598 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Processes 13. Making and learning
 
@@ -758,28 +761,32 @@ unmaintained, maintained, unbalanced. An added ecological noun counts as
 independent only through a distinct authored mechanical effect.
 
 Set configurable numerical error limits per estimator family. Periodic
-detailed samples measure and correct estimates. These checks supplement
-the four measures and refinement for consequential uncertainty (Processes 6).
+detailed samples measure and correct estimates. Founding can select
+versioned profiles from representative worlds. Calibrate deterministically
+within a world across comparable structures and conditions, independently
+of player interest. Preserve consequential corrections and effective dates.
+These checks supplement the four measures. Refine before consequential
+uncertainty changes an award (Processes 6). Accepted history stands.
 
-*Owed:* ongoing calibration and family limits.
+*Owed:* versioned profiles, ongoing calibration and family limits.
 
-Links: draws on 267, 283, 383, 879, 1561, 1582 · summary Keep the four measures of web health. Calibrate estimates by family limits and periodic detailed samples.
+Links: draws on 267, 283, 383, 879, 1561, 1582, 1602 · summary Keep the four measures of web health. Calibrate by comparable structure, dated corrections and independent detailed samples.
 
-*Refined by case 1582; applied by case 1561 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1602 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Ecology 4. Spread and migration along routes
 
-Derive displacement from actual means, attachment, propulsion, transport
-and cost. Growth, redistribution, propagules and cooperation can move a
-population without individuals walking. Use timed flows along reachable
-routes, retaining exceptional journeys (Processes 16). Fractions leaving
-reflect mobility, behavior, resource pressure, suitability and perceived
+Derive displacement from actual means, attachment, propulsion, transport and cost. Growth,
+redistribution, propagules and cooperation can move populations without walking.
+Use timed flows on reachable routes, retaining exceptional journeys (Processes 16).
+Departures reflect mobility, behavior, pressure, suitability and perceived
 opportunity. Sensed crowding can defer breeding or prompt dispersal.
-Count departures in transit until arrival, never at both ends.
-Excess over substrate capacity splits equally among positive transmission
-routes; each transmits its share after travel and the rest stays. Capacity
-follows lineage traits modified at the substrate. A chooser can direct
-overflow. Feeding follows local encounters (Processes 6).
+Count transit once until arrival. Substrate modifies inherited capacity.
+Split excess equally among positive routes; send each share with travel time,
+keeping the rest. A chooser can direct overflow. Feeding needs local encounters:
+seed or estimate by exposure, effort, access, senses, activity and abundance.
+Search can fail. Refuges, defences, concealment and changing preferences can
+protect scarce prey; rarity alone grants no immunity.
 Births spread to neighbors by air, water or walking speed over distance
 (Bodies 16), scaled by a drawn lineage trait. Producers inherit drawn seed
 size. Each season a keyed fraction of a site's stock can wake, heavier at less light.
@@ -787,11 +794,11 @@ Dormant seeds pay fractional upkeep and prevent extinction without counting
 as residents. Range is where the lineage persists. Remains wait as detritus
 until decomposers make soil of them.
 
-*Owed:* consistent displacement checks and timed flows across detail levels.
+*Owed:* exposure-based search, consistent displacement checks and timed flows across detail levels.
 
-Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1111, 1193, 1194, 1195, 1196, 1430, cosmograph-simplification D6, 1566, 1567 · summary Displacement needs actual means. Distinguish locomotion, collective spread and population flows with transit.
+Links: draws on 498, 590, 718, 827, 828, 831, 1089, 1091, 1092, 1093, 1111, 1193, 1194, 1195, 1196, 1430, cosmograph-simplification D6, 1566, 1567, 1601 · summary Displacement needs actual means and transit. Search can fail at positive abundance; derive encounters from exposure and behavior.
 
-*Refined by cases 1566, 1567 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1601 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Ecology 5. Light and life
 
@@ -1230,29 +1237,30 @@ Links: draws on 104, 105, 910, 956, 960, 1323, 1324, 1328, 1329, 1330, 1331, 133
 
 ### Record 2. Three tiers of keeping
 
-Regenerate ambient history from basic facts. Keep significant events
-(unprecedented, legendary or narratively significant) losslessly; legend
-never fades. Include consequential dependency loss and recovery (Directing 7).
+Regenerate ambient history from basic facts. Keep the unprecedented, legendary and narratively
+significant losslessly, including consequential dependency loss and recovery (Directing 7).
 Date actual contributions and roles: supplied, enabled, constrained,
 displaced, interrupted, maintained. Counterfactuals on isolated forks of
 retained states are comparisons, not evidence on the original (Record 4).
 The hagiograph promotes by novelty, quality and relevance. Noting and
 promotion are world events. Collection and merging are record work.
 Roots include attention, relied-on assertions, pending events and legend.
-Follow continuity, functions, relations or questions prospectively at
-produced detail (Directing 5). Protect actual solver switches and responsible
-attention. Link source contributions across merges. Collect only if every
-root sees indistinguishable regeneration. Conserve counts and masses.
-Shed individual to named stub to event. Picks count at their scale; minor
+Campaigns retain authorized matches from the start of a follow at produced
+detail even in a reader's absence (Directing 5). Private follows and shared
+archives have independent grants. Recheck disclosure on every read.
+Protect solver switches and responsible attention. Link contributions across
+merges. Collect only if regeneration is indistinguishable to every root.
+Keep counts and masses. Shed individual to named stub to event.
+Legends never fade. Picks count at their scale; minor
 interactions fade. Bonds can keep identities without bodies. Authors retract
 their collaborative facts. Retracting another's needs a recognized proposal.
 Issue a fresh checkpoint without the fact; retain the original log under its policy.
 
 *Owed:* graded collection, dependency histories, passive follows, switch evidence and merge links.
 
-Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554, 1560, 1577, 1579, 1580, 1595 · summary Keep significant changes with dated roles. Distinguish causal evidence, passive follows and isolated comparisons.
+Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplification D3, 1549, 1550, 1553, 1554, 1560, 1577, 1579, 1580, 1595, 1606 · summary Keep significant changes with dated roles. Retain authorized matches during absence and recheck disclosure independently.
 
-*Applied by case 1595 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1606 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Record 3. Memory is local and fades
 
@@ -1270,14 +1278,16 @@ minds can form a larger agent and remain distinct. A fused mind can retain
 supported memories from both with origins and contradictions. One can also
 persist and assimilate some of another's faculties or memories.
 According to the mind, keep bounded experiences with act, circumstances,
-expectations and possible feedback; spread credit by fading activity;
-reinterpret from later evidence, report or recall. The past does not change.
+expectations and possible feedback; spread credit by fading activity.
+Share bounded reinforcement among plausible experiences by the learner's
+evidence. Some mechanisms defer attribution. Later evidence, report or recall
+can correct mistaken associations without erasing habits or changing the past.
 
 *Owed:* delayed credit across attempts, selection and fading by mind (S4), and mind transitions. The writing process fixes note lifetime.
 
-Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575, 1591, 1595, 1596 · summary Memory is local. Learning may be delayed. Distinguish division, independent membership, fusion and asymmetric incorporation; preserve supported memories and origins.
+Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575, 1591, 1595, 1596, 1605 · summary Memory is local. Bound ambiguous credit by the learner's evidence. Preserve origins through division, coexistence and fusion.
 
-*Refined by case 1596; applied by cases 1591, 1595 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1605 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
@@ -1330,22 +1340,24 @@ Mark's word ("Ages to Record").*
 ### Record 7. Epochs and deep time
 
 An epoch ends by a timed rule (a year by default), a gated one or a player's
-call, and checkpoints fall on its boundaries. Played rounds stay short; where
-nobody plays, deep time steps on a coarser rung whose epoch grows with
-distance from play, thousands then millions of years, lineage boundaries read
-per step. Deep time is where lineages remake the world (algae, forests, a
-world-eater), reshuffling the board and the resources a line can reach, over
-an ecological span of billions of years.
+call, with checkpoints at its boundaries. Worldsets and historical periods
+can set lengths and end conditions. Played rounds stay short. Away from play,
+historical epochs can lengthen to thousands then millions of years. Read
+lineage boundaries per epoch. Shorten computation within it for turnover,
+evolutionary change, pending transitions or uncertainty. Subdivision alone
+adds no review, chance to adapt or checkpoint. Over billions of years
+lineages remake the world (algae, forests, a world-eater), reshuffling
+the board and the resources they can reach.
 The rhythm game's gated epoch counts independently living members for
 tempo, including dormant members and members of a collective. At the cap,
 tempo resets and the scale expands. A lineage's deeds earn growth rules;
 its resources pay for the body it becomes. Small lineages continue small.
 
-*Not yet built:* the gated rule, which is named only; the lengthening rung.
+*Not yet built:* gated endings, historical lengthening and adaptive subdivision.
 
-Links: draws on 451, 452, 1199, 1212, 1246, 1250, 1390, 1392 · summary An epoch ends by a timed (a year by default), gated or player-called rule; unplayed deep time steps on epochs that lengthen with distance from play, to millions of years, over an ecological span in which lineages remake the world.
+Links: draws on 451, 452, 1199, 1212, 1246, 1250, 1390, 1392, 1603 · summary Historical epochs can lengthen. Adaptive computational subdivisions add no review, adaptation or checkpoint.
 
-*Refined 2026-12-20 from cases 1390 and 1392. Mark: "A 101-member colony counts 101 even when acting together."*
+*Refined by case 1603 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ## World generation
 
@@ -1537,7 +1549,12 @@ Basic play seeds a locally supportable living web from traits under the
 world's conditions, varying optional kinds, ranges and proportions within the
 founder's settings and checking inputs and renewal. Screen supply and demand,
 then test ordinary processes on a disposable copy through relevant seasons
-and recruitment. Preserve the unaged original. Later collapse is legitimate.
+and recruitment. Preserve the unaged original and next draw. Later collapse
+is legitimate. Distinguish representative development under comparable
+programs, bodies, environments and opportunities, worldset or lineage
+starting distributions, and experience accumulated by living populations.
+The trial's future is not a past. A faculty is not proficiency. Inferring
+proficiency cannot supply a teacher, lesson, date or memory.
 Catalogues and bestiaries offer other starts (World 11); neither chemical
 origins nor Mordial is required. Populations start with established ranges by habitat, dispersal and
 density without invented past events (floor six per line, one for designed
@@ -1547,11 +1564,11 @@ and jointed limb-chain topologies with `FORM_GRAMMAR_V2` named anatomical
 shapes rather than flush box bars. Myco and micro become territories and
 surfaces, and extentless bodies remain a scale control.
 
-*Owed:* generator web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies) and articulated consumer founding recipes (`final-shape`).
+*Owed:* conditional experience, web checks in [S9](../mesocosm/design_docs/2026-10-28_sim_plan.md#s9-worlds-that-demand-different-strategies) and articulated consumer founding recipes (`final-shape`).
 
-Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2, 1561, 1589 · summary Found a locally supportable web. Screen inputs and test renewal on a disposable copy, preserving the unaged opening.
+Links: draws on 512, 525, 547, 548, 549, 550, 573, 905, 1090, 1138, 1414, 1417, 1419, 1422, 1425, 1431, 1490, sim-execution D46, final-shape D2, 1561, 1589, 1600 · summary Test renewal without aging the opening. Distinguish sources of conditional experience from a personal past.
 
-*Applied by case 1589 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1600 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### World 9. Places carry quality and alignment
 
@@ -1793,30 +1810,30 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-Choose one Choice per tick for a deliberative critter. Reconsider an empty
-choice at most once at a later pass start. After failure allow only a
-preselected conditional alternative or a physically timely reflex or trained
-response within that budget. Charge actual attempts. Ordinary deliberation
-fits a period; extended thought competes for attention (Schema 6).
+One Choice per tick per deliberative critter. Reconsider an empty choice
+once at most at a later pass start. Use new information at the next eligible decision
+pass after transmission and processing. Receipt grants no turn or retraction.
+Charge supported faster reflexes, interruptions and actual attempts. After
+failure allow only preselected branches, timely reflexes or trained responses within budget.
+Ordinary thought fits a period; extended thought costs attention (Schema 6).
 The integer recurrent policy weighs needs, drives, mood, senses, state and
 priorities. Otherwise use hand-written scores; non-choosers can grow by grammar.
-Log nudges as native commands. Bonds weight placeless participants' influence. Advice
-can be declined. Practice can change connections and add or retire units
-at bodily cost. Concern even across species can be a drive, shaped by
-lineage, temperament, bonds and experience. Reactions, anticipation, signals
-and handoffs vary. Help need not imply a shared aim. Collective acts need a
-collective. A forecast binds nobody. Recall within bodily limits; match every cue
-including place and target. Rank distinct responses once by highest applicable
-priority across bundles (Mesocosm 2). Locks prevent replacement, not dormancy
-or damage. Allow improvisation. Edit conditions for actual learners. Weigh
-feasible acts; resolution settles them. Keep deeds and earned options.
-Responses need transmission.
+Log nudges as native commands. Bonds weight placeless participants' influence.
+Advice may be declined. Practice can rewire, add or retire units at bodily cost.
+Concern even across species can arise from lineage, temperament, bonds and
+experience. Reactions, anticipation, signals and handoffs vary. Help need not
+mean shared aims. Collective acts need a collective. Forecasts bind nobody.
+Recall within bodily limits using all cues including place and target. Rank
+distinct responses once by highest applicable priority across bundles
+(Mesocosm 2). Locks prevent replacement, not dormancy or damage. Improvise.
+Edit conditions for actual learners. Weigh perceived options; settlement checks
+feasibility. Keep deeds and earned options. Responses need transmission.
 
-*Owed:* contingencies, planning, response bank, delegation, social learning, recurrence and structural learning.
+*Owed:* timed feedback, contingencies, planning, response bank, delegation, social learning, recurrence and structural learning.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575, 1591 · summary One decision budget. Prepared responses can follow failure. Extended thought takes attention.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575, 1591, 1599, 1607 · summary Use information at the next eligible decision pass. Charge faster responses without granting extra choices.
 
-*Applied by case 1591 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1607; applied by case 1599 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Directing 5. Attention
 
@@ -1827,11 +1844,12 @@ Survival filters by the played subject's knowledge and reach. Learn a
 location by sight or report, its extent and members separately.
 Follow entities, lineages, places or institutions through actual continuity;
 functions or relationships through changing parties; conditions or questions
-through disappearance, interruption, recovery and recurrence. Keep evidence
-from then on without changing detail, knowledge or grants. Examination or
-pinning can put a site on minutes. Protect the switch and its responsible
-attention as context, not proof a particular outcome changed. A near view
-can draw detail without establishing lives. Resolve by consequence (Processes 6).
+through disappearance, interruption, recovery and recurrence. Retain matching
+evidence prospectively even in absence (Record 2), without changing simulation
+work, detail, knowledge or grants. Examination or pinning can put a site on
+minutes. Protect the switch and responsible attention as context, not proof
+an outcome changed. Near views can draw detail without establishing lives.
+Resolve by consequence (Processes 6).
 Retain costly representation for a configurable multiple of the relevant
 decision or process period. Extend deterministically if repeated interaction
 makes rebuilding dearer. Host timing cannot change facts or their dates.
@@ -1840,9 +1858,9 @@ matched fixture. Hide the lift in map-by-map travel; seamless is a later setting
 
 *Owed:* passive follows, switch evidence and retention (E5); the window is unmeasured.
 
-Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550, 1553, 1580, 1583 · summary Follow identities, functions or questions passively. Retain detail by period and recurrence, without changing historical dates.
+Links: draws on 210, 212, 213, 691, 742, 876, 1167, 1168, sim-execution D3, sim-execution D23, sim-execution D25, sim-execution D26, cosmograph-simplification D2, 1550, 1553, 1580, 1583, 1597, 1606 · summary Follows retain evidence without changing simulation work or permissions. Active attention can change detail.
 
-*Refined by cases 1580, 1583 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1606; applied by case 1597 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Directing 6. Death and new lives
 
@@ -1878,9 +1896,9 @@ without requiring intention or attempt.
 
 *Status:* explicit goals and derived threads exist. Generating and revising intentions on evidence and tracing reliance are owed.
 
-Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350, 1549, 1559, 1560, 1574, 1577, 1578, 1580 · summary Plans can anticipate others conditionally. Discover reliance by impairment and distinguish joint capacity from expected replacement.
+Links: draws on 103, 866, vtt.4, 1010, 1343, 1346, 1347, 1349, 1350, 1549, 1559, 1560, 1574, 1577, 1578, 1580, 1604 · summary Plans can anticipate others conditionally. Discover reliance by impairment and distinguish joint capacity from expected replacement.
 
-*Refined by cases 1574, 1577, 1578; applied by case 1580 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Applied by case 1604 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
 ### Directing 8. Imitating a rhythm
 

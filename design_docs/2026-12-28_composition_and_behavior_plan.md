@@ -7,7 +7,9 @@ settle the [five instructions](#five-genetic-instructions), what can evolve,
 what can be learned and [when agents make another agent](#when-agents-make-another-agent).
 The [implementation plan](#implementing-the-instructions-and-recursive-agency)
 maps those decisions to code, [catalogue translation](#translating-the-catalogue)
-and [removals](#what-can-go). These are proposals.
+and [removals](#what-can-go). These are proposals. [Cosmograph rounds 8 to 10](2026-12-31_cosmograph_architecture_plan.md#implementation-rulings-for-rounds-8-to-10)
+apply to realization, settlement, inquiry, estimation and learning below.
+They do not adopt a further set of genetic instructions or mechanisms.
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -319,7 +321,16 @@ advice and consent. Give an accepted aim to the existing [motor circuit](../shar
 Use M3's admitted contacts and [exertion](../shared/cosmograph/src/stage/staged/exertion.rs),
 not animation or a second simulated action, for feedback.
 
-Extend [Learned](../shared/cosmograph/src/schema/learned.rs) at the
+**Ruled (1605, 1607).** For one perceived improvement, bound the credit
+shared among plausible experiences by this learner's evidence. Some
+mechanisms can withhold attribution until they can distinguish candidates.
+Allow mistakes and later correction without instantly erasing habits.
+Preserve independent paths for pleasure, sensed recovery and reflection,
+and separate learners at different levels. Use information at the next
+eligible decision pass after delivery and processing. A supported reflex
+or interruption can respond sooner at real cost, not by taking another turn.
+
+**Proposed.** Extend [Learned](../shared/cosmograph/src/schema/learned.rs) at the
 [crediting point](../shared/cosmograph/src/directing/learn.rs). Index
 outstanding experience by learner and attempt, with the perceived cue,
 target features, expectation and paths used. Match feedback by source,
@@ -329,6 +340,14 @@ the mind allows. Finishing one reward path must not close the others.
 Use [L4](#l4-what-can-cross-lives) for transmission. Recollection, a
 message relayed through three members and loading a save are not three
 new successes to absorb at the next epoch.
+
+**Check.** Give two plausible attempts one ambiguous result. Mere
+precedence cannot give each the full reward. Contrast deferral with
+mistaken attribution. Later deliver a discriminating report to only one
+learner, then repeat it through a second channel. Test correction without
+another historical success. Put processing just before or after an
+eligible opening; only the former can inform that decision. Compare
+before and after save, including the remaining credit.
 
 ### A subject made of subjects
 
@@ -467,8 +486,9 @@ claims, forced refinements and time per simulated day. A gain that comes
 from dropping a required connection, rare life or obligation fails.
 
 **Reading, not ruled.** Encoding and storage layout, detailed variation
-draws, estimator limits, feedback timing and how each form recognizes
-sustained organization still require concrete choices. None of these
+draws, estimator limits, signal and processing delays, and how each form
+recognizes sustained organization still require concrete choices. The
+eligible decision pass is settled (1607). None of these
 checks sets a universal chemical count, controller size, grouping
 threshold or retention interval.
 
@@ -1301,6 +1321,10 @@ the same undertaking, a reflex or a trained contingency. Check triggers,
 remaining time, actual bodily means and costs. Keep the decision budget
 and every expense. A failed choice without such a branch cannot simply
 take the next ranked row. Check both with and without a released grant.
+[Primary bids and contingencies](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together)
+(1598, 1599) govern the resulting contest. An alternative can be ready
+and still lose access. Authority to optimize a group's allocation extends
+only to the resources it controls.
 
 
 [Mesocosm M3](../mesocosm/design_docs/2026-10-28_mesocosm_overlay_plan.md#learning-a-strategy-from-play)
@@ -1309,7 +1333,10 @@ place, target and binding before reducing them to a winning target.
 Represent alternatives by what this subject could distinguish; keep
 opaque IDs for execution. Distinguish absent, unobserved, remembered
 and reported cues. A copied player's omniscient view would train the
-wrong animal.
+wrong animal. Under [1604](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action)
+an equipped subject can value discovery itself. Vary a hidden result
+without changing perceived options. Compare admitted unsuccessful effort
+with validation refusal.
 
 **Recall is not action selection.** A priority sheet (D7, D9–10, D14, D16–17)
 governs competition for readiness. A standing preference about what to
@@ -1693,7 +1720,8 @@ older experiences from reports, recollection or later evidence. This goes
 beyond the single pending act in [Learned](../shared/cosmograph/src/schema/learned.rs).
 Test two overlapping attempts with feedback in reverse order. Distinguish
 a faded association, an explicit match and a mistaken interpretation.
-Neither a hidden outcome nor a replay may teach the learner.
+Neither a hidden outcome nor a replay may teach the learner. See [ambiguous feedback](#one-contact-several-results)
+for how much evidence can teach and when it can affect another choice.
 
 **Proposed record of an attempt.** Keep the actor, occasion, intended
 effect and affected party, context known then, alternatives actually
@@ -2115,9 +2143,11 @@ out is not required. A model still needs to represent competition. It
 cannot spend the same hungry animal's entire interval eating *and*
 travelling or send the landlocked share down a waterway.
 
-**Ruled (1563).** Establish scarce competencies, ties and consequential
-history early. Draw remaining traits jointly when needed. Preserve the
-one actual specialist across group changes without inventing a teacher.
+**Ruled (1563, 1597, 1600).** Establish scarce competencies, ties and
+consequential history early. Distinguish [sources of experience](../mesocosm/design_docs/2026-10-28_sim_plan.md#from-trial-to-play)
+from particular memories. Draw unspecified traits and contents together.
+Preserve the same specialist and correlated abilities under reversed
+extraction order at one cut. Sampling competence cannot supply a teacher.
 
 **S2. Conditional estimates and exact transactions.** Partition by
 place and reachable opportunity, lineage and branch, form, stage,
@@ -2125,7 +2155,11 @@ condition, applicable knowledge, habit and outstanding claims *where
 they affect an outcome*. Keep the overlap between them. Equal margins
 for hunger and access do not imply the hungry can eat. A sampled
 estimate carries its population, occasion, conditioning observations,
-model revision and uncertainty. Unknown is different from observed zero.
+model revision and uncertainty. Unknown is different from observed zero. Under
+[1602](2026-12-24_daily_settlement_plan.md#structure-through-the-day)
+compare structural matches across lineages and mismatches within them.
+Keep the effective correction with the estimate's basis. A player
+selecting a striking exception must not select the calibration sample.
 
 Use the actual interval's opening cut and already scheduled events.
 Allocate finite stocks and time to eligible demand in native settlement
@@ -2176,8 +2210,9 @@ Use the same subject for a named relation, protected history, assignment,
 promise, injury, active lesson or particular journey. Keep that detail
 outside a merge if the grouped record can't carry it. Preserve established
 variation and associations. Reconstruct only genuinely unspecified detail
-from the conditioned remainder with stable draws. A regrouped row key is
-not a birth or a death.
+from the same conditional allocation, accounting for each removal once.
+Regrouping cannot change a member's allotment, create fresh practice or
+stand for a birth or death.
 
 Keep the personal changes in L, including known losses, the active
 priority mode and sheet revisions, and unused learning credit. Reduce anonymous practice only onto the share with a
@@ -2229,6 +2264,14 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ### Implementation audit, 2027-01-01
 
+* **Learning evidence across save.** In [the absorption check](../shared/cosmograph/src/directing/learning_tests/culture.rs)
+  the proposed policy after six ticks differs after reload in
+  `absorption.evidence` despite equal weights and remainders. The
+  [reducer](../shared/cosmograph/src/lineage/drift/pool.rs) includes group
+  keys and weights in its evidence and [saving](../shared/cosmograph/src/history/snapshot.rs)
+  restricts the population. Check both sides of regrouping. This is a
+  failed continuation check, not proof of the cause or a reason to drop
+  evidence from the comparison.
 * **The unit of coverage is a use.** Count [part records](../shared/cosmograph/src/catalog/types.rs)
   as declared, with each entry in a trait list and each effect at each
   site counted once per occurrence. Across 272 parts there are 296 trait
@@ -2431,6 +2474,10 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-01.** Applied 1597 to 1600, 1602, 1604, 1605 and 1607 to
+  realization, bids, inquiry and learning. Recorded the existing
+  absorption discrepancy. Design only.
 
 - **2027-01-01.** Mapped D24 to D33 to code, missing state and
   retirement checks. Audited catalogue occurrences, existing division
