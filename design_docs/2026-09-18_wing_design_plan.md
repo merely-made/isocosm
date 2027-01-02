@@ -17176,19 +17176,19 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 813, 1569, 1572, 1573, 1576, 1605, cosmograph-architecture D49 · plans cosmograph-architecture, sim-execution, composition-and-behavior, everyday-life · summary New information informs the next eligible decision pass after transmission and processing. Supported reflexes and interruptions can act sooner at real cost.
 
-1608. **Sixteen chemical levels in every body.**
+1618. **Sixteen chemical levels in every body.**
       2027-01-02. Should every body carry chemical levels of its own, and how many?
       Approval: Mark: "it seems we can modify those 16 basic chemicals. That's a good place to start. So yeah, everybody should carry 16 chemical levels, 8 of them come into all life." First: "maybe we want some chemicals that aren't there, some chemicals that are there".
       Outcome: refines bodies.5 and applies schema.8 and ecology.6. Every body carries sixteen chemical levels. Eight are common to all life, and a line has room for eight of its own. Sixteen is a starting point, and a world can change what its chemicals are and do. Which eight are shared, how they fade and what they smell of are Claude's readings, not ruled.
 
-      Links: area Bodies and anatomy · draws on 1585, 1586, 1587, 1590, composition-and-behavior D34 · plans composition-and-behavior, daily-settlement, sim · summary Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them.
+      Links: area Bodies and anatomy · draws on 1585, 1586, 1587, 1590, composition-and-behavior D44 · plans composition-and-behavior, daily-settlement, sim · summary Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them.
 
-1609. **A big population is bodies.**
+1619. **A big population is bodies.**
       2027-01-02. Should a big population be sixty-four bodies that each count for many, or stay one row of averages?
       Approval: Mark: "Probably the bodies, but it kind of, I guess that is, I don't know, I mean, something weird about, referring to, an aggregate as one entire body. [...] People make up a state, but I don't say the body of the state. Although shit, I guess people do say that. Okay, I can't even criticize. I guess, yeah. I guess I have to agree. Number 2. Yeah, it should just be bodies."
       Outcome: refines processes.6. An unfollowed population is bodies, each counting for a whole number of members, with its own levels, memories and genome. Sixty-four to a place is the number in the question and a setting. Members need no identity of their own until something needs one. Statistical estimates may still fill in what a body does not say.
 
-      Links: area Processes and rules · draws on 1551, 1557, 1558, 1597, daily-settlement D1, daily-settlement D7, composition-and-behavior D35 · plans daily-settlement, composition-and-behavior, cosmograph-architecture · summary A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome.
+      Links: area Processes and rules · draws on 1551, 1557, 1558, 1597, daily-settlement D1, daily-settlement D7, composition-and-behavior D45 · plans daily-settlement, composition-and-behavior, cosmograph-architecture · summary A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome.
 
 Two earlier decisions this record relies on without restating: the founding
 record's five shared nouns, space, bodies, fields, time and provenance

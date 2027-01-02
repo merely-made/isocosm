@@ -9483,22 +9483,6 @@ summary = "New information informs the next eligible decision pass after transmi
 draws_on = ["813", "1569", "1572", "1573", "1576", "1605", "cosmograph-architecture D49"]
 plans = ["composition-and-behavior", "cosmograph-architecture", "everyday-life", "sim-execution"]
 
-[cases."1608"]
-title = "Sixteen chemical levels in every body"
-source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Bodies and anatomy"
-summary = "Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them."
-draws_on = ["1585", "1586", "1587", "1590", "composition-and-behavior D34"]
-plans = ["composition-and-behavior", "daily-settlement", "sim"]
-
-[cases."1609"]
-title = "A big population is bodies"
-source = "design_docs/2026-09-18_wing_design_plan.md"
-area = "Processes and rules"
-summary = "A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome."
-draws_on = ["1551", "1557", "1558", "1597", "composition-and-behavior D35", "daily-settlement D1", "daily-settlement D7"]
-plans = ["composition-and-behavior", "cosmograph-architecture", "daily-settlement"]
-
 [decisions."biological-continuity D1"]
 title = "an ecological branch travels by descent (2026-12-13), refines ecology.2; promoted to case 1338"
 source = "design_docs/2026-12-13_biological_continuity_plan.md"
@@ -9991,22 +9975,6 @@ source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
 area = "Record and history"
 summary = "Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds."
 draws_on = ["1596"]
-
-[decisions."composition-and-behavior D34"]
-title = "sixteen chemical levels in every body (2027-01-02), refines bodies.5 and applies schema.8 and ecology.6; promoted to case 1608"
-source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
-area = "Bodies and anatomy"
-summary = "Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them."
-draws_on = ["1608"]
-governs = ["cosmograph::genome"]
-
-[decisions."composition-and-behavior D35"]
-title = "a big population is bodies (2027-01-02), refines processes.6; promoted to case 1609"
-source = "design_docs/2026-12-28_composition_and_behavior_plan.md"
-area = "Processes and rules"
-summary = "A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome."
-draws_on = ["1609"]
-governs = ["cosmograph::population::dynamics"]
 
 [decisions."cosmograph-architecture D1"]
 title = "established dependencies (2026-12-31), refines directing.7 and record.2; promoted to case 1549"
@@ -13307,8 +13275,8 @@ draws_on = ["276", "360", "494", "1263", "1490", "final-shape D2", "bodies.3"]
 title = "Matter in the body"
 source = "design_docs/doctrine.md"
 area = "Bodies and anatomy"
-summary = "Individual composition is permitted. Every body carries sixteen chemical levels, eight common to all life. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess."
-draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383", "1386", "1585", "1590", "1608"]
+summary = "Individual composition is permitted. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess."
+draws_on = ["446", "455", "459", "460", "463", "464", "504", "523", "544", "551", "766", "787", "1339", "1342", "1355", "1356", "1360", "1361", "1375", "1383", "1386", "1585", "1590"]
 
 [statements."bodies.6"]
 title = "Recipes and growth"
@@ -13868,8 +13836,8 @@ draws_on = ["2", "10", "14", "28", "32", "93", "265", "1581"]
 title = "Similitude and the crowd"
 source = "design_docs/doctrine.md"
 area = "Processes and rules"
-summary = "A population is bodies that each count for many. Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories."
-draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "1557", "1558", "1560", "1563", "1564", "1578", "1581", "1582", "1597", "1600", "1601", "1602", "1609", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
+summary = "Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories."
+draws_on = ["75", "113", "207", "208", "209", "211", "219", "261", "266", "307", "317", "439", "440", "507", "554", "881", "999", "1052", "1163", "1164", "1266", "1397", "1398", "1463", "1491", "1494", "1508", "1551", "1554", "1557", "1558", "1560", "1563", "1564", "1578", "1581", "1582", "1597", "1600", "1601", "1602", "cosmograph-simplification D1", "cosmograph-simplification D4", "cosmograph-simplification D5", "cosmograph-simplification D8", "cosmograph-simplification D11", "daily-settlement D3", "daily-settlement D5", "final-shape D3", "final-shape D6", "sim-execution D2", "sim-execution D24", "sim-execution D86"]
 
 [statements."processes.7"]
 title = "Time"

@@ -300,7 +300,6 @@ three design docs that cite it. The record holds the words.
 | 1597 | At an unchanged world state, distinguishing members in any order reveals the same joint allocation, including correlated traits and carried substances. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
 | 1598 | Rank complete bids by opportunity, traits, condition and seeded variation. Admit compatible winners in order. Only an actual coordinator can optimize what it controls. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1599 | Primaries precede contingencies. Use only remaining and properly released resources. Established cooperation can allocate its own conditional work jointly. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
-| 1609 | A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome. | [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
 
 ## Ecology
 
@@ -598,7 +597,6 @@ three design docs that cite it. The record holds the words.
 | 1588 | Linked instructions can travel together and diverge internally. Allow duplication, deletion, recombination and reconnection as well as parameter changes. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 | 1592 | Signalling conventions can evolve or be learned. Inherited meanings can specialize, change or differ between receivers. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
 | 1595 | Identity follows continuing organization and supported state through even complete turnover, subject to what that form of life requires. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md) |
-| 1608 | Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them. | [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [DOC README](DOC_README.md), [elements and traits memo](../mesocosm/design_docs/2026-08-29_elements_and_traits_memo.md) |
 
 ## Record and history
 
@@ -792,7 +790,7 @@ three design docs that cite it. The record holds the words.
 | 1451 | Neighbours borrow from one another. Exact coordination comes from a shared design, custom or building rule. | [DOC README](DOC_README.md), [functional generation](../mesocosm/design_docs/2026-10-28_functional_generation_plan.md), [sim](../mesocosm/design_docs/2026-10-28_sim_plan.md) |
 | 1561 | Screen for support analytically and test the candidate through relevant seasons and recruitment on a disposable simulation. Keep the unaged opening. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [living world](2026-12-26_living_world_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 | 1565 | Use overlapping networks suited to each process. Account for transfers explicitly and subdivide where gradients, contacts or changes require. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md), [DOC README](DOC_README.md) |
-| 1600 | Distinguish comparable developmental histories, supplied starting distributions and accumulated population experience. Condition inferred proficiency on actual access and history. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [daily settlement](2026-12-24_daily_settlement_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md) |
+| 1600 | Distinguish comparable developmental histories, supplied starting distributions and accumulated population experience. Condition inferred proficiency on actual access and history. | [cosmograph simplification](2026-12-14_cosmograph_simplification_plan.md), [composition and behavior](2026-12-28_composition_and_behavior_plan.md), [cosmograph architecture](2026-12-31_cosmograph_architecture_plan.md) |
 
 ## Organs: glyphs, impresa, hagiograph
 

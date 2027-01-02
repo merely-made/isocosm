@@ -410,11 +410,11 @@ expected disturbance responses and personal histories without invented teaching.
 
 *Owed:* indexing, calibrated estimates, order-independent realization, selective refinement and merge links.
 
-Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582, 1597, 1600, 1601, 1602, 1609 · summary A population is bodies that each count for many. Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories.
+Links: draws on 75, 113, 207, 208, 209, 211, 219, 261, 266, 307, 317, 439, 440, 507, 554, 881, 999, 1052, 1163, 1164, 1266, 1397, 1398, 1463, 1491, 1494, sim-execution D2, sim-execution D24, sim-execution D86, cosmograph-simplification D1, cosmograph-simplification D4, cosmograph-simplification D5, cosmograph-simplification D8, cosmograph-simplification D11, daily-settlement D3, daily-settlement D5, final-shape D3, final-shape D6, 1508, 1551, 1554, 1557, 1558, 1560, 1563, 1564, 1578, 1581, 1582, 1597, 1600, 1601, 1602, 1619 · summary A population is bodies that each count for many. Reveal the same seeded joint allocation in any order at a fixed state. Refine consequential uncertainty and conserve accounts and histories.
 
 *Refined by cases 1597, 1600; applied by cases 1601, 1602 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
 
-*Refined by case 1609 (2027-01-02). Mark: "Yeah, it should just be bodies."*
+*Refined by case 1619 (2027-01-02). Mark: "Yeah, it should just be bodies."*
 
 ### Processes 7. Time
 
@@ -973,11 +973,11 @@ reachable room; in transit the part carries it to the next resident
 settlement. A bite lands on one part drawn by holdings; an incorporated part
 keeps donor matter the eater cannot spend.
 
-Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585, 1590, 1608 · summary Individual composition is permitted. Every body carries sixteen chemical levels, eight common to all life. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
+Links: draws on 446, 455, 459, 460, 463, 464, 504, 523, 544, 551, 766, 787, 1339, 1342, 1355, 1356, 1360, 1361, 1375, 1383, 1386, 1585, 1590, 1618 · summary Individual composition is permitted. Every body carries sixteen chemical levels, eight common to all life. Parts keep ledgers and share one transport budget; cancellation recovers reachable stock and spills excess.
 
 *Applied by case 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
 
-*Refined by case 1608 (2027-01-02). Mark: "everybody should carry 16 chemical levels, 8 of them come into all life."*
+*Refined by case 1618 (2027-01-02). Mark: "everybody should carry 16 chemical levels, 8 of them come into all life."*
 
 ### Bodies 6. Recipes and growth
 

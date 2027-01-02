@@ -11,7 +11,7 @@ and [removals](#what-can-go). These are proposals. [Cosmograph rounds 8 to 10](2
 apply to realization, settlement, inquiry, estimation and learning below.
 They do not adopt a further set of genetic instructions or mechanisms.
 As of 2027-01-02 [the genome](#the-genome-as-built) is built and on in new
-starter worlds (D34, D35; cases 1608 and 1609).
+starter worlds (D44, D45; cases 1618 and 1619).
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -184,13 +184,13 @@ a particular controller, numerical settings or removal of code.
 
 **The genome as built**
 
-- **D34, sixteen chemical levels in every body (2027-01-02), refines bodies.5 and applies schema.8 and ecology.6; promoted to case 1608.** Mark: "it seems we can modify those 16 basic chemicals. That's a good place to start. So yeah, everybody should carry 16 chemical levels, 8 of them come into all life." Which eight are shared, and their numbers, are readings. A world keeps its own copy of the table and may change it.
+- **D44, sixteen chemical levels in every body (2027-01-02), refines bodies.5 and applies schema.8 and ecology.6; promoted to case 1618.** Mark: "it seems we can modify those 16 basic chemicals. That's a good place to start. So yeah, everybody should carry 16 chemical levels, 8 of them come into all life." Which eight are shared, and their numbers, are readings. A world keeps its own copy of the table and may change it.
 
-  Links: area Bodies and anatomy · draws on 1608 · governs cosmograph::genome · summary Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them.
+  Links: area Bodies and anatomy · draws on 1618 · governs cosmograph::genome · summary Every body carries sixteen chemical levels, eight common to all life. They are a starting point and a world can change them.
 
-- **D35, a big population is bodies (2027-01-02), refines processes.6; promoted to case 1609.** Mark: "Probably the bodies, but it kind of, I guess that is, I don't know, I mean, something weird about, referring to, an aggregate as one entire body. [...] Number 2. Yeah, it should just be bodies." A body counts for a whole number of members and is stepped as one body. Sixty-four to a place is the default of `Daily::groups`.
+- **D45, a big population is bodies (2027-01-02), refines processes.6; promoted to case 1619.** Mark: "Probably the bodies, but it kind of, I guess that is, I don't know, I mean, something weird about, referring to, an aggregate as one entire body. [...] Number 2. Yeah, it should just be bodies." A body counts for a whole number of members and is stepped as one body. Sixty-four to a place is the default of `Daily::groups`.
 
-  Links: area Processes and rules · draws on 1609 · governs cosmograph::population::dynamics · summary A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome.
+  Links: area Processes and rules · draws on 1619 · governs cosmograph::population::dynamics · summary A big population is bodies that each count for many, not a row of averages. Each keeps its own levels, memories and genome.
 
 ## Implementing the instructions and recursive agency
 
@@ -220,7 +220,7 @@ approved Rust types or save formats.
 
 ### The genome as built
 
-**Reading, not ruled**, except D34 and D35. Every living line in a new
+**Reading, not ruled**, except D44 and D45. Every living line in a new
 starter world has a genome, and every body carries vitals
 ([module](../shared/cosmograph/src/genome/mod.rs)). A founding with
 `genome: None` has neither, and old saves keep their rules.
@@ -2597,7 +2597,7 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   are not built in it.
 
 - **2027-01-02.** Built [the genome](#the-genome-as-built) in Cosmograph
-  and turned it on in new starter worlds (D34, D35). Recombination, host
+  and turned it on in new starter worlds (D44, D45). Recombination, host
   chemistry on hosted stock and the mechanics listed under `wants` remain.
 
 - **2027-01-01.** Applied 1597 to 1600, 1602, 1604, 1605 and 1607 to

@@ -1,7 +1,7 @@
 # Places settle by the day
 
 **Status:** 2027-01-02. Settled rows are [bodies that count for many](#bodies-that-count-for-many)
-(1609), sixty-four to a place. 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
+(1619), sixty-four to a place. 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
 the targets below from current day behavior. [Search](#search-before-a-meal)
 and [population structure](#structure-through-the-day) apply 1597 to
@@ -420,7 +420,7 @@ checks include equal holdings reached by different histories. Separate:
 
 ### Bodies that count for many
 
-**Ruled (1609).** A settled population is bodies, each counting for a
+**Ruled (1619).** A settled population is bodies, each counting for a
 whole number of members. Not an average, and not one body for the line.
 
 **Reading, not ruled.** `Daily::groups` is sixty-four. Each row carries
@@ -1038,7 +1038,7 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
 
 ## Progress
 
-- **2027-01-02.** Rows became bodies that count for many (1609), with
+- **2027-01-02.** Rows became bodies that count for many (1619), with
   levels, memories and genomes stepped in the window. Cap raised from 48
   to 64.
 
