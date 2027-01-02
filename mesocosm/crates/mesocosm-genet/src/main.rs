@@ -68,6 +68,8 @@ fn main() {
                     .filter(|v| v.is_finite() && *v >= 0.0)
                     .unwrap_or_else(|| fail("--body-light wants a finite nonnegative intensity"));
             },
+            "--insides" => config.insides = true,
+            "--no-insides" => config.insides = false,
             "--no-shadows" => config.shadows = false,
             "--ambient-occlusion" => {
                 config.ambient_occlusion = args

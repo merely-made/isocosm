@@ -402,6 +402,9 @@ SPDX-License-Identifier: MPL-2.0
 - `mesocosm/crates/mesocosm-views/src/held.rs`
 - `mesocosm/crates/mesocosm-views/src/held_map.rs`
 - `mesocosm/crates/mesocosm-views/src/held_map/tests.rs`
+- `mesocosm/crates/mesocosm-views/src/insides.rs`
+- `mesocosm/crates/mesocosm-views/src/insides/tests.rs`
+- `mesocosm/crates/mesocosm-views/src/insides/words.rs`
 - `mesocosm/crates/mesocosm-views/src/learned.rs`
 - `mesocosm/tools/lineage-editor/anatomy.js`
 - `mesocosm/tools/lineage-editor/app.js`
@@ -741,6 +744,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/genome/tests/catalogue.rs`
 - `shared/cosmograph/src/genome/tests/change.rs`
 - `shared/cosmograph/src/genome/tests/mod.rs`
+- `shared/cosmograph/src/genome/tests/read.rs`
 - `shared/cosmograph/src/genome/tests/world.rs`
 - `shared/cosmograph/src/genome/vitals.rs`
 - `shared/cosmograph/src/geometry.rs`

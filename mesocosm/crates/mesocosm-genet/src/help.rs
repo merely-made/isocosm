@@ -85,6 +85,8 @@ mesocosm-genet: run Mesocosm in a window over a native Cosmograph session
   --bodies MODE   smooth (default, contact gait), voxels, hybrid (live near, images far), boxes or capsules
   --body-budget N maximum detailed bodies in the section
   --body-light N  body light scale, sun and ambient (default 1 matches terrain, zero is dark)
+  --insides / --no-insides  show the chemical levels, food memories and working genome of the creature you
+                  play, watch or follow (default on); the panel has its own button
   --no-shadows    the sun passes through whatever stands in its way
   --ambient-occlusion N  how much enclosed ground darkens, 0 for none to 1 (default 0.5)
   --light-step Q  hybrid sun quantum, 0 for exact (default 1/32)

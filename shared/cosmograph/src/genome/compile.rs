@@ -23,6 +23,7 @@ pub(super) enum Dial {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Make {
+    pub row: u16,
     pub outlet: u16,
     pub dial: Option<Dial>,
     pub when: Trigger,
@@ -36,6 +37,7 @@ pub(super) struct Make {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Mix {
+    pub row: u16,
     pub dial: Option<Dial>,
     pub take: [Option<Ref>; 2],
     pub give: Option<Ref>,
@@ -53,6 +55,7 @@ pub(super) enum Sense {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Answer {
+    pub row: u16,
     pub dial: Option<Dial>,
     pub sense: Sense,
     pub act: Act,
@@ -69,6 +72,7 @@ pub(super) enum Reader {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Wired {
+    pub row: u16,
     pub line: u16,
     pub dial: Option<Dial>,
     pub reader: Reader,
@@ -143,7 +147,8 @@ impl Program {
         held.sort_by_key(|(slot, _)| *slot);
         p.slots = held.into_iter().map(|(_, id)| id).collect();
         let mut splits = Vec::new();
-        for row in &genome.rows {
+        for (at, row) in genome.rows.iter().enumerate() {
+            let at = at as u16;
             let stage = row.stage;
             let dial = row.control.map(|control| match control {
                 Control::Lifted(c) => Dial::Lifted(body(c)),
@@ -181,12 +186,12 @@ impl Program {
                     let twin = p.makes.iter().find(|m| (m.into, m.what) == (into, what)).map(|m| m.outlet);
                     p.crowded |= twin.is_some();
                     let outlet = twin.unwrap_or(p.makes.len() as u16);
-                    p.makes.push(Make { outlet, dial, when, what, into, amount, costs, daily, stage });
+                    p.makes.push(Make { row: at, outlet, dial, when, what, into, amount, costs, daily, stage });
                 },
                 Gene::React { take, give, rate, at: At::Bitten } => splits.push((take, give, rate)),
-                Gene::React { take, give, rate, at } => {
-                    let to = |c: Chem| if at == At::Gut { loose(c) } else { body(c) };
-                    p.mixes.push(Mix { dial, take: take.map(|c| c.map(to)), give: give.map(to), rate, gut: at == At::Gut, stage });
+                Gene::React { take, give, rate, at: place } => {
+                    let to = |c: Chem| if place == At::Gut { loose(c) } else { body(c) };
+                    p.mixes.push(Mix { row: at, dial, take: take.map(|c| c.map(to)), give: give.map(to), rate, gut: place == At::Gut, stage });
                 },
                 Gene::Respond { cause, act } => {
                     let sense = match cause {
@@ -200,7 +205,7 @@ impl Program {
                         p.ripe = p.ripe.min(n);
                     }
                     p.acts |= act.bit();
-                    p.answers.push(Answer { dial, sense, act, stage });
+                    p.answers.push(Answer { row: at, dial, sense, act, stage });
                 },
                 Gene::Wire { from, to, weight } => {
                     let reader = match from {
@@ -211,7 +216,7 @@ impl Program {
                     };
                     let twin = p.wires.iter().find(|w| w.reader == reader && w.to == to).map(|w| w.line);
                     let line = twin.unwrap_or(p.wires.len() as u16);
-                    p.wires.push(Wired { line, dial, reader, to, weight, stage });
+                    p.wires.push(Wired { row: at, line, dial, reader, to, weight, stage });
                 },
             }
         }

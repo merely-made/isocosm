@@ -3,6 +3,7 @@ pub mod caption;
 pub mod dev;
 pub mod held;
 pub mod held_map;
+pub mod insides;
 pub mod leaf;
 pub mod learned;
 pub mod mind;
@@ -22,6 +23,7 @@ pub use dev::{
 };
 pub use held::{held_ended_words, held_words, kingdom_word, raised_words, short_key, surfaced_words};
 pub use held_map::{SiteHold, banked_words, carries_held, held_surfaces, hold_legend_words, mark_strength, site_holds};
+pub use insides::{Insides, InsidesChild, insides_css, insides_of, insides_root};
 pub use leaf::{HoldMark, MinimapLeaf};
 pub use learned::{learned_words, regard_words};
 pub use mind::{mind_change_words, mind_words};

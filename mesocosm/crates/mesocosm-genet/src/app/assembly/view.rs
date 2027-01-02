@@ -11,6 +11,8 @@ pub(super) type Logic = fn(&State) -> Child;
 enum PanelKey {
     Map,
     Vitals,
+    Insides,
+    ShowInsides,
     Board,
     NextOffer,
     CommitOffer,
@@ -30,6 +32,8 @@ impl PanelKey {
         match self {
             Self::Map => "map",
             Self::Vitals => "vitals",
+            Self::Insides => "insides",
+            Self::ShowInsides => "show-insides",
             Self::Board => "board",
             Self::NextOffer => "next-offer",
             Self::CommitOffer => "commit-offer",
@@ -89,6 +93,24 @@ fn button(label: &str, key: winit::keyboard::Key) -> Child {
     )))
 }
 
+fn insides_button(shown: bool) -> Child {
+    let label = if shown { "Hide its insides" } else { "Show its insides" };
+    Box::new(focusable(clickable(
+        el("button", text(label)).attr("aria-label", label),
+        move |s: &mut State, _| {
+            s.host.config.insides = !shown;
+            s.refresh();
+        },
+    )))
+}
+
+fn insides_panel() -> Child {
+    Box::new(lens(
+        |v: &mut mesocosm_views::Insides| mesocosm_views::insides_root(v),
+        |s: &mut State| &mut s.insides,
+    ))
+}
+
 pub(super) fn root(state: &State) -> Child {
     let mut card = isomere::ViewportCard::new(
         LEAF,
@@ -125,6 +147,12 @@ pub(super) fn root(state: &State) -> Child {
     ];
     if state.watching {
         readings.retain(|(key, _)| *key != PanelKey::Vitals);
+    }
+    if state.insides_offered {
+        readings.push((PanelKey::ShowInsides, insides_button(state.host.config.insides)));
+    }
+    if state.insides_shown {
+        readings.push((PanelKey::Insides, insides_panel()));
     }
     let mut panels: Vec<(PanelKey, Child)> = Vec::new();
     if state.can_watch {
@@ -294,9 +322,10 @@ pub(super) fn sheet() -> String {
         "body{margin:0;background:#17211d;color:#e6eee8;font:14px sans-serif} .mesocosm{padding:12px} h1{font-size:18px;margin:0 0 8px} .play{display:flex;gap:12px;align-items:flex-start} aside{width:250px;max-height:calc(100vh - 110px);overflow:auto} .viewport{display:block;background:#050a07} button{padding:8px;margin:4px;color:#e6eee8;background:#304d3a;border:1px solid #668875} .status{margin:8px 0} #viewport-error{color:#ffb080} .board{max-width:250px}",
     );
     css.push_str(mesocosm_views::vitals_css());
+    css.push_str(mesocosm_views::insides_css());
     css.push_str(mesocosm_views::board_css());
     css.push_str(mesocosm_views::succession_css());
     css.push_str(mesocosm_views::dev_css());
-    css.push_str(".mesocosm{background:#17211d;color:#e6eee8;font:14px sans-serif;min-height:100%} .play aside{flex-shrink:0;min-width:0;max-width:250px;max-height:calc(100vh - 86px);overflow:auto} .aside-panel{display:contents} aside .board,aside .vitals,aside .dev,aside .checkpoint{box-sizing:border-box;width:250px;max-width:250px} aside .detail-row{white-space:normal;overflow-wrap:anywhere} aside .vitals .detail-value{display:block;margin-left:0}");
+    css.push_str(".mesocosm{background:#17211d;color:#e6eee8;font:14px sans-serif;min-height:100%} .play aside{flex-shrink:0;min-width:0;max-width:250px;max-height:calc(100vh - 86px);overflow:auto} .aside-panel{display:contents} aside .board,aside .vitals,aside .insides,aside .dev,aside .checkpoint{box-sizing:border-box;width:250px;max-width:250px} aside .detail-row{white-space:normal;overflow-wrap:anywhere} aside .vitals .detail-value{display:block;margin-left:0}");
     isomere::host::game_window_sheet(css)
 }

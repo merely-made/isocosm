@@ -265,3 +265,16 @@ fn a_malformed_current_product_cannot_retag_the_previous_picture() {
     );
     assert!(state.refresh_required);
 }
+
+#[test]
+fn a_played_creature_shows_its_insides_until_they_are_hidden() {
+    let mut state = State::new(HostConfig { play: true, seed: 3, ..HostConfig::default() });
+    state.refresh();
+    let played = state.host.runtime.critter().expect("a play world gives a creature");
+    assert!(state.insides_offered && state.insides_shown);
+    assert!(state.insides.whose.starts_with(&format!("body {played},")), "{}", state.insides.whose);
+    assert!(!state.insides.working.is_empty());
+    state.host.config.insides = false;
+    state.refresh();
+    assert!(state.insides_offered && !state.insides_shown);
+}

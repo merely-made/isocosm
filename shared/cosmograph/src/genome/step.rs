@@ -1,5 +1,5 @@
 use super::{Act, Around, ChemId, Event, Genetics, Into, Program, Role, Vitals, chemical::{LEVELS, SHARED}};
-use super::{compile::{Dial, Ref, Sense, Trigger}, place::Emitted, vitals::put};
+use super::{compile::{Answer, Dial, Ref, Sense, Trigger}, place::Emitted, vitals::put};
 
 const SHUN: i32 = -8;
 const SEEK: i32 = 1;
@@ -41,6 +41,25 @@ impl Vitals {
         }
     }
 
+    pub(super) fn sets_off(&self, when: Trigger, events: u16, a: &Around) -> bool {
+        match when {
+            Trigger::Always => true,
+            Trigger::On(bit) => events & bit != 0,
+            Trigger::Taste(of) => self.read(of) > 0,
+            Trigger::Smell(Ref::Dose(id)) => a.air.level(id) > 0,
+            Trigger::Smell(Ref::Kind(k)) => a.air.0.iter().any(|d| d.id.kind() == k),
+            Trigger::Smell(Ref::Level(_)) => false,
+        }
+    }
+
+    pub(super) fn fires(&self, answer: &Answer, events: u16) -> bool {
+        match answer.sense {
+            Sense::Over(of, n) => self.dialled(i32::from(self.read(of)), answer.dial) > i32::from(n),
+            Sense::Under(of, n) => i32::from(self.read(of)) < self.dialled(i32::from(n), answer.dial),
+            Sense::On(bit) => events & bit != 0 && self.dialled(255, answer.dial) >= 128,
+        }
+    }
+
     fn produce(&mut self, p: &Program, g: &Genetics, a: &Around, count: u64, out: &mut Outcome) {
         let events = self.events | a.events;
         let mut left = if p.crowded { vec![g.outlet; p.makes.len()] } else { Vec::new() };
@@ -49,23 +68,13 @@ impl Vitals {
                 continue;
             }
             let mut amount = m.amount;
-            let goes = match m.when {
-                Trigger::Always => true,
-                Trigger::On(bit) => events & bit != 0,
-                Trigger::Taste(of) => {
-                    if let Ref::Kind(k) = of
-                        && self.carried.iter().any(|d| d.id.kind() == k && self.marks.contains(&d.id))
-                    {
-                        amount = amount.saturating_mul(MARKED);
-                    }
-                    self.read(of) > 0
-                },
-                Trigger::Smell(Ref::Dose(id)) => a.air.level(id) > 0,
-                Trigger::Smell(Ref::Kind(k)) => a.air.0.iter().any(|d| d.id.kind() == k),
-                Trigger::Smell(Ref::Level(_)) => false,
-            };
-            if !goes {
+            if !self.sets_off(m.when, events, a) {
                 continue;
+            }
+            if let Trigger::Taste(Ref::Kind(k)) = m.when
+                && self.carried.iter().any(|d| d.id.kind() == k && self.marks.contains(&d.id))
+            {
+                amount = amount.saturating_mul(MARKED);
             }
             amount = bounded(0, self.dialled(i32::from(amount), m.dial)).min(g.outlet);
             if let Some(left) = left.get_mut(usize::from(m.outlet)) {
@@ -194,14 +203,13 @@ impl Vitals {
         }
         let (mut acts, late) = (0u16, self.late);
         for answer in p.answers.iter().filter(|r| r.stage.open(late)) {
-            let (fires, cause) = match answer.sense {
-                Sense::Over(of, n) => (self.dialled(i32::from(self.read(of)), answer.dial) > i32::from(n), Some(of)),
-                Sense::Under(of, n) => (i32::from(self.read(of)) < self.dialled(i32::from(n), answer.dial), Some(of)),
-                Sense::On(bit) => (events & bit != 0 && self.dialled(255, answer.dial) >= 128, None),
-            };
-            if !fires {
+            if !self.fires(answer, events) {
                 continue;
             }
+            let cause = match answer.sense {
+                Sense::Over(of, _) | Sense::Under(of, _) => Some(of),
+                Sense::On(_) => None,
+            };
             let rises = self.acts & answer.act.bit() == 0 && acts & answer.act.bit() == 0;
             acts |= answer.act.bit();
             match answer.act {

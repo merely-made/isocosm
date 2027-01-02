@@ -5,7 +5,7 @@ const RECENT: usize = 4;
 const LEAST: u8 = 12;
 const KEPT: u32 = 217;
 const SAME: u32 = 192;
-const LIKE: u32 = 64;
+pub(super) const LIKE: u32 = 64;
 const PENNIES: i32 = 16;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -27,6 +27,9 @@ pub(super) struct State {
     notice: Option<String>,
     last_point: Option<Pick>,
     vitals: mesocosm_views::Vitals,
+    insides: mesocosm_views::Insides,
+    insides_shown: bool,
+    insides_offered: bool,
     board: mesocosm_views::Board,
     question: mesocosm_views::Succession,
     dev: mesocosm_views::Dev,
@@ -61,6 +64,9 @@ impl State {
             notice: None,
             last_point: None,
             vitals: Default::default(),
+            insides: Default::default(),
+            insides_shown: false,
+            insides_offered: false,
             board: Default::default(),
             question: empty_question(),
             dev: Default::default(),
@@ -169,6 +175,11 @@ impl State {
             let tiers = mesocosm_views::held_map::TIER_KEY;
             self.vitals.map_key = Some(self.vitals.map_key.take().map_or_else(|| tiers.into(), |s| format!("{tiers}. {s}")));
         }
+        self.insides_offered = sim.genesis().rules.genome.is_some() && host.followed().is_some();
+        let insides = host.config.insides.then(|| host.followed()).flatten()
+            .and_then(|id| mesocosm_views::insides_of(sim, id));
+        self.insides_shown = insides.is_some();
+        self.insides = insides.unwrap_or_default();
         self.board = r
             .review()
             .map(|review| crate::review::board_of(review, r.proposed(), &r.trend(), host.board_row))

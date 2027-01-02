@@ -31,7 +31,7 @@ fn gives(p: &Process) -> bool {
         .any(|e| matches!(e, Effect::Transfer { from: Binding::Actor, to: Binding::Target, .. }))
 }
 
-fn scent(v: &Vitals, g: &Genetics, air: &Haze, of: Ref) -> i64 {
+pub(super) fn scent(v: &Vitals, g: &Genetics, air: &Haze, of: Ref) -> i64 {
     let bound = i64::from(g.bound);
     air.0
         .iter()

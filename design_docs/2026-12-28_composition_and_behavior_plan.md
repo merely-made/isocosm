@@ -359,6 +359,15 @@ made them ill. That reads
 ruling out a stand-in for the player's teaching, not a bad meal.
 `learns_by_the_day: false` turns it off.
 
+**Seeing it.** Mesocosm's side panel shows the
+[insides](../mesocosm/crates/mesocosm-views/src/insides.rs) of the creature
+you play, watch or follow: its levels, what it carries, what it remembers
+by smell and which rows are at work. A button hides it, and so does
+`--no-insides`. It reads
+[`genome::reading`](../shared/cosmograph/src/genome/read.rs). A row set off
+by a passing event, such as a meal, shows only through what the body is
+doing.
+
 **Still open.** Recombination: births have one parent. A row keeps
 working when the part it came with is lost. A host's own chemistry does
 not yet reach the stock living in it. Digging, soil depth, fire, far
@@ -2786,6 +2795,9 @@ and cap on duplicated inputs are in `genome/`, described under
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-02.** Mesocosm shows a creature's levels, food memories and
+  working rows.
 
 - **2027-01-02.** Recorded implementation D34 to D43 (1608 to 1617).
   Combined Q7 and Q8, applied 1411 to Q11 and aligned the handoffs and
