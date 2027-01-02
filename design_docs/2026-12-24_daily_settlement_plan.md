@@ -1,11 +1,13 @@
 # Places settle by the day
 
-**Status:** 2027-01-01, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
+**Status:** 2027-01-02, updated design. The [architecture rulings](2026-12-31_cosmograph_architecture_plan.md#decisions)
 on time, hosted life, movement, competition and reductions distinguish
 the targets below from current day behavior. [Search](#search-before-a-meal)
 and [population structure](#structure-through-the-day) apply 1597 to
 1599, 1601 and 1602. [Physiology between decisions](#physiology-between-decisions)
-applies [the common instructions and continuity rules](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency) (1585 to 1596). As of 2026-12-28,
+applies [the common instructions and continuity rules](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency) (1585 to 1596)
+and [implementation decisions](2026-12-28_composition_and_behavior_plan.md#implementation-rulings-for-the-five-instructions-and-recursive-agency)
+on copying, contact, vigilance, learning and identity. As of 2026-12-28,
 S1, S2, S4 and S5 built and checked; S3 run on five seeds.
 Cosmograph steps every place nobody is following on the world's own
 cohorts, site stocks and hosted stocks: once an hour in the sites round a
@@ -424,6 +426,22 @@ reserves and interpretations. Neither a merge of rows nor a split of a
 population constitutes, fuses or divides a mind. Maintain actual decision
 ownership, supported memories and sources where members change.
 
+**Vigilance (1613).** [Meal turns](../shared/cosmograph/src/population/dynamics/day/meals.rs)
+estimate feeding opportunities. They are not an account of who heard a
+warning or spent a decision. Keep the real opportunity to respond within
+the day as well as the cost of readiness. Under [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together)
+an early deliberation consumes the next ordinary one. Do not grant a
+second choice at the original date or suppress unrelated periodic work.
+
+**Proposed check.** End a brief hazard before the ordinary decision.
+Compare equipped attentive and unready shares with and without a timely
+warning. Check exposure, usable response time, effort and injury, not
+just total decisions. Vigilance can change the outcome even in an
+unwatched place. It still costs when nothing happens. Preserve spent
+decisions through promotion, regrouping and reload. Compare the benefit
+and cost across clocks under [S4](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare);
+refine contacts whose timing the reduction cannot preserve.
+
 **Reading, not ruled.** Compile compatible [pathways](2026-12-28_composition_and_behavior_plan.md#shared-physiology)
 by effective form, including structural changes.
 Use the [common execution and recovery contract](2026-12-28_composition_and_behavior_plan.md#one-implementation-at-several-resolutions).
@@ -442,9 +460,11 @@ when an input changes. A mind can sleep through a reaction; its inputs
 and products cannot wait for the next decision if another process needs
 them sooner. Use the [shared contest](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#joining-minute-and-daily-work)
 for scarce inputs. Refine where uncertainty can change the outcome.
-Carry the residue, unresolved exposure, due response and pending credit
-through extraction, merge and return. A history follow never forces
-individual evaluation.
+Carry mixture fractions, particle holdings, outstanding observations
+and the distinction between a trigger and ongoing support (1611, 1612).
+Charge instruction copies per birth, not per shared form (1609). Keep
+the expectation and what was actually observed (1614) through extraction,
+merge and return. A history follow never forces individual evaluation.
 
 Exact restriction can group equivalent neighbors. Daily fusion can
 replace several groups with a new interval; pass on their source shares
@@ -459,8 +479,9 @@ concentrations match the opening. Hold the tissue fixed and exhaust
 only its coating. Merge and extract shares with the same perceived cue
 but different interpretations or learned relief. Check their histories
 and the real deficit separately. Replace members of a composite without
-changing its method, then cut an essential support. Distinguish continued
-identity from the loss of a function. Split at the crossing and reload.
+changing its method, then cut an essential support. Preserve the first
+decision and recognition dates separately. Test overlapping subjects
+and actual fusion against merging rows (1615 to 1617). Split and reload.
 Compare the same model exactly, and [qualify different methods](2026-12-28_composition_and_behavior_plan.md#s4-what-to-compare)
 on generated worlds. Report bytes by shared definition, population and
 realized life, active reactions, forced refinements, wakes and total cost
@@ -1010,6 +1031,9 @@ world is `Founding::starter(seed)` with `real_time`, sixteen days.
   Living 811, 800 and 749 with the ring and without it.
 
 ## Progress
+
+- **2027-01-02.** Applied the instruction and agency rulings to daily
+  physiology, decision budgets and cross-clock checks. Design only.
 
 - **2027-01-01.** Separated search turns, encounters and awards. Applied
   stable extraction, ranked competition and dated calibration (1597 to

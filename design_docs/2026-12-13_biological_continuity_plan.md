@@ -1,7 +1,7 @@
 # Biological continuity across bodies, lineages and regions
 
-**Status · 2027-01-01:** [Inherited instructions](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
-reuse A2, A4 and P1. Scoped movement is partly built; general structural
+**Status · 2027-01-02:** [Inherited instructions](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
+reuse A2, A4 and P1 (1609, 1610). Scoped movement is partly built; general structural
 variation is a target. B1–B4 implemented (1338–1342). B5–B6 have
 [implementation briefs](#implementation-plan-and-agent-briefs) for
 cases 1353–1365 and 1372–1387. I0 and row 1 implement evidence, scoped
@@ -517,7 +517,13 @@ Own `lineage/{grammar,revise,program}.rs`, `rules/grammar.rs`,
 `validation/recipe.rs` and a new development reducer below `lineage/drift/`.
 P1 owns the policy reducer; the integrator owns their common `lineage/drift.rs`.
 
-**Proposed integration with Composition D24 and D25.** The same stable
+**Birth and expression (1609, 1610).** [Composition D35 and D36](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
+put the inherited mutation budget at reproduction, with local variability.
+Account for each instruction copied, even one that remains dormant.
+Separately charge what is expressed and limit the influence of repeated
+inputs. A2 can share the compiled recipe; it cannot share a birth's payment.
+
+**Proposed integration with Composition D24, D25, D35 and D36.** The same stable
 addresses below must identify an inherited use, including both ends of a
 connection. Carry linked sets and their source through crosses. Distinguish
 an inherited but unproductive connection from an invalid reference. Pass
@@ -525,8 +531,11 @@ the accepted structure and scoped parameter values to A4. Newborn draws
 must not mutate the shared program. A2 compares fields only at compatible
 origins; never reduce two different connections into a mean connection.
 Check two copies diverging inside an inherited bundle, a deletion,
-a cross and an orphaned local override through birth and reload. This
-does not resume the paused integrations.
+a cross and an orphaned local override through birth and reload.
+Compare ordinary and provisioned births with the same effective program:
+caching, storage layout and a replay must preserve draws and costs. Keep
+existing per-field bounds and inherited odds distinct from the general
+budget. This does not resume the paused integrations.
 
 A2 resolves form genome and biological traits with development (1381).
 Include them in the digest and route the severed-form and healing readers
@@ -980,6 +989,8 @@ growth in a meal. `tests/bodied/healing.rs` in the Cosmograph workspace
 checks that adding a trait alone does not install a work process.
 
 ## Progress
+
+- **2027-01-02.** Applied 1609 and 1610 to A2 and A4. Design only.
 
 - **2027-01-01.** Connected A2, A4 and P1 to instruction inheritance
   and corrected the movement baseline. The pause on rows 2 to 4 stands.

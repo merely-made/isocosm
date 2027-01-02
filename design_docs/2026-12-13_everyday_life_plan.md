@@ -1,8 +1,8 @@
 # Everyday lives: what an act means, and why do it again?
 
-**Status · 2027-01-01:** [Planning](#how-an-ambition-becomes-an-action)
+**Status · 2027-01-02:** [Planning](#how-an-ambition-becomes-an-action)
 and actual reliance (1559, 1560) now include 1571, 1573, 1574, 1576
-to 1580, 1604 and 1607. A forecast may go beyond someone else's unmade decision;
+to 1580, 1604, 1607 and 1613. A forecast may go beyond someone else's unmade decision;
 authority to act does not. Mechanisms remain proposed.
 
 **Status · 2026-12-28:** [How a group acquires authority](#how-a-group-acquires-authority) specifies collective founding, offices, sources of law and disputed succession (D13–16). The [checks](#how-to-check-institutional-continuity) are proposed; [Findings](#findings) separates them from today's institutional operations.
@@ -208,6 +208,11 @@ failure to find something from a refused action. Only the admitted attempt
 can teach. A reply can inform the next eligible decision pass once received
 and processed. Earlier reflexes or interruptions require actual support
 and cost; a report does not retract a decision.
+Under [1613](2026-12-28_composition_and_behavior_plan.md#one-contact-several-results)
+an urgent signal can move an equipped recipient's next deliberation
+forward, spending that opportunity. Test a warning that arrives during
+an undertaking. Charge vigilance and recovery, preserve work done and
+check that the original decision date grants no second consideration.
 
 **Reading, not ruled.** Run the same patterns forward for understanding
 and, for a capable subject, backward for planning. Restrict the search
@@ -1083,6 +1088,8 @@ they could not possess. Apply D2 to guest copies, not a two-way save link.
   mapping before referring to those rows from another build.
 
 ## Progress
+
+- **2027-01-02.** Applied 1613 to decisions during an undertaking. Design only.
 
 - **2027-01-01.** Applied inquiry as an aim and the timing of usable
   information (1604, 1607). Design only.

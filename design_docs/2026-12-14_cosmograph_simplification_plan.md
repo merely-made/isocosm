@@ -1,6 +1,6 @@
 # Simplifying Cosmograph
 
-**Status · 2027-01-01:** in progress. Cases 1561, 1563, 1565 to 1567, 1583, 1597, 1600 and 1606 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. [Cases 1594 to 1596](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent) distinguish emergence, continuity and fusion. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
+**Status · 2027-01-02:** in progress. Cases 1561, 1563, 1565 to 1567, 1583, 1597, 1600 and 1606 clarify founding, physical extents and [changes of detail](#when-detail-can-change). The [shared world design](#one-world-at-several-resolutions) defines where a process acts, who owns a quantity and how to change detail. D12–D16 distinguish lives, retention, assignments, stranded travellers and division of a shared mind. [Cases 1594 to 1596 and 1615 to 1617](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent) distinguish emergence, continuity and fusion. D17–D18 require incidental interactions and independently motivated choices. D19–D21 settle [crowding](#crowding-and-breeding), [founding and the world clock](#founding-and-the-world-clock). Execution belongs in [E4–E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#e4-the-population-model). Paths relative to the Isocosm repository.
 
 ## Objective
 
@@ -529,6 +529,9 @@ supported memories of both predecessors, including conflicting reports
 and their sources. In asymmetric incorporation one persists and takes on
 particular faculties or memories. [Composition and Behavior](2026-12-28_composition_and_behavior_plan.md#when-agents-make-another-agent)
 owns these distinctions. Do not infer a mind transition from a storage edit.
+[Cases 1615 to 1617](2026-12-28_composition_and_behavior_plan.md#a-subject-made-of-subjects)
+separate first decision from recognition, test reciprocal commitment and
+memory access, and keep distinct supported habits at fusion.
 
 **One mind dividing (D16).** If there really was one decision maker and
 now there are two, both remember what that mind knew at separation,
@@ -538,8 +541,12 @@ fragmentation without a mind, or communication among separate members.
 
 Distinguish the split itself from [physical loss of a memory](2026-12-28_composition_and_behavior_plan.md#l-adaptive-policies).
 Both successors receive what was still remembered at division, including
-dormant responses. Do not restore earlier erasures. Track each successor's
-own working access paths, subsequent damage and new learning separately.
+dormant responses and open expectations. [Current division](../shared/cosmograph/src/knowing/division.rs)
+clears the new fragment's pending act. Distinguish what the act led the
+mind to expect from authority to continue acting. The former travels
+to both successors under 1411; a selected journey or claim does not
+duplicate. Track subsequent evidence, access, damage and learning separately.
+Do not restore earlier erasures.
 
 **Reading, not ruled.** Share an immutable memory history to the cut and
 keep subsequent changes per successor. Preserve age and strength without
@@ -549,7 +556,9 @@ A body may remember a skill it can no longer perform.
 
 **Done when** both successors avoid a spring learned to be poisonous just
 before separation. Only one learns it is safe again. Reopen and compare
-each one's choices. Repeat with two allied minds, only one informed, and
+each one's choices. Divide during a pending experience. Deliver the
+outcome to one successor only. Compare what each could observe against
+the shared expectation (1614). Repeat with two allied minds, only one informed, and
 with a mere storage split. Neither operation copies personal experience.
 Compare supported replacement, temporary loss of contact, independent
 membership, fusion and asymmetric incorporation. Check each resulting
@@ -716,6 +725,9 @@ rule or evidence that arbitrary processes can share one grouping.
 - **2026-12-14.** The audit found fewer stored groups without fewer ecology evaluations in the paired scale workload. This is a reason to measure both, not a speed estimate for the proposed design.
 
 ## Progress
+
+- **2027-01-02.** Applied 1411 to unfinished learning and 1614 to 1617 to
+  continuing subjects. The pending-act gap remains. Design only.
 
 - **2027-01-01.** Applied 1597, 1600 and 1606 to establishing detail,
   returning members and retaining evidence. Design only.
