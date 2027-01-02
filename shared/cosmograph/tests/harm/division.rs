@@ -30,6 +30,13 @@ fn organism(mode: Execution, shared: bool, viable: bool, limit: Option<usize>) -
         hurt: Some((0, 0)),
         ..Default::default()
     }));
+    genesis.population.lift(1).unwrap().learned = Some(Learned {
+        pending: Some(Pending {
+            act: "sim:rest".into(),
+            since: 0,
+        }),
+        ..Default::default()
+    });
     let mut s = Session::new(genesis, mode).unwrap();
     s.advance(3).unwrap();
     learn(&mut s, 1, 1);
@@ -78,6 +85,8 @@ fn shared_experience_stops_at_division() {
         let body = s.sim.state().population.get(id).unwrap();
         assert_eq!(body.born, 3);
         assert!(body.visits.is_empty());
+        let waiting = body.learned.as_ref().unwrap().pending.as_ref().unwrap();
+        assert_eq!((waiting.act.as_str(), waiting.since), ("sim:rest", 0));
         let places = body.places.as_ref().unwrap();
         assert_eq!(places.hurt, Some((0, 0)));
         assert_eq!(places.experience[0].observer, 1);

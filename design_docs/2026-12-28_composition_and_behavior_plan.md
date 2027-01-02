@@ -5,13 +5,15 @@
 individual composition and interacting payloads. [D24 to D33](#genetic-instructions-and-recursive-agency)
 settle the [five instructions](#five-genetic-instructions), what can evolve,
 what can be learned and [when agents make another agent](#when-agents-make-another-agent).
-The [implementation plan](#implementing-the-instructions-and-recursive-agency)
-maps those decisions to code, [catalogue translation](#translating-the-catalogue)
-and [removals](#what-can-go). These are proposals. [Cosmograph rounds 8 to 10](2026-12-31_cosmograph_architecture_plan.md#implementation-rulings-for-rounds-8-to-10)
-apply to realization, settlement, inquiry, estimation and learning below.
-They do not adopt a further set of genetic instructions or mechanisms.
-As of 2027-01-02 [the genome](#the-genome-as-built) is built and on in new
-starter worlds (D44, D45; cases 1618 and 1619).
+[D34 to D43](#implementation-rulings-for-the-five-instructions-and-recursive-agency)
+settle ten implementation questions (1608 to 1617). Division already
+falls under 1411. The [implementation plan](#implementing-the-instructions-and-recursive-agency)
+maps them to code, [catalogue translation](#translating-the-catalogue)
+and [removals](#what-can-go). Its proposed mechanisms also apply
+[Cosmograph rounds 8 to 10](2026-12-31_cosmograph_architecture_plan.md#implementation-rulings-for-rounds-8-to-10).
+The rulings are not claims of delivery. As of 2027-01-02
+[the genome](#the-genome-as-built) is built and on in new starter worlds
+(D44, D45; cases 1618 and 1619), with D34, D35, D36 and D38 in it.
 [Findings](#findings) separates existing paths from the gaps. The [vision](vision.md) sets the scope: environments,
 populations and subjects all act on the same world.
 
@@ -182,6 +184,84 @@ a particular controller, numerical settings or removal of code.
 
   Links: area Record and history · draws on 1596 · summary Minds can fuse, retaining supported memories from both with origins and contradictions, or one can persist and incorporate some of the other’s faculties or memories. A larger subject can also preserve independent minds.
 
+### Implementation rulings for the five instructions and recursive agency
+
+**2027-01-02.** These Q numbers belong to the implementation questions,
+separate from [the design round](#genetic-instructions-and-recursive-agency)
+and [general simulation decisions](2026-12-31_cosmograph_architecture_plan.md#decisions).
+The [case record](2026-09-18_wing_design_plan.md) keeps the options.
+Mark's answer:
+
+> I'd take most of these as recommended, change three, merge two and drop one.
+>
+> **Change**
+>
+> - **2, mutation:** A+C, plus a small copying cost per instruction. With a fixed budget per birth, useless filler would shield the useful parts for free.
+> - **6, urgent signals:** A+C, if an early decision uses up the next one. Vigilance also has to pay off in places that run by the day, or it gets bred out there.
+> - **9, birth of a composite:** A, but dated from the first time a report goes in and a decision comes out, even "do nothing". Recognize it only once it has lasted a while, or every passing mob gets a birth and a death.
+>
+> **Merge 7 and 8** into one rule: learn from the gap between what was expected and what was actually observed. 7A is already ruled (case 1605), so only 7C is open, and I'd say yes to it. Today a creature marks down any walk that hasn't paid off within 12 ticks, which teaches it not to travel.
+>
+> **Drop 11.** Case 1411 already gives both minds the full experience, so the code just needs to catch up.
+>
+> **Agree:** 1A, 3AC with a ceiling on how much duplicated inputs can sway a choice, 4AC with B for particles, 5AC and 12AC. For 10AC I'd add a test: two systems are one subject when each is bound by the other's commitments and can draw on its memory.
+>
+> The genome build already follows A on 1, 2, 3 and 5, so agreeing there costs little rework.
+
+The outcomes below apply that answer. The last sentence reports a build,
+not a finding about the checked-in simulator.
+
+**Round 1. From genome to organism.**
+
+- **D34, Q1: Catalogue pairings (2027-01-02), refines schema.8; promoted to case 1608.** A. Pairing filters guide generation. Judge authored and evolved uses by their instructions, physical support and world rules.
+
+  Links: area The sim's schema and saves · draws on 1608 · summary Pairing filters guide generation. Judge authored and evolved uses by their instructions, physical support and world rules.
+
+- **D35, Q2: Mutation and the cost of copying (2027-01-02), refines bodies.11; promoted to case 1609.** A+C, with a small copying cost per instruction. Draw an inherited mutation budget per birth, then select eligible instructions or linked groups. Local stability can evolve. Each instruction copied costs a little, even if never expressed.
+
+  Links: area Bodies and anatomy · draws on 1609 · summary Draw an inherited mutation budget per birth, then select eligible instructions or linked groups. Local stability can evolve. Each instruction copied costs a little, even if never expressed.
+
+- **D36, Q3: Duplicate expression and choice (2027-01-02), refines bodies.10; promoted to case 1610.** A+C, with a ceiling on duplicate input influence. Each expressed copy makes its own demand. Regulation can suppress, amplify or balance expression. Bound the combined sway of duplicated inputs on a choice.
+
+  Links: area Bodies and anatomy · draws on 1610 · summary Each expressed copy makes its own demand. Regulation can suppress, amplify or balance expression. Bound the combined sway of duplicated inputs on a choice.
+
+- **D37, Q4: Mixtures, particles and deposits (2027-01-02), refines ecology.6 and applies processes.2; promoted to case 1611.** A+C with B for particles. Withdraw freely mixed contents proportionally, carrying fractional shares forward. Sample particles. Keep actual coatings, pockets, deposits and compartments separate.
+
+  Links: area Ecology · draws on 1611 · summary Withdraw freely mixed contents proportionally, carrying fractional shares forward. Sample particles. Keep actual coatings, pockets, deposits and compartments separate.
+
+**Round 2. From experience to choice.**
+
+- **D38, Q5: Conditions on the operation they govern (2027-01-02), refines processes.4; promoted to case 1612.** A+C. Check requirements when the work they govern occurs. Delivery, reaction and continuation can differ. An initiated change can sustain itself after the trigger ends.
+
+  Links: area Processes and rules · draws on 1612 · summary Check requirements when the work they govern occurs. Delivery, reaction and continuation can differ. An initiated change can sustain itself after the trigger ends.
+
+- **D39, Q6: An early decision spends the next one (2027-01-02), refines directing.4 and applies processes.7; promoted to case 1613.** A+C, spending the next decision and retaining the benefit at daily scale. An equipped mind can use its next deliberation early on an urgent signal. Charge recovery. Costly vigilance must retain its opportunity to help under daily settlement too.
+
+  Links: area Directing and play · draws on 1613 · summary An equipped mind can use its next deliberation early on an urgent signal. Charge recovery. Costly vigilance must retain its opportunity to help under daily settlement too.
+
+- **D40, Q7 and Q8: Learning from expectation and observation (2027-01-02), refines record.3; promoted to case 1614.** Q7 and Q8 merged; 7A applies under 1605, 7C added. Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
+
+  Links: area Record and history · draws on 1614 · summary Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
+
+**Round 3. How agents compose.**
+
+- **D41, Q9: When a composite begins (2027-01-02), refines schema.2; promoted to case 1615.** A as amended. Date a persistent composite to its first decision in response to a report, including deliberate inaction. Recognize it only once its organization has lasted.
+
+  Links: area The sim's schema and saves · draws on 1615 · summary Date a persistent composite to its first decision in response to a report, including deliberate inaction. Recognize it only once its organization has lasted.
+
+- **D42, Q10: One subject or overlapping subjects (2027-01-02), refines processes.12; promoted to case 1616.** A+C, with the reciprocal test. Systems form one subject when each is bound by the other's commitments and can draw on its memory. Independent organizations may overlap. Faculties can integrate or separate.
+
+  Links: area Processes and rules · draws on 1616 · summary Systems form one subject when each is bound by the other's commitments and can draw on its memory. Independent organizations may overlap. Faculties can integrate or separate.
+
+**Q11 dropped.** [Case 1411](2026-12-14_cosmograph_simplification_plan.md#decisions)
+already covers the shared past, including unfinished expectations.
+[Division](../shared/cosmograph/src/knowing/division.rs) carries the act still
+waiting on its result to both, as of 2027-01-02. It used to clear the copy's.
+
+- **D43, Q12: Conflicting habits at fusion (2027-01-02), refines record.3; promoted to case 1617.** A+C. Retain supported habits separately at fusion. Context, strength, reliability and current circumstances shape one decision. Experience can reconcile, specialize or suppress the responses.
+
+  Links: area Record and history · draws on 1617 · summary Retain supported habits separately at fusion. Context, strength, reliability and current circumstances shape one decision. Experience can reconcile, specialize or suppress the responses.
+
 **The genome as built**
 
 - **D44, sixteen chemical levels in every body (2027-01-02), refines bodies.5 and applies schema.8 and ecology.6; promoted to case 1618.** Mark: "it seems we can modify those 16 basic chemicals. That's a good place to start. So yeah, everybody should carry 16 chemical levels, 8 of them come into all life." Which eight are shared, and their numbers, are readings. A world keeps its own copy of the table and may change it.
@@ -194,7 +274,7 @@ a particular controller, numerical settings or removal of code.
 
 ## Implementing the instructions and recursive agency
 
-**2027-01-01 · Implementation proposal for [D24 to D33](#genetic-instructions-and-recursive-agency).**
+**2027-01-02 · Proposed implementation of D24 to D43.**
 Change what a recipe produces. Today a part can reach the simulator as
 a box of working cells with a food port. That is useful for a bite. It
 cannot tell a mind which sense noticed the meal, or whether the next
@@ -204,11 +284,11 @@ body and chooser. Do the same for connections *between* subjects.
 
 | Responsibility | Reuse on main | Change or supply | Insufficient by itself |
 | --- | --- | --- | --- |
-| [Definition and variation](#from-catalogue-to-working-body) · D24, D25 | Catalogue, development grammar, lineage and subclade, form parameters, birth cache | Inheritable instruction connections, source correspondence and validation of every use | A template, one port or a tag as the entire trait |
-| [Material and sensing](#one-contact-several-results) · D26, D27, D29 | Ledgers, transfers, conversions, physical routes, readings, event reach | Derived products and where they are, exposure, receptors and delayed signals | A matching good, defence score or smell radius as proof of delivery |
-| [Choice and learning](#one-contact-several-results) · D28 to D30 | Existing choices, bounded policies, movement, learning, motor control | Bind a perceived cue to an attempt, a learner and independently arriving feedback | A better mood or larger holding as the only teaching signal |
-| [A subject made of subjects](#a-subject-made-of-subjects) · D30 to D33 | Individuals, agreements, procedures, held knowledge, division | Continuing distributed decisions, scoped support, transfer of faculties and continuity | A cohort, a lineage key, common motion or common reward as a mind |
-| [Execution and recovery](#one-implementation-at-several-resolutions) · all ten | Scheduler, minute and daily operators, journal, save and witness | Shared compiled methods, live exceptions, transition and resumption of work | Independently defined background biology and learning |
+| [Definition and variation](#from-catalogue-to-working-body) · D24, D25, D34 to D36 | Catalogue, development grammar, lineage and subclade, form parameters, birth cache | Inheritable instruction connections, source correspondence and validation of every use | A template, one port or a tag as the entire trait |
+| [Material and sensing](#one-contact-several-results) · D26, D27, D29, D37, D38 | Ledgers, transfers, conversions, physical routes, readings, event reach | Derived products and where they are, exposure, receptors and delayed signals | A matching good, defence score or smell radius as proof of delivery |
+| [Choice and learning](#one-contact-several-results) · D28 to D30, D39, D40 | Existing choices, bounded policies, movement, learning, motor control | Bind a perceived cue to an attempt, a learner and independently arriving feedback | A better mood or larger holding as the only teaching signal |
+| [A subject made of subjects](#a-subject-made-of-subjects) · D30 to D33, D41 to D43, case 1411 | Individuals, agreements, procedures, held knowledge, division | Continuing distributed decisions, scoped support, transfer of faculties and continuity | A cohort, a lineage key, common motion or common reward as a mind |
+| [Execution and recovery](#one-implementation-at-several-resolutions) · all | Scheduler, minute and daily operators, journal, save and witness | Shared compiled methods, live exceptions, transition and resumption of work | Independently defined background biology and learning |
 
 These are changes to [composition](#g-procedural-composition),
 [developmental control](#m-developmental-control),
@@ -285,21 +365,20 @@ not yet reach the stock living in it. Digging, soil depth, fire, far
 winds, riding on another body and a chase still have no world operation;
 their entries say so under `wants`.
 
-**The twelve questions of 2027-01-02.** Mark was asked twelve
-implementation questions and accepted the recommended set: "sounds good".
-What this build does with each:
+**What is in it.** How the build stands against
+[D34 to D43](#implementation-rulings-for-the-five-instructions-and-recursive-agency):
 
-| Question | In the build |
+| Ruling | In the build |
 | --- | --- |
-| 1, pairing limits | Any entries combine. Only a row that makes matter, names a chemical the world lacks or overruns the sixteen levels is refused. |
-| 2, chances to change | A genome carries how often it changes, and that changes too. A row has a steadiness from -3 to 3, shared by the rows that came together: each step halves or doubles its chance. Linked rows copy, go and steady as a group. `copying` is owed for each row at every birth, so idle rows are not free cover. |
-| 3, copied rows | Each copy acts and is paid for. All rows that put one chemical in one place share an `outlet`. A row may be `lifted` or `held` by any level a body carries. Copied senses sway a choice no further than `pull`, the most one can. |
-| 4, mixing | No running code draws from a mixed holding yet. Flesh, skin and bite are separate deposits. |
-| 5, conditions | Read at each step. What a body already took goes on acting, and a row set off by taste or smell always pays. |
-| 6, early decisions | Not built. Urges wait for the next decision. |
-| 7 and 8, credit | Food memory splits one bounded credit over the last four meals, and learns only from relief or hurt it felt. Expectation is not built. |
-| 9, 10 and 12 | Not built here. |
-| 11, division | Both halves of a shared mind keep every food memory and the meals not yet judged (1411). |
+| D34, pairing limits | Any entries combine. Only a row that makes matter, names a chemical the world lacks or overruns the sixteen levels is refused. |
+| D35, chances to change | A genome carries how often it changes, and that changes too. A row has a steadiness from -3 to 3, shared by the rows that came together: each step halves or doubles its chance. Linked rows copy, go and steady as a group. `copying` is owed for each row at every birth, so idle rows are not free cover. |
+| D36, copied rows | Each copy acts and is paid for. All rows that put one chemical in one place share an `outlet`. A row may be `lifted` or `held` by any level a body carries. Copied senses sway a choice no further than `pull`, the most one can. |
+| D37, mixing | No running code draws from a mixed holding yet. Flesh, skin and bite are separate deposits. |
+| D38, conditions | Read at each step. What a body already took goes on acting, and a row set off by taste or smell always pays. |
+| D39, early decisions | Not built. Urges wait for the next decision. |
+| D40, credit | Food memory splits one bounded credit over the last four meals, and learns only from relief or hurt it felt. Expectation is not built. |
+| D41 to D43 | Not built here. |
+| 1411, division | Both halves of a shared mind keep every food memory, the meals not yet judged and the act still waiting on its result. Each judges them by what happens to its own body. |
 
 **Done when** every catalogue entry has an entry here, every starter line
 founds a valid genome, matter is conserved by the minute and by the day,
@@ -313,10 +392,12 @@ taken singly. These are tests in
 [generated combinations](../shared/cosmograph/src/catalog/generate.rs),
 validation and the native [function registry](../shared/cosmograph/src/process/registry.rs).
 Use [G1's operations and ports](#g-procedural-composition) to express a trait once. At each use attach
-the actual effect, site, conditions, timing, costs and source. Keep
-catalogue eligibility separate from the result of binding in this world.
-Count a shared part's construction once; do not collapse two uses because
-they share a sensor or read the same material.
+the actual effect, site, conditions, timing, costs and source. Under D34,
+[`sensible`](../shared/cosmograph/src/catalog/generate.rs) can prune generated
+pairs. Its `only` list is not an admission test for authors or evolution.
+Check syntax and references, then the actual operation and its support.
+Contrast a working off-list use with an on-list use missing its outlet.
+Count shared construction once; distinct uses can share the same sensor.
 
 | Handoff | Proposed change | Result to check |
 | --- | --- | --- |
@@ -359,6 +440,22 @@ compatible purpose and surviving support. A broken route can prevent use
 without destroying its endpoint. Account for displaced matter and paid
 work even if the old operation disappears.
 
+**Copy and expression have different prices (D35, D36).** At reproduction
+draw the inherited budget once, then select eligible origins or linked
+groups under their inherited variability. Preserve [A4's bounded parameter changes](2026-12-13_biological_continuity_plan.md#plan-a-descent-and-effective-development).
+Charge the birth for each instruction actually copied, including silent
+ones. Compare otherwise identical births with and without inert copies.
+Extra copies incur cost even with a warm cache. Splitting the same birth
+work across rows neither repeats the budget nor changes the bill.
+
+At expression, regulate each copy's demand before competing for live
+support. Two copies requesting three each from one outlet of capacity
+four can together get at most four. A second reference to one occurrence
+still requests three. In Wire, retain the input's origin through copies
+and bound their **combined** influence on a choice. Test repeated copies
+against distinct observations and against suppression. Clamping the
+final score alone can still let copies swamp every other input.
+
 ### One contact, several results
 
 **Produce and React.** Keep three identities separate: what a product
@@ -395,6 +492,17 @@ cannot declare a new conserved quantity.
   If reception consumes some, that use competes too. Cutting the path
   affects future delivery, not what arrived earlier.
 
+**Contact determines what can leave (D37).** After selecting the lawful
+lot and contacted part, restrict the withdrawal to reachable deposits.
+For a free mixture keep fractional shares with the balance between
+withdrawals. For particles sample actual available contents at the
+contact. A coating in a different pocket contributes nothing. Check
+one draw of six against six unit draws from an unchanged 9:1 mixture:
+require equal total composition and remainder with no intervening inputs.
+For particles test conservation and reproducible sampling, not identical
+bites. Retry a refused transfer and resume mid-withdrawal without losing
+a fraction or rerolling a contact.
+
 **One result can have several dates.** Put the offered amount only in
 the claim. The grant sets the upper bound for release. An accepted
 transfer changes the reachable stock at delivery; a later reaction uses
@@ -403,6 +511,14 @@ receiver can miss the product, learn the wrong association or report
 a later effect to a group. Its report is another dated observation,
 not a second transfer. Use the accepted contributions for history,
 not the proposal, the wake or the learner's explanation.
+
+**Bind each gate to its operation (D38).** Compile a requirement with
+the delivery, later reaction, continuing interval or completion it governs.
+Change tolerance between exposure and onset, then during the response.
+Only work still requiring that condition changes. Test removal of the
+trigger both for a maintained effect and for one that initiated a lasting
+change. Settle elapsed work; preserve prior damage, spent stock and any
+continuing change that still has its own support.
 
 **Respond and Wire.** Feed [senses](../shared/cosmograph/src/senses.rs)
 with a sample at an actual receptor: measured feature, frame, availability,
@@ -422,7 +538,15 @@ advice and consent. Give an accepted aim to the existing [motor circuit](../shar
 Use M3's admitted contacts and [exertion](../shared/cosmograph/src/stage/staged/exertion.rs),
 not animation or a second simulated action, for feedback.
 
-**Ruled (1605, 1607).** For one perceived improvement, bound the credit
+**An alarm can move a decision, not create one (D39, 1607).** After
+an eligible signal reaches a capable mind, charge readiness and recovery.
+If it deliberates early, mark the next ordinary opportunity spent on
+that subject or share. A second report cannot spend it again. Preserve
+this through [a change of clock](2026-12-24_daily_settlement_plan.md#physiology-between-decisions).
+Keep reflexes, already selected branches, ongoing effort and new
+deliberation distinct in [E6c](../mesocosm/design_docs/2026-10-28_sim_execution_plan.md#what-runs-together).
+
+**Ruled (D40, 1605, 1607).** For one perceived improvement, bound the credit
 shared among plausible experiences by this learner's evidence. Some
 mechanisms can withhold attribution until they can distinguish candidates.
 Allow mistakes and later correction without instantly erasing habits.
@@ -431,11 +555,18 @@ and separate learners at different levels. Use information at the next
 eligible decision pass after delivery and processing. A supported reflex
 or interruption can respond sooner at real cost, not by taking another turn.
 
+Compare the expected result with **what the learner could observe**.
+A missed call can count if it listened through the expected interval.
+Loss of contact is not an observed failure. Leave the association
+unresolved or let it fade. An equipped mind can learn the whole strategy
+and particular steps from that comparison, within the same credit limit.
+
 **Proposed.** Extend [Learned](../shared/cosmograph/src/schema/learned.rs) at the
 [crediting point](../shared/cosmograph/src/directing/learn.rs). Index
 outstanding experience by learner and attempt, with the perceived cue,
-target features, expectation and paths used. Match feedback by source,
-time and what the subject could connect to that attempt. Settle each
+target features, expected outcome and interval, means of observation,
+coverage and any recognized sequence. Match feedback by source, time
+and what the subject could connect to that attempt. Settle each
 contribution once. Keep recent traces and later reinterpretation where
 the mind allows. Finishing one reward path must not close the others.
 Use [L4](#l4-what-can-cross-lives) for transmission. Recollection, a
@@ -448,7 +579,10 @@ mistaken attribution. Later deliver a discriminating report to only one
 learner, then repeat it through a second channel. Test correction without
 another historical success. Put processing just before or after an
 eligible opening; only the former can inform that decision. Compare
-before and after save, including the remaining credit.
+before and after save, including the remaining credit. Contrast a delayed arrival, a visible
+failure and an unobserved result beyond the old horizon. A long journey
+must not earn a penalty merely because the learner is still travelling.
+Compare a recognized sequence with equally recent unrelated acts.
 
 ### A subject made of subjects
 
@@ -471,6 +605,23 @@ authorized office.
 | Return the result | Relate each request to the work actually performed. Let the parent observe the returned result through its real channels. Route local and shared reinforcement only over supported links to the relevant attempts. | A single delivery can help the group and hurt a member. Do not credit twice via two reports, infer that everyone learned, or reward agreement as completion. |
 | Carry or change identity | Generalize [division](../shared/cosmograph/src/knowing/division.rs), [held statements](../shared/cosmograph/src/knowing/statements.rs) and [continuity](2026-12-14_cosmograph_simplification_plan.md) together. Determine what organization continues, what ceased and who succeeds before assigning state. | Use the [four outcomes](#when-agents-make-another-agent), not a union of member data. Preserve incompatible memories with source and holder. Sharing supported past experience does not duplicate stocks or rights. |
 
+**Date formation separately from recognition (D41).** Retain the first
+report and the decision it produced for a candidate organization, with
+the method, support, decision date and evidence of continuity. A chosen
+“do nothing” counts; an idle pass does not. If it lasts, recognize that
+same organization and date its beginning to that first decision. If it
+dissolves too soon, keep actual acts without inventing a birth and death.
+Test interruption and save between the two dates. Recognition never
+backdates a grant, reallocates an act or constitutes a polity.
+
+**Count subjects before assigning work (D42).** Where the same members
+run two methods, trace whether each must honor the other's commitments
+and can draw on the other's retained experience. Test each direction.
+Shared membership, reports alone or one-way control do not establish
+integration. Allow faculties to separate and independent organizations
+to integrate as their continuing state and obligations change. A temporary
+broken link need not end the organization.
+
 **Bind by decision, not by membership alone.** Keep a dated binding
 from (subject, decision domain) to the supporting members or organ,
 the method, its available observations and its authority. Index the
@@ -492,6 +643,17 @@ that have actually ended. A member that departs intact keeps its own experience.
 An old address cannot silently redirect a private message or reward to a
 new occupant. On refusal, restore everything, including pending work.
 The record may retain evidence unavailable to any surviving mind.
+
+**Learning crosses the cut differently from action.** On true division
+(1411) both successors retain unresolved expectations from the shared
+past. Deliver subsequent evidence only along its actual paths. Test a
+late result reaching one successor after reload. The historical attempt
+and its bill still occur once; neither a normal newborn nor a departing
+ally inherits that pending experience. At genuine fusion (D43) keep
+conflicting habits with their contexts, strengths, reliability and
+sources. Test opposite responses to one cue: one decision, both traces
+still available, then specialization or suppression with new experience.
+Do not average them at the cut.
 
 **Done when** independent cuts to a report path, membership, an essential
 organ and a mandate distinguish stale information, replacement, lost
@@ -539,9 +701,10 @@ the continuity pause or remove followed-site protection.
 [journal](../shared/cosmograph/src/journal.rs), [witness inputs](../shared/cosmograph/src/simulation/preimage.rs)
 and [snapshots](../shared/cosmograph/src/history/snapshot.rs) together.
 Keep reachable source revisions and overrides, owned balances and
-breakdowns, active bindings with lasting consequences, delays, dates,
-residues, learned changes, outstanding credit, membership, authority
-and continuity. Derive compiled tables, reverse lookups, queues of
+breakdowns and fractional balances, active bindings with lasting consequences,
+delays, spent decisions, recovery, expectations, observed gaps and learned
+changes. Keep membership, authority and the distinct dates and evidence
+of formation and recognition. Derive compiled tables, reverse lookups, queues of
 predictable crossings and presentation from those facts. If removing a
 cache changes the next accepted result, the missing input is state.
 
@@ -586,12 +749,12 @@ share and by realized life, active connections, due evaluations, contested
 claims, forced refinements and time per simulated day. A gain that comes
 from dropping a required connection, rare life or obligation fails.
 
-**Reading, not ruled.** Encoding and storage layout, detailed variation
-draws, estimator limits, signal and processing delays, and how each form
-recognizes sustained organization still require concrete choices. The
-eligible decision pass is settled (1607). None of these
-checks sets a universal chemical count, controller size, grouping
-threshold or retention interval.
+**Engineering still open.** Choose the encoding and sharing layout,
+draw algorithm, accounting units and size of the small copying charge,
+way to group duplicate inputs and value of the ceiling. Measure estimator
+error, processing and recovery times and the persistence interval for
+each kind of organization. D34 to D43 set the behavior, not these values
+or a universal chemical count, controller size or grouping threshold.
 
 ## Phases
 
@@ -897,7 +1060,7 @@ not establish its effects.
 
 Here is the translation by job for the current 80 trait keys and 68
 effect keys (prefixes omitted). Read across as possible bindings, not
-a new compatibility table. The catalogue still selects the pairings.
+a new compatibility table. Catalogue preferences guide generation (D34).
 Some rows require world processes that do not exist yet.
 
 | Trait bundles | Effects needing a binding | What the instructions provide and what the world does |
@@ -977,7 +1140,7 @@ letting both systems post changes.
 | [`Guard::toxic`](../shared/cosmograph/src/ecology/guard/read.rs) as a separate source of harm from secreting cells, and blanket tolerance for a modeled payload | Distinguish a property of bitten tissue from a separately delivered dose (D27). Use actual contact, transformation, susceptibility and timing. Preserve the intended defense, its price and nonchemical injury. Do not apply both shortcuts and reactions. A different result for an empty reservoir is intended, not a rounding error. |
 | Hand-listed good names in `exchange` and independent biological rules for each partnership | Compile offers, intake, conditions and costs from the same bindings. Keep [`supplies` and `bargain`](../shared/cosmograph/src/ecology/mutualism/partners.rs) as possible matchers, real carriers, simultaneous terms, physical transport, settlement, actual partners and reliance. The [16-good mask](../shared/cosmograph/src/process/port.rs) is not a body inventory limit. |
 | [`serves_need`](../shared/cosmograph/src/directing/choice.rs) guessing biological benefit from effect shape and a catch-all matter case | Compile the physical maintenance requirement, felt pressure via Respond and believed relief via Wire separately. Keep named needs, explicit account and campaign goals, welfare readings and actual conditions of survival. Hunger can be suppressed in a starving body. |
-| A fixed eight-input scorer as the only neural shape; one [pending act](../shared/cosmograph/src/schema/learned.rs) as the whole explanation of delayed learning | Express the small scorer as one motif. Keep cheap direct weights and act biases when sufficient. Bind other pathways to perceived features, attempt, expectation and outcome under L2. Retain [learned differences](../shared/cosmograph/src/directing/learn.rs), [route knowledge and scoped movement](../shared/cosmograph/src/directing/movement/roads.rs), practice, teaching and authorized transmission. |
+| A fixed eight-input scorer as the only neural shape; one [pending act](../shared/cosmograph/src/schema/learned.rs) as the whole explanation of delayed learning | Express the small scorer as one motif. Keep cheap direct weights and act biases when sufficient. Replace blanket expiry penalties with D40. Bind to perceived features, attempt, expectation and observed result under L2. Retain [learned differences](../shared/cosmograph/src/directing/learn.rs), [route knowledge and scoped movement](../shared/cosmograph/src/directing/movement/roads.rs), practice, teaching and authorized transmission. |
 | The lineage marker as the sole test for mind division | Preserve its existing meaning for historical records. Resolve actual organization through the same transition logic on both wound paths. Keep the checks for living successors, memory capacity and source identity. |
 | Separate handwritten definitions of what the same creature can do at different scales | Derive the inputs and limits for [daily methods](../shared/cosmograph/src/population/dynamics/compile.rs) from the same rows. Keep specialized kernels, correlated distributions and exceptions. Refine where a threshold, joint obligation or particular history is at risk. A reduced method is still work to implement and qualify. |
 
@@ -1208,13 +1371,15 @@ rule. It reaches a shared policy only by the channels in [L4](#l4-what-can-cross
 
 ##### When agents make another agent
 
-**Ruled, [D30 to D33](#genetic-instructions-and-recursive-agency).** The
+**Ruled, [D30 to D33](#genetic-instructions-and-recursive-agency), D41 and D42.** The
 members can **implement** the next subject. What matters is a continuing
 way to perceive, decide and commit shared resources. It can emerge from
 their interaction. An inherited structure can favor it without prescribing
 it. Autonomous members can have their own objectives and learn from
 different results. They may develop shared reinforcement. A regulator
 need not have interests; a common reward need not confer authority.
+Use [formation and integration](#a-subject-made-of-subjects) to date
+a continuing subject and distinguish it from overlapping organizations.
 
 **Reading, not ruled.** To the next level, expose senses, a limited
 repertoire, continuing state and actions with uncertain results. Inside,
@@ -1308,7 +1473,7 @@ deliberation. Roll a result up by contribution, not another transfer.
 Keep the world's causal account distinct from any learner's credit.
 A disconnected member can continue local work within surviving grants.
 
-**What continues (D32 and D33).** Follow the organization and the state
+**What continues (D32, D33, D42 and D43).** Follow the organization and the state
 it actually supports. A form can require a particular organ or survive
 replacement of every original member. Neither attachment nor loss of
 contact alone changes the number of minds. Distinguish:
@@ -1316,9 +1481,9 @@ contact alone changes the number of minds. Distinguish:
 | Resulting organization | Whose experience survives |
 | --- | --- |
 | Independent members constitute a larger subject | They remain learners. The composite has only what its method and channels support. |
-| Two minds integrate into one | The fused mind may retain memories from both. Preserve conflicting recollections and their sources rather than reconciling them into a false fact. |
+| Two minds integrate into one | The fused mind may retain memories from both. Preserve conflicting recollections and their sources and keep supported habits distinct even when they pull in opposite directions. |
 | One mind incorporates part of another | Follow the continuing mind. Trace the particular faculties or memories acquired; do not import the other's entire experience by default. |
-| A shared mind actually divides (1411) | Each successor retains the whole experience still held, then learns separately. Daughter stocks partition. |
+| A shared mind actually divides (1411) | Each successor retains the whole experience still held, including pending expectations, then learns separately. Daughter stocks partition. |
 
 **Proposed handling.** At growth, departure, fusion, incorporation,
 fission or succession, rebind surviving endpoints and
@@ -1561,8 +1726,9 @@ ground truth. Bind the resulting attempt to its actual outcome.
 | Repeated demand on limited capacity | A proposed structural change with its own cost and predicted use | A new hidden unit created implicitly by fitting a table or by opening the inspector |
 
 Keep eligibility for credit separate from whether the outcome is good.
-Use the sign and timing of each received signal and the inputs active for
-that choice. Match delayed feedback to the attempt, purpose and interval;
+Compare each perceived signal with the expectation it bears on (D40).
+Use its sign, timing and the inputs active for that choice. Match delayed
+feedback to the attempt, purpose and interval;
 credit a contribution once. An early reward need not close a later path. Treat
 recognition of a new context and improved actuator timing as separately
 measurable. The explanation should identify candidate, perceived cue,
@@ -2211,7 +2377,7 @@ The [Cosmograph architecture plan](2026-12-31_cosmograph_architecture_plan.md#gi
 distinguishes a collective policy from a population estimate. S governs
 what must survive when either acts at a different resolution.
 
-**D24 to D33 across scales.** A common inherited bundle does not make
+**D24 to D43 across scales.** A common inherited bundle does not make
 members interchangeable. Keep consequential variations, exposed shares,
 different interpretations and conflicting interests through changes of
 detail. [Daily settlement](2026-12-24_daily_settlement_plan.md#physiology-between-decisions)
@@ -2363,6 +2529,34 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Findings
 
+### Implementation decisions against main, 2027-01-02
+
+* Four of 100 [authored parts](../shared/cosmograph/datasheets/catalog)
+  pair an effect with none of its [generator's preferred traits](../shared/cosmograph/src/catalog/generate.rs):
+  venom gland and nettle hair with `toxin-bite`, big frame with
+  `spine-prick`, enzyme film with `scavenge-aged`. [Validation](../shared/cosmograph/src/catalog/validate.rs)
+  checks references. Seven effects have both timing and gates across
+  twenty authored uses. These are checks for D34 and D38, not proof of execution.
+* [Variation](../shared/cosmograph/src/systems/vary.rs) changes a cell
+  or a role. The reported genome build's alignment on Q1, Q2, Q3 and Q5
+  is separate from what these paths establish on main. A shared layout
+  or a bounded [policy score](../shared/cosmograph/src/directing/policy.rs)
+  does not demonstrate a copying charge or a cap on duplicate influence.
+* [`Stock::take`](../shared/cosmograph/src/matter/stock.rs) rounds by largest
+  remainder per withdrawal. From (9, 1), taking six leaves (4, 0);
+  taking one six times leaves (3, 1). D37 needs continuity beyond one call.
+* [Current credit](../shared/cosmograph/src/directing/learn.rs) keeps the
+  first unresolved act, not every walk. The [default horizon](../shared/cosmograph/src/rules/learning.rs)
+  is twelve ticks. The [tests](../shared/cosmograph/src/directing/learning_tests/credit.rs)
+  read a move at 10 as pending at 22 and −4 at 23, or give both move
+  and meal +4 if fed at 22. These expose the timing problem, not a
+  measurement of population-wide travel avoidance. [Division](../shared/cosmograph/src/knowing/division.rs)
+  cleared the fragment's pending act. Both paths need the contrasts above.
+
+These readings predate the genome landing and the fix to division. The copying charge, controls
+and cap on duplicated inputs are in `genome/`, described under
+[The genome as built](#the-genome-as-built).
+
 ### The genome in founded worlds
 
 - **2027-01-02 · By the day.** Starters 1, 3 and 1403, genome on, twenty
@@ -2378,6 +2572,7 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   without the genome. At one tick a step it stands at 999. By then 40 and
   54 percent of the living had learned from a meal, and `Shun` was firing
   in 112 and 175 bodies at once.
+
 
 ### Implementation audit, 2027-01-01
 
@@ -2425,11 +2620,11 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   and [staged injury](../shared/cosmograph/src/stage/staged/harm.rs) reach
   [divide_mind](../shared/cosmograph/src/knowing/division.rs). It uses a
   lineage marker, carries skills, learning, past visits and selected notes
-  to a living fragment, and clears the copy's pending act. Keep both
+  to a living fragment, and the act waiting on its result. Keep both
   callers. The [division tests](../shared/cosmograph/tests/harm/division.rs)
   also pass without the society feature, while [institution commands](../shared/cosmograph/tests/society_gate.rs)
   are gated. The marker does not establish which working organization
-  continues. Clearing a pending act is not a rule for all mind transitions.
+  continues.
 * **Two existing save tests need distinct controls.** In [healing](../shared/cosmograph/tests/harm/healing.rs)
   the altered save is rejected, but the assertion expects different
   wording. Check the class of refusal without weakening the check.
@@ -2592,9 +2787,12 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
 
 ## Progress
 
-- **2027-01-02.** Applied the accepted answers on questions 1, 2, 3, 5 and
-  11 to [the genome](#the-genome-as-built). Questions 4, 6 to 10 and 12
-  are not built in it.
+- **2027-01-02.** Recorded implementation D34 to D43 (1608 to 1617).
+  Combined Q7 and Q8, applied 1411 to Q11 and aligned the handoffs and
+  checks with the owning plans. Design and current gaps, not runtime changes.
+
+- **2027-01-02.** Built D34, D35, D36 and D38 into [the genome](#the-genome-as-built),
+  and 1411 for food memories and the act waiting on its result. D37 and D39 to D43 are not built in it.
 
 - **2027-01-02.** Built [the genome](#the-genome-as-built) in Cosmograph
   and turned it on in new starter worlds (D44, D45). Recombination, host

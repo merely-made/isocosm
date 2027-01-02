@@ -42,9 +42,11 @@ Agents compose. A lineage is kith and kin. A faction acts through members;
 one defined by a person is a party. Alignment can produce a faction.
 Agents together can sustain a way to perceive, decide and commit shared
 resources, becoming a subject. Inheritance may predispose them. The method
-can be distributed. Synchrony alone is insufficient. A polity needs factions
-with a collective method established by group decision or process. Until
-then a settlement is a faction. A region is terrain.
+can be distributed. Synchrony alone is insufficient. Recognize a composite
+only after it persists. Date its beginning to the first decision on a
+report, including deliberate inaction. A passing crowd gets no birth or death.
+A polity needs factions with a collective method established by group decision
+or process. Until then a settlement is a faction. A region is terrain.
 Creatures are reactive; keeping, naming or relating one in the record makes
 a denizen (belief, desire, intention). Characters are normative. Read one
 ledger more coarsely by collective level; body needs matter less as
@@ -52,9 +54,9 @@ factions and polities grow.
 
 *Not each verified:* the tiers' methods. Emergent subjects are owed.
 
-Links: draws on 8, 9, 37, 38, 1529, 1593, 1594 · summary State follows method. A continuing distributed method can make an agent. Alignment can produce a faction; a polity needs a constitutive process.
+Links: draws on 8, 9, 37, 38, 1529, 1593, 1594, 1615 · summary Recognize a durable composite from its first report-driven decision. A polity still requires a constitutive process.
 
-*Refined by case 1594; applied by case 1593 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1615 (2027-01-02). Mark: “A, but dated from the first time a report goes in and a decision comes out, even "do nothing". Recognize it only once it has lasted a while, or every passing mob gets a birth and a death.”*
 
 ### Schema 3. Provenance and identity
 
@@ -190,6 +192,8 @@ composition and a space scope remain open.
 Inherited biology uses Grow, Produce (including release), React, Respond
 and Wire. Traits are reusable combinations. Add an instruction only for
 an operation these cannot express. Native processes still settle effects.
+Pairing filters guide generation. Judge authored and evolved combinations
+by their instructions, physical support and the world's rules.
 
 At founding choose a direction supported by the worldset: the sim leads
 and rulesets calibrate to its background (114), or the ruleset leads
@@ -198,9 +202,9 @@ defaults to its ruleset leading. Ledger, record and derivation hold either way.
 
 *Owed:* shared composition including the five instructions, per-campaign choice and supported directions.
 
-Links: draws on 41, 114, 218, 538, 1014, 1259, 1505, 1581, 1587 · summary One language with native operations. Inherited biology uses Grow, Produce, React, Respond and Wire. A campaign chooses sim or ruleset leadership.
+Links: draws on 41, 114, 218, 538, 1014, 1259, 1505, 1581, 1587, 1608 · summary One language, five inherited instructions. Pairing filters guide generation; actual support governs use. Campaigns choose sim or ruleset leadership.
 
-*Refined by case 1587 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1608 (2027-01-02). Mark: "1A"*
 
 ### Schema 9. Saves stay readable
 
@@ -317,9 +321,9 @@ the reserved inputs together grant access; a polity grants by its authored
 strategy (decision, unanimity or representatives); any eligible, authorized
 subject may resume. A help action is a separate pathway, not yet designed.
 
-Links: draws on 53, 54, 837, 838, 839, 840, 843, 844, 845, 846, 849, 850, 863, 1571, 1599 · summary Ownership names exact lots. Reserve only explicitly secured inputs, occupied time and committed participants.
+Links: draws on 53, 54, 837, 838, 839, 840, 843, 844, 845, 846, 849, 850, 863, 1571, 1599, 1611 · summary Ownership names exact lots. Reserve only explicitly secured inputs, occupied time and committed participants.
 
-*Applied by case 1599 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
+*Applied by case 1611 (2027-01-02). Mark: "4AC with B for particles"*
 
 ### Processes 3. Other genres adapt a ruleset
 
@@ -355,14 +359,17 @@ places; a thing's own conditions are records beside its ledger (key,
 magnitude, cause, optional end), one per key, a second application combining
 by the key's stacking; a cohort tallies its members' causes, and a lift draws
 one by seed.
+Test each condition when the operation it governs occurs. Delivery,
+later reaction and continuation can have different requirements. A
+trigger can start a self-sustaining change. Its loss does not undo past effects.
 
 *Not yet built:* condition records, a modifier's declared scope and
-distribution, cause tallies. Bounded amounts and layered stacking (in
+distribution, cause tallies and general timed gates. Bounded amounts and layered stacking (in
 defence) are built.
 
-Links: draws on 268, 427, 428, 429, 430, 431, 433, 435, 436, 1568 · summary One effect vocabulary, many sources; modifiers in world-ordered layers with declared stacking and scope; conditions on places or as records.
+Links: draws on 268, 427, 428, 429, 430, 431, 433, 435, 436, 1568, 1612 · summary One vocabulary, declared stacking and scope. Test conditions at the operations they govern. Initiated change can outlast a trigger.
 
-*Applied by case 1568 (2027-01-01). Mark, approving Q5 to Q28: "I think I'm good with your recommendations on all 24, including the combinations. Let's record those."*
+*Refined by case 1612 (2027-01-02). Mark: "5AC"*
 
 ### Processes 5. The background and its shapes
 
@@ -439,9 +446,9 @@ across worker and shard counts.
 
 *Owed:* awake indexing, cross-domain wakes, mixed clocks, parallel batches, shards and crossing sync.
 
-Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555, 1557, 1562, 1569, 1572, 1581, 1583, 1584, 1603, 1607 · summary One accepted order across periods. Settle at interactions, schedule known transfers and refine inseparable work. Nest parallel work reproducibly.
+Links: draws on 149, 256, 257, 258, 259, 284, 285, 286, 293, 605, 958, 1366, 1432, 1491, record.7, sim-execution D1, sim-execution D4, sim-execution D15, sim-execution D16, final-shape D3, 1555, 1557, 1562, 1569, 1572, 1581, 1583, 1584, 1603, 1607, 1613 · summary One accepted order across periods. Settle at interactions, schedule known transfers and refine inseparable work. Nest parallel work reproducibly.
 
-*Applied by cases 1603, 1607 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
+*Applied by case 1613 (2027-01-02). Mark: "A+C, if an early decision uses up the next one. Vigilance also has to pay off in places that run by the day, or it gets bred out there."*
 
 ### Processes 8. Competition
 
@@ -539,17 +546,18 @@ Outside force founds anew; secession is the seceders' act. Derive inactivity
 binding its focus) and subordination (a faction running its methods) from
 history. Dissolution or loss of all support ends a polity.
 Recursive subjects exchange observations, deficits, priorities, constraints
-and outcomes over real channels. Each decision has one owner. Directly
-assign only within legitimate control; share internal state only where
-organization supports it. Law alone cannot control citizens like limbs.
-Autonomous members can have their own aims and reinforcement. Organization
-shapes alignment; rewards can evolve to be shared. Regulators need not be agents.
+and outcomes over real channels. Each choice has one owner. Assign directly
+only within real authority; share state only where supported. Law does not
+control citizens like limbs. Members can learn and pursue their own aims.
+Organization shapes alignment; shared rewards can evolve. Regulators need not be agents.
+Organizations can overlap. Two systems form one subject when each is bound by
+the other's commitments and can draw on its memory. Faculties can join or separate.
 
 *Status:* society has constitutions. Founding by preference, rival claims, secession, those four conditions, death by loss of support and recursive control remain work.
 
-Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576, 1593, 1594, 1596, 1598 · summary A polity needs a group process. Organization shapes decision rights, shared state and alignment. Autonomous members can learn from different outcomes.
+Links: draws on 63, 65, 66, 133, 134, 135, 136, 137, 138, schema.5, 985, 986, 987, 990, 1529, 1532, 1576, 1593, 1594, 1596, 1598, 1616 · summary Constitution founds a polity. One owner per decision. Mutual commitments and reciprocal memory use distinguish integration from overlap.
 
-*Applied by case 1598 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
+*Refined by case 1616 (2027-01-02). Mark: "For 10AC I'd add a test: two systems are one subject when each is bound by the other's commitments and can draw on its memory."*
 
 ### Processes 13. Making and learning
 
@@ -834,7 +842,9 @@ Set basic properties and transformation laws at founding. Life can make
 new combinations with derived properties. Keep independent origins even
 when functions converge. A material carries its lineage's traits; inherent
 properties follow it. Separately produced substances can move, accumulate
-and run out. Count matter once. Payloads can affect bodies and each other
+and run out. Count matter once. Within the selected lot and contact, take
+free mixtures proportionally, carrying fractions forward. Sample particles.
+Keep distinct deposits and compartments. Payloads can affect bodies and each other
 by property, not a table of pairs. A coat can catch, hold and release pollen;
 specialization can improve accidental relationships. Composition is a note:
 a sophont needs one to use a lineage. A rare material is a rare critter;
@@ -843,11 +853,11 @@ Microbial populations descend, vary, compete and disperse across habitats
 including hosts. Use concentrations, capacities and host effects at scale;
 realize internal habitats and individuals where needed.
 
-*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity is owed. Drawn and changed chemicals act in bodies, air and ground (`cosmograph::genome`, 2027-01-02); reactions are rows a line carries.
+*Status:* hosted return works without local reserves (daily-settlement D8, living-world W3); population continuity and mixed withdrawals are owed. Drawn and changed chemicals act in bodies, air and ground (`cosmograph::genome`, 2027-01-02); reactions are rows a line carries.
 
-Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564, 1586, 1589, 1590 · summary Life can make new substances under founded laws. Keep origins and distinguish material properties from carried stocks. Payloads interact; microbial populations cross hosts and scales.
+Links: draws on 96, 97, 98, 100, 139, 739, 836, 1007, 1420, daily-settlement D6, daily-settlement D8, 1564, 1586, 1589, 1590, 1611 · summary Products derive from founded laws. Separate inherent properties and carried stocks. Carry mixed fractions, sample particles and respect deposits.
 
-*Refined by cases 1589, 1590 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1611 (2027-01-02). Mark: "4AC with B for particles"*
 
 ### Ecology 7. Routes to an ability
 
@@ -1051,17 +1061,18 @@ apart"); checked built.*
 
 ### Bodies 10. Systems
 
-Systems are networks of functions in roles (sources, stores, gates,
-effects). Read live parts and attachments from the tree. Capacity is
-world-drawn per cell, conducting capacity by cross-section. Route once
-per process. A narrowed trunk shorts what lies beyond. Ten default
-systems pair with native processes. Read all systems carrying a function
+Read live parts and attachments from the tree. Systems connect sources,
+stores, gates and effects. The world draws cell capacities; cross-section
+limits conduction. Route once per process. A narrowed trunk shorts what lies beyond.
+Ten default systems pair with native processes. Read carriers of a function
 as one network. Development supplies the defaults the cells realize.
 Nerves carry signals, not matter. Where a sense reaches both systems it
 joins them by degree; slower non-neural signals join with lag (1079).
 Signals need a physical channel. Senders and receivers can evolve or learn
 meanings. Inherited interpretations can change, specialize and diverge.
 Recognizing a signal does not establish its meaning or reliability.
+Each expressed copy makes its own demand, subject to regulation and
+shared limits. Cap duplicated inputs' combined influence on a choice.
 On `BodyRules`, `remembered` equals half the sense-reachable `conduct + gate`
 cells (`0` without a connected `sense` cell), and `ready` equals
 `min(remembered, 1 + gate + conduct / 4)`, halved (min 1) on slow paths.
@@ -1069,11 +1080,11 @@ Pay for tissue once, including dormant storage. Each lineage regulates
 practice-induced growth within physical and resource limits. Follow damage:
 a broken route isolates a memory; destroying support erases even locked ones.
 
-*Owed:* evolving and learned conventions.
+*Owed:* evolving and learned conventions, regulated copies and their joint limit.
 
-Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510, 1547, bodies D3, 1592 · summary Real routes limit response and memory. Damage governs loss. Signal meanings can be inherited, evolve, diverge or be learned.
+Links: draws on 465, 477, 489, 560, 561, 562, 564, 565, 569, 574, 575, 581, 582, 587, 588, 589, 657, 659, 660, 661, 663, 664, 1079, 1484, 1485, 1507, 1509, 1510, 1547, bodies D3, 1592, 1610 · summary Real routes limit memory and expression. Meanings can evolve and be learned. Cap the combined influence of duplicate inputs.
 
-*Refined by case 1592 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1610 (2027-01-02). Mark: "3AC with a ceiling on how much duplicated inputs can sway a choice"*
 
 ### Bodies 11. Variation
 
@@ -1090,12 +1101,15 @@ tuned to earlier medians.
 Linked instructions can pass together and later diverge. Alongside parameter
 variation, allow duplication, deletion, recombination and reconnection.
 Physically possible but dysfunctional combinations can persist or fail.
+For instructions, draw the inherited mutation budget per birth, then
+select eligible instructions or linked groups. Local stability can evolve.
+Pay a small copying cost per instruction, including unexpressed ones.
 
-*Status:* cell variation and role riffs are built. General structural variation is owed.
+*Status:* cell variation and role riffs are built. Structural variation and instruction copying costs are owed.
 
-Links: draws on 491, 563, 568, 571, 576, 577, 578, 579, 580, 583, 584, ecology.1, 1588 · summary Selection acts on cells, system roles, parameters and linked instructions that can duplicate, disappear, recombine, reconnect and diverge.
+Links: draws on 491, 563, 568, 571, 576, 577, 578, 579, 580, 583, 584, ecology.1, 1588, 1609 · summary Mutation budgets are inherited and drawn per birth. Linked instructions can vary locally. Each copied instruction costs a little.
 
-*Refined by case 1588 (2027-01-01). Mark, approving Q1 to Q10: "I think I'm good with your recommendations on all 10, including the combinations. Let's get those into the plans and doctrine."*
+*Refined by case 1609 (2027-01-02). Mark: "A+C, plus a small copying cost per instruction. With a fixed budget per birth, useless filler would shield the useful parts for free."*
 
 ### Bodies 12. Wounds and severing
 
@@ -1269,30 +1283,30 @@ Links: draws on 4, 69, 70, 71, 80, 125, 993, 994, 1318, 1321, cosmograph-simplif
 
 ### Record 3. Memory is local and fades
 
-One graded memory over one history, from habit to a sophont's events.
-Knowledge travels by event reach on the place graph. Keep novelty, stakes,
-intensity and recurrence. Unrenewed memories fade at the mind's rate;
-physical notes do not. The unremembered and unrecorded return to ambient.
-Players keep through play and pins. Eponym player notes are diegetic; VTT and Mesocosm notes are not.
-Exports and originals learn separately; travel with habits by admission (1265).
-Learn routes individually by travel, map, report or observation. Keep source
-and age; accounts can err. Endpoints reveal neither path nor condition.
-When a mind divides, each successor keeps all experience still held, then
-diverges. Attachment alone grants neither fusion nor access. Independent
-minds can form a larger agent and remain distinct. A fused mind can retain
-supported memories from both with origins and contradictions. One can also
-persist and assimilate some of another's faculties or memories.
-According to the mind, keep bounded experiences with act, circumstances,
-expectations and possible feedback; spread credit by fading activity.
-Share bounded reinforcement among plausible experiences by the learner's
-evidence. Some mechanisms defer attribution. Later evidence, report or recall
+One graded memory over one history, from habit to a sophont's events. Knowledge
+travels by event reach on the place graph. Keep novelty, stakes, intensity and recurrence.
+Unrenewed memories fade at the mind's rate; physical notes do not. The unremembered
+and unrecorded return to ambient. Players keep through play and pins. Eponym player
+notes are diegetic; VTT and Mesocosm notes are not. Exports and originals learn
+separately; travel with habits by admission (1265). Learn routes individually by travel,
+map, report or observation. Keep source and age; accounts can err. Endpoints reveal
+neither path nor condition. At division both minds keep all retained experience,
+including open expectations, then diverge. Attachment alone grants neither fusion
+nor access. Members can stay independent in a larger subject. One mind can assimilate
+another's faculties or memories. Fusion can keep memories with origins and contradictions.
+Keep supported habits distinct by context, strength and reliability; experience can
+reconcile, specialize or suppress them. Learn from expected versus observed outcomes.
+Timeout alone is not failure. Capable minds can learn a strategy and its steps.
+By mind, keep bounded experiences with act, circumstances, expectations and possible
+feedback; spread credit by fading activity. Share bounded credit among plausible acts
+by perceived evidence. Some mechanisms defer attribution. Evidence, reports or recall
 can correct mistaken associations without erasing habits or changing the past.
 
 *Owed:* delayed credit across attempts, selection and fading by mind (S4), and mind transitions. The writing process fixes note lifetime.
 
-Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575, 1591, 1595, 1596, 1605 · summary Memory is local. Bound ambiguous credit by the learner's evidence. Preserve origins through division, coexistence and fusion.
+Links: draws on 5, 55, 127, 129, 130, 131, 1265, 1286, 1410, 1411, 1575, 1591, 1595, 1596, 1605, 1614, 1617 · summary Compare expectation with observation. Bound ambiguous credit. Share the retained past at division; preserve distinct supported habits at fusion.
 
-*Refined by case 1605 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
+*Refined by cases 1614, 1617 (2027-01-02). Mark: "Merge 7 and 8 into one rule: learn from the gap between what was expected and what was actually observed." "12AC"*
 
 ### Record 4. Worlds fork and campaign sessions can branch
 
@@ -1815,30 +1829,30 @@ can rewrite".*
 
 ### Directing 4. The chooser and the bond
 
-One Choice per tick per deliberative critter. Reconsider an empty choice
-once at most at a later pass start. Use new information at the next eligible decision
-pass after transmission and processing. Receipt grants no turn or retraction.
-Charge supported faster reflexes, interruptions and actual attempts. After
-failure allow only preselected branches, timely reflexes or trained responses within budget.
-Ordinary thought fits a period; extended thought costs attention (Schema 6).
-The integer recurrent policy weighs needs, drives, mood, senses, state and
-priorities. Otherwise use hand-written scores; non-choosers can grow by grammar.
+At most one Choice per tick per deliberative critter. Reconsider an empty choice
+at most once at a later pass start. Use new information at the next eligible pass
+after transmission and processing. An urgent signal can bring an equipped mind's next
+decision forward, consuming it. Charge recovery. Preserve the cost and benefit of
+vigilance on daily clocks. Receipt grants no turn or retraction. Charge attempts,
+reflexes and interruptions. After failure allow only preselected branches, timely
+reflexes or trained responses within budget. Ordinary thought fits a period; extended
+thought costs attention (Schema 6). Integer recurrence weighs needs, drives, mood, senses,
+state and priorities. Otherwise use hand-written scores; non-choosers can grow by grammar.
 Log nudges as native commands. Bonds weight placeless participants' influence.
 Advice may be declined. Practice can rewire, add or retire units at bodily cost.
 Concern even across species can arise from lineage, temperament, bonds and
 experience. Reactions, anticipation, signals and handoffs vary. Help need not
 mean shared aims. Collective acts need a collective. Forecasts bind nobody.
-Recall within bodily limits using all cues including place and target. Rank
-distinct responses once by highest applicable priority across bundles
-(Mesocosm 2). Locks prevent replacement, not dormancy or damage. Improvise.
-Edit conditions for actual learners. Weigh perceived options; settlement checks
-feasibility. Keep deeds and earned options. Responses need transmission.
+Recall within bodily limits by all cues including place and target. Rank each response
+once at its highest priority across bundles (Mesocosm 2). Locks prevent replacement,
+not dormancy or damage. Improvise. Edit conditions for actual learners. Weigh
+perceived options; settlement checks feasibility. Keep deeds and earned options. Responses need transmission.
 
-*Owed:* timed feedback, contingencies, planning, response bank, delegation, social learning, recurrence and structural learning.
+*Owed:* vigilance, timed feedback, contingencies, planning, response bank, delegation, social learning, recurrence and structural learning.
 
-Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575, 1591, 1599, 1607 · summary Use information at the next eligible decision pass. Charge faster responses without granting extra choices.
+Links: draws on 683, 685, 686, 688, 690, 813, 861, 862, 1051, 1400, 1401, 1421, 1472, 1476, 1481, 1482, 1484, 1485, 1486, 1487, sim-execution D6, 1507, 1510, 1511, 1513, 1517, 1518, 1519, 1521, 1522, 1559, 1572, 1573, 1575, 1591, 1599, 1607, 1613 · summary An urgent signal can bring the next eligible choice forward, consuming it. Preserve the costs and benefits of vigilance on every clock.
 
-*Refined by case 1607; applied by case 1599 (2027-01-01). Mark, approving eleven recommendations in rounds 8 to 10: "I think I'm good with your recommendations on all 11, including the combinations. Let's record those and reconcile the implementation plan accordingly."*
+*Refined by case 1613 (2027-01-02). Mark: "A+C, if an early decision uses up the next one. Vigilance also has to pay off in places that run by the day, or it gets bred out there."*
 
 ### Directing 5. Attention
 

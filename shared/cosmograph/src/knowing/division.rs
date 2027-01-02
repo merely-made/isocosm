@@ -16,9 +16,6 @@ impl Entity {
     pub(crate) fn continue_mind(&mut self, parent: &Self, observer: Id, tick: Tick) {
         self.skills.clone_from(&parent.skills);
         self.learned.clone_from(&parent.learned);
-        if let Some(learning) = &mut self.learned {
-            learning.pending = None;
-        }
         self.places.clone_from(&parent.places);
         let past = Arc::make_mut(self.places.get_or_insert_with(Default::default));
         past.course = None;

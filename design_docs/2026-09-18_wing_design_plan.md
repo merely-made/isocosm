@@ -17176,6 +17176,122 @@ the later sections derive from, not rules; new rules are numbered by Mark.
 
       Links: area Directing and play · draws on 813, 1569, 1572, 1573, 1576, 1605, cosmograph-architecture D49 · plans cosmograph-architecture, sim-execution, composition-and-behavior, everyday-life · summary New information informs the next eligible decision pass after transmission and processing. Supported reflexes and interruptions can act sooner at real cost.
 
+1608. **Catalogue pairings.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 1, Q1. Should catalogue restrictions constrain what evolution can invent?
+      A (Recommended). Treat pairing restrictions as guidance for generation. Authored and evolved combinations work wherever the actual instructions, physical support and world rules permit them.
+      B. Make the pairing restrictions part of the definition language. Reconcile the four exceptions explicitly and require new combinations to satisfy those restrictions.
+      Recommendation: A.
+      Mark: "I'd take most of these as recommended, change three, merge two and drop one."
+      Mark: "Agree: 1A, 3AC with a ceiling on how much duplicated inputs can sway a choice, 4AC with B for particles, 5AC and 12AC. For 10AC I'd add a test: two systems are one subject when each is bound by the other's commitments and can draw on its memory."
+      Mark, reporting on the build: "The genome build already follows A on 1, 2, 3 and 5, so agreeing there costs little rework."
+      Outcome: refines schema.8. A. Pairing filters guide generation. Judge authored and evolved uses by their instructions, physical support and world rules. Keep structural checks and diagnose unsupported operations. An unusual pairing can function; a valid construction can also fail in use.
+
+      Links: area The sim's schema and saves · draws on 1587, 1588, bodies.3, bodies.6, composition-and-behavior D34 · plans composition-and-behavior, cosmograph-architecture, sim · summary Pairing filters guide generation. Judge authored and evolved uses by their instructions, physical support and world rules.
+
+1609. **Mutation and the cost of copying.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 1, Q2. Does a longer genome offer more opportunities for mutation?
+      A (Recommended). Draw an inherited mutation budget per reproduction, then select eligible instructions and linked groups.
+      B. Give each inherited instruction its own chance of mutation. More elaborate genomes become intrinsically more vulnerable to copying errors.
+      C. Allow particular regions of a genome to evolve greater stability or variability.
+      Recommendation: A+C.
+      Mark: "2, mutation: A+C, plus a small copying cost per instruction. With a fixed budget per birth, useless filler would shield the useful parts for free."
+      Outcome: refines bodies.11. A+C, with a small copying cost per instruction. Draw an inherited mutation budget per birth, then select eligible instructions or linked groups. Local stability can evolve. Each instruction copied costs a little, even if never expressed. Longer programs do not automatically get more draws. Distinguish the price of copying from construction, use and maintenance. Filler cannot protect other instructions for free.
+
+      Links: area Bodies and anatomy · draws on 1384, 1588, bodies.6, composition-and-behavior D35 · plans composition-and-behavior, biological-continuity, daily-settlement, cosmograph-architecture · summary Draw an inherited mutation budget per birth, then select eligible instructions or linked groups. Local stability can evolve. Each instruction copied costs a little, even if never expressed.
+
+1610. **Duplicate expression and choice.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 1, Q3. Does duplicating an instruction increase its effect immediately?
+      A (Recommended). Each expressed copy makes its own demand. Together they can deliver four, subject to all the actual costs and limits.
+      B. Divide the original expression between the copies. Duplication initially changes nothing until one copy diverges.
+      C. Allow regulatory instructions to suppress, amplify or balance the expression of other instructions.
+      Recommendation: A+C.
+      Mark: see the combined answer under 1608.
+      Outcome: refines bodies.10. A+C, with a ceiling on duplicate input influence. Each expressed copy makes its own demand. Regulation can suppress, amplify or balance expression. Bound the combined sway of duplicated inputs on a choice. Two references to one occurrence are still one use. Two copies do not duplicate a shared outlet. A bound on influence does not erase the costs of expression.
+
+      Links: area Bodies and anatomy · draws on 1484, 1547, 1570, 1587, 1588, processes.8, composition-and-behavior D36 · plans composition-and-behavior, biological-continuity, cosmograph-architecture · summary Each expressed copy makes its own demand. Regulation can suppress, amplify or balance expression. Bound the combined sway of duplicated inputs on a choice.
+
+1611. **Mixtures, particles and deposits.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 1, Q4. How thoroughly are substances mixed within a holding?
+      A (Recommended). Treat freely mixed contents proportionally, carrying fractional entitlements across withdrawals.
+      B. Sample discrete contents from the available mixture. Two otherwise identical bites can deliver different substances.
+      C. Preserve physically distinct deposits, coatings, pockets and compartments when the organism or environment actually has them.
+      Recommendation: A+C, with B for explicitly particulate contents.
+      Mark: see the combined answer under 1608.
+      Outcome: refines ecology.6 and applies processes.2. A+C with B for particles. Withdraw freely mixed contents proportionally, carrying fractional shares forward. Sample particles. Keep actual coatings, pockets, deposits and compartments separate. Select the authorized lot, part and contact first. Partitioning a withdrawal in time must not select a different homogeneous mixture. Sample physical particles from available contents, not from new stock per storage row.
+
+      Links: area Ecology · draws on 1585, 1589, 1590, bodies.5, composition-and-behavior D37 · plans composition-and-behavior, sim, daily-settlement, cosmograph-architecture · summary Withdraw freely mixed contents proportionally, carrying fractional shares forward. Sample particles. Keep actual coatings, pockets, deposits and compartments separate.
+
+1612. **Conditions on the operation they govern.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 2, Q5. When does a conditional effect check its conditions?
+      A (Recommended). Check each condition when the operation it governs actually occurs. Delivery, subsequent reaction and continuing effects can have different requirements.
+      B. Decide the effect at exposure and carry the resulting timed condition through to completion.
+      C. Permit an exposure to initiate a self-sustaining change that continues independently of the original stimulus.
+      Recommendation: A+C.
+      Mark: see the combined answer under 1608.
+      Outcome: refines processes.4. A+C. Check requirements when the work they govern occurs. Delivery, reaction and continuation can differ. An initiated change can sustain itself after the trigger ends. An exposure need not decide every later effect. Recheck a continuing requirement without reversing paid costs or completed damage. This settles the biology question separately from Cosmograph's retired Q32.
+
+      Links: area Processes and rules · draws on 1568, 1569, 1590, ecology.6, processes.7, composition-and-behavior D38 · plans composition-and-behavior, sim, sim-execution, cosmograph-architecture, daily-settlement · summary Check requirements when the work they govern occurs. Delivery, reaction and continuation can differ. An initiated change can sustain itself after the trigger ends.
+
+1613. **An early decision spends the next one.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 2, Q6. Can an urgent signal bring forward a creature's next decision?
+      A (Recommended). Allow equipped minds to bring forward their next deliberation in response to particular signals, spending the opportunity early and accounting for recovery.
+      B. Preserve the decision schedule strictly. Only reflexes and already prepared responses operate between decisions.
+      C. Let a creature maintain heightened readiness at an ongoing physical or attentional cost.
+      Recommendation: A+C.
+      Mark: "6, urgent signals: A+C, if an early decision uses up the next one. Vigilance also has to pay off in places that run by the day, or it gets bred out there."
+      Outcome: refines directing.4 and applies processes.7. A+C, spending the next decision and retaining the benefit at daily scale. An equipped mind can use its next deliberation early on an urgent signal. Charge recovery. Costly vigilance must retain its opportunity to help under daily settlement too. Receipt alone grants nothing. Keep the signal's transmission and processing, protect committed work and spend the displaced opportunity once. A prepared response or reflex has its own requirements.
+
+      Links: area Directing and play · draws on 1508, 1569, 1572, 1592, 1607, composition-and-behavior D39 · plans composition-and-behavior, sim-execution, daily-settlement, cosmograph-architecture, everyday-life · summary An equipped mind can use its next deliberation early on an urgent signal. Charge recovery. Costly vigilance must retain its opportunity to help under daily settlement too.
+
+1614. **Learning from expectation and observation.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 2, Q7 and Q8. Q7. How should a creature divide credit between several plausible actions?
+      A (Recommended). Distribute ambiguous feedback among competing explanations according to the learner's perceived circumstances, expectations and timing.
+      B. Reinforce every sufficiently associated action independently.
+      C. Allow a capable mind to recognize a sequence of actions as one successful strategy, while still learning about the individual steps.
+      Q8. Is the absence of expected feedback a failure?
+      A (Recommended). Penalize a missed expectation where the learner could actually observe its nonfulfilment. Otherwise let the association fade or remain unresolved.
+      B. Allow the passage of the expected interval itself to produce negative reinforcement, even when the outcome remains unknown.
+      C. Let minds develop different expectations about silence, uncertainty and the reliability of their information.
+      Recommendation: 7A+C and 8A+C.
+      Mark: "Merge 7 and 8 into one rule: learn from the gap between what was expected and what was actually observed. 7A is already ruled (case 1605), so only 7C is open, and I'd say yes to it. Today a creature marks down any walk that hasn't paid off within 12 ticks, which teaches it not to travel."
+      Outcome: refines record.3. Q7 and Q8 merged; 7A applies under 1605, 7C added. Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure. Bound shared credit as already ruled, including the option to defer. A learner can notice a missing reply where it could have heard one. Losing contact leaves the outcome unknown. A sequence is not an extra copy of the reward. This is one answer, not a separate vote on Q8.
+
+      Links: area Record and history · draws on 1575, 1591, 1593, 1605, schema.6, composition-and-behavior D40 · plans composition-and-behavior, sim, daily-settlement, cosmograph-architecture, cosmograph-simplification · summary Learn from the gap between expectation and observation. Capable minds can learn a strategy and its steps. An expired interval alone is not an observed failure.
+
+1615. **When a composite begins.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 3, Q9. When is a new composite individual born?
+      A (Recommended). Date its emergence from the establishment of the supported, continuing decision mechanism, once the world can establish that it functions.
+      B. Date it from its first actual binding collective decision.
+      C. Require demonstrated continuity through repeated decisions or replacement of constituents.
+      Recommendation: A.
+      Mark: “9, birth of a composite: A, but dated from the first time a report goes in and a decision comes out, even "do nothing". Recognize it only once it has lasted a while, or every passing mob gets a birth and a death.”
+      Outcome: refines schema.2. A as amended. Date a persistent composite to its first decision in response to a report, including deliberate inaction. Recognize it only once its organization has lasted. Capacity alone does not start the history. A passing crowd gets neither a birth nor a death. Keep actual earlier acts; later recognition cannot create powers in the past. Polities still require constitution.
+
+      Links: area The sim's schema and saves · draws on 1529, 1576, 1594, 1595, bodies.1, processes.12, composition-and-behavior D41 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Date a persistent composite to its first decision in response to a report, including deliberate inaction. Recognize it only once its organization has lasted.
+
+1616. **One subject or overlapping subjects.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 3, Q10. Can the same constituents make up several different higher minds?
+      A (Recommended). Identify a subject by the continuing organization of its decisions and state. Several faculties can belong to one subject. Independently continuing organizations can constitute separate subjects despite overlapping membership.
+      B. Treat each independently complete decision system as a separate agent. Their integration requires another level of agency above them.
+      C. Allow previously independent decision systems to become faculties of one subject through integration, and faculties to become independent subjects through separation.
+      Recommendation: A+C.
+      Mark: see the combined answer under 1608.
+      Outcome: refines processes.12. A+C, with the reciprocal test. Systems form one subject when each is bound by the other's commitments and can draw on its memory. Independent organizations may overlap. Faculties can integrate or separate. Check both directions through supported organization, not just shared members, shared data or commands. Keep one owner per decision. Distinct subjects can still compete for the same underlying capacity.
+      Q11 withdrawn. What happens to unfinished learning when a mind divides? Mark: "Drop 11. Case 1411 already gives both minds the full experience, so the code just needs to catch up." Apply 1411 to retained expectations. This is an implementation correction, not another ruling.
+
+      Links: area Processes and rules · draws on 1576, 1593, 1594, 1595, 1596, 1615, schema.2, composition-and-behavior D42 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Systems form one subject when each is bound by the other's commitments and can draw on its memory. Independent organizations may overlap. Faculties can integrate or separate.
+
+1617. **Conflicting habits at fusion.**
+      2027-01-02. Genetic instructions and recursive agency, implementation round 3, Q12. What happens to contradictory habits when two minds genuinely fuse?
+      A (Recommended). Retain the supported responses separately. Let their context, strength, reliability and current circumstances determine which influences the fused mind.
+      B. Combine compatible learned tendencies into one initial policy at fusion, retaining the distinct recollections behind it.
+      C. Allow the fused mind to develop coordination between inherited faculties, eventually reconciling, specializing or suppressing their responses through experience.
+      Recommendation: A+C.
+      Mark: see the combined answer under 1608.
+      Outcome: refines record.3. A+C. Retain supported habits separately at fusion. Context, strength, reliability and current circumstances shape one decision. Experience can reconcile, specialize or suppress the responses. Preserve origins and contradictions. Neither averaging on fusion nor independent grants to both habits follows from having one new mind. Distinguish incorporation and continued independent membership.
+
+      Links: area Record and history · draws on 1411, 1591, 1596, 1605, 1614, 1616, bodies.10, schema.6, composition-and-behavior D43 · plans composition-and-behavior, cosmograph-architecture, cosmograph-simplification, daily-settlement, sim · summary Retain supported habits separately at fusion. Context, strength, reliability and current circumstances shape one decision. Experience can reconcile, specialize or suppress the responses.
+
 1618. **Sixteen chemical levels in every body.**
       2027-01-02. Should every body carry chemical levels of its own, and how many?
       Approval: Mark: "it seems we can modify those 16 basic chemicals. That's a good place to start. So yeah, everybody should carry 16 chemical levels, 8 of them come into all life." First: "maybe we want some chemicals that aren't there, some chemicals that are there".

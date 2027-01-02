@@ -1,12 +1,14 @@
 # Cosmograph as a story generator
 
-**Status · 2027-01-01: architecture and implementation plan.**
+**Status · 2027-01-02: architecture and implementation plan.**
 [Implementation and existing work](#implementation-and-existing-work)
 maps [D1 to D49](#decisions) (1549 to 1586 and 1597 to 1607) to
 running code, planned changes and gaps. [Rounds 8 to 10](#implementation-rulings-for-rounds-8-to-10)
 settle eleven implementation choices. [D37 and D38](#individual-composition-and-interacting-payloads)
 lift two restrictions. [Composition and Behavior D24 to D33](2026-12-28_composition_and_behavior_plan.md#genetic-instructions-and-recursive-agency)
 settle the common instructions, learning and recursive agency (1587 to 1596).
+[Composition D34 to D43](2026-12-28_composition_and_behavior_plan.md#implementation-rulings-for-the-five-instructions-and-recursive-agency)
+settle the corresponding implementation decisions (1608 to 1617).
 See [implementation by owner](2026-12-28_composition_and_behavior_plan.md#implementing-the-instructions-and-recursive-agency).
 [The vision](vision.md)
 sets the aim. The [rulings](doctrine.md) govern behavior. The proposed
@@ -400,12 +402,12 @@ behavior; the proposed division of Rust work can change.
 | [Definitions](#make-a-definition-executable) · D33, D20 | Process rules, effect traversal, guards, physical operators | Composition G and S7: bind methods and local rule changes to the same definitions | Coverage of native and reduced execution, maintained rule overrides |
 | [Founding](#connect-founding-to-ongoing-ecology) · D13, D14, D42 | Generated forms, joint runs, starter and campaign checks | S9 and Living world W1, W4, W5, W8, W10: separate experience sources, opening and trial; resolve rates once | Conditional adult repertoires and seasonal admission on playable rules |
 | [Living environments](#connect-founding-to-ongoing-ecology) · D16, D17, D43 | Cells, climate needs, host turnover, uptake and return | S9, S10 and W3: conserve transfers, derive encounters from exposure and effort | Low-density misses, regional moisture feedback and microbial continuity across hosts and ground |
-| [Physiology](#physiology-in-the-shared-simulator) · D37, D38; Composition D24 to D29 | Inherited forms and policies, part ledgers, active ports, needs and defensive load | Composition G/M/L, S8 and daily rows: compile reactions and signals for the same bodies and extents | Structural variation, new substances, interactions among payloads and learning from perceived contact across both methods |
+| [Physiology](#physiology-in-the-shared-simulator) · D37, D38; Composition D24 to D29, D34 to D38 | Inherited forms and policies, part ledgers, active ports, needs and defensive load | Composition G/M/L, S8 and daily rows: compile reactions and signals for the same bodies and extents | Copy costs, regulated variation, mixed withdrawals, particles and timed reactions across both methods |
 | [Movement](#carry-lives-and-work-through-changing-places) · D18, D19 | Learned roads, routes, journeys and arrival index | W7 and daily S5: separate physical eligibility from preference | Timed dispersal, itineraries and interruption across both methods |
 | [Populations](#carry-lives-and-work-through-changing-places) · D3, D6, D10, D15, D34, D39, D44 | Cohort intervals, growth rows, lift, restriction and capping | Composition M/S and daily structure: carry joint variation and retained exceptions | Order-independent realization, dated calibration and source continuity across merges |
 | [Due work](#choose-work-without-changing-its-date) · D7, D9, D35, D45 | Filed gates, timers, settlement windows and site protection | Simplification, daily compilation, E5 and S5.1: separate process clocks from epoch ends | Cross-domain wakes, adaptive intervals and deterministic retention |
 | [Contested work](#settle-across-methods) · D4, D8, D21, D22, D23, D24, D40, D41 | Pass frames, account and meal sharing, project inputs, day reductions | E6c: bring demands together before spending and return one result | Ranked complete bids, enforceable rights and conditional allocation across methods |
-| [Minds and groups](#connect-minds-to-actual-work) · D11, D25, D26, D27, D28, D46, D47, D49; Composition D30 to D33 | Choices, learned weights, explicit goals, knowledge and institutions | Composition L and Everyday life: carry intentions, faculty limits and authority into choice | Inquiry, timed learning under ambiguity, contingent joint plans and composite continuity |
+| [Minds and groups](#connect-minds-to-actual-work) · D11, D25, D26, D27, D28, D46, D47, D49; Composition D30 to D33, D39 to D43 | Choices, learned weights, explicit goals, knowledge and institutions | Composition L and Everyday life: carry intentions, faculty limits and authority into choice | Inquiry, paid vigilance, observation-based credit, conditional plans and composite continuity |
 | [Reliance](#derive-reliance-and-history-from-the-same-result) · D1, D12, D29, D30 | Actual transfers, requirements and explicit obligations | Receiving processes and S4: maintain support and compare alternatives | Inferred dependence, joint substitute test and loss without an attempt |
 | [Historical evidence](#derive-reliance-and-history-from-the-same-result) · D2, D5, D31, D32, D48 | Events, reports, forks, attention windows and streams | S4 and game readers: separate protected facts, belief, permissions and interest | Many-source histories, offline subscription retention and protected solver-switch attribution |
 | [Execution and hosts](#what-acceptance-must-cover) · D36 | Journal, snapshots, host cuts, family replay | E2/E3, S6 and Final shape W5/W6: partition evaluation, preserve one accepted order | Reproducible parallel settlement and continuation across those boundaries |
@@ -531,6 +533,14 @@ a common origin. Separate a property of tissue from a carried stock.
 A felt benefit can teach without real recovery. A physically identical
 signal can acquire different meanings.
 
+**Ruled, Composition D34 to D38.** Pairing filters guide generation.
+At birth account for both the inherited mutation budget and copies made.
+At use, distinguish regulated demands from duplicated influence on choice.
+After selecting the lot and contact, distinguish mixtures, particles and
+separate deposits. Check the conditions of each operation at its own date.
+[Composition](2026-12-28_composition_and_behavior_plan.md#one-contact-several-results)
+defines the checks, including what outlasts a trigger.
+
 **Reading, not ruled.** [Compile every use](2026-12-28_composition_and_behavior_plan.md#from-catalogue-to-working-body)
 and bind it to the applicable revision and live support. [Catalogue translation](2026-12-28_composition_and_behavior_plan.md#translating-the-catalogue)
 separates a supported construction from any one use, including
@@ -647,7 +657,7 @@ holds; also check unsupported periodic processes and local body failures.
 
 | Current refusal | What a method must exchange with the rest of the world |
 | --- | --- |
-| Counted births | Parent shares, offspring counts, provision, place and first due time; compare with realized children. |
+| Counted births | Parent shares, offspring counts, inherited differences, copying costs, provision, place and first due time; compare with realized children. |
 | Biological continuity | Actual descent scope, practice, work and transport through the [shared integration contract](2026-12-13_biological_continuity_plan.md#shared-integration-contract). |
 | Capacity-bound spreads and item custody | Destination room, overflow routes, lot identity and access. Check both independently and together: an available quantity need not be an available lot. |
 | Local reserves and root stores | Accessible source, local withdrawal, storage limit, return and fractional carry. Distinguish material inside a host from material available in soil. |
@@ -702,7 +712,7 @@ Replace the single pending slot in [`Learned`](../shared/cosmograph/src/schema/l
 where the mind needs overlapping experience. Feed [learning](../shared/cosmograph/src/directing/learn.rs)
 dated perceptions, outcomes and reports. Apply [bounded credit and
 pass eligibility](2026-12-28_composition_and_behavior_plan.md#one-contact-several-results)
-(D47, D49) per learner. Retain bounded associations, expectations and
+(D47, D49; Composition D39 and D40) per learner. Retain bounded associations, expectations and
 revisions according to faculty. Keep personal learning,
 what others can learn by observing, and [what survives into a later
 epoch](2026-12-13_biological_continuity_plan.md#b3-what-an-epoch-can-learn)
@@ -1020,6 +1030,9 @@ eligible decision pass after transmission and processing. A wake is not
 an extra turn. A supported reflex or interruptible undertaking can
 respond sooner at its own cost. A committed action cannot be retracted.
 Keep contact tests due even while deliberation sleeps.
+**Composition D39** lets an urgent signal move a capable mind's next
+deliberation forward at its expense. Preserve the spent opportunity,
+recovery and the value of vigilance even when a place runs by the day.
 
 **Ruled (D11).** An ambition can be unprecedented (1345) without its
 owner knowing a route to it. Only a mind with the inherited or developed
@@ -1034,6 +1047,9 @@ distinguishes outstanding experiences, decaying credit and reinterpretation.
 The mind determines which apply. **D47** bounds credit for an ambiguous result among
 plausible experiences. A mechanism can defer attribution. A mistaken
 association can persist even after reflective judgment changes.
+**Composition D40** compares expectation with what the subject could
+observe. Distinguish observed absence from an expired window. Learning
+a sequence and its steps does not multiply a single reward.
 
 **Proposed.** Use the [subject's model](2026-12-13_everyday_life_plan.md#how-an-ambition-becomes-an-action),
 not the full index of possible effects. Bound the search by the faculty
@@ -1064,6 +1080,11 @@ watershed ordinarily has flows.
   organization and supported state across turnover. Distinguish independent
   membership, fusion and asymmetric incorporation. Preserve the origins of
   conflicting memories without promoting either account to world fact.
+* **Ruled (Composition D41 to D43, 1411).** [Date and identify the subject](2026-12-28_composition_and_behavior_plan.md#a-subject-made-of-subjects)
+  by the first report answered with a decision and subsequent continuity.
+  Check mutual obligations and access to memory across faculties. Carry
+  unresolved experience through real division and distinct habits through
+  fusion. Neither follows from a population storage operation.
 * **Reading, not ruled.** Borrow [TAG's interface between levels](https://arxiv.org/pdf/2502.15425#page=4).
   The reports, available actions and results of that subject come
   from the members' real organization. A binding procedure among them
@@ -1877,6 +1898,9 @@ not acceptance of the design.
   and the display target are not established here.
 
 ## Progress
+
+- **2027-01-02.** Applied Composition D34 to D43 to physiology, decision
+  timing, learning and identity. General D1 to D49 unchanged. Design only.
 
 - **2027-01-01.** Recorded Q29 to Q41 except retired Q32 and Q39
   as D39 to D49 (1597 to 1607). Applied both readings and reconciled
