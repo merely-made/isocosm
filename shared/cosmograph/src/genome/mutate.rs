@@ -1,6 +1,6 @@
-use super::{Act, At, Cause, Chem, ChemId, Cue, Event, Gene, Genetics, Genome, Into, Stage, Urge, When, chemical::SHARED};
+use super::{Act, At, Cause, Chem, ChemId, Control, Cue, Event, Gene, Genetics, Genome, Into, Row, Stage, Urge, When, chemical::SHARED, row::STEADIEST};
 use crate::rng::Rng;
-use std::sync::Arc;
+use std::{ops::Range, sync::Arc};
 
 const TRIES: u32 = 8;
 
@@ -77,27 +77,71 @@ fn repoint(rng: &mut Rng, genome: &Genome, g: &Genetics, gene: &mut Gene) {
     }
 }
 
+fn choose(rng: &mut Rng, genome: &Genome) -> usize {
+    let odds = |steady: i8| 1i32 << (STEADIEST - steady);
+    let mut draw = rng.range_i32(0, genome.rows.iter().map(|r| odds(r.steady)).sum::<i32>() - 1);
+    let held = genome.rows.iter().position(|r| {
+        let here = draw < odds(r.steady);
+        draw -= odds(r.steady);
+        here
+    });
+    held.unwrap_or(0)
+}
+
+fn group(genome: &Genome, at: usize) -> Range<usize> {
+    let linked = |r: &Row| (&r.from, r.copy) == (&genome.rows[at].from, genome.rows[at].copy);
+    let start = genome.rows[..at].iter().rposition(|r| !linked(r)).map_or(0, |i| i + 1);
+    let end = genome.rows[at..].iter().position(|r| !linked(r)).map_or(genome.rows.len(), |i| at + i);
+    start..end
+}
+
+fn copied(genome: &mut Genome, span: Range<usize>) {
+    let from = genome.rows[span.start].from.clone();
+    let next = genome.rows.iter().filter(|r| r.from == from).map(|r| r.copy).max().unwrap_or(0).saturating_add(1);
+    let copies: Vec<Row> = genome.rows[span.clone()].iter().map(|r| Row { copy: next, ..r.clone() }).collect();
+    genome.rows.splice(span.end..span.end, copies);
+}
+
+fn stepped(rng: &mut Rng, n: i8) -> i8 {
+    let by = if rng.range_i32(0, 1) == 0 { -1 } else { 1 };
+    (n + by).clamp(-STEADIEST, STEADIEST)
+}
+
 fn change(rng: &mut Rng, genome: &mut Genome, g: &Genetics) {
     if genome.rows.is_empty() {
         return;
     }
-    let at = rng.range_i32(0, genome.rows.len() as i32 - 1) as usize;
+    let at = choose(rng, genome);
     match rng.range_i32(0, 99) {
-        0..=49 => number(rng, &mut genome.rows[at].gene),
-        50..=61 => {
-            let mut copy = genome.rows[at].clone();
-            let twins = genome.rows.iter().filter(|r| (&r.from, r.at) == (&copy.from, copy.at)).map(|r| r.copy).max();
-            copy.copy = twins.unwrap_or(0).saturating_add(1);
-            genome.rows.insert(at + 1, copy);
-        },
-        62..=71 => drop(genome.rows.remove(at)),
-        72..=89 => {
+        0..=43 => number(rng, &mut genome.rows[at].gene),
+        44..=53 => copied(genome, at..at + 1),
+        54..=56 => copied(genome, group(genome, at)),
+        57..=65 => drop(genome.rows.remove(at)),
+        66 => drop(genome.rows.drain(group(genome, at))),
+        67..=81 => {
             let whole = genome.clone();
             repoint(rng, &whole, g, &mut genome.rows[at].gene);
         },
-        90..=94 => {
+        82..=85 => {
             let row = &mut genome.rows[at];
             row.stage = pick(rng, &[Stage::Always, Stage::Early, Stage::Late].map(|s| if s == row.stage { Stage::Always } else { s }));
+        },
+        86..=90 => {
+            let by = chem(rng, genome, g, false);
+            let control = pick(rng, &[Control::Lifted(by), Control::Held(by)]);
+            let row = &mut genome.rows[at];
+            row.control = if row.control.is_some() && rng.range_i32(0, 2) == 0 { None } else { Some(control) };
+        },
+        91..=93 => {
+            let steady = stepped(rng, genome.rows[at].steady);
+            let span = group(genome, at);
+            genome.rows[span].iter_mut().for_each(|r| r.steady = steady);
+        },
+        94..=95 => {
+            let rate = i32::from(genome.rate(g));
+            let by = rng.range_i32(1, (rate / 4).max(1));
+            let by = if rng.range_i32(0, 1) == 0 { -by } else { by };
+            genome.changes = u16::try_from((rate + by).max(1)).ok();
         },
         _ if !genome.drawn.is_empty() => {
             let i = rng.range_i32(0, genome.drawn.len() as i32 - 1) as usize;
@@ -109,10 +153,13 @@ fn change(rng: &mut Rng, genome: &mut Genome, g: &Genetics) {
 }
 
 pub(crate) fn mutated(genome: &Genome, g: &Genetics, seed: u64) -> Option<Genome> {
+    let (whole, over) = (genome.rate(g) / 1000, genome.rate(g) % 1000);
+    let times = whole + u16::from(whole > 0 && crate::draw(seed, "genome:times", &[]) % 1000 < u64::from(over));
     for t in 0..TRIES {
         let mut rng = Rng::from_seed(crate::draw(seed, "genome:change", &[u64::from(t)]));
         let mut next = Genome::new(genome.drawn.clone(), genome.rows.clone());
-        change(&mut rng, &mut next, g);
+        next.changes = genome.changes;
+        (0..times.max(1)).for_each(|_| change(&mut rng, &mut next, g));
         if next != *genome && next.validate(g).is_ok() {
             return Some(next);
         }
@@ -121,7 +168,7 @@ pub(crate) fn mutated(genome: &Genome, g: &Genetics, seed: u64) -> Option<Genome
 }
 
 pub(crate) fn child(genome: &Arc<Genome>, g: &Genetics, seed: u64) -> Option<Arc<Genome>> {
-    if crate::draw(seed, "genome:birth", &[]) % 1000 >= u64::from(g.mutation) {
+    if crate::draw(seed, "genome:birth", &[]) % 1000 >= u64::from(genome.rate(g)) {
         return None;
     }
     mutated(genome, g, seed).map(Arc::new)

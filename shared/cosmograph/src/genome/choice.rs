@@ -12,7 +12,7 @@ const USUAL: i64 = 2;
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Urges {
     unit: i64,
-    eat: i64,
+    pub(super) eat: i64,
     strike: i64,
     rest: i64,
     flee: i64,
@@ -46,10 +46,15 @@ fn scent(v: &Vitals, g: &Genetics, air: &Haze, of: Ref) -> i64 {
 }
 
 impl Urges {
-    fn of(p: &Program, v: &Vitals, unit: i64) -> Self {
+    pub(super) fn of(p: &Program, v: &Vitals, unit: i64, pull: u8) -> Self {
         let mut urges = Self { unit, ..Self::default() };
+        let mut weights = vec![0i32; p.wires.len()];
         for w in p.wires.iter().filter(|w| w.stage.open(v.late)) {
-            let weight = i64::from(w.weight);
+            weights[usize::from(w.line)] += v.dialled(i32::from(w.weight), w.dial);
+        }
+        let most = i32::from(pull);
+        for (w, weight) in p.wires.iter().zip(weights).filter(|(_, weight)| *weight != 0) {
+            let weight = i64::from(weight.clamp(-most, most));
             let level = match w.reader {
                 Reader::Level(of) => i64::from(v.read(of)),
                 Reader::Lack(of) => 255 - i64::from(v.read(of)),
@@ -88,7 +93,7 @@ impl Simulation {
             return None;
         }
         let heaviest = crate::meaning::needs(&self.genesis.rules).iter().map(|n| -n.weight.min(0)).max().unwrap_or(0).max(1);
-        Some(Urges::of(program, self.vitals_of(actor)?, heaviest * 100 * i64::from(g.sway)))
+        Some(Urges::of(program, self.vitals_of(actor)?, heaviest * 100 * i64::from(g.sway), g.pull))
     }
 
     pub(crate) fn urged(&self, actor: Id, p: &Process, urges: &Urges, place: Id, site: Option<&Site>) -> i64 {

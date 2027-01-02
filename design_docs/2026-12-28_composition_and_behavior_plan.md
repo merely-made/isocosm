@@ -262,9 +262,10 @@ in matter and paid through `genome:keep-N`, body to soil.
   reaches the next place at a quarter strength. Stunters in the ground
   hold back the growth of whatever takes them up, except their maker.
 
-**Change between generations.** Twenty births in a thousand change one
-row: a number, a copy, a loss, a new connection, a stage, or the chemical
-itself. All are settings. A change that is malformed is redrawn. One that
+**Change between generations.** Twenty births in a thousand change a
+founding line: a number, a copy, a loss, a new connection, a control, a
+stage, how steady a row is, how often the line changes, or the chemical
+itself. The rate and the costs are settings. A change that is malformed is redrawn. One that
 is merely bad is kept (D25).
 
 **By the day.** A body standing for many is one body: it ate or it did
@@ -284,18 +285,21 @@ not yet reach the stock living in it. Digging, soil depth, fire, far
 winds, riding on another body and a chase still have no world operation;
 their entries say so under `wants`.
 
-**Before the twelve questions of 2027-01-02.** Mark is weighing twelve
-implementation questions. None is settled. What the build does now, and
-where to change it:
+**The twelve questions of 2027-01-02.** Mark was asked twelve
+implementation questions and accepted the recommended set: "sounds good".
+What this build does with each:
 
-| Question | Now | Change it in |
-| --- | --- | --- |
-| Catalogue pairing limits | Any entries combine. Only malformed rows are refused. | `Genome::validate` |
-| Chances to change | One chance a birth, whatever the length (`mutation`). | `genome/mutate.rs` |
-| Copied rows | Each copy acts and is paid for. | `genome/compile.rs`, `Vitals::produce` |
-| When conditions are read | Each step. Doses already taken go on acting. | `genome/step.rs` |
-| Early decisions | None. Urges wait for the next decision. | `genome/choice.rs`, `schedule` |
-| Shared credit | Split over the last four meals by recency. | `genome/memory.rs` |
+| Question | In the build |
+| --- | --- |
+| 1, pairing limits | Any entries combine. Only a row that makes matter, names a chemical the world lacks or overruns the sixteen levels is refused. |
+| 2, chances to change | A genome carries how often it changes, and that changes too. A row has a steadiness from -3 to 3, shared by the rows that came together: each step halves or doubles its chance. Linked rows copy, go and steady as a group. `copying` is owed for each row at every birth, so idle rows are not free cover. |
+| 3, copied rows | Each copy acts and is paid for. All rows that put one chemical in one place share an `outlet`. A row may be `lifted` or `held` by any level a body carries. Copied senses sway a choice no further than `pull`, the most one can. |
+| 4, mixing | No running code draws from a mixed holding yet. Flesh, skin and bite are separate deposits. |
+| 5, conditions | Read at each step. What a body already took goes on acting, and a row set off by taste or smell always pays. |
+| 6, early decisions | Not built. Urges wait for the next decision. |
+| 7 and 8, credit | Food memory splits one bounded credit over the last four meals, and learns only from relief or hurt it felt. Expectation is not built. |
+| 9, 10 and 12 | Not built here. |
+| 11, division | Both halves of a shared mind keep every food memory and the meals not yet judged (1411). |
 
 **Done when** every catalogue entry has an entry here, every starter line
 founds a valid genome, matter is conserved by the minute and by the day,
@@ -2365,8 +2369,9 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   days. Breeding waits for growth: on day five 15 to 42 percent of the
   living were ready. At day twenty 3, 25 and 23 percent held a memory of
   some food, mostly bad in starter 3. One, one and nine living members
-  carried a changed genome. Sixty days ended at 288, 414 and 919 living,
-  against 295, 433 and 847 without it.
+  carried a changed genome. Those counts precede the controls, steadiness
+  and copying cost. With them, sixty days ended at 244, 425 and 924 living,
+  against 295, 433 and 847 without a genome.
 - **2027-01-02 · By the minute.** Starters 1 and 3 with real lifespans
   off. At ten ticks a step bodies took longer to ripen than these worlds
   give them, and starter 1 stood at 271 after 200 ticks against 1146
@@ -2586,6 +2591,10 @@ and [continuity](2026-12-13_biological_continuity_plan.md).
   compares minute to day only with meals deferred. Keep both controls.
 
 ## Progress
+
+- **2027-01-02.** Applied the accepted answers on questions 1, 2, 3, 5 and
+  11 to [the genome](#the-genome-as-built). Questions 4, 6 to 10 and 12
+  are not built in it.
 
 - **2027-01-02.** Built [the genome](#the-genome-as-built) in Cosmograph
   and turned it on in new starter worlds (D34, D35). Recombination, host

@@ -22,7 +22,7 @@ pub use chemical::{ChemId, Genetics, Kind, Reads, Role, Shared, World};
 pub use memory::{Memory, Taste};
 pub use place::{Haze, Surroundings};
 pub use read::{Reading, reading};
-pub use row::{Act, At, Cause, Chem, Cue, Event, Gene, Genome, Into, Named, Row, Stage, Urge, When};
+pub use row::{Act, At, Cause, Chem, Control, Cue, Event, Gene, Genome, Into, Named, Row, Stage, Urge, When};
 pub use sheet::{Entry, entries};
 pub use vitals::{Dose, Vitals};
 

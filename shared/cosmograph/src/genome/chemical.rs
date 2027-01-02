@@ -119,6 +119,9 @@ pub struct Genetics {
     pub bound: i16,
     pub passes: [u8; 2],
     pub mutation: u16,
+    pub copying: u32,
+    pub outlet: u8,
+    pub pull: u8,
     pub wound: u32,
     pub unit: u32,
     pub room: u32,
@@ -153,6 +156,9 @@ impl Default for Genetics {
                     bound: 960,
                     passes: [1, 3],
                     mutation: 20,
+                    copying: 2,
+                    outlet: 255,
+                    pull: 16,
                     wound: 1,
                     unit: 256,
                     room: 16,
@@ -189,8 +195,8 @@ impl Genetics {
         if self.passes[1] == 0 || self.passes[0] > self.passes[1] || self.bound <= 0 || self.mutation > 1000 {
             return Err("a genome's inherited share, memory bound or mutation rate is out of range".into());
         }
-        if self.gut == 0 || self.carried == 0 || self.memories == 0 || self.rows == 0 || self.wound == 0 {
-            return Err("a genome's gut, carried doses, memories, rows and wound must be above nought".into());
+        if self.gut == 0 || self.carried == 0 || self.memories == 0 || self.rows == 0 || self.wound == 0 || self.outlet == 0 || self.pull == 0 {
+            return Err("a genome's gut, carried doses, memories, rows, wound, outlet and pull must be above nought".into());
         }
         if self.kinds.is_empty() || self.kinds.len() > 255 {
             return Err("a genome's world has one to 255 kinds of chemical".into());

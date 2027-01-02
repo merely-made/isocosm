@@ -123,7 +123,7 @@ impl Simulation {
         let genome = parent.genome(line)?;
         let seed = crate::draw(self.genesis.dynamics_seed(), "genome", &[id]);
         let own = super::child(genome, g, seed).or_else(|| parent.own.clone());
-        Some(parent.newborn(g, own))
+        Some(parent.newborn(g, genome, own))
     }
 
     fn bequeath(&mut self, parent: Id, child: Id, split: bool) {

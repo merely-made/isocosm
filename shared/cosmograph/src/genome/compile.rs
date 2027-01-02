@@ -1,4 +1,4 @@
-use super::{Act, At, Cause, Chem, ChemId, Cue, Dose, Gene, Genetics, Genome, Into, Role, Stage, Urge, When, chemical::SHARED};
+use super::{Act, At, Cause, Chem, ChemId, Control, Cue, Dose, Gene, Genetics, Genome, Into, Role, Stage, Urge, When, chemical::SHARED};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Ref {
@@ -16,7 +16,15 @@ pub(super) enum Trigger {
 }
 
 #[derive(Clone, Copy, Debug)]
+pub(super) enum Dial {
+    Lifted(Ref),
+    Held(Ref),
+}
+
+#[derive(Clone, Copy, Debug)]
 pub(super) struct Make {
+    pub outlet: u16,
+    pub dial: Option<Dial>,
     pub when: Trigger,
     pub what: Ref,
     pub into: Into,
@@ -28,6 +36,7 @@ pub(super) struct Make {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Mix {
+    pub dial: Option<Dial>,
     pub take: [Option<Ref>; 2],
     pub give: Option<Ref>,
     pub rate: u8,
@@ -44,12 +53,13 @@ pub(super) enum Sense {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Answer {
+    pub dial: Option<Dial>,
     pub sense: Sense,
     pub act: Act,
     pub stage: Stage,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Reader {
     Level(Ref),
     Lack(Ref),
@@ -59,6 +69,8 @@ pub(super) enum Reader {
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Wired {
+    pub line: u16,
+    pub dial: Option<Dial>,
     pub reader: Reader,
     pub to: Urge,
     pub weight: i8,
@@ -67,6 +79,7 @@ pub(super) struct Wired {
 
 #[derive(Debug, Default)]
 pub(crate) struct Program {
+    pub(super) crowded: bool,
     pub(super) makes: Vec<Make>,
     pub(super) mixes: Vec<Mix>,
     pub(super) answers: Vec<Answer>,
@@ -92,9 +105,9 @@ impl Stage {
     }
 }
 
-fn top(all: &mut Vec<Dose>, id: ChemId, level: u8) {
+fn lay(all: &mut Vec<Dose>, id: ChemId, level: u8, most: u8) {
     match all.iter_mut().find(|d| d.id == id) {
-        Some(d) => d.level = d.level.max(level),
+        Some(d) => d.level = d.level.saturating_add(level).min(most),
         None => all.push(Dose { id, level }),
     }
 }
@@ -132,6 +145,10 @@ impl Program {
         let mut splits = Vec::new();
         for row in &genome.rows {
             let stage = row.stage;
+            let dial = row.control.map(|control| match control {
+                Control::Lifted(c) => Dial::Lifted(body(c)),
+                Control::Held(c) => Dial::Held(body(c)),
+            });
             match row.gene {
                 Gene::Produce { what, when, into, amount, costs, daily } => {
                     let shelf = match into {
@@ -141,7 +158,7 @@ impl Program {
                         _ => None,
                     };
                     if let (Some(shelf), Some(id)) = (shelf, id(what)) {
-                        top(shelf, id, amount);
+                        lay(shelf, id, amount, g.outlet);
                         if into != Into::Bite {
                             p.upkeep += u32::from(amount);
                         }
@@ -160,12 +177,16 @@ impl Program {
                         When::Smell(c) => Trigger::Smell(loose(c)),
                     };
                     let what = if into == Into::Body { body(what) } else { loose(what) };
-                    p.makes.push(Make { when, what, into, amount, costs, daily, stage });
+                    let costs = costs || row.copy > 0 || matches!(when, Trigger::Taste(_) | Trigger::Smell(_));
+                    let twin = p.makes.iter().find(|m| (m.into, m.what) == (into, what)).map(|m| m.outlet);
+                    p.crowded |= twin.is_some();
+                    let outlet = twin.unwrap_or(p.makes.len() as u16);
+                    p.makes.push(Make { outlet, dial, when, what, into, amount, costs, daily, stage });
                 },
                 Gene::React { take, give, rate, at: At::Bitten } => splits.push((take, give, rate)),
                 Gene::React { take, give, rate, at } => {
                     let to = |c: Chem| if at == At::Gut { loose(c) } else { body(c) };
-                    p.mixes.push(Mix { take: take.map(|c| c.map(to)), give: give.map(to), rate, gut: at == At::Gut, stage });
+                    p.mixes.push(Mix { dial, take: take.map(|c| c.map(to)), give: give.map(to), rate, gut: at == At::Gut, stage });
                 },
                 Gene::Respond { cause, act } => {
                     let sense = match cause {
@@ -179,7 +200,7 @@ impl Program {
                         p.ripe = p.ripe.min(n);
                     }
                     p.acts |= act.bit();
-                    p.answers.push(Answer { sense, act, stage });
+                    p.answers.push(Answer { dial, sense, act, stage });
                 },
                 Gene::Wire { from, to, weight } => {
                     let reader = match from {
@@ -188,7 +209,9 @@ impl Program {
                         Cue::Smell(c) => Reader::Smell(loose(c)),
                         Cue::Near => Reader::Near,
                     };
-                    p.wires.push(Wired { reader, to, weight, stage });
+                    let twin = p.wires.iter().find(|w| w.reader == reader && w.to == to).map(|w| w.line);
+                    let line = twin.unwrap_or(p.wires.len() as u16);
+                    p.wires.push(Wired { line, dial, reader, to, weight, stage });
                 },
             }
         }
@@ -204,7 +227,7 @@ impl Program {
                 d.level -= made;
             }
             if let Some(id) = give.and_then(id) {
-                top(&mut p.flesh, id, made);
+                lay(&mut p.flesh, id, made, g.outlet);
             }
         }
         for shelf in [&mut p.flesh, &mut p.skin, &mut p.bite] {

@@ -101,8 +101,9 @@ impl Vitals {
         self.feel(Event::Released);
     }
 
-    pub(crate) fn newborn(&self, g: &Genetics, own: Option<Arc<Genome>>) -> Self {
-        let mut young = Self { own, ..Self::default() };
+    pub(crate) fn newborn(&self, g: &Genetics, line: &Genome, own: Option<Arc<Genome>>) -> Self {
+        let owed = own.as_deref().unwrap_or(line).copied(g);
+        let mut young = Self { own, owed, ..Self::default() };
         let [n, d] = g.passes;
         young.memories = self
             .memories

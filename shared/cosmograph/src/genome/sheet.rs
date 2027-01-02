@@ -1,4 +1,4 @@
-use super::{Act, At, Cause, Chem, ChemId, Cue, Event, Gene, Genetics, Genome, Into, Named, Row, Stage, Urge, When};
+use super::{Act, At, Cause, Chem, ChemId, Control, Cue, Event, Gene, Genetics, Genome, Into, Named, Row, Stage, Urge, When};
 use crate::{Result, schema::Key};
 use serde::{Deserialize, de::{IntoDeserializer, value::Error}};
 use std::sync::OnceLock;
@@ -44,6 +44,8 @@ pub(super) struct Line {
     wire: Option<Key>,
     to: Option<Key>,
     weight: Option<i8>,
+    lifted: Option<Key>,
+    held: Option<Key>,
 }
 
 #[derive(Deserialize)]
@@ -179,7 +181,13 @@ impl<'a> Draft<'a> {
         let Some(entry) = entry(key) else { return Ok(()) };
         for (at, line) in entry.rows.iter().enumerate() {
             let gene = self.gene(line).map_err(|e| format!("{key} {at}: {e}"))?;
-            self.rows.push(Row { from: key.into(), at: at as u16, copy: 0, stage: Stage::Always, gene });
+            let control = match (&line.lifted, &line.held) {
+                (Some(c), None) => Some(Control::Lifted(self.chem(c)?)),
+                (None, Some(c)) => Some(Control::Held(self.chem(c)?)),
+                (None, None) => None,
+                _ => return Err(format!("{key} {at}: a row has one control")),
+            };
+            self.rows.push(Row { from: key.into(), at: at as u16, copy: 0, stage: Stage::Always, control, steady: 0, gene });
         }
         Ok(())
     }

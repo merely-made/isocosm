@@ -1,5 +1,5 @@
 use super::{Act, Around, ChemId, Event, Genetics, Into, Program, Role, Vitals, chemical::{LEVELS, SHARED}};
-use super::{compile::{Ref, Sense, Trigger}, place::Emitted, vitals::put};
+use super::{compile::{Dial, Ref, Sense, Trigger}, place::Emitted, vitals::put};
 
 const SHUN: i32 = -8;
 const SEEK: i32 = 1;
@@ -33,8 +33,17 @@ impl Vitals {
         }
     }
 
+    pub(super) fn dialled(&self, n: i32, dial: Option<Dial>) -> i32 {
+        match dial {
+            None => n,
+            Some(Dial::Lifted(of)) => n * i32::from(self.read(of)) / 128,
+            Some(Dial::Held(of)) => n * (255 - i32::from(self.read(of))) / 255,
+        }
+    }
+
     fn produce(&mut self, p: &Program, g: &Genetics, a: &Around, count: u64, out: &mut Outcome) {
         let events = self.events | a.events;
+        let mut left = if p.crowded { vec![g.outlet; p.makes.len()] } else { Vec::new() };
         for m in &p.makes {
             if !m.stage.open(self.late) || (m.daily && !a.dawn) {
                 continue;
@@ -58,6 +67,14 @@ impl Vitals {
             if !goes {
                 continue;
             }
+            amount = bounded(0, self.dialled(i32::from(amount), m.dial)).min(g.outlet);
+            if let Some(left) = left.get_mut(usize::from(m.outlet)) {
+                amount = amount.min(*left);
+                *left -= amount;
+            }
+            if amount == 0 {
+                continue;
+            }
             if m.costs {
                 self.owed = self.owed.saturating_add(u32::from(amount));
             }
@@ -77,7 +94,8 @@ impl Vitals {
     fn react(&mut self, p: &Program, g: &Genetics) {
         let open = (self.levels, self.gut.clone(), self.carried.clone());
         let late = self.late;
-        for m in p.mixes.iter().filter(|m| m.stage.open(late)) {
+        let rates: Vec<u8> = p.mixes.iter().map(|m| bounded(0, self.dialled(i32::from(m.rate), m.dial))).collect();
+        for (m, rate) in p.mixes.iter().zip(rates).filter(|(m, _)| m.stage.open(late)) {
             let doses = if m.gut { &open.1 } else { &open.2 };
             let opening = |of: Ref| match of {
                 Ref::Level(i) => open.0[usize::from(i)],
@@ -96,7 +114,7 @@ impl Vitals {
             };
             for other in each {
                 let least = if b.is_some() { opening(a).min(opening(other)) } else { opening(other) };
-                let used = part(least, m.rate);
+                let used = part(least, rate);
                 if used == 0 {
                     continue;
                 }
@@ -177,9 +195,9 @@ impl Vitals {
         let (mut acts, late) = (0u16, self.late);
         for answer in p.answers.iter().filter(|r| r.stage.open(late)) {
             let (fires, cause) = match answer.sense {
-                Sense::Over(of, n) => (self.read(of) > n, Some(of)),
-                Sense::Under(of, n) => (self.read(of) < n, Some(of)),
-                Sense::On(bit) => (events & bit != 0, None),
+                Sense::Over(of, n) => (self.dialled(i32::from(self.read(of)), answer.dial) > i32::from(n), Some(of)),
+                Sense::Under(of, n) => (i32::from(self.read(of)) < self.dialled(i32::from(n), answer.dial), Some(of)),
+                Sense::On(bit) => (events & bit != 0 && self.dialled(255, answer.dial) >= 128, None),
             };
             if !fires {
                 continue;

@@ -9,6 +9,9 @@
 # react: rate is a share of 256 of the scarcer input each step.
 # respond: a level over or under a threshold, or an event, sets off an act.
 # wire: a sense adds weight to a choice.
+# lifted or held: any row but one laid down in flesh, skin or bite can be under
+#   the control of a level. lifted gives nothing at 0, its own strength at 128 and
+#   twice that at 255. held gives its own strength at 0 and nothing at 255.
 # $name is a chemical the line draws for itself. any:kind is every chemical of a kind.
 
 [[entry]]
@@ -871,7 +874,7 @@ key = "need:hunger"
 why = "starving tissue is taken by upkeep"
 by = ["process:ecology:upkeep"]
 rows = [
-    { wire = "lack:fuel", to = "eat", weight = 6 },
+    { wire = "lack:fuel", to = "eat", weight = 6, held = "alarm" },
 ]
 
 [[entry]]
@@ -1115,7 +1118,7 @@ wants = ["losses whose cause isn't drawn yet: falls, storms, lightning"]
 key = "process:ecology:birth"
 by = ["trait:fast-growth", "strategy:bud", "strategy:brood", "strategy:egg"]
 rows = [
-    { produce = "growth", when = "fed", into = "body", amount = 30 },
+    { produce = "growth", when = "fed", into = "body", amount = 30, held = "hurt" },
 ]
 
 [[entry]]

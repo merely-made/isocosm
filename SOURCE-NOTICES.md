@@ -739,6 +739,7 @@ SPDX-License-Identifier: MPL-2.0
 - `shared/cosmograph/src/genome/step.rs`
 - `shared/cosmograph/src/genome/tests/body.rs`
 - `shared/cosmograph/src/genome/tests/catalogue.rs`
+- `shared/cosmograph/src/genome/tests/change.rs`
 - `shared/cosmograph/src/genome/tests/mod.rs`
 - `shared/cosmograph/src/genome/tests/world.rs`
 - `shared/cosmograph/src/genome/vitals.rs`

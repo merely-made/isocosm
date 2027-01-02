@@ -33,19 +33,19 @@ impl Simulation {
             return vec![(young, None)];
         };
         let seed = crate::draw(self.genesis.dynamics_seed(), "genome:litter", &[r.first, self.state.tick, to]);
-        let changed = fraction(young, u64::from(g.mutation), 1000, seed).min(young);
+        let changed = fraction(young, u64::from(genome.rate(g).min(1000)), 1000, seed).min(young);
         let mut out = Vec::new();
         let (mut left, sorts) = (changed, changed.min(SORTS));
         for k in 0..sorts {
             let count = share(left, 1, sorts - k).max(1);
             if let Some(own) = mutated(genome, g, crate::draw(seed, "genome:sort", &[k])) {
-                out.push((count, Some(Box::new(vitals.newborn(g, Some(Arc::new(own)))))));
+                out.push((count, Some(Box::new(vitals.newborn(g, genome, Some(Arc::new(own)))))));
                 left -= count;
             }
         }
         let same = young - out.iter().map(|(n, _)| n).sum::<u64>();
         if same > 0 {
-            out.insert(0, (same, Some(Box::new(vitals.newborn(g, vitals.own.clone())))));
+            out.insert(0, (same, Some(Box::new(vitals.newborn(g, genome, vitals.own.clone())))));
         }
         out
     }

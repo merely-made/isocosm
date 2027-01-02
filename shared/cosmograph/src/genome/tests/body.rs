@@ -54,7 +54,7 @@ fn a_divided_mind_keeps_every_memory_and_a_newborn_a_third() {
     v.taste(0b1111_0000);
     (0..6).for_each(|_| v.credit(&g, -8));
     v.levels[4] = 90;
-    let (whole, alone, young) = (v.divided(true), v.divided(false), v.newborn(&g, None));
+    let (whole, alone, young) = (v.divided(true), v.divided(false), v.newborn(&g, &genome("a", &LIFE), None));
     assert_eq!(whole.memories, v.memories);
     assert_eq!((whole.levels, alone.levels), (v.levels, v.levels), "a piece is the same flesh");
     assert_eq!(whole.recent, v.recent, "an unfinished lesson goes with both");

@@ -152,6 +152,21 @@ pub enum Stage {
     Late,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Control {
+    Lifted(Chem),
+    Held(Chem),
+}
+
+impl Control {
+    pub(crate) fn chem(self) -> Chem {
+        match self {
+            Self::Lifted(c) | Self::Held(c) => c,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Row {
@@ -161,7 +176,18 @@ pub struct Row {
     pub copy: u16,
     #[serde(default, skip_serializing_if = "always")]
     pub stage: Stage,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control: Option<Control>,
+    #[serde(default, skip_serializing_if = "level")]
+    pub steady: i8,
     pub gene: Gene,
+}
+
+pub const STEADIEST: i8 = 3;
+const MOST_CHANGES: u16 = 4;
+
+fn level(steady: &i8) -> bool {
+    *steady == 0
 }
 
 fn first(n: &u16) -> bool {
@@ -184,13 +210,15 @@ pub struct Named {
 pub struct Genome {
     pub drawn: Vec<Named>,
     pub rows: Vec<Row>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub changes: Option<u16>,
     #[serde(skip)]
     program: OnceLock<Arc<Program>>,
 }
 
 impl PartialEq for Genome {
     fn eq(&self, other: &Self) -> bool {
-        self.drawn == other.drawn && self.rows == other.rows
+        self.drawn == other.drawn && self.rows == other.rows && self.changes == other.changes
     }
 }
 
@@ -205,6 +233,10 @@ impl Gene {
             Self::Wire { from, .. } => [from.chem(), None, None],
         };
         all.into_iter().flatten()
+    }
+
+    pub(crate) fn grown(&self) -> bool {
+        matches!(self, Self::Produce { into: Into::Flesh | Into::Skin | Into::Bite, .. } | Self::React { at: At::Bitten, .. })
     }
 
     fn held(&self) -> impl Iterator<Item = Chem> {
@@ -250,7 +282,16 @@ impl Cue {
 impl Genome {
     #[must_use]
     pub fn new(drawn: Vec<Named>, rows: Vec<Row>) -> Self {
-        Self { drawn, rows, program: OnceLock::new() }
+        Self { drawn, rows, changes: None, program: OnceLock::new() }
+    }
+
+    #[must_use]
+    pub fn rate(&self, g: &Genetics) -> u16 {
+        self.changes.unwrap_or(g.mutation)
+    }
+
+    pub(crate) fn copied(&self, g: &Genetics) -> u32 {
+        g.copying.saturating_mul(self.rows.len() as u32)
     }
 
     pub(crate) fn program(&self, g: &Genetics) -> &Arc<Program> {
@@ -260,7 +301,7 @@ impl Genome {
     pub(crate) fn slots(&self) -> Vec<Option<u8>> {
         let mut slots = vec![None; self.drawn.len()];
         let mut next = SHARED as u8;
-        for chem in self.rows.iter().flat_map(|r| r.gene.held()) {
+        for chem in self.rows.iter().flat_map(|r| r.gene.held().chain(r.control.map(Control::chem))) {
             if let Chem::Own(i) = chem
                 && let Some(slot) = slots.get_mut(usize::from(i))
                 && slot.is_none()
@@ -276,13 +317,22 @@ impl Genome {
         if self.rows.len() > usize::from(g.rows) {
             return Err(format!("a genome of {} rows is over the limit of {}", self.rows.len(), g.rows));
         }
+        if self.changes.is_some_and(|n| n > 1000 * MOST_CHANGES) {
+            return Err(format!("a genome changes at most {MOST_CHANGES} times in a birth"));
+        }
         for named in &self.drawn {
             if usize::from(named.id.kind()) >= g.kinds.len() {
                 return Err(format!("the drawn chemical {} has no kind", named.name));
             }
         }
         for row in &self.rows {
-            for chem in row.gene.chems() {
+            if !(-STEADIEST..=STEADIEST).contains(&row.steady) {
+                return Err(format!("the row {} {} is steadier than a row can be", row.from, row.at));
+            }
+            if row.control.is_some() && row.gene.grown() {
+                return Err(format!("the row {} {} is laid down in growth, where nothing holds or lifts it", row.from, row.at));
+            }
+            for chem in row.gene.chems().chain(row.control.map(Control::chem)) {
                 let known = match chem {
                     Chem::Shared(i) => usize::from(i) < SHARED,
                     Chem::Own(i) => usize::from(i) < self.drawn.len(),
